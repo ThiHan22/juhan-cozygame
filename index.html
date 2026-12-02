@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d2dec0">
+  <title>Juju &amp; Thihan · Home and Garden Life</title>
+  <link rel="icon" href="assets/home.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=day1-6">
+  <script defer src="src/systems/energy.js?v=day1-6"></script>
+  <script defer src="src/systems/world.js?v=day1-6"></script>
+  <script defer src="src/systems/housekeeping.js?v=day1-6"></script>
+  <script defer src="src/systems/fishing.js?v=day1-6"></script>
+  <script defer src="src/systems/farm.js?v=day1-6"></script>
+  <script defer src="src/systems/scenes.js?v=day1-6"></script>
+  <script defer src="src/systems/outdoors.js?v=day1-6"></script>
+  <script defer src="src/systems/carry.js?v=day1-6"></script>
+  <script defer src="src/systems/save.js?v=day1-6"></script>
+  <script defer src="src/scenes/depth.js?v=day1-6"></script>
+  <script defer src="src/scenes/outdoor-art.js?v=day1-6"></script>
+  <script defer src="src/scenes/crop-art.js?v=day1-6"></script>
+  <script defer src="src/scenes/world-art.js?v=day1-6"></script>
+  <script defer src="src/entities/characters.js?v=day1-6"></script>
+  <script defer src="src/scenes/dishes.js?v=day1-6"></script>
+  <script defer src="src/ui/viewport.js?v=day1-6"></script>
+  <script defer src="src/ui/daily.js?v=day1-6"></script>
+  <script defer src="src/ui/panels.js?v=day1-6"></script>
+  <script defer src="src/ui/character-hud.js?v=day1-6"></script>
+  <script defer src="src/main.js?v=day1-6"></script>
+</head>
+<body>
+  <main id="stage" class="stage" aria-label="Home and Garden Life game">
+    <canvas tabindex="0" id="house" width="900" height="554" aria-label="Isometric house with a bedroom, living room, kitchen and laundry area"></canvas>
+    <div id="world-light" aria-hidden="true"></div>
+    <canvas id="scene-fade" aria-hidden="true"></canvas>
+    <div id="markers" class="markers" aria-label="Things in the house"></div>
+
+    <div class="hud">
+      <header class="hud-heading">
+        <h1>Juju &amp; Thihan</h1>
+        <div class="world-time">
+          <span id="clock">Day 1 · 8:00 AM</span>
+          <span class="weather"><span class="sun-mark" aria-hidden="true"></span>Clear</span>
+        </div>
+      </header>
+
+      <section class="hud-status" aria-label="Money, energy and game settings">
+        <div class="status-readouts">
+          <span class="money"><span id="coin-mark" aria-hidden="true"></span><output id="money">0 kyat</output></span>
+          <div class="energy-row">
+            <span id="energy-mark" aria-hidden="true"></span>
+            <progress id="energy" max="100" value="100" aria-label="Juju’s energy"></progress>
+            <output id="energy-value" for="energy">100%</output>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="sound" class="icon-button hud-control" type="button" aria-pressed="false"></button>
+          <button id="pause-button" class="icon-button hud-control" type="button" aria-label="Pause game"></button>
+        </div>
+      </section>
+
+      <button id="tasks-button" class="tasks-button hud-control" type="button" aria-haspopup="dialog" aria-controls="task-drawer" aria-expanded="false" title="Today’s tasks (Tab)">
+        <span id="tasks-mark" aria-hidden="true"></span><span><strong>Tasks</strong><small id="task-summary">0 / 21</small></span>
+      </button>
+
+      <section class="player-hud" aria-label="Active character and context">
+        <div class="character-picker" aria-label="Choose a character">
+          <div class="character-card">
+            <button id="play-juju" class="player-portrait hud-control" type="button" aria-label="Play as Juju" aria-pressed="true">
+              <span class="portrait-frame"><img src="assets/juju-neutral.svg" alt=""></span>
+              <span>Juju</span>
+            </button>
+            <div class="character-vitals">
+              <div class="character-energy">
+                <progress id="juju-energy" max="100" value="100" aria-label="Juju’s energy"></progress>
+                <span id="juju-energy-value" aria-hidden="true">100%</span>
+              </div>
+              <span id="juju-activity" class="character-activity">Idle</span>
+            </div>
+          </div>
+          <div class="character-card">
+            <button id="play-thithi" class="player-portrait hud-control" type="button" aria-label="Play as Thihan" aria-pressed="false">
+              <span class="portrait-frame"><img src="assets/thithi-neutral.svg" alt=""></span>
+              <span>Thihan</span>
+            </button>
+            <div class="character-vitals">
+              <div class="character-energy">
+                <progress id="thithi-energy" max="100" value="100" aria-label="Thihan’s energy"></progress>
+                <span id="thithi-energy-value" aria-hidden="true">100%</span>
+              </div>
+              <span id="thithi-activity" class="character-activity">Idle</span>
+            </div>
+          </div>
+          <kbd class="switch-key" aria-label="Press Q to switch characters">Q</kbd>
+        </div>
+        <p id="character-notices" class="character-notices" role="status" aria-atomic="true"></p>
+        <div class="player-context">
+          <div class="player-name"><strong id="speaker" aria-live="polite">Juju</strong><span id="current-room">Living room</span></div>
+          <p class="stage-hint" id="stage-hint">Click the ground to walk</p>
+          <p id="speech" aria-live="polite" hidden></p>
+        </div>
+      </section>
+
+      <section class="hotbar-area" aria-label="Tools and basket">
+        <div id="garden-readout" class="garden-readout" hidden>
+          <span class="plot-readout-icon" aria-hidden="true"></span>
+          <div><strong id="plot-summary"></strong><span id="plot-advice"></span></div>
+        </div>
+        <div id="seed-picker" class="seed-picker" hidden>
+          <label for="seed-type">Crop seed</label>
+          <select id="seed-type"></select>
+        </div>
+        <button id="reel-fish" class="carry-button hud-control" type="button" hidden>Reel in <kbd aria-hidden="true">E</kbd></button>
+        <span id="trash-readout" class="trash-readout" hidden></span>
+        <button id="drop-item" class="carry-button hud-control" type="button" hidden><span id="drop-symbol" aria-hidden="true"></span><span id="drop-label">Set down</span><kbd aria-hidden="true">G</kbd></button>
+        <div class="hotbar">
+          <div class="tools" id="tools" aria-label="Equipped tools"></div>
+          <button id="inventory-button" class="tool basket-button hud-control" type="button" aria-label="Open inventory (I)" aria-haspopup="dialog"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="task-drawer" class="task-drawer" aria-labelledby="chores-title">
+    <header class="modal-heading">
+      <div><h2 id="chores-title">Today’s tasks</h2><span id="chore-count" class="count">0 / 21</span></div>
+      <button type="button" class="close-modal" data-close aria-label="Close tasks">×</button>
+    </header>
+    <progress id="chore-progress" max="21" value="0" aria-label="Chore progress"></progress>
+    <div class="task-jumps" aria-label="Task sections">
+      <button type="button" data-task-zone="house">House <span>0/17</span></button>
+      <button type="button" data-task-zone="garden">Garden <span>0/4</span></button>
+    </div>
+    <div id="checklist" class="checklist" aria-label="Daily house and garden tasks"></div>
+    <div id="cleaning-breakdown" class="cleaning-breakdown"></div>
+    <div class="world-totals">
+      <span id="cleanliness">House 0% clean</span><span id="garden-status">Garden · No crops</span>
+    </div>
+  </dialog>
+
+  <dialog id="dish-scene" class="modal dish-modal" aria-labelledby="dish-title">
+    <header class="sink-header">
+      <button type="button" class="header-button" data-close aria-label="Return to the house">‹ Back</button>
+      <div class="sink-heading"><h2 id="dish-title">Wash Dishes</h2>
+        <div class="dish-progress"><progress id="dish-total" max="6" value="0" aria-label="Dishes on the rack"></progress><output id="dish-count">0 / 6 clean</output></div>
+      </div>
+      <div class="sink-player">
+        <img id="dish-owner-portrait" src="assets/juju-neutral.svg" alt="">
+        <div><strong id="dish-owner-name">Juju</strong><span id="dish-energy">100% energy</span></div>
+        <button class="header-button" id="dish-pause" type="button" aria-pressed="false">Pause</button>
+      </div>
+    </header>
+    <p id="dish-notices" class="dish-notices" role="status"></p>
+    <p id="dish-paused" class="dish-paused" hidden>Paused</p>
+    <div class="sink-workbench">
+      <div id="dirty-stack" class="dish-stack" aria-label="Select a dish"></div>
+      <div class="sink-center">
+        <div class="sink-rim" id="sink-rim">
+          <button class="faucet" id="rinse" type="button" aria-label="Rinse under the tap"><span></span><i></i></button>
+          <div class="water-stream" aria-hidden="true"></div>
+          <div class="wash-plate" id="wash-plate" aria-hidden="true">
+            <div class="plate-ring"></div><i class="stain"></i><i class="stain"></i><i class="stain"></i><i class="stain"></i>
+            <div class="plate-foam"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="scrub-trail" id="scrub-trail"></div><div class="plate-glint"></div>
+          </div>
+          <button type="button" id="drag-sponge" class="drag-sponge" aria-label="Sponge. Drag over the plate to scrub"></button>
+        </div>
+        <div class="sink-meter"><progress id="scrub-progress" max="100" value="0" aria-label="Scrubbing progress"></progress><output id="scrub-percent">0%</output></div>
+      </div>
+      <button id="drying-rack" class="drying-rack" type="button"><span id="rack-plates" aria-hidden="true"></span><strong>Drying rack</strong></button>
+    </div>
+    <ol class="wash-steps" id="wash-steps" aria-label="Dishwashing steps"><li>Soap</li><li>Scrub</li><li>Rinse</li><li>Rack</li></ol>
+    <div class="dish-footer">
+      <p id="dish-instruction" aria-live="polite">Choose a dish from the stack.</p>
+      <button type="button" class="action-button" id="dish-soap">Apply soap</button>
+      <button type="button" class="action-button" id="dish-continue" hidden>Continue</button>
+    </div>
+  </dialog>
+
+  <dialog id="info-scene" class="modal info-modal" aria-labelledby="info-title">
+    <header class="modal-heading"><div><p class="modal-kicker" id="info-kicker"></p><h2 id="info-title"></h2></div><button type="button" class="close-modal" data-close aria-label="Return to the world">×</button></header>
+    <div id="info-body"></div>
+  </dialog>
+</body>
+</html>

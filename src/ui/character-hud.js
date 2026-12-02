@@ -1,0 +1,60 @@
+'use strict';
+
+const CharacterHUD = (() => {
+  function build() {
+    const dom=id=>document.getElementById(id);
+    const activeMeter=dom('energy');
+    const activeValue=dom('energy-value');
+    const notices=dom('character-notices');
+    const cards=Object.fromEntries(PeopleArt.profiles.map(({id})=>[id,{
+      meter:dom(`${id}-energy`),value:dom(`${id}-energy-value`),status:dom(`${id}-activity`),
+    }]));
+    const setText=(element,text)=>{if(element.textContent!==text) element.textContent=text;};
+
+    function updateMeter(meter,value,energy) {
+      if(meter.value!==energy) meter.value=energy;
+      const tone=CharacterEnergy.tone(energy);
+      if(meter.dataset.tone!==tone) meter.dataset.tone=tone;
+      setText(value,`${CharacterEnergy.percent(energy)}%`);
+    }
+
+    function activity(person,washOwner,cast) {
+      if(person.rest) {
+        const {item,remaining}=person.rest;
+        if(!remaining) return 'Rested';
+        const label=item.pose==='sleep'?'Sleeping':'Resting';
+        return `${label} · ${Math.ceil(remaining)}s`;
+      }
+      if(person===washOwner) return 'Washing dishes';
+      if(cast?.owner===person.id) return cast.phase==='bite'?'Fish biting':'Fishing';
+      if(person.action&&person.action.pose!=='celebrate') return 'Working';
+      if(person.moving||person.route.length) return 'Walking';
+      return 'Idle';
+    }
+
+    function update(people,active,washOwner,now,cast) {
+      for(const person of people) {
+        const {meter,value,status}=cards[person.id];
+        updateMeter(meter,value,person.energy);
+        setText(status,activity(person,washOwner,cast));
+      }
+      updateMeter(activeMeter,activeValue,active.energy);
+      const label=`${active.name}’s active energy`;
+      if(activeMeter.getAttribute('aria-label')!==label) activeMeter.setAttribute('aria-label',label);
+      const text=people.filter(person=>person.energyNotice?.until>now).map(person=>person.energyNotice.text).join(' ');
+      setText(notices,text);
+      if(washOwner) {
+        setText(dom('dish-owner-name'),washOwner.name);
+        setText(dom('dish-energy'),`${CharacterEnergy.percent(washOwner.energy)}% energy`);
+        setText(dom('dish-notices'),text);
+        const image=dom('dish-owner-portrait');
+        const source=Feelings.portrait(washOwner.id,Feelings.get(washOwner,now));
+        if(image.getAttribute('src')!==source) image.setAttribute('src',source);
+      }
+    }
+
+    return {update};
+  }
+
+  return {build};
+})();

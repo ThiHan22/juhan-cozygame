@@ -1,0 +1,197 @@
+'use strict';
+
+const GamePanels = (() => {
+  function build() {
+    const dialog=document.getElementById('info-scene');
+    const body=document.getElementById('info-body');
+    const title=document.getElementById('info-title');
+    const kicker=document.getElementById('info-kicker');
+    dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());
+    function open(mode, heading, category, contents) {
+      dialog.dataset.panel=mode;
+      title.textContent=heading;
+      kicker.textContent=category;
+      body.replaceChildren(contents);
+      if(!dialog.open) dialog.showModal();
+    }
+    function close() { dialog.close(); }
+    function button(label, action, primary=false) {
+      const element=document.createElement('button');
+      element.type='button';
+      element.className=primary?'action-button':'header-button';
+      element.textContent=label;
+      element.addEventListener('click',action);
+      return element;
+    }
+    function textElement(text, tag='p') {
+      const element=document.createElement(tag);
+      element.textContent=text;
+      return element;
+    }
+    function itemList(heading,items,verb,action,empty) {
+      const section=document.createElement('section');
+      section.className='carry-list';
+      section.append(textElement(heading,'h3'));
+      for(const item of items) {
+        const row=document.createElement('div');
+        row.className='carry-row';
+        const name=CarryItems.label(item);
+        const details=document.createElement('div');
+        details.append(textElement(name,'strong'),textElement(CarryItems.description(item)||'Empty basket','small'));
+        row.append(details,button(`${verb} ${name.toLowerCase()}`,()=>action(item),true));
+        section.append(row);
+      }
+      if(!items.length) section.append(textElement(empty));
+      return section;
+    }
+    function inventory(state,materials,carried,laundryLocation,drop,fishing,trash) {
+      const contents=document.createElement('div');
+      contents.innerHTML='<div class="inventory-heading"><strong>Crop</strong><span>Seeds</span><span>Harvested</span></div>';
+      for(const [id,crop] of Farm.seedOptions(state)) {
+        const row=document.createElement('div');
+        row.className='inventory-row';
+        const art=document.createElement('canvas');
+        art.width=22;
+        art.height=22;
+        art.setAttribute('aria-hidden','true');
+        HouseArt.cropIcon(art,id);
+        const name=textElement(crop.name,'strong');
+        name.prepend(art);
+        row.append(name,textElement(state.seeds[id],'span'),textElement(state.harvest[id],'span'));
+        contents.append(row);
+      }
+      if(state.harvest.eggplant>0&&!state.seeds.eggplant) {
+        contents.append(textElement(`Eggplant from earlier saves · ${state.harvest.eggplant} harvested`));
+      }
+      const catches=Object.entries(Fishing.fish).filter(([id])=>fishing.inventory[id]>0);
+      if(fishing.rod||catches.length) {
+        const fishSection=document.createElement('section');
+        fishSection.className='carry-list';
+        fishSection.append(textElement(`Fish · ${Fishing.total(fishing)} caught`,'h3'));
+        for(const [id,fish] of catches) fishSection.append(textElement(`${fish.name} ×${fishing.inventory[id]}`));
+        if(!catches.length) fishSection.append(textElement('The fishing rod is ready to use at the pond.'));
+        contents.append(fishSection);
+      }
+      if(trash) contents.append(textElement(`Carried rubbish · ${trash} / ${Housekeeping.capacity}`));
+      contents.append(textElement(`Watering can ${state.water} / 6 · ${state.money} kyat`));
+      contents.append(textElement(`Repair materials · Wood ${materials.wood} · Stone ${materials.stone}`));
+      if(laundryLocation) contents.append(textElement(laundryLocation));
+      contents.append(itemList('In your hands',carried,'Set down',drop,'Your hands are free.'));
+      const wasOpen=dialog.open;
+      open('inventory','Your basket','Inventory',contents);
+      if(wasOpen) focusItem(contents);
+    }
+    function storage(place,carried,stored,transfer) {
+      const contents=document.createElement('div');
+      contents.append(
+        itemList('In your hands',carried,'Store',item=>transfer(item,true),'Your hands are free.'),
+        itemList('In storage',stored,'Take',item=>transfer(item,false),'Nothing stored yet.')
+      );
+      const wasOpen=dialog.open;
+      const inHouse=place==='chest';
+      open('storage',inHouse?'House storage':'Garden basket',inHouse?'Laundry area':'Farmyard',contents);
+      if(wasOpen) focusItem(contents);
+    }
+    function seedShed(state,materials,restocked,refill,rod,discoverRod) {
+      const contents=document.createElement('div');
+      contents.append(textElement(!state.discovered?'Thihan can find the first seeds while clearing weeds.':restocked?'Top up what you’ve used.':'Seed packets are ready for the farm plots.'));
+      for(const [id,crop] of Object.entries(Farm.crops)) {
+        contents.append(textElement(`${crop.name} · ${state.seeds[id]} ${state.seeds[id]===1?'seed':'seeds'}`));
+      }
+      contents.append(textElement(`Repair materials in your basket · Wood ${materials.wood} · Stone ${materials.stone}`));
+      const stock=button('Refill seed packets',refill,true);
+      stock.disabled=!state.discovered||(restocked&&Object.keys(Farm.crops).every(id=>state.seeds[id]>=4));
+      const actions=document.createElement('div');
+      actions.className='panel-actions';
+      actions.append(stock);
+      if(!rod) actions.append(button('Take the old fishing rod',discoverRod));
+      contents.append(actions);
+      const wasOpen=dialog.open;
+      open('shed','Seed shed','Farmyard',contents);
+      if(wasOpen) dialog.querySelector('[data-close]').focus({preventScroll:true});
+    }
+    function focusItem(contents) {
+      (contents.querySelector('button')??dialog.querySelector('[data-close]')).focus({preventScroll:true});
+    }
+    function plot(index,state,apply) {
+      const data=state.plots[index];
+      const status=Farm.describe(data);
+      const {phase}=status;
+      const restoreAction=body.contains(document.activeElement)&&document.activeElement.classList.contains('action-button');
+      const contents=document.createElement('div');
+      const stat=textElement(status.title,'strong');
+      const actions=document.createElement('div');
+      actions.className='panel-actions';
+      const live=textElement(status.advice);
+      live.id='plot-instruction';
+      live.setAttribute('aria-live','polite');
+      const portrait=document.createElement('canvas');
+      portrait.className='plot-portrait';
+      portrait.width=640;
+      portrait.height=230;
+      portrait.setAttribute('aria-hidden','true');
+      HouseArt.plotPortrait(portrait,index,state);
+      contents.append(portrait,stat,live);
+      if(data.crop) {
+        const bar=document.createElement('progress');
+        bar.max=Farm.duration(data.crop);
+        bar.value=data.growth;
+        bar.setAttribute('aria-label','Crop growth');
+        const phases=document.createElement('ol');
+        phases.className='growth-steps';
+        phases.setAttribute('aria-label','Crop stages');
+        const current=Farm.growthStages.indexOf(phase);
+        Farm.growthStages.forEach((stage,index)=>{
+          const item=textElement(stage==='harvestable'?'Ready':Farm.stageNames[stage],'li');
+          if(index<=current) item.classList.add('has-grown');
+          if(index===current) item.setAttribute('aria-current','step');
+          phases.append(item);
+        });
+        contents.append(bar,phases);
+      }
+      if(phase==='tilled') for(const [id,crop] of Farm.seedOptions(state)) {
+        actions.append(button(`Plant ${crop.name} (${state.seeds[id]})`,()=>apply('seed',id),true));
+      } else {
+        const tool=phase==='untilled'?'hoe':phase==='harvestable'?'hands':'water';
+        const name=phase==='untilled'?'Till with hoe':phase==='harvestable'?'Harvest by hand':'Water with can';
+        actions.append(button(name,()=>apply(tool),true));
+      }
+      contents.append(actions);
+      open('plot',`Plot ${index+1}`,'Farmyard',contents);
+      if(restoreAction) actions.querySelector('button')?.focus({preventScroll:true});
+    }
+    function sink(remaining,start) {
+      const contents=document.createElement('div');
+      contents.append(textElement(`${remaining} ${remaining===1?'dish':'dishes'} left. Each dish costs ${CharacterEnergy.costs.house.dishes} energy when placed on the rack.`));
+      const actions=document.createElement('div');
+      actions.className='panel-actions';
+      actions.append(button('Wash Dishes',start,true));
+      contents.append(actions);
+      open('sink','Kitchen sink','Kitchen',contents);
+    }
+    function pause(restart,hasSave) {
+      const contents=document.createElement('div');
+      contents.append(textElement(hasSave?'Progress saved in this browser.':'This browser has disabled local saves.'));
+      const controls=document.createElement('dl');
+      controls.className='pause-controls';
+      for(const [key,action] of [['WASD / Arrows','Walk'],['E','Interact'],['Q','Switch character'],
+        ['1–6','Equip a tool'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open basket'],['Esc','Pause or close overlay']]) {
+        controls.append(textElement(key,'dt'),textElement(action,'dd'));
+      }
+      contents.append(controls);
+      const actions=document.createElement('div');
+      actions.className='panel-actions';
+      actions.append(button('Resume',close,true),button('Start over',()=>{
+        contents.replaceChildren(textElement('Start over with an empty garden and dirty house? This replaces your current game.'));
+        const confirmation=document.createElement('div');
+        confirmation.className='panel-actions';
+        confirmation.append(button('Keep playing',close,true),button('Reset my game',()=>{close();restart();}));
+        contents.append(confirmation);
+      }));
+      contents.append(actions);
+      open('pause','Take a break','Paused',contents);
+    }
+    return {dialog,inventory,storage,seedShed,plot,sink,pause,close};
+  }
+  return {build};
+})();
