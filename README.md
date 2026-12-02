@@ -1,0 +1,64 @@
+# Juju & Thihan – Home and Garden Life
+
+A small browser life sim set in a hand-drawn, Myanmar-inspired house, farmyard and countryside road.
+
+## Run locally
+
+Double-click `index.html` to open it in a modern browser. The game runs offline and has no packages to install. A local server provides a consistent browser origin for saves. From the project folder, run the command below and visit [the game](http://127.0.0.1:8000).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| WASD or arrow keys | Walk in four isometric directions |
+| Click or tap open ground | Walk to a spot |
+| Pinch or scroll with two fingers over the world | Zoom in or out around the pointer |
+| 0 | Reset the camera to the full scene |
+| E or select a world marker | Interact. Selecting a marker walks you to it first |
+| Q or click the Juju or Thihan portrait | Switch characters |
+| 1–6 or select a tool | Equip the corresponding house or garden tool |
+| Tab from the world or the Tasks button | Open the task drawer. Tab moves between controls once the drawer is open |
+| I or the basket on the hotbar | Open your inventory and see seeds, harvests and water |
+| G or Set down | Put a carried item on the ground. Click its marker to pick it up again |
+| Esc | Pause from the world or close the open drawer or overlay |
+
+## Full-viewport view
+
+The three scenes fill the browser viewport. The camera scales both axes evenly and keeps world markers aligned as the window resizes. The HUD shows day, time and weather in the top left, money and active energy in the top right, both characters’ energy and activity in the bottom left, and tools along the bottom.
+
+The right-side Tasks button shows your daily count. It opens a drawer with House and Garden sections. The basket, pause menu, sink and plot inspection open over the world. The pause menu also lists the keyboard controls.
+
+## First playthrough
+
+Juju and Thihan each remember their equipped tool in the house and garden. The active portrait, energy meter, and matching ring on the ground show who you’re playing. Switching can take you to the other area if the characters are apart.
+
+**Today’s tasks** shows both areas together. Choose a task to equip its tool and walk to it, through the porch or farmyard gate if needed. Ground markers use the tool you already have equipped.
+
+- **House.** Match your tool to the checklist icon. Use the daybed, kitchen stool, or bed to recover gradually over 30 seconds. You can switch to the other character while recovery runs. Walking or choosing another action ends the rest and keeps the energy already recovered. Use Hands to collect rubbish and the kitchen bin to dispose of it. Press 6 for the cleaning cloth. For folding, wash the clothes and pick up the clean basket beside the tub first.
+- **Storage.** Click the wooden chest in the laundry area to store or take clean laundry and harvest baskets. The garden basket also accepts carried items. Either character can pick up items from the floor or take them from storage.
+- **Sink.** Click the sink and choose Wash Dishes. Apply soap, drag the sponge over each food mark until it fades, then use the tap and drying rack. The next dish is selected when you rack the current one. You can also focus the sponge and press Space to scrub. Six dishes track their progress separately, and each completed dish costs two energy. Continue returns to the kitchen.
+- **Garden.** Use the porch marker to step into the farmyard, the cottage marker to return inside, or the gate to reach the merchant road. Choose Hoe and select a plot, equip Seeds and pick a crop, then use the Watering can. Focus, hover over, or walk up to a plot marker to see its soil and crop status. Have Thihan pull weeds to discover the first eight seeds. Water each plot again when it dries. The five crops need two or three watered game days. Harvest ripe crops with Hands. Choose Inspect and click a plot for an illustrated close-up with its growth stages and next action.
+- **Supplies and fishing.** Equip the watering can and click the pond to refill. Have Thihan collect the old rod from the shed. Equip the rod, click the pond to cast, then use E or Reel in when the bobber moves.
+- **Repairs.** Equip Hands to pull weeds and collect branches or stones. Mend the fence and clear both weed patches to unlock the doghouse repair. Materials appear in your basket.
+- **Merchant road.** Visit the reserved cart bay and inspect the Chapter 2 town sign. The farm gate takes you back.
+- **Saving.** The game saves to localStorage on this browser and address. Continue by reopening the same address. Use Pause → Start over to reset.
+
+## Implemented
+
+Two playable characters with independent rest, a four-room interactive house, a six-dish sink, an eight-plot farmyard, five approved vegetables, pond fishing and the countryside road. Progress is saved locally.
+
+## Prototype limits
+
+The game clock and crops advance while the game is open and unpaused. A new game day refreshes the garden checklist. Housekeeping and dish states persist until a confirmed new game. Planted crops and harvested inventory carry over. Browser support for saving from a directly opened file varies. Use the local server if saves do not persist. Character movement and tasks use temporary procedural animation.
+
+The original emotion sheet is included as a lossless WebP derived from the supplied artwork. The separate house image was unavailable, so `references/house-reference.webp` is a rendered composition from the implemented house.
+
+## Next improvements
+
+Add a short Day 1 tutorial, a reusable contextual action registry and overnight sleep. See [the design](GAME_DESIGN.md) and [roadmap](ROADMAP.md) for the rest of Chapter 1.
+
+Run the dependency-free save and gameplay regression checks with `node --test tests/day1.cjs`.

@@ -1,0 +1,23 @@
+# Asset register
+
+| Asset | File path | Scene | Purpose | Interaction | Visual states | Animation | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| House reference | `references/house-reference.webp` | House / all | Palette, furniture proportions and isometric composition | Reference | Original game composition | None | Existing |
+| Character reference | `references/juju-thithi-emotion-sheet.webp` | All | Original character designs and expressions | Reference | Illustrated emotions | None | Existing |
+| Juju and Thihan | `assets/juju-*.png`, `assets/thithi-*.png`, `assets/*-neutral.svg`, `assets/*-sleepy.svg`, `src/entities/characters.js` | All | Playable actors and portraits | Playable | Neutral, happy, puzzled, tired, sleepy and celebration | Procedural movement and chores. More illustrated frames planned | Existing |
+| Isometric interior and furniture | `src/scenes/world-art.js` | House | Four-room home, chores and storage | Mixed | Cluttered, partly clean and clean | Existing task effects | Existing |
+| Cottage and porch | `src/scenes/outdoor-art.js` | Farmyard | Home exterior, flowerpots and entrance | Door marker | Daylight, warm windows at night | Clock-based lighting | Implemented prototype |
+| Eight raised plots | `src/scenes/crop-art.js`, `src/systems/farm.js` | Farmyard | Cultivation | Tend or inspect | Packed, tilled, dry, damp and five crop stages with crop-specific drawings | Subtle plant sway | Implemented |
+| Pond | `src/scenes/outdoor-art.js` | Farmyard | Water source with rocks, reeds and lily pads | Refill and fishing marker | Day and night tints | Ripples, bobber, fish silhouette and splashes | Implemented prototype |
+| Seed shed and harvest basket | `src/scenes/world-art.js` | Farmyard | Seed supplies and basket storage | Separate overlays | Seed stock shown in overlay | None | Implemented prototype |
+| Doghouse | `src/scenes/outdoor-art.js` | Farmyard | Repair milestone and Lucky’s future spot | Inspect or repair | Damaged and repaired | Repair effect | Implemented prototype |
+| Fence and open gates | `src/scenes/outdoor-art.js`, `src/scenes/world-art.js` | Farmyard / road | Property edge and exits | Travel and fence repair | Open gate, damaged and repaired rail | Repair effect | Implemented prototype |
+| Weeds, branches and stones | `src/scenes/outdoor-art.js` | Farmyard | Cleanup and repair resources | Pull or collect | Present or cleared | Pickup effect | Implemented prototype |
+| Paths, foliage and wildlife | `src/scenes/outdoor-art.js`, `src/scenes/world-art.js` | Farmyard / road | Ambient countryside details | Decorative | Day and night tints | Leaves, butterflies and birds | Implemented prototype |
+| Cart bay and road signs | `src/scenes/outdoor-art.js` | Merchant road | Reserved parking and town barrier | Visit or inspect | Empty bay and locked town road | None | Implemented prototype |
+| Day 1 cleaning objects | `src/scenes/world-art.js` | House | Rubbish, bin, dust, stains, furniture | Clean or dispose | Dirty, clean, disorganized, arranged | Fade, particles, sparkles | Implemented prototype |
+| Fullscreen sink, six dishes and tools | `index.html`, `styles.css`, `src/scenes/dishes.js` | Kitchen close-up | Interactive washing | Select, soap, scrub, rinse, rack | Color and shape per dish, stain and soap layers | Bubbles, water, rack bounce | Implemented prototype |
+| Fishing rod and fish | `src/entities/characters.js`, `src/scenes/world-art.js` | Farmyard | Cast, reel and catch feedback | Fishing | Waiting, bite, catch or empty hook | Procedural rod, line, bobber and splash | Implemented prototype |
+| Merchant and cart | Pending | Merchant road | Evening visitor and trade | Planned | Arriving, parked and departing | Cart and merchant movement | Planned |
+| Lucky | Pending | Farmyard | Future companion | Planned | Idle, walk, rest and reactions | Pet interactions | Planned |
+| Town assets | Pending | Chapter 2 | Town map and storefronts | Planned | To be designed | To be designed | Planned |

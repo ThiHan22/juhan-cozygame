@@ -1,0 +1,15 @@
+# Working on this game
+
+- Run the project through a local static server and test the normal controls in a browser. The build uses classic deferred scripts and local assets so a direct file launch can still play offline.
+- Keep world collision and pathfinding in `src/systems/world.js`. Use the same navigation routines in all three scenes. Keep map footprints, projection, portals and arrivals in `src/systems/scenes.js`.
+- Keep crop rules in `src/systems/farm.js`, outdoor progress and lighting in `src/systems/outdoors.js`, and save validation in `src/systems/save.js`. Extended saves should continue to load the current format or migrate it.
+- Keep input and scene coordination in `src/main.js`. Keep the shared daily checklist in `src/ui/daily.js`, detailed sink flow in `src/scenes/dishes.js`, and crop descriptions in `src/systems/farm.js`.
+- Keep the house and shared canvas helpers in `src/scenes/world-art.js`. Keep outdoor-specific artwork in `src/scenes/outdoor-art.js`. Set collision footprints in the map data, and use `src/scenes/depth.js` for draw order. Keep long decorative fence sections separate in the renderer so actors can pass in front of one section and behind another. Keep character emotion state independent of movement.
+- Preserve the supplied character sheet in `references/`. Put derived runtime artwork in `assets/`.
+- When changing a chore or farm action, verify its tool requirements, daily checklist, visual state, and reload behavior. For interaction changes, check keyboard and pointer paths, including routes around furniture, scene exits, and switching with characters in different areas. Test version 1 saves when changing familiar locations or crop slots.
+
+See [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTION.md), [game mechanics](docs/GAME_MECHANICS.md), [asset register](docs/ASSET_REGISTER.md) and [Chapter 1 story](docs/STORY_CHAPTER_01.md). Update [ROADMAP.md](ROADMAP.md) and [TASKS.md](TASKS.md) when implementation status changes.
+
+Keep energy costs and recovery math in `src/systems/energy.js` and the portrait meters in `src/ui/character-hud.js`. Test independent rest, pause, and in-progress recovery saves when changing activity timing. See [the time and energy rules](docs/TIME_AND_ENERGY.md), [save rules](docs/SAVE_SYSTEM.md), and [changelog](CHANGELOG.md).
+
+Keep the Day 1 work catalog and rubbish tracking in `src/systems/housekeeping.js`, pond outcomes in `src/systems/fishing.js`, and crop illustration in `src/scenes/crop-art.js`. Test the rack and fishing resolution as single-save state changes. Read [housekeeping](docs/HOUSEKEEPING_SYSTEM.md), [mini-games](docs/MINIGAMES.md) and [farming](docs/FARMING_SYSTEM.md) before changing them.

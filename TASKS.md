@@ -1,0 +1,35 @@
+# Development tasks
+
+## Implemented in Chapter 1
+
+- [x] Connect the house, farmyard and merchant road with character-specific travel.
+- [x] Keep the existing house and preserve six legacy crop slots while expanding to eight plots.
+- [x] Add the cottage, pond, seed shed, cart bay, town sign, cleared debris and repairs.
+- [x] Persist outdoor state, carryable items and independent character locations.
+- [x] Connect the existing clock to world lighting and document the outdoor assets and story.
+
+## Implemented · Independent recovery
+
+- [x] Charge configurable energy costs for existing work.
+- [x] Add daybed, stool and nap recovery with separate timers and portrait meters.
+- [x] Save and reload in-progress recovery with no offline progress.
+- [x] Test simultaneous recovery, background work, scene changes, pause and exhaustion.
+
+## Implemented · Day 1 activities
+
+- [x] Persist object-level housekeeping states and per-character rubbish.
+- [x] Add the six-dish sink, pointer scrubbing, per-dish energy and completion.
+- [x] Add the approved crops, seed discovery, growth durations and yields.
+- [x] Add the rod discovery, fishing outcomes and fish inventory.
+- [x] Preserve older saves, recovery and travel across the new activities.
+
+## Planned
+
+- [ ] Add the guided Day 1 tutorial, eating and overnight sleep.
+- [ ] Move remaining object actions into a generalized contextual registry.
+- [ ] Draw and schedule the evening merchant cart, then add trade.
+- [ ] Introduce Lucky and implement adoption and routines.
+- [ ] Add fuller seed shed storage and illustrated player animation.
+- [ ] Design and open the town in Chapter 2.
+
+Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTION.md), [game mechanics](docs/GAME_MECHANICS.md), [asset register](docs/ASSET_REGISTER.md) and [Chapter 1 story](docs/STORY_CHAPTER_01.md).

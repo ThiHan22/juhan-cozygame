@@ -1,0 +1,27 @@
+# Game mechanics
+
+## Movement and interaction
+
+WASD or arrows move, ground clicks route around obstacles, and E uses the nearest reachable interaction. Clicking a marker walks the active character to its target and interacts. Q and the portraits select Juju or Thihan. Both characters retain their world locations, energy, equipment and carried items. Timed house actions continue for the character who started them while the player switches or travels with the other character. An in-progress timed house action saves its remaining duration. The sink view saves each dish and scrub mark separately.
+
+## Work
+
+Day 1 cleaning uses object-specific states for rubbish, dust, stains and organization. Dispose of rubbish at the kitchen bin. Use the cleaning cloth to wipe the table. The fullscreen sink has six dishes with independent wash state and a two-energy cost per completed dish.
+
+The eight farm plots support tomato, potato, carrot, cucumber and chilli, with legacy eggplant retained for older saves. Plots grow over two or three watered game days. The pond supplies water and an in-world fishing activity after rod discovery. Harvests add produce and a prototype bonus. Fish go into household inventory.
+
+Use Hands to pull two patches of weeds or collect four wood from two branch piles and three stone from two stone piles. Repairing the damaged fence costs two wood and one stone. Both weed patches and the fence must be complete before the doghouse repair becomes available. Repairing the doghouse costs two wood and two stone. The inventory shows materials available after completed repairs.
+
+Carried laundry and harvest baskets can be dropped on valid ground with G or stashed in the house chest or farmyard basket. Either character can pick up a dropped item.
+
+## Clock and saves
+
+Morning starts at 6 AM, afternoon at 11 AM, evening at 5 PM and night at 8 PM. Colors blend toward the next palette during the final hour. Pause stops the clock, crop growth, ambient motion and simultaneous character recovery. Reduced motion holds ambient art still and skips scene fades.
+
+The existing browser save key stores version 4. Versions 1 through 3 migrate on load. The first six crop slots retain their data, and plots 7 and 8 start packed. Pre-expansion farmyard coordinates are translated into the new plot area when possible. A nearby walkable start is used if the translated position lands on solid scenery. House positions, energy, inventory, money, day, daily tasks and dish progress are retained. Cleared debris, both repairs, the seed shed’s first restock and outdoor visits are saved alongside crops and the two independent character locations, energy and remaining recovery time.
+
+A new in-game day refreshes the farm checklist. House chores and dishes retain their saved progress. Crops, harvest inventory, outdoor repairs and cleanup persist. Saves remain tied to the browser and launch address.
+
+See [time and energy](TIME_AND_ENERGY.md) for action costs and resting.
+
+See [housekeeping](HOUSEKEEPING_SYSTEM.md), [dishwashing](DISHWASHING_SYSTEM.md), [farming](FARMING_SYSTEM.md) and [fishing](FISHING_SYSTEM.md).
