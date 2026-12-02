@@ -1,5 +1,12 @@
 # Changelog
 
+## Sweet Home Beta v0.1.0
+
+- Renamed the game and added an animated title cover, a four-scene opening, and optional Day 1 guidance.
+- Added reusable preferences, pause actions, three versioned local save slots, migration, and JSON import and export.
+- Switched to a 10-minute day with a shared sun and moon HUD, blended lighting, independent sleep and overnight crop, energy and checklist updates.
+- Verified the opening, Day 1 chores, both sleep and midnight transitions, fishing, backups and existing saves.
+
 ## Landscape play and map camera
 
 - Added a touch D-pad, Interact button and camera controls with a compact landscape HUD.

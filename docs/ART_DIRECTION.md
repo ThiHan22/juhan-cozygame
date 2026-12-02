@@ -10,6 +10,10 @@ The furnished house in `references/house-reference.webp` is the primary art refe
 - The gate, doghouse, shed and roadside furniture use the same wooden trim and rounded edges as the house. A sagging fence section and damaged doghouse each have a restored drawing.
 - The fullscreen game uses floating markers and HUD. Task, basket and work overlays open only on demand. Lighting sits below the HUD and fades the whole world through morning, afternoon, evening and night.
 
+## Sweet Home opening and overnight
+
+The title uses the original cottage and protagonist artwork. Cream sky, sage grass, dusty pink flowers and a warm gradient frame a temporary hand-holding and affectionate pose. The story reuses the couple with procedural wedding clothes, an arch and a luggage cart. The night card uses a crescent moon, slow clouds and stars that fade into a warm sunrise. The bedroom lamp picks up warm light at night. Reduced motion and environmental animation preferences apply to the opening and world.
+
 ## Production status
 
 The outdoor artwork is locally drawn Canvas art intended for this prototype. Final illustrated outdoor asset passes, a merchant with cart and wares, Lucky, and additional illustrated motion frames are planned. See [the asset register](ASSET_REGISTER.md).

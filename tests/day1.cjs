@@ -6,17 +6,21 @@ const vm=require('node:vm');
 
 function load(save=null) {
   const root=path.resolve(__dirname,'..');
-  let raw=save?JSON.stringify(save):null;
+  const legacyKey='juju-thithi-home-garden-v1';
+  const storage=new Map();
+  if(save) storage.set(legacyKey,JSON.stringify({people:{juju:{x:6,y:8},thithi:{x:8,y:5}},farm:{},done:[],...save}));
+  let now=1000;
   const context=vm.createContext({
-    localStorage:{getItem:()=>raw,setItem:(_key,value)=>{raw=value;}},
+    localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>{storage.set(key,value);}},
+    Date:{now:()=>now++},
   });
-  const modules=['systems/energy','systems/world','systems/housekeeping','systems/fishing',
+  const modules=['systems/time','systems/options','systems/onboarding','systems/energy','systems/world','systems/housekeeping','systems/fishing',
     'systems/farm','systems/scenes','systems/outdoors','scenes/dishes','systems/save'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy})',context);
+  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding})',context);
 }
 
 test('the Day 1 pouch, crop durations and yields match the approved settings',()=>{
@@ -82,7 +86,7 @@ test('versions 1–3 migrate crops, old dish stages and known rubbish IDs',()=>{
       farm:{money:92,seeds:{eggplant:3},harvest:{eggplant:2},
         plots:[{soil:'tilled',crop:'eggplant',growth:16,moisture:12}]},
     });
-    const loaded=LocalGame.read();
+    const loaded=LocalGame.read(0);
     assert.equal(loaded.farm.plots[0].growth,Farm.duration('eggplant')/2);
     assert.equal(loaded.farm.plots[0].moisture,720);
     assert.equal(loaded.farm.seeds.eggplant,3);
@@ -95,7 +99,7 @@ test('versions 1–3 migrate crops, old dish stages and known rubbish IDs',()=>{
 
 test('a previously completed sink remains complete after migration',()=>{
   const {LocalGame}=load({version:3,done:['dishes'],dishes:['clean','clean','clean']});
-  assert.equal(LocalGame.read().dishes.filter(state=>state==='clean').length,6);
+  assert.equal(LocalGame.read(0).dishes.filter(state=>state==='clean').length,6);
 });
 
 test('save version 4 restores dish values using stable IDs',()=>{
@@ -103,7 +107,7 @@ test('save version 4 restores dish values using stable IDs',()=>{
     version:4,dishIds:['tea-cup','soup-plate'],dishes:['rinsed','soaped'],
     dishScrub:[[1,1,1,1],[.2,.3,0,0]],dishSelection:'soup-plate',
   });
-  const state=LocalGame.read();
+  const state=LocalGame.read(0);
   assert.equal(state.dishes[0],'soaped');
   assert.equal(state.dishScrub[0][1],.3);
   assert.equal(state.dishes[5],'rinsed');
@@ -142,12 +146,12 @@ test('the pond has a clickable outline and routes to a standable shore',()=>{
 test('existing saves without a rod allow discovery and keep other progress',()=>{
   for(const version of [1,2,3,4]) {
     const {Fishing,LocalGame}=load({version,done:['dust'],farm:{money:42}});
-    const state=LocalGame.read();
+    const state=LocalGame.read(0);
     assert.equal(state.fishing.rod,false);
     assert.equal(Fishing.start(state.fishing,'thithi'),false);
     state.fishing.rod=true;
-    assert.equal(LocalGame.write(state),true);
-    const restored=LocalGame.read();
+    assert.equal(LocalGame.write(0,state),true);
+    const restored=LocalGame.read(0);
     assert.equal(restored.fishing.rod,true);
     assert.equal(restored.farm.money,42);
     assert(restored.done.includes('dust'));
@@ -158,7 +162,7 @@ test('existing saves without a rod allow discovery and keep other progress',()=>
 test('legacy casts retain their remaining time and empty hooks never add fish',()=>{
   const {Fishing,LocalGame}=load({version:4,fishing:{rod:true,inventory:{common:2},totalCaught:2,
     attempt:{owner:'thithi',result:'none',phase:'waiting',remaining:2.1}}});
-  const {fishing}=LocalGame.read();
+  const {fishing}=LocalGame.read(0);
   assert.equal(fishing.attempt.remaining,2.1);
   assert.equal(fishing.attempt.wait,Fishing.duration.max);
   assert.equal(Fishing.tick(fishing,2.5,false),'bite');
@@ -177,4 +181,101 @@ test('legacy casts retain their remaining time and empty hooks never add fish',(
   assert.equal(Fishing.tick(restored,5,true),'bite');
   assert.equal(Fishing.tick(restored,Fishing.duration.bite,true),'escaped');
   assert.equal(Fishing.total(restored),2);
+});
+
+test('the shared day is 600 seconds with the configured light boundaries and chapter titles',()=>{
+  const {GameTime}=load();
+  assert.equal(GameTime.gameMinutes(600),1440);
+  assert.equal(GameTime.gameMinutes(25),60);
+  assert.equal(GameTime.gameMinutes(30),72);
+  assert.equal(GameTime.day(1439),1);
+  assert.equal(GameTime.day(1440),2);
+  assert.equal(GameTime.format(GameTime.initial().minutes),'8:00 AM');
+  assert.equal(GameTime.format(1440+360),'6:00 AM');
+  for(const [minute,period] of [[0,'night'],[299,'night'],[300,'sunrise'],[419,'sunrise'],
+    [420,'sun'],[1019,'sun'],[1020,'sunset'],[1139,'sunset'],[1140,'night'],[1440,'night']]) {
+    assert.equal(GameTime.lightAt(minute).id,period);
+  }
+  assert.equal(GameTime.title(2),'Planting Hope');
+  assert.equal(GameTime.title(7),'The Beginning of Something Bigger');
+});
+
+test('overnight applies only unseen watered minutes, restores energy, and is idempotent after reload',()=>{
+  const {Farm,GameTime,LocalGame}=load();
+  const farm=Farm.initial();
+  farm.money=19;
+  farm.harvest.potato=3;
+  farm.milestones.push('water');
+  farm.plots[0]={crop:'tomato',soil:'tilled',growth:192,moisture:720};
+  farm.plots[1]={crop:'potato',soil:'tilled',growth:713,moisture:0};
+  farm.plots[2]={crop:'carrot',soil:'tilled',growth:Farm.duration('carrot'),moisture:0};
+  const time={minutes:1440,lastOvernight:1};
+  const people=[{energy:27,sleeping:true,rest:null},{energy:51,rest:{remaining:12},sleeping:false}];
+  assert(GameTime.overnight(time,farm,people,1));
+  assert.equal(time.minutes,1800);
+  assert.equal(farm.plots[0].growth,552);
+  assert.equal(farm.plots[0].moisture,0);
+  assert.equal(farm.plots[1].growth,713);
+  assert.equal(Farm.stage(farm.plots[2]),'harvestable');
+  assert.equal(farm.milestones.length,0);
+  assert.deepEqual(people.map(person=>person.energy),[100,100]);
+  assert(people.every(person=>!person.sleeping&&!person.rest));
+  assert(LocalGame.write(0,{farm,time,done:['dust'],people:{juju:{x:6,y:8},thithi:{x:8,y:5}}}));
+  const restored=LocalGame.read(0);
+  assert.equal(GameTime.overnight(restored.time,restored.farm,people,1),false);
+  assert.equal(restored.farm.plots[0].growth,552);
+  assert.equal(restored.farm.harvest.potato,3);
+  assert.equal(restored.farm.money,19);
+  assert(restored.done.includes('dust'));
+});
+
+test('the clock converts legacy time and migrates once without reviving a deleted slot',()=>{
+  const {LocalGame,GameTime}=load({version:4,clock:479,farm:{money:34}});
+  assert.equal(LocalGame.latest(),0);
+  assert.equal(LocalGame.list()[0].time,'11:58 PM');
+  assert.equal(LocalGame.read(0).time.minutes,1438);
+  assert.equal(GameTime.day(LocalGame.read(0).time.minutes),1);
+  assert(LocalGame.remove(0));
+  assert.equal(LocalGame.latest(),null);
+  assert.equal(LocalGame.read(0),null);
+});
+
+test('three slots keep independent resources and valid backups restore activities and tutorial progress',()=>{
+  const {LocalGame,Farm,GameTime,Onboarding}=load();
+  assert.equal(LocalGame.latest(),null);
+  const save=index=>{
+    const farm=Farm.initial();
+    farm.money=10+index;
+    const tutorial=Onboarding.initial();
+    Onboarding.record(tutorial,'move');
+    const people={juju:{x:6.4,y:8.4,energy:25,rest:{id:'sit',remaining:18}},thithi:{x:3.1,y:4.4,energy:53,sleeping:true}};
+    return {farm,time:GameTime.initial(),done:['dust'],people,tutorial,story:{introSeen:true,rentPaid:false,morning:1}};
+  };
+  for(let index=0;index<3;index++) assert(LocalGame.write(index,save(index)));
+  assert.equal(LocalGame.latest(),2);
+  assert.deepEqual(Array.from(LocalGame.list(),slot=>slot.money),[10,11,12]);
+  const backup=LocalGame.exportSlot(0);
+  assert.equal(LocalGame.parseImport('{"version":99,"farm":{},"people":{},"done":[]}'),null);
+  assert.equal(LocalGame.parseImport('{"game":"Other game","format":1}'),null);
+  assert.equal(LocalGame.parseImport('{invalid json'),null);
+  assert(LocalGame.importSlot(2,LocalGame.parseImport(backup)));
+  assert.equal(LocalGame.read(2).farm.money,10);
+  assert.equal(LocalGame.read(1).farm.money,11);
+  assert.equal(LocalGame.read(2).people.juju.rest.remaining,18);
+  assert.equal(LocalGame.read(2).people.thithi.sleeping,true);
+  assert.equal(LocalGame.read(2).people.thithi.energy,53);
+  assert(LocalGame.read(2).tutorial.done.includes('move'));
+});
+
+test('preferences survive independently of slot deletion and legacy games skip intro guidance',()=>{
+  const {GameOptions,LocalGame,Onboarding}=load({version:4});
+  GameOptions.write({...GameOptions.defaults,music:.15,muted:true,reduced:true,hints:false});
+  const original=LocalGame.read(0);
+  assert.equal(original.story.introSeen,true);
+  assert.equal(Onboarding.current(original.tutorial),null);
+  assert(LocalGame.remove(0));
+  const restored=GameOptions.read();
+  assert.equal(restored.music,.15);
+  assert.equal(restored.reduced,true);
+  assert.equal(restored.hints,false);
 });

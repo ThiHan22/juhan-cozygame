@@ -1,7 +1,7 @@
 'use strict';
 
 const Farm = (() => {
-  const minutesPerDay=1440;
+  const {minutesPerDay}=GameTime.config;
   const moisturePerPour=minutesPerDay;
   const crops={
     tomato:{name:'Tomato',days:3,seedPrice:10,yield:3,price:15,color:'#d96f59',seed:'#e8cca0',leaf:'#789051',reward:10},
@@ -85,6 +85,11 @@ const Farm = (() => {
     }
     return changed;
   }
+  function finishDay(state,skippedMinutes) {
+    tick(state,skippedMinutes);
+    for(const plot of state.plots) plot.moisture=0;
+    state.milestones.length=0;
+  }
   function apply(state,index,tool,crop,energy=CharacterEnergy.maximum) {
     const plot=state.plots[index];
     const phase=stage(plot);
@@ -124,5 +129,5 @@ const Farm = (() => {
     return {text,milestone,cost,yield:harvested};
   }
   const indexOf = id => beds.findIndex(bed => bed.id===id);
-  return {crops,catalog,legacySeconds,moisturePerPour,starter,duration,seedOptions,discover,beds,tools,plots,chores,initial,stage,stageNames,growthStages,describe,tick,apply,indexOf};
+  return {crops,catalog,legacySeconds,moisturePerPour,starter,duration,seedOptions,discover,beds,tools,plots,chores,initial,stage,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
 })();

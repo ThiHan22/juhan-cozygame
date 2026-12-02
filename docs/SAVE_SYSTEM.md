@@ -1,17 +1,24 @@
 # Save system
 
-The game uses localStorage under the existing `juju-thithi-home-garden-v1` key. Saves belong to the browser and exact launch address. Version 4 keeps earlier progress and adds persistent housekeeping, six dishes, five crops and fishing.
+Sweet Home uses three local save slots and the version 5 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
-## Persisted data
+## Entry and backup
 
-- The clock, checklist day, money, crops, seeds, harvests, water, outdoor resources and repairs.
-- The active character and each character's position, scene, facing, energy, tool selections, carried items and timed house chore.
-- Each character's rest station ID and remaining recovery seconds, including a completed rest if the character is still seated or lying down.
-- Completed chores, each rubbish item’s owner or disposed state, stable dish IDs and scrub progress, active dish, crop progress and inventory placement.
-- Fishing rod discovery, fish counts, and the current cast owner, phase, timer and pending result.
+Play selects an empty slot or asks to replace an occupied one. Continue picks the latest valid save. Load Game shows chapter, day, in-game time, money and the local save date. A corrupt slot shows as unreadable, and it can be removed or replaced after confirmation.
 
-Rest uses the energy and time remaining in the save. Saved rest never advances based on how long the game was closed. Timed house work also restores its remaining time. A walking route, open overlay and transient notices are recreated through normal play.
+Load Game can download a plain JSON backup and import a selected local file. Imports are validated against supported snapshot versions, and replacing a slot requires confirmation. The currently played slot is protected from deletion and import while paused. An imported file is parsed as data and never executed. The active session can still save or load using the normal menu.
 
-Version 1 saves keep their first six crop slots and migrate old garden positions to a walkable location. Version 2 saves retain the existing positions and environment data. Version 3 rest and chore timers remain readable. Older crop growth and moisture are scaled into the new units. The original three dish slots migrate by ID, and completed legacy sinks remain complete. An older ongoing sit or nap starts the new recovery duration with the saved energy. Invalid energy is bounded or uses the default, and invalid or conflicting rest reservations are cleared. Missing or unreadable saves fall back to a fresh game.
+## Snapshot contents and checkpoints
 
-Autosave runs during play and after meaningful state changes. Leaving the page saves again when browser storage is available. Pause shows if the save was written successfully.
+- Chapter, absolute game minutes, lighting period, the last processed day transition, last morning intro, opening completion and rent payment status.
+- Per-character scene, position, facing, energy, ongoing house work, sleeping flag, remaining rest timer and equipment. The active character and held items are saved.
+- Cleaning, rubbish disposition, carried and stored items, dish states and scrub progress, crops and remaining moisture, harvests, seeds, money, repair materials, outdoor discoveries and the current fishing cast.
+- Tutorial completion and the skipped flag.
+
+The active slot auto-saves after about 30 seconds without another checkpoint during gameplay. Work completion, farming changes, cast results, new days, manual Save Game, and Save and Exit also checkpoint. Page hide attempts a final write. Each committed save replaces the whole slot snapshot in one write. Rest, fishing and work resume from saved time. The clock stays still while the page is closed. Transient walking paths, open dialogs and rinse animations are not saved.
+
+## Migration
+
+An existing single save is copied into Slot 1 on first use of the slot menu. The old key remains available as a fallback copy and a deleted slot does not resurrect. Earlier clock seconds convert at the old two-minutes-per-second scale to preserve the displayed time. Version 1 garden positions, old crop and moisture units, stable dish IDs, recovery and fishing data continue to migrate. Continuing such a save skips the opening and tutorial.
+
+Overnight writes the new morning with the completed transition ID before showing the morning card. Loading the save during that card resumes the new morning without applying the transition twice.

@@ -20,18 +20,22 @@
 - Fullscreen washing with six dishes and energy charged on the rack.
 - Five approved crops, eight free starter seeds, and pond fishing with saved casts.
 
-## Next · Core gameplay follow-up
+## Implemented · Sweet Home beta
 
-- Build the Day 1 tutorial and a data-driven contextual action registry.
-- Add food, overnight sleep and day-end confirmation.
+- Animated title, opening story, optional Day 1 guidance, shared settings and pause menu.
+- Three local saves with versioned migration, autosave and JSON backups.
+- Ten-minute day clock, sunrise to night lighting, independent sleep and overnight processing.
 
-## Later · Evening merchant
+## Next · Evening merchant
 
 - Add illustrated cart and merchant sprites and a visit driven by the existing clock.
 - Verify the route from the existing arrival point to the cart bay and departure point before adding trade.
 - Add dialogue and a small buy and sell flow that reuses the household inventory and kyat.
 
 ## Later
+
+- Add food recovery and a reusable contextual action registry.
+- Introduce rent payment and the Chapter 1 ending once earning and trade are playable.
 
 - Lucky’s introduction, adoption and pet interactions.
 - Shed storage expansion and more illustrated animation.

@@ -112,7 +112,8 @@ const GameViewport = (() => {
     function setView(view) {
       art=view;
       frame=view.frame??houseFrame;
-      reset();
+      resize();
+      if(camera) reset();
     }
 
     function transform(next,from,to=from) {

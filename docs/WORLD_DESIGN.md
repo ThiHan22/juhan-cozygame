@@ -10,7 +10,7 @@
 
 Scene coordinates, anchors, solid footprints, door and gate arrivals, and cart waypoints live in `src/systems/scenes.js`. The artwork and the walking surface use the same isometric axes. Shared navigation checks ground bounds, swept collision against obstacles, the other character when in the same scene, and clear access to interaction targets. Open gates provide a traversable channel between solid posts. The pond uses a conservative solid footprint.
 
-Only the traveling character changes scene. The active character chooses which scene is visible, and a short fade links transitions. An arrival tries several positions near each door or gate so a standing companion can leave room. The fullscreen camera fits the current scene and keeps markers anchored to world positions during zoom. Selecting a daily task from the road routes through the farmyard first.
+The house, farmyard and road share Sweet Home’s clock. Night uses blue-purple light with warm cottage windows and a bedroom lamp. The world tint sits below character energy, tools and other HUD elements. Only the traveling character changes scene. The active character chooses which scene is visible, and a short fade links transitions. An arrival tries several positions near each door or gate so a standing companion can leave room. The fullscreen camera fits the current scene and keeps markers anchored to world positions during zoom. Selecting a daily task from the road routes through the farmyard first.
 
 ## Story locations
 

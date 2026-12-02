@@ -19,10 +19,11 @@ const CharacterHUD = (() => {
     }
 
     function activity(person,washOwner,cast) {
+      if(person.sleeping) return 'Sleeping for the night';
       if(person.rest) {
         const {item,remaining}=person.rest;
         if(!remaining) return 'Rested';
-        const label=item.pose==='sleep'?'Sleeping':'Resting';
+        const label=item.pose==='sleep'?'Napping':'Resting';
         return `${label} · ${Math.ceil(remaining)}s`;
       }
       if(person===washOwner) return 'Washing dishes';

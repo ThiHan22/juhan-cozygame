@@ -1025,6 +1025,15 @@ const HouseArt = (() => {
         if(windows>0) outdoors.cottage(item,windows);
       } else if(!outdoors.piece(item,state.outdoors,ambientTime)) gardenPiece(item,state.farm,ambientTime);
     }
+    if(zone==='house'&&windows>0) {
+      const lamp=House.byId.bedside;
+      const q=p(lamp.x+.57,lamp.y+.56,45);
+      const glow=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,48);
+      glow.addColorStop(0,`rgba(255,225,154,${windows*.54})`);
+      glow.addColorStop(.30,`rgba(255,211,129,${windows*.24})`);
+      glow.addColorStop(1,'rgba(255,201,109,0)');
+      ellipse(q.x,q.y,48,48,glow,null);
+    }
     if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);
     if(zone==='garden') fishingLine(state,ambientTime);
     for(const effect of effects) {

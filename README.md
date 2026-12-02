@@ -1,4 +1,6 @@
-# Juju & Thihan – Home and Garden Life
+# Sweet Home
+
+**Build a life together.** Chapter 1 — A New Beginning · Beta v0.1.0
 
 A small browser life sim set in a hand-drawn, Myanmar-inspired house, farmyard and countryside road.
 
@@ -9,6 +11,10 @@ Double-click `index.html` to open it in a modern browser. The game runs offline 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
+
+## Start playing
+
+**Play** starts Day 1 in a chosen save slot. Watch the illustrated opening or skip to the house. **Continue** resumes the latest valid save. **Load Game** shows all three slots and the JSON backup controls. **Settings** also opens from Pause. An earlier single save appears in Slot 1.
 
 ## Controls
 
@@ -52,7 +58,8 @@ Juju and Thihan each remember their equipped tool in the house and garden. The a
 - **Supplies and fishing.** Click the pond or press E from shore to open its actions. **Collect Water** refills the watering can. To unlock **Go Fishing**, select Thihan and take the free rod from the storage shed at the seed-shed marker. Wait for **Fish biting!**, then use E or **Reel in**. The rod appears in the basket and outdoor hotbar slot 6.
 - **Repairs.** Equip Hands to pull weeds and collect branches or stones. Mend the fence and clear both weed patches to unlock the doghouse repair. Materials appear in your basket.
 - **Merchant road.** Visit the reserved cart bay and inspect the Chapter 2 town sign. The farm gate takes you back.
-- **Saving.** The game saves to localStorage on this browser and address. Continue by reopening the same address. Use Pause → Start over to reset.
+- **Saving.** Use Pause → Save Game or Return to Main Menu → Save and Exit. The active slot also saves after important actions and about every 30 seconds during play. Reopen the same browser address to continue. Export JSON from Load Game to keep a backup.
+- **Overnight.** Choose **Sleep for the night** at the bed. Switch to the other character to keep playing, or put both to bed to end the day. Midnight also starts a new day. A short bed nap still recovers energy over 30 seconds.
 
 ## Implemented
 
@@ -60,12 +67,12 @@ Two playable characters with independent rest, a four-room interactive house, a 
 
 ## Prototype limits
 
-The game clock and crops advance while the game is open and unpaused. A new game day refreshes the garden checklist. Housekeeping and dish states persist until a confirmed new game. Planted crops and harvested inventory carry over. Browser support for saving from a directly opened file varies. Use the local server if saves do not persist. Character movement and tasks use temporary procedural animation.
+Ten real minutes equal 24 in-game hours. Day 1 starts at 8 AM and later mornings start at 6 AM. The clock and crops advance during active unpaused play. An overnight transition refreshes the garden checklist and dries watered soil for the new day. Housekeeping and dish states persist until a confirmed new game. Planted crops and harvested inventory carry over. Browser support for saving from a directly opened file varies. Use the local server if saves do not persist. Character movement and tasks use temporary procedural animation.
 
 The original emotion sheet is included as a lossless WebP derived from the supplied artwork. The separate house image was unavailable, so `references/house-reference.webp` is a rendered composition from the implemented house.
 
 ## Next improvements
 
-Add a short Day 1 tutorial, a reusable contextual action registry and overnight sleep. See [the design](GAME_DESIGN.md) and [roadmap](ROADMAP.md) for the rest of Chapter 1.
+The next planned gameplay milestone is the evening merchant and the first buy-and-sell loop. It gives the harvest and fishing inventories a use beyond collecting. See [the design](GAME_DESIGN.md) and [roadmap](ROADMAP.md).
 
 Run the dependency-free save and gameplay regression checks with `node --test tests/*.cjs`.

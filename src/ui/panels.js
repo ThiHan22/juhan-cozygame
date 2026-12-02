@@ -183,9 +183,10 @@ const GamePanels = (() => {
       contents.append(actions);
       open('sink','Kitchen sink','Kitchen',contents);
     }
-    function pause(restart,hasSave,touch) {
+    function pause({touch,save,load,settings,exit}) {
       const contents=document.createElement('div');
-      contents.append(textElement(hasSave?'Progress saved in this browser.':'This browser has disabled local saves.'));
+      const status=textElement('');
+      status.setAttribute('role','status');
       const controls=document.createElement('dl');
       controls.className='pause-controls';
       const touchControls=[['D-pad / Tap ground','Walk'],['Interact / Tap a marker','Use a nearby object'],
@@ -198,17 +199,27 @@ const GamePanels = (() => {
       contents.append(controls);
       const actions=document.createElement('div');
       actions.className='panel-actions';
-      actions.append(button('Resume',close,true),button('Start over',()=>{
-        contents.replaceChildren(textElement('Start over with an empty garden and dirty house? This replaces your current game.'));
-        const confirmation=document.createElement('div');
-        confirmation.className='panel-actions';
-        confirmation.append(button('Keep playing',close,true),button('Reset my game',()=>{close();restart();}));
-        contents.append(confirmation);
-      }));
-      contents.append(actions);
-      open('pause','Take a break','Paused',contents);
+      actions.append(button('Resume',close,true),button('Save Game',()=>{
+        status.textContent=save()?'Game saved.':'The game could not be saved.';
+      }),button('Load Game',load),button('Settings',settings),button('Return to Main Menu',exit));
+      contents.append(actions,status);
+      open('pause','Paused','Sweet Home',contents);
     }
-    return {dialog,inventory,storage,seedShed,plot,sink,pause,close};
+    function leave({save,discard,back}) {
+      const contents=document.createElement('div');
+      const status=textElement('');
+      status.setAttribute('role','status');
+      contents.append(textElement('Save your progress before returning to the main menu. Any changes since the last save will be lost if you leave without saving.'));
+      const actions=document.createElement('div');
+      actions.className='panel-actions';
+      actions.append(button('Save and Exit',()=>{
+        if(!save()) status.textContent='The game could not be saved.';
+      },true),button('Exit Without Saving',discard),button('Back',back));
+      contents.append(actions,status);
+      open('exit','Return to Main Menu?','Sweet Home',contents);
+      actions.lastChild.focus({preventScroll:true});
+    }
+    return {dialog,inventory,storage,seedShed,plot,sink,pause,leave,close};
   }
   return {build};
 })();

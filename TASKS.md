@@ -31,9 +31,16 @@
 - [x] Support scroll and drag panning, pinch zoom and return to overview.
 - [x] Fit the sink controls and dish states on a short landscape screen.
 
+## Implemented · Sweet Home beta
+
+- [x] Add title art, the opening cutscene, optional onboarding, settings and pause menu.
+- [x] Save three slots, migrate older versions, and handle backups and confirmed replacements.
+- [x] Advance time at 2.4 game minutes per second and display period icons and lighting.
+- [x] Support independent sleep, automatic midnight, dawn cards and exactly-once overnight processing.
+
 ## Planned
 
-- [ ] Add the guided Day 1 tutorial, eating and overnight sleep.
+- [ ] Add eating, rent payment and the Chapter 1 ending when commerce is ready.
 - [ ] Move remaining object actions into a generalized contextual registry.
 - [ ] Draw and schedule the evening merchant cart, then add trade.
 - [ ] Introduce Lucky and implement adoption and routines.

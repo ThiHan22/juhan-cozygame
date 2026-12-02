@@ -1,4 +1,10 @@
-# Game design
+# Sweet Home game design
+
+**Build a life together.** Chapter 1 — A New Beginning · Beta v0.1.0
+
+## Entry
+
+The animated title cover uses the couple and cottage. Play chooses a save slot and opens the four-scene story. Continue and Load enter the saved world. Settings and the pause menu share preferences. Day 1 guidance responds to actual actions. The Day 7 rent objective starts with a shared wallet of 0 kyat. Rent payment is reserved for the future story milestone.
 
 ## Play loop
 
@@ -30,7 +36,9 @@ The gate leads to a dirt road with a reserved merchant cart bay and marked town 
 
 ## Time and storage
 
-The clock starts at 8 AM. The clock and recovery timers stop when the game is paused. Crop progress uses the unpaused simulation clock. A new day refreshes the farming checklist while Day 1 house cleaning and dishes stay complete. It preserves plots, crops, inventory and money. The clock also changes the world lighting and warms the cottage windows in the evening. Saves store outdoor cleanup, repairs, shed progress, character locations, energy, remaining recovery time, the active character, per-character equipment, chores, dish steps and scrub progress, crops, inventory, an in-progress fishing cast and time. Older saves with shared equipment are loaded into both characters’ tool sets. Saved data stays in the browser.
+The shared clock converts 600 active real seconds to one in-game day. Day 1 starts at 8 AM. Other mornings start at 6 AM. A sun, sunrise, sunset or night icon follows the time, and the world lighting changes underneath the HUD. Either character can sleep independently. When both sleep or midnight arrives, the overnight sequence restores energy, completes the skipped portion of damp crop growth, dries the soil and refreshes the garden checklist. Mid-task state and completed housework carry over.
+
+Three local slots store the full household state, including chores, crops, dishes, fishing, sleep, real-time rest, story and tutorial progress. Older saves migrate into Slot 1. Each slot supports validated local JSON backups. See [time and energy](docs/TIME_AND_ENERGY.md), [daily progression](docs/DAILY_PROGRESSION.md) and [save behavior](docs/SAVE_SYSTEM.md).
 
 ## Chapter 1 reference
 

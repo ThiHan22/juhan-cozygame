@@ -1,0 +1,66 @@
+'use strict';
+
+const GameTime = (() => {
+  const config={
+    minutesPerDay:1440,secondsPerDay:600,firstMorning:480,morning:360,overnightMs:4200,
+    days:['Our New Home','Planting Hope','Our First Business','A Lucky Encounter',
+      'The First Harvest','One More Day','The Beginning of Something Bigger'],
+    periods:[
+      {id:'night',name:'Night',start:0,tint:[56,64,112,.29],windows:1},
+      {id:'sunrise',name:'Sunrise',start:300,tint:[244,171,103,.18],windows:.25},
+      {id:'sun',name:'Daytime',start:420,tint:[255,235,182,.035],windows:0},
+      {id:'sunset',name:'Sunset',start:1020,tint:[206,122,97,.21],windows:.72},
+      {id:'night',name:'Night',start:1140,tint:[56,64,112,.29],windows:1},
+    ],
+  };
+  const gameMinutes=seconds=>seconds*config.minutesPerDay/config.secondsPerDay;
+  const day=minutes=>1+Math.floor(minutes/config.minutesPerDay);
+  const minuteOfDay=minutes=>Math.floor(minutes)%config.minutesPerDay;
+  const title=number=>config.days[number-1]??'Life at Sweet Home';
+  const nextMidnight=minutes=>day(minutes)*config.minutesPerDay;
+  const format=minutes=>{
+    const time=minuteOfDay(minutes);
+    const hours=Math.floor(time/60);
+    return `${hours%12||12}:${String(time%60).padStart(2,'0')} ${hours<12?'AM':'PM'}`;
+  };
+  function restore(data,version) {
+    if(version<5) {
+      const legacy=Number.isFinite(data.clock)?Math.max(0,data.clock)*2:0;
+      const minutes=Math.min(1440*100_000,config.firstMorning+legacy);
+      return {minutes,lastOvernight:day(minutes)};
+    }
+    const raw=data.time;
+    const minutes=Number.isFinite(raw?.minutes)?Math.max(0,Math.min(1440*100_000,raw.minutes)):config.firstMorning;
+    const last=Number.isInteger(raw?.lastOvernight)?raw.lastOvernight:day(minutes);
+    return {minutes,lastOvernight:Math.max(1,Math.min(day(minutes),last))};
+  }
+  const initial=()=>({minutes:config.firstMorning,lastOvernight:1});
+  function lightAt(minutes) {
+    const time=minutes%config.minutesPerDay;
+    const index=config.periods.findLastIndex(entry=>entry.start<=time);
+    const current=config.periods[index];
+    const next=config.periods[index+1]??config.periods[0];
+    const remaining=(config.periods[index+1]?.start??config.minutesPerDay)-time;
+    const progress=Math.max(0,1-remaining/60);
+    const blend=progress*progress*(3-2*progress);
+    const tint=current.tint.map((value,i)=>value+(next.tint[i]-value)*blend);
+    return {id:current.id,name:current.name,color:`rgba(${tint.slice(0,3).map(Math.round).join(',')},${tint[3].toFixed(3)})`,
+      windows:current.windows+(next.windows-current.windows)*blend};
+  }
+  function overnight(time,farm,people,completedDay) {
+    const nextDay=completedDay+1;
+    if(nextDay<=time.lastOvernight) return false;
+    const morning=completedDay*config.minutesPerDay+config.morning;
+    const skipped=Math.max(0,morning-time.minutes);
+    Farm.finishDay(farm,skipped);
+    for(const person of people) {
+      person.energy=CharacterEnergy.maximum;
+      person.rest=null;
+      person.sleeping=false;
+    }
+    time.minutes=morning;
+    time.lastOvernight=nextDay;
+    return true;
+  }
+  return {config,gameMinutes,day,title,nextMidnight,format,initial,restore,lightAt,overnight};
+})();

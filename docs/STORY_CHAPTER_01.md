@@ -1,5 +1,7 @@
 # Chapter 1 · A New Beginning
 
+Sweet Home opens with the couple’s wedding, countryside journey, first look at the rented cottage, and decision to make it beautiful together. See [the opening scenes](OPENING_CUTSCENE.md).
+
 Juju and Thihan begin by looking after their home. Inside they can collect rubbish, empty the bin, wash six dishes, prepare a meal and rest. The porch opens onto a farmyard where they can grow their first crops and make the property welcoming again.
 
 ## Playable beats
@@ -12,6 +14,20 @@ Juju and Thihan begin by looking after their home. Inside they can collect rubbi
 6. The town marker says the road opens in Chapter 2. Return through the same gate to keep exploring.
 
 These beats are available in open play. The doghouse repair has the progression requirement above. Either character can do the work.
+
+## Morning titles
+
+| Day | Title |
+| --- | --- |
+| 1 | Our New Home |
+| 2 | Planting Hope |
+| 3 | Our First Business |
+| 4 | A Lucky Encounter |
+| 5 | The First Harvest |
+| 6 | One More Day |
+| 7 | The Beginning of Something Bigger |
+
+Day 1 begins at 8 AM. Later days are introduced at 6 AM after the night transition. Day 4’s Lucky encounter and the Day 7 rent payment are future story beats. Showing their titles does not trigger those events.
 
 ## Future beats
 

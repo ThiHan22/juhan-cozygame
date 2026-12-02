@@ -4,7 +4,7 @@
 
 Juju and Thihan each start with 100 energy. Energy stays between 0 and 100. Walking, changing scenes, pond refills, picking up stored or dropped items, and collecting wood or stone use no energy. Either character can reach a rest spot at zero energy. The game checks affordability before committing an action. Work charges the character who completes it. Fishing spends energy when that character casts. An unavailable, incorrect, or already completed action has no charge.
 
-The shared game clock starts on Day 1 at 8 AM. It advances two game minutes per simulation second, for a 12-minute full in-game day at steady frame rates. The new-day farming checklist refresh remains tied to midnight and waits for ongoing chores or open work overlays where applicable. Clock timing and outdoor lighting use the same rules in all three scenes.
+The shared game clock starts on Day 1 at 8 AM. It advances 2.4 game minutes per real second, so 600 seconds is one full in-game day. Subsequent mornings begin at 6 AM. Light and time are shared across scenes. See [day and night](DAY_NIGHT_SYSTEM.md).
 
 ## Provisional energy costs
 
@@ -29,8 +29,6 @@ Select the living-room daybed, kitchen stool, or bedroom nap marker. The selecte
 
 Activity is per character. Both can use separate furniture, or one can nap or sit while the other works or travels. A furniture marker reports if the other character is using it. The lower-left portraits show both meters, their current activity, and seconds left when recovering. Sage indicates normal energy, amber indicates 34 energy or less, and the meter turns soft red at zero. Non-blocking notices announce fatigue, rest and recovery.
 
-Pause freezes both recovery timers and the clock. Inventory, the task drawer and the sink leave recovery running while the game is open. Autosave and page close record each character's current energy and remaining rest time. Reload resumes from those values with no offline recovery.
+Pause freezes both recovery timers and the clock. Inventory, the task drawer and the sink leave recovery running while the game is active. Autosave and page close record each character's current energy and remaining rest time. Reload resumes from those values with no offline recovery. A full rest still lasts 30 real seconds, or 72 in-game minutes.
 
-## Planned
-
-Food-based recovery, an explicit overnight sleep action, and ending the day by agreement are future gameplay. The current bed action is a nap.
+**Sleep for the night** is separate from a nap. One sleeper leaves the other character free to play. Both sleeping or midnight starts the overnight transition and restores both energy meters. See [daily progression](DAILY_PROGRESSION.md). Food-based recovery remains future work.

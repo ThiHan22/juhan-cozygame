@@ -4,7 +4,7 @@ const Feelings = (() => {
   const reactions = new Map();
   function express(id, name, until) { reactions.set(id, { name, until }); }
   function get(person, now) {
-    if (person.rest?.item.pose === 'sleep'&&person.rest.remaining>0) return 'sleepy';
+    if (person.sleeping || person.rest?.item.pose === 'sleep'&&person.rest.remaining>0) return 'sleepy';
     const reaction = reactions.get(person.id);
     if (reaction && reaction.until > now) return reaction.name;
     return CharacterEnergy.low(person.energy) ? 'tired' : 'neutral';
@@ -144,9 +144,11 @@ const PeopleArt = (() => {
 
   function draw(ctx,point,person,now,active,fishing=false) {
     const juju=person.id==='juju';
-    const face=Feelings.get(person,now);
+    const cover=person.cover;
+    const face=cover?(cover.blink?'sleepy':cover.emotion):Feelings.get(person,now);
     const casting=fishing&&now-person.castAt<450;
-    const pose=person.rest?.item.pose ?? person.action?.pose ?? (fishing?casting?'cast':'fish':person.carried.length ? 'carry' : person.moving ? 'walk':'idle');
+    const pose=person.sleeping?'sleep':person.rest?.item.pose ?? person.action?.pose ??
+      (fishing?casting?'cast':'fish':person.carried.length ? 'carry' : person.moving ? 'walk':'idle');
     const elapsed=casting?now-person.castAt:person.action ? now-person.action.start : now;
     const clock=elapsed*.011;
     const time=now+ (juju?0:601);
@@ -155,7 +157,7 @@ const PeopleArt = (() => {
     const flip = person.facing === 'sw' || person.facing === 'nw' ? -1 : 1;
     const moving = !!person.moving && !person.action;
     const walk= moving ? Math.sin(person.stride*5.7) : 0;
-    const bounce= reduced ? 0 : moving ? Math.abs(walk)*2.1 : Math.sin(time*.0038)*.52;
+    const bounce= reduced || person.still ? 0 : moving ? Math.abs(walk)*2.1 : Math.sin(time*.0038)*.52;
 
     ctx.save();
     ctx.translate(point.x,point.y);
@@ -214,6 +216,11 @@ const PeopleArt = (() => {
     const right = {x:11+(pose==='wipe'?3+Math.sin(clock)*6:work?4:walk*2.1),y:seated?-14:work?-18+Math.sin(clock)*4:-17+walk*2.4};
     if(pose==='carry'){left.x=-8;left.y=-18;right.x=10;right.y=-18;}
     if(pose==='pick')right.y=-8+Math.cos(clock)*3;
+    if(cover?.linked) {
+      if(juju) { right.x=13; right.y=-18; }
+      else { left.x=-13; left.y=-18; }
+    }
+    if(cover?.embrace&&!juju) { right.x=-12; right.y=-22; }
 
     if (back && !asleep && !seated) {
       drawProp(ctx,pose,right,clock);
@@ -225,7 +232,14 @@ const PeopleArt = (() => {
       const src = Feelings.portrait(person.id,face);
       const neutral = Feelings.portrait(person.id,'neutral');
       const width = juju ? 43 : 32;
+      ctx.save();
+      if(cover?.lean) {
+        ctx.translate(4*cover.lean,-31);
+        ctx.rotate(cover.lean*.34);
+        ctx.translate(0,31);
+      }
       if (!imageAt(ctx,src,0,-30.5,width,28) && !imageAt(ctx,neutral,0,-30.5,width,28)) backHead(ctx,juju);
+      ctx.restore();
       arm(ctx,person,-1,left,1.8);
       drawProp(ctx,pose,right,clock);
       arm(ctx,person,1,right,2.15);
@@ -244,7 +258,7 @@ const PeopleArt = (() => {
     }
     ctx.restore();
 
-    if (face==='puzzled' || (asleep && person.rest.remaining>0)) {
+    if (face==='puzzled' || (asleep && (person.sleeping||person.rest?.remaining>0))) {
       ctx.save();
       ctx.translate(point.x+(asleep?6:17),point.y-(asleep?45:65));
       oval(ctx,0,0,7.4,7.4,'#fbf0d2','#a38a63',.9);

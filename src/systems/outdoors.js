@@ -44,23 +44,5 @@ const OutdoorProgress = (() => {
     return {text:id==='doghouse'?'The little doghouse is ready.':'The fence is sturdy again.',complete:true};
   }
 
-  // Times are minutes after midnight. Blend into the next palette over the final hour.
-  const lighting=[
-    {name:'Night',start:0,tint:[49,58,100,.32],windows:1},
-    {name:'Morning',start:360,tint:[240,188,132,.10],windows:0},
-    {name:'Afternoon',start:660,tint:[252,233,174,.035],windows:0},
-    {name:'Evening',start:1020,tint:[153,96,125,.19],windows:.72},
-    {name:'Night',start:1200,tint:[49,58,100,.32],windows:1},
-  ];
-  function lightAt(totalMinutes) {
-    const minute=totalMinutes%1440;
-    const index=lighting.findLastIndex(entry=>entry.start<=minute);
-    const current=lighting[index];
-    const next=lighting[index+1]??lighting[0];
-    const blend=Math.max(0,(minute-((lighting[index+1]?.start??1440)-60))/60);
-    const tint=current.tint.map((value,i)=>value+(next.tint[i]-value)*blend);
-    return {name:current.name,color:`rgba(${tint.slice(0,3).map(Math.round).join(',')},${tint[3].toFixed(3)})`,
-      windows:current.windows+(next.windows-current.windows)*blend};
-  }
-  return {initial,restore,materials,visit,unlocked,repair,lightAt};
+  return {initial,restore,materials,visit,unlocked,repair};
 })();

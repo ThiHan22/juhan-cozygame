@@ -4,34 +4,75 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#d2dec0">
-  <title>Juju &amp; Thihan · Home and Garden Life</title>
+  <title>Sweet Home · Build a life together</title>
   <link rel="icon" href="assets/home.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=touch1">
+  <link rel="stylesheet" href="styles.css?v=sweet-beta1">
+  <link rel="stylesheet" href="sweet-home.css">
+  <script defer src="src/systems/time.js"></script>
+  <script defer src="src/systems/options.js"></script>
+  <script defer src="src/systems/audio.js"></script>
+  <script defer src="src/systems/onboarding.js"></script>
   <script defer src="src/systems/energy.js?v=day1-6"></script>
   <script defer src="src/systems/world.js?v=day1-6"></script>
   <script defer src="src/systems/housekeeping.js?v=day1-6"></script>
   <script defer src="src/systems/fishing.js?v=pond-fix1"></script>
-  <script defer src="src/systems/farm.js?v=day1-6"></script>
+  <script defer src="src/systems/farm.js?v=sweet-beta1"></script>
   <script defer src="src/systems/scenes.js?v=pond-fix1"></script>
-  <script defer src="src/systems/outdoors.js?v=day1-6"></script>
+  <script defer src="src/systems/outdoors.js?v=sweet-beta1"></script>
   <script defer src="src/systems/carry.js?v=day1-6"></script>
-  <script defer src="src/systems/save.js?v=day1-6"></script>
+  <script defer src="src/systems/save.js?v=sweet-beta1"></script>
   <script defer src="src/scenes/depth.js?v=day1-6"></script>
   <script defer src="src/scenes/outdoor-art.js?v=pond-fix1"></script>
   <script defer src="src/scenes/crop-art.js?v=day1-6"></script>
-  <script defer src="src/scenes/world-art.js?v=day1-6"></script>
-  <script defer src="src/entities/characters.js?v=day1-6"></script>
+  <script defer src="src/scenes/world-art.js?v=sweet-beta1"></script>
+  <script defer src="src/entities/characters.js?v=sweet-beta1"></script>
   <script defer src="src/scenes/dishes.js?v=day1-6"></script>
-  <script defer src="src/ui/viewport.js?v=touch1"></script>
+  <script defer src="src/ui/viewport.js?v=sweet-beta1"></script>
   <script defer src="src/ui/daily.js?v=day1-6"></script>
-  <script defer src="src/ui/panels.js?v=touch1"></script>
-  <script defer src="src/ui/character-hud.js?v=day1-6"></script>
+  <script defer src="src/ui/panels.js?v=sweet-beta1"></script>
+  <script defer src="src/ui/character-hud.js?v=sweet-beta1"></script>
   <script defer src="src/ui/pond.js"></script>
   <script defer src="src/ui/touch-controls.js"></script>
-  <script defer src="src/main.js?v=touch1"></script>
+  <script defer src="src/scenes/cover.js"></script>
+  <script defer src="src/ui/entry.js"></script>
+  <script defer src="src/main.js?v=sweet-beta1"></script>
 </head>
 <body>
-  <main id="stage" class="stage" aria-label="Home and Garden Life game">
+  <main id="home-screen" class="home-screen" aria-label="Sweet Home">
+    <canvas id="home-cover" aria-hidden="true"></canvas>
+    <div class="home-wash" aria-hidden="true"></div>
+    <section id="title-screen" class="home-title" aria-labelledby="game-title">
+      <span class="home-emblem" aria-hidden="true"><img src="assets/home.svg" alt=""></span>
+      <p class="home-chapter">Chapter 1 <span>A New Beginning</span></p>
+      <h1 id="game-title">Sweet Home</h1>
+      <p class="home-tagline">Build a life together.</p>
+      <nav class="home-buttons" aria-label="Main menu">
+        <button id="new-game" class="home-primary" type="button">Play</button>
+        <button id="continue-game" type="button" disabled>Continue</button>
+        <button id="load-game" type="button">Load Game</button>
+        <button id="game-settings" type="button">Settings</button>
+      </nav>
+      <p class="home-version">Beta v0.1.0</p>
+    </section>
+    <section id="story-screen" class="story-screen" aria-labelledby="story-heading" hidden>
+      <div class="story-caption">
+        <p id="story-chapter" class="home-chapter"></p>
+        <h2 id="story-heading"></h2>
+        <p id="story-line"></p>
+        <div class="story-actions">
+          <button id="skip-intro" class="header-button" type="button">Skip intro</button>
+          <button id="next-intro" class="action-button" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+    <section id="night-screen" class="night-screen" aria-live="polite" aria-labelledby="night-heading" hidden>
+      <p id="night-chapter" class="home-chapter"></p>
+      <h2 id="night-heading"></h2>
+      <p id="night-line"></p>
+      <p id="night-subtitle"></p>
+    </section>
+  </main>
+  <main id="stage" class="stage" aria-label="Sweet Home game" hidden>
     <canvas tabindex="0" id="house" width="900" height="554" aria-label="Isometric house with a bedroom, living room, kitchen and laundry area"></canvas>
     <div id="world-light" aria-hidden="true"></div>
     <canvas id="scene-fade" aria-hidden="true"></canvas>
@@ -39,10 +80,10 @@
 
     <div class="hud">
       <header class="hud-heading">
-        <h1>Juju &amp; Thihan</h1>
+        <h1>Sweet Home</h1>
         <div class="world-time">
           <span id="clock">Day 1 · 8:00 AM</span>
-          <span class="weather"><span class="sun-mark" aria-hidden="true"></span>Clear</span>
+          <span id="time-period" class="weather"><span class="sun-mark" aria-hidden="true"></span><span id="period-label">Daytime</span></span>
         </div>
       </header>
 
@@ -118,6 +159,13 @@
         <button id="touch-interact" class="touch-interact" type="button"><span>Interact</span></button>
       </div>
 
+      <aside id="onboarding" class="onboarding hud-control" aria-label="Day 1 guidance" hidden>
+        <div class="onboarding-heading"><strong id="tutorial-heading"></strong><button id="skip-tutorial" type="button">Skip tutorial</button></div>
+        <p id="tutorial-text" aria-live="polite"></p>
+        <button id="confirm-tutorial" class="header-button" type="button" hidden></button>
+      </aside>
+      <output id="save-notice" class="save-notice" role="status" hidden></output>
+
       <section class="hotbar-area" aria-label="Tools and basket">
         <div id="garden-readout" class="garden-readout" hidden>
           <span class="plot-readout-icon" aria-hidden="true"></span>
@@ -140,6 +188,7 @@
           <progress id="fishing-progress" max="1" value="0" aria-label="Time until bite"></progress>
           <button id="reel-fish" class="action-button" type="button" hidden>Reel in <kbd aria-hidden="true">E</kbd></button>
         </section>
+        <button id="wake-character" class="carry-button" type="button" hidden>Wake up</button>
         <span id="trash-readout" class="trash-readout" hidden></span>
         <button id="drop-item" class="carry-button hud-control" type="button" hidden><span id="drop-symbol" aria-hidden="true"></span><span id="drop-label">Set down</span><kbd aria-hidden="true">G</kbd></button>
         <div class="hotbar">
@@ -162,6 +211,7 @@
     </div>
     <div id="checklist" class="checklist" aria-label="Daily house and garden tasks"></div>
     <div id="cleaning-breakdown" class="cleaning-breakdown"></div>
+    <p id="rent-objective" class="rent-objective"></p>
     <div class="world-totals">
       <span id="cleanliness">House 0% clean</span><span id="garden-status">Garden · No crops</span>
     </div>
@@ -208,6 +258,14 @@
   <dialog id="info-scene" class="modal info-modal" aria-labelledby="info-title">
     <header class="modal-heading"><div><p class="modal-kicker" id="info-kicker"></p><h2 id="info-title"></h2></div><button type="button" class="close-modal" data-close aria-label="Return to the world">×</button></header>
     <div id="info-body"></div>
+  </dialog>
+  <dialog id="entry-dialog" class="modal entry-dialog" aria-labelledby="entry-title">
+    <header class="modal-heading">
+      <div><p class="modal-kicker">Sweet Home</p><h2 id="entry-title"></h2></div>
+      <button id="close-entry" type="button" class="close-modal" aria-label="Back">×</button>
+    </header>
+    <div id="entry-body"></div>
+    <p id="entry-message" role="status"></p>
   </dialog>
 </body>
 </html>
