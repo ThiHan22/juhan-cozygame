@@ -1,5 +1,17 @@
 # Changelog
 
+## Landscape play and map camera
+
+- Added a touch D-pad, Interact button and camera controls with a compact landscape HUD.
+- Added map panning with a finger, mouse drag, mouse wheel or trackpad scroll. Pinch and zoom shortcuts keep the world markers aligned.
+- Fitted the sink, dish selection and wash controls into shorter landscape screens.
+
+## Pond fishing access
+
+- Fixed a tool-dependent pond marker that hid fishing until the rod was equipped. The pond now exposes both actions and accepts clicks on the water.
+- Moved the free rod to the top of the storage shed panel and listed it in the basket and outdoor hotbar.
+- Added the cast progress HUD and kept existing catches, casts and Day 1 discovery compatible with older saves. Verified manual reel-in, successful catches, empty hooks, switching and reloading.
+
 ## Save version 4 · Day 1 activities
 
 - Added persistent rubbish, the kitchen bin, extra dust and stains, cleaning cloth, and per-room progress.

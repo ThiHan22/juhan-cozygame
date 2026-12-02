@@ -212,9 +212,7 @@ const OutdoorArt = (() => {
 
     function pond(o,time) {
       const q=p(o.x+o.w/2,o.y+o.d/2);
-      const outline=[[-125,0],[-118,-20],[-78,-36],[-42,-35],[-5,-49],[35,-43],[65,-27],[102,-19],[114,1],
-        [98,27],[60,37],[20,35],[-14,47],[-52,41],[-74,24],[-106,21]];
-      const rim=(s,dy)=>outline.map(([x,y])=>[q.x+x*s,q.y+y*s+dy]);
+      const rim=(s,dy)=>o.outline.map(([x,y])=>[q.x+x*s,q.y+y*s+dy]);
       poly(rim(1,0),'#9ba87c','#84916a',1.25,18);
       poly(rim(.91,1),'#c1b58c','#9b9670',1.1,15);
       poly(rim(.83,0),shade(q.y-35,'#a1bbb0','#739b99',63),'#78948a',1.4,16);

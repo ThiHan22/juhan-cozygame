@@ -8,7 +8,7 @@
 | Isometric interior and furniture | `src/scenes/world-art.js` | House | Four-room home, chores and storage | Mixed | Cluttered, partly clean and clean | Existing task effects | Existing |
 | Cottage and porch | `src/scenes/outdoor-art.js` | Farmyard | Home exterior, flowerpots and entrance | Door marker | Daylight, warm windows at night | Clock-based lighting | Implemented prototype |
 | Eight raised plots | `src/scenes/crop-art.js`, `src/systems/farm.js` | Farmyard | Cultivation | Tend or inspect | Packed, tilled, dry, damp and five crop stages with crop-specific drawings | Subtle plant sway | Implemented |
-| Pond | `src/scenes/outdoor-art.js` | Farmyard | Water source with rocks, reeds and lily pads | Refill and fishing marker | Day and night tints | Ripples, bobber, fish silhouette and splashes | Implemented prototype |
+| Pond | `src/scenes/outdoor-art.js`, `src/systems/scenes.js` | Farmyard | Water, rocks, reeds and lily pads | Clickable pond outline, labeled marker and two-action HUD | Day and night tints | Ripples, bobber, fish silhouette and splashes | Implemented prototype |
 | Seed shed and harvest basket | `src/scenes/world-art.js` | Farmyard | Seed supplies and basket storage | Separate overlays | Seed stock shown in overlay | None | Implemented prototype |
 | Doghouse | `src/scenes/outdoor-art.js` | Farmyard | Repair milestone and Lucky’s future spot | Inspect or repair | Damaged and repaired | Repair effect | Implemented prototype |
 | Fence and open gates | `src/scenes/outdoor-art.js`, `src/scenes/world-art.js` | Farmyard / road | Property edge and exits | Travel and fence repair | Open gate, damaged and repaired rail | Repair effect | Implemented prototype |
@@ -17,7 +17,7 @@
 | Cart bay and road signs | `src/scenes/outdoor-art.js` | Merchant road | Reserved parking and town barrier | Visit or inspect | Empty bay and locked town road | None | Implemented prototype |
 | Day 1 cleaning objects | `src/scenes/world-art.js` | House | Rubbish, bin, dust, stains, furniture | Clean or dispose | Dirty, clean, disorganized, arranged | Fade, particles, sparkles | Implemented prototype |
 | Fullscreen sink, six dishes and tools | `index.html`, `styles.css`, `src/scenes/dishes.js` | Kitchen close-up | Interactive washing | Select, soap, scrub, rinse, rack | Color and shape per dish, stain and soap layers | Bubbles, water, rack bounce | Implemented prototype |
-| Fishing rod and fish | `src/entities/characters.js`, `src/scenes/world-art.js` | Farmyard | Cast, reel and catch feedback | Fishing | Waiting, bite, catch or empty hook | Procedural rod, line, bobber and splash | Implemented prototype |
+| Fishing rod and fish | `src/entities/characters.js`, `src/scenes/world-art.js`, `src/ui/pond.js`, `src/ui/panels.js` | Farmyard and basket | Rod drawing, shed discovery icon and cast feedback | Discover, cast and reel | Undiscovered, casting, waiting, bite, catch or empty hook | Cast pose, line, bobber, splash and progress bar | Implemented prototype |
 | Merchant and cart | Pending | Merchant road | Evening visitor and trade | Planned | Arriving, parked and departing | Cart and merchant movement | Planned |
 | Lucky | Pending | Farmyard | Future companion | Planned | Idle, walk, rest and reactions | Pet interactions | Planned |
 | Town assets | Pending | Chapter 2 | Town map and storefronts | Planned | To be designed | To be designed | Planned |

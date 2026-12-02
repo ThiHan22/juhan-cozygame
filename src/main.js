@@ -27,6 +27,10 @@
     tasks: '<path d="M9 5H6a1 1 0 0 0-1 1v14h14V6a1 1 0 0 0-1-1h-3"/><path d="M9 3h6v4H9zM8.5 12l1.2 1.1 2-2m1.6 1.2h3m-7.8 4h1.2m3.6 0h3"/>',
     pause: '<path d="M8 6v12m8-12v12"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>',
+    arrow: '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    overview: '<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="2"/>',
     pointer: '<path d="M5 3.5v15l4-4 3 6 2-1-3-6h6.4z"/>',
     sparkle: '<path d="M12 3c.8 5.5 2.4 7.4 8 9-5.6 1.3-7.2 3.2-8 9-.9-5.8-2.9-7.8-8-9 5.1-1.4 7.1-3.5 8-9Z"/>',
     check: '<path d="m4 12 5 5L20 6"/>',
@@ -42,7 +46,7 @@
   const stage=dom('stage');
   const canvas = dom('house');
   const context = canvas.getContext('2d');
-  const {maps,names}=WorldScenes;
+  const {maps,names,pondInteraction}=WorldScenes;
   const backdrops=Object.fromEntries(Object.keys(maps).map(zone=>[zone,document.createElement('canvas')]));
   const panels=GamePanels.build();
   const dishDialog=dom('dish-scene');
@@ -66,7 +70,8 @@
     KeyS: [0,1], ArrowDown: [0,1], KeyD: [1,0], ArrowRight: [1,0],
   };
   const backdropScale=2;
-  const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view);
+  const touchLayout=matchMedia('(any-pointer: coarse), (max-width: 1050px) and (max-height: 520px) and (orientation: landscape)');
+  const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout);
   const minutesAt=seconds=>480+Math.floor(seconds*2);
   const dayAt=seconds=>1+Math.floor(minutesAt(seconds)/1440);
   let people, active, done, carriedItems, effects, now, marker, currentNearby, currentRoom, currentHint;
@@ -130,8 +135,26 @@
     });
   }
   dom('drop-item').addEventListener('click',dropShortcut);
-  dom('reel-fish').addEventListener('click',()=>reelFish(active));
+  const pondHUD=PondHUD.build({icon,onChoice:choosePondAction,onDismiss:()=>closePond(true),onReel:()=>reelFish(active)});
   dom('seed-type').addEventListener('change',event=>{seed=event.target.value;save();});
+  const touchRoot=dom('touch-controls');
+  const touchControls=TouchControls.attach(touchRoot,{
+    icon,
+    canMove:()=>!pause&&!overlayOpen()&&!active.action&&fishing.attempt?.owner!==active.id,
+    onMove:()=>closePond(),
+    onInteract:()=>{if(!pause&&!overlayOpen()&&!pondHUD.isOpen()) invokeNearby();},
+    onZoom:factor=>viewport.zoomBy(factor,map().project(active.x,active.y)),
+    onReset:()=>viewport.reset(),
+  });
+
+  function updateTouchLayout() {
+    if(!touchLayout.matches) touchControls.clear();
+    touchRoot.hidden=!touchLayout.matches;
+    stage.dataset.touch=String(touchLayout.matches);
+    currentHint=null;
+  }
+  updateTouchLayout();
+  touchLayout.addEventListener?.('change',updateTouchLayout);
 
   function save() {
     savedAt=now;
@@ -184,7 +207,7 @@
     outdoors=stored?.outdoors??OutdoorProgress.initial();
     fishing=stored?.fishing??Fishing.initial();
     if(fishing.attempt&&!people.some(person=>person.id===fishing.attempt.owner&&person.zone==='garden'&&
-      maps.garden.canInteract(person,maps.garden.objects.find(item=>item.id==='refill')))) fishing.attempt=null;
+      maps.garden.canInteract(person,pondInteraction))) fishing.attempt=null;
     dishes=stored?.dishes??DishScene.empty();
     dishScrub=stored?.dishScrub??DishScene.emptyProgress();
     dishSelection=stored?.dishSelection??null;
@@ -205,6 +228,7 @@
     keys.clear();
     heldOnHandoff.clear();
     directionTaps.clear();
+    touchControls.clear();
     marker=null;
     savedAt=now;
     showClockAt=now;
@@ -297,9 +321,11 @@
   function showPause() {
     stopWalk();
     pause=true;
-    panels.pause(()=>reset(),save());
+    panels.pause(()=>reset(),save(),touchLayout.matches);
   }
   function stopWalk() {
+    touchControls.clear();
+    closePond();
     active.route=[];
     active.intent=null;
     active.queued=null;
@@ -393,7 +419,7 @@
     currentRoom=null;
     currentHint=null;
     hoverPlot=null;
-    stageHint.innerHTML=`${icon('pointer')}Click the ground to walk`;
+    stageHint.innerHTML=`${icon('pointer')}${touchLayout.matches?'Tap the ground to walk':'Click the ground to walk'}`;
     const descriptions={
       house:'Isometric house with a bedroom, living room, kitchen and laundry area',
       garden:'Cottage and farmyard with eight crop beds, a pond and a seed shed',
@@ -439,9 +465,13 @@
       button.addEventListener('focus',highlight);
       button.addEventListener('blur',clear);
     }
+    if(item===pondInteraction) {
+      button.setAttribute('aria-controls','pond-actions');
+      button.setAttribute('aria-expanded','false');
+    }
     button.addEventListener('click',event=>{
-      approach(item);
-      if(event.detail>0&&!overlayOpen()) canvas.focus({preventScroll:true});
+      requestInteraction(item);
+      if(event.detail>0&&!overlayOpen()&&!pondHUD.isOpen()) canvas.focus({preventScroll:true});
     });
     dom('markers').append(button);
     markers.set(item.id,button);
@@ -521,18 +551,21 @@
       const locked=!!occupant||isLocked(item)||(item.kind==='repair'&&!OutdoorProgress.unlocked(outdoors,item.repair))||item.id==='town-entrance';
       const plot=item.kind==='plot'?farm.plots[Farm.indexOf(item.id)]:null;
       const status=plot?Farm.describe(plot):null;
+      const isPond=item===pondInteraction;
+      const markerCaption=item.kind==='portal'?names[item.to]:isPond?item.label:item.kind==='supplies'?'Storage shed':'';
+      const biting=isPond&&fishing.attempt?.owner===active.id&&fishing.attempt.phase==='bite';
       const label=status?`${item.label} · ${status.title} · ${status.advice}`:
-        item.kind==='refill'?pondLabel():
+        biting?'Reel in at the pond':
         item.repair==='doghouse'?(outdoors.repaired.doghouse?'Visit the doghouse':locked?'Inspect the doghouse':'Repair the doghouse'):item.label;
       const debrisIcon={weeds:'seed',branch:'branch',stones:'stone'}[item.type];
       const key=item.symbol??debrisIcon??(item.pose==='sit'||item.pose==='sleep'?item.pose:
         item.kind==='pickup'||item.kind==='storage'?'basket':item.kind==='chest'?'chest':
-        item.kind==='refill'?(fishing.attempt||selectedTool()==='rod'?'rod':'water'):item.kind==='dispose'?'bin':item.kind==='supplies'?'seed':
+        item.kind==='dispose'?'bin':item.kind==='supplies'?'seed':
         item.repair==='doghouse'&&outdoors.repaired.doghouse?'house':status?status.symbol:locked?'lock':item.kind==='repair'?'hammer':'sparkle');
       if(button.dataset.symbol!==key) {
         button.dataset.symbol=key;
         button.innerHTML=icon(key)+(status?`<span class="plot-number" aria-hidden="true">${button.dataset.plot}</span>`:'')+
-          (item.kind==='portal'?`<span class="portal-label" aria-hidden="true">${names[item.to]}</span>`:'');
+          (markerCaption?`<span class="marker-caption" aria-hidden="true">${markerCaption}</span>`:'');
       }
       if(status) {
         button.dataset.soil=status.soil;
@@ -551,7 +584,7 @@
       button.classList.toggle('is-plot',!!plot);
       button.classList.toggle('is-ready',!!status?.ready);
       button.classList.toggle('tool-match',!!item.tool&&item.tool===selectedTool()&&visible&&!locked);
-      button.classList.toggle('fish-bite',item.kind==='refill'&&fishing.attempt?.owner===active.id&&fishing.attempt.phase==='bite');
+      button.classList.toggle('fish-bite',biting);
     }
   }
   function refresh() {
@@ -564,7 +597,6 @@
     const trash=Housekeeping.held(housekeeping,active.id).length;
     dom('trash-readout').hidden=!trash;
     dom('trash-readout').textContent=`Rubbish ${trash} / ${Housekeeping.capacity}`;
-    dom('reel-fish').hidden=active.zone!=='garden'||fishing.attempt?.owner!==active.id||fishing.attempt.phase!=='bite';
     const plots=farm.plots.filter(plot=>plot.crop).map(Farm.describe);
     const ready=plots.filter(plot=>plot.ready).length;
     const dry=plots.filter(plot=>plot.soil==='dry').length;
@@ -842,11 +874,39 @@
     save();
   }
 
+  function requestInteraction(item) {
+    if(item!==pondInteraction) {
+      closePond();
+      approach(item);
+      return;
+    }
+    if(fishing.attempt?.owner===active.id) {
+      reelFish(active);
+      return;
+    }
+    stopWalk();
+    pondHUD.show(fishBlockReason(active));
+    markers.get(item.id)?.setAttribute('aria-expanded','true');
+  }
+
+  function closePond(restoreFocus=false) {
+    if(!pondHUD.isOpen()) return;
+    pondHUD.close();
+    const button=markers.get(pondInteraction.id);
+    button?.setAttribute('aria-expanded','false');
+    if(restoreFocus) button?.focus({preventScroll:true});
+  }
+
+  function choosePondAction(action) {
+    closePond();
+    canvas.focus({preventScroll:true});
+    approach({...pondInteraction,pondAction:action});
+  }
+
   function approach(item,followTask=null) {
     if(!item) return;
     if(fishing.attempt?.owner===active.id) {
-      if(item.kind==='refill') reelFish(active);
-      else speak(active,'Let’s finish this cast first.');
+      speak(active,'Let’s finish this cast first.');
       return;
     }
     if(active.action && isAvailable(item)) {
@@ -912,48 +972,37 @@
       refresh();
       save();
       openSeedShed();
-    },fishing.rod,()=>{
-      if(fishing.rod) return;
-      if(active.id!=='thithi') {
-        panels.close();
-        speak(active,'Thihan can take a look at this old rod.');
-        return;
-      }
+    },{found:fishing.rod,canTake:active.id==='thithi',icon:icon('rod'),take:()=>{
+      if(fishing.rod||active.id!=='thithi') return;
       fishing.rod=true;
       chooseTool('rod');
       speak(active,'I found a fishing rod! Let’s try the pond.','happy');
       refresh();
       save();
       panels.close();
-    });
+    }});
   }
 
-  function pondLabel() {
-    const cast=fishing.attempt;
-    if(cast?.owner===active.id) return cast.phase==='bite'?'Reel in':'Fishing · Waiting';
-    if(cast&&selectedTool()!=='water') return 'Pond · Someone is fishing';
-    if(selectedTool()==='rod') return 'Start Fishing';
-    return selectedTool()==='water'?'Collect Water':'Pond · Choose a tool';
+  function fishBlockReason(person) {
+    if(!fishing.rod) return 'You need a fishing rod. Try looking inside the storage shed.';
+    if(fishing.attempt) return 'Someone is fishing here. Try again after they finish.';
+    if(!CharacterEnergy.canSpend(person,CharacterEnergy.costs.fish)) return 'Fishing takes 5 energy. Head inside to rest.';
+    return '';
   }
 
-  function usePond(person) {
-    if(selectedTool()==='water') {
+  function usePond(person,action) {
+    if(action==='water') {
+      chooseTool('water');
       farm.water=6;
       speak(person,'Fresh pond water. The watering can is full.','happy');
       return;
     }
-    if(fishing.attempt) {
-      speak(person,'Someone is using the pond. Try again when they finish.');
-      return;
-    }
-    if(selectedTool()!=='rod'||!fishing.rod) {
-      speak(person,fishing.rod?'Choose the watering can or fishing rod.':'Choose the watering can to collect water.','puzzled');
-      return;
-    }
-    const cost=CharacterEnergy.costs.fish;
-    if(!CharacterEnergy.canSpend(person,cost)) { tired(person); return; }
+    if(action!=='fish') return;
+    const reason=fishBlockReason(person);
+    if(reason) { speak(person,reason,'puzzled'); return; }
+    chooseTool('rod');
     if(!Fishing.start(fishing,person.id)) return;
-    spendEnergy(person,cost);
+    spendEnergy(person,CharacterEnergy.costs.fish);
     person.castAt=now;
     speak(person,'There goes the line. Watch the bobber.',null,2200);
   }
@@ -993,8 +1042,8 @@
 
   function outdoorInteraction(person,item) {
     OutdoorProgress.visit(outdoors,item.id);
-    if(item.kind==='refill') {
-      usePond(person);
+    if(item.kind==='pond') {
+      usePond(person,item.pondAction);
     } else if(item.kind==='seed-discovery') {
       if(person.id!=='thithi') speak(person,'Thihan can check the seed pouch.');
       else if(Farm.discover(farm)) speak(person,'Eight seeds for our eight plots!', 'happy');
@@ -1172,8 +1221,7 @@
       if(person.action||overlayOpen()) return;
     }
 
-    let dx=0;
-    let dy=0;
+    let [dx,dy]=touchControls.takeDirection()??[0,0];
     for(const code of new Set([...keys,...directionTaps])) {
       dx+=direction[code][0];
       dy+=direction[code][1];
@@ -1224,13 +1272,17 @@
       currentNearby=closeTo;
       updateGardenReadout();
     }
-    const label=fishing.attempt?.owner===active.id?(fishing.attempt.phase==='bite'?'Reel in':'Watch the bobber'):
+    const cast=fishing.attempt?.owner===active.id?fishing.attempt:null;
+    const biting=cast?.phase==='bite';
+    const label=cast?(biting?'Reel in':'Watch the bobber'):
       closeTo?markers.get(closeTo.id)?.getAttribute('aria-label').split(' · ')[0]??closeTo.label:
-      active.rest?'Move to stand up':'Click the ground to walk';
+      active.rest?'Move to stand up':touchLayout.matches?'Tap the ground to walk':'Click the ground to walk';
+    if(touchLayout.matches) touchControls.updateAction(biting?'Reel in':'Interact',!!(cast?biting:closeTo));
     if(label!==currentHint) {
       currentHint=label;
-      const useKey=fishing.attempt?.owner===active.id?fishing.attempt.phase==='bite':!!closeTo;
-      stageHint.innerHTML=`${useKey?'<kbd>E</kbd>':icon('pointer')}${label}`;
+      const canInteract=cast?biting:!!closeTo;
+      const prompt=canInteract?(touchLayout.matches?icon('hands'):'<kbd>E</kbd>'):icon('pointer');
+      stageHint.innerHTML=`${prompt}${label}`;
     }
   }
 
@@ -1301,6 +1353,7 @@
     }
     if(time-savedAt>3500) save();
     effects=effects.filter(effect=>time-effect.start<790);
+    if(active.moving&&!pause&&!overlayOpen()) viewport.follow(map().project(active.x,active.y,22));
     viewport.startFrame(context);
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
@@ -1308,6 +1361,8 @@
     HouseArt.dynamic(context,{done,carriedItems,farm,outdoors,fishing,people,washing,dishes},actors(),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,light.windows,ambientTime);
     hint();
+    const cast=fishing.attempt?.owner===active.id?fishing.attempt:null;
+    pondHUD.renderCast(cast,now-active.castAt<450);
     characterHUD.update(people,active,washOwner,now,fishing.attempt);
     drawDialogue();
     requestAnimationFrame(animate);
@@ -1326,7 +1381,7 @@
   function invokeNearby() {
     if(fishing.attempt?.owner===active.id) { reelFish(active); return; }
     const item=nearestTask(active);
-    if(item) approach(item);
+    if(item) requestInteraction(item);
     else if(!active.action) speak(active,'Walk closer or choose an object’s marker.',null,2800);
   }
 
@@ -1352,6 +1407,7 @@
       if(event.target?.tagName==='SELECT') return;
       event.preventDefault();
       if(heldOnHandoff.has(event.code)) return;
+      closePond();
       if(document.activeElement!==canvas) canvas.focus({preventScroll:true});
       if(!keys.has(event.code)) directionTaps.add(event.code);
       keys.add(event.code);
@@ -1359,7 +1415,7 @@
     }
     if(event.repeat) return;
     if(event.code==='KeyQ') switchTo(pickOther().id);
-    else if(event.code==='KeyE') invokeNearby();
+    else if(event.code==='KeyE'&&!pondHUD.isOpen()) invokeNearby();
     else if(/^Digit[1-6]$/.test(event.code)) {
       const tool=map().tools[Number(event.code.at(-1))-1];
       if(tool) chooseTool(tool.id);
@@ -1367,9 +1423,13 @@
     else if(event.code==='KeyI') inventory();
     else if(event.code==='KeyG') dropShortcut();
     else if(event.code==='Digit0'||event.code==='Numpad0') viewport.reset();
+    else if(['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(event.code)) {
+      viewport.zoomBy(event.code==='Equal'||event.code==='NumpadAdd'?1.25:.8);
+    }
     else if(event.code==='Escape') {
       event.preventDefault();
-      showPause();
+      if(pondHUD.isOpen()) closePond(true);
+      else showPause();
     }
     else if(event.code==='Tab'&&!event.shiftKey&&(
       event.target===document.body||event.target===canvas||dom('markers').contains(event.target))) {
@@ -1382,6 +1442,7 @@
     heldOnHandoff.delete(event.code);
   });
   window.addEventListener('blur',() => {
+    touchControls.clear();
     keys.clear();
     heldOnHandoff.clear();
     directionTaps.clear();
@@ -1391,8 +1452,13 @@
       if(fishing.attempt.phase==='bite') reelFish(active);
       return;
     }
-    if(active.action && active.action.pose!=='celebrate') return;
     const art=viewport.toArt(event.clientX,event.clientY);
+    if(active.zone==='garden'&&WorldScenes.isPondPoint(art)) {
+      requestInteraction(pondInteraction);
+      return;
+    }
+    closePond();
+    if(active.action && active.action.pose!=='celebrate') return;
     const position=map().unproject(art.x,art.y);
     if(position.x<0 || position.y<0 || position.x>map().width || position.y>map().depth) return;
     active.queued=null;

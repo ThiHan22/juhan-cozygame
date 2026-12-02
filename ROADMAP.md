@@ -6,6 +6,7 @@
 - Farmyard with eight plots, cottage exterior, pond, shed, gate and repairable objects.
 - Connected merchant road with a cart bay and the Chapter 2 barrier.
 - Independent character locations, local saves and clock-based world lighting.
+- Landscape phone HUD, touch controls, and a camera that pans and zooms on touchscreens, mice and trackpads.
 
 ## Implemented · Independent energy and rest
 

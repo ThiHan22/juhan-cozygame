@@ -4,12 +4,13 @@ const GameViewport = (() => {
   const houseFrame={x:459,y:268,width:745,height:490};
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
-  function fit(width,height,frame=houseFrame) {
+  function fit(width,height,frame=houseFrame,touch=false) {
     const compact=width<780;
     const short=height<500;
-    const side=compact?16:Math.min(104,width*.074);
-    const top=short?56:72;
-    const bottom=compact?(short?105:153):(short?72:89);
+    const landscape=touch&&width>height;
+    const side=landscape?Math.min(114,width*.16):compact?16:Math.min(104,width*.074);
+    const top=landscape?43:short?56:72;
+    const bottom=landscape?53:compact?(short?105:153):(short?72:89);
     // Frame the floor, far walls and porch. The surrounding field can bleed.
     const scale=Math.max(.12,Math.min((width-side*2)/frame.width,(height-top-bottom)/frame.height));
     return {
@@ -19,13 +20,22 @@ const GameViewport = (() => {
     };
   }
 
-  function attach(stage,canvas,markers,art) {
+  function attach(stage,canvas,markers,art,touchLayout) {
     let frame=art.frame??houseFrame;
     let camera;
     let pixelRatio;
     let zoom=1;
     let gestureZoom;
     let cursor;
+    let touch;
+    const contacts=new Map();
+    let gesture=false;
+    let mouseDrag;
+    let suppressClick;
+    function local(pointer) {
+      const rect=stage.getBoundingClientRect();
+      return {x:pointer.clientX-rect.left,y:pointer.clientY-rect.top};
+    }
 
     function positionMarkers() {
       markers.style.left=`${camera.x}px`;
@@ -36,13 +46,28 @@ const GameViewport = (() => {
 
     function placeCamera(scale,x,y) {
       const {width,height}=camera;
-      // Keep the center of the view over the scene after zooming around its edges.
-      const bound=(offset,size,center,extent)=>clamp(offset,
-        size/2-(center+extent/2)*scale,size/2-(center-extent/2)*scale);
+      // Allow some framing room at overview and keep the edges reachable when zoomed.
+      function bound(offset,size,center,extent) {
+        const middle=size/2-center*scale;
+        const travel=Math.max(size*.09,(extent*scale-size*.62)/2);
+        return clamp(offset,middle-travel,middle+travel);
+      }
       camera.scale=scale;
       camera.x=bound(x,width,frame.x,frame.width);
       camera.y=bound(y,height,frame.y,frame.height);
       positionMarkers();
+    }
+
+    function setPanning(value) {
+      stage.dataset.panning=String(value);
+    }
+
+    function clearPointers() {
+      contacts.clear();
+      gesture=false;
+      mouseDrag=null;
+      suppressClick=null;
+      setPanning(false);
     }
 
     function resize() {
@@ -50,13 +75,16 @@ const GameViewport = (() => {
       const height=stage.clientHeight;
       if(!width||!height) return;
       const ratio=Math.min(2,Math.max(1,devicePixelRatio||1));
-      if(camera?.width===width&&camera.height===height&&pixelRatio===ratio) return;
+      const nextTouch=touchLayout?.matches??false;
+      if(camera?.width===width&&camera.height===height&&pixelRatio===ratio&&touch===nextTouch) return;
+      touch=nextTouch;
+      clearPointers();
       const oldCenter=camera&&{
         x:(camera.width/2-camera.x)/camera.scale,
         y:(camera.height/2-camera.y)/camera.scale,
       };
       pixelRatio=ratio;
-      const overview=fit(width,height,frame);
+      const overview=fit(width,height,frame,touch);
       camera={...overview,width,height,baseScale:overview.scale};
       canvas.width=Math.round(width*pixelRatio);
       canvas.height=Math.round(height*pixelRatio);
@@ -69,11 +97,15 @@ const GameViewport = (() => {
     const observer=new ResizeObserver(resize);
     observer.observe(stage);
     window.addEventListener('resize',resize);
+    window.addEventListener('blur',clearPointers);
+    touchLayout?.addEventListener?.('change',resize);
 
     function reset() {
       zoom=1;
       gestureZoom=undefined;
-      Object.assign(camera,fit(camera.width,camera.height,frame));
+      clearPointers();
+      const overview=fit(camera.width,camera.height,frame,touch);
+      Object.assign(camera,overview,{baseScale:overview.scale});
       positionMarkers();
     }
 
@@ -83,37 +115,117 @@ const GameViewport = (() => {
       reset();
     }
 
-    function zoomAt(next,event) {
+    function transform(next,from,to=from) {
       const level=clamp(next,.8,2.3);
-      if(level===zoom) return;
-      const rect=stage.getBoundingClientRect();
-      const pointer=Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?event:cursor;
-      const x=pointer?clamp(pointer.clientX-rect.left,0,camera.width):camera.width/2;
-      const y=pointer?clamp(pointer.clientY-rect.top,0,camera.height):camera.height/2;
-      const factor=(camera.baseScale*level)/camera.scale;
+      const scale=camera.baseScale*level;
+      const factor=scale/camera.scale;
       zoom=level;
-      placeCamera(camera.baseScale*level,x-(x-camera.x)*factor,y-(y-camera.y)*factor);
+      placeCamera(scale,to.x-(from.x-camera.x)*factor,to.y-(from.y-camera.y)*factor);
+    }
+
+    function zoomAt(next,event) {
+      const pointer=Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?event:cursor;
+      const {x,y}=pointer?local(pointer):{x:camera.width/2,y:camera.height/2};
+      transform(next,{x:clamp(x,0,camera.width),y:clamp(y,0,camera.height)});
+    }
+
+    function zoomBy(factor,focus) {
+      const {width,height,scale,x,y}=camera;
+      const anchor=focus?{x:clamp(focus.x*scale+x,width*.28,width*.72),
+        y:clamp(focus.y*scale+y,height*.25,height*.75)}:{x:width/2,y:height/2};
+      transform(zoom*factor,anchor);
+    }
+
+    function follow(point) {
+      if(!touch||zoom<=1||contacts.size||mouseDrag?.dragging) return;
+      const {width,height,scale,x,y}=camera;
+      const sx=x+point.x*scale, sy=y+point.y*scale;
+      const dx=clamp(sx,width*.24,width*.76)-sx;
+      const dy=clamp(sy,height*.22,height*.73)-sy;
+      if(dx||dy) placeCamera(scale,x+dx,y+dy);
     }
 
     const overWorld=event=>event.target===canvas||markers.contains(event.target);
-    stage.addEventListener('pointermove',event=>{
-      if(overWorld(event)) cursor={clientX:event.clientX,clientY:event.clientY};
+    const measure=([a,b])=>b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)}:a;
+
+    stage.addEventListener('pointerdown',event=>{
+      if(!overWorld(event)||event.button!==0) return;
+      const point=local(event);
+      suppressClick=null;
+      if(event.pointerType==='touch') {
+        contacts.set(event.pointerId,{...point,start:point});
+        if(contacts.size>1) gesture=true;
+      } else {
+        mouseDrag={id:event.pointerId,start:point,last:point,dragging:false};
+      }
     });
+    stage.addEventListener('pointermove',event=>{
+      if(event.pointerType!=='touch') {
+        if(overWorld(event)) cursor={clientX:event.clientX,clientY:event.clientY};
+        if(mouseDrag?.id!==event.pointerId||!(event.buttons&1)) return;
+        const point=local(event);
+        if(!mouseDrag.dragging) {
+          if(Math.hypot(point.x-mouseDrag.start.x,point.y-mouseDrag.start.y)<7) return;
+          mouseDrag.dragging=true;
+          stage.setPointerCapture(event.pointerId);
+          setPanning(true);
+        }
+        const {last}=mouseDrag;
+        placeCamera(camera.scale,camera.x+point.x-last.x,camera.y+point.y-last.y);
+        mouseDrag.last=point;
+        return;
+      }
+      const contact=contacts.get(event.pointerId);
+      if(!contact) return;
+      const before=measure([...contacts.values()]);
+      const point=local(event);
+      if(Math.hypot(point.x-contact.start.x,point.y-contact.start.y)>8) gesture=true;
+      contacts.set(event.pointerId,{...point,start:contact.start});
+      if(!gesture) return;
+      const after=measure([...contacts.values()]);
+      const ratio=before.distance>10?after.distance/before.distance:1;
+      transform(zoom*ratio,before,after);
+    });
+    function endPointer(event) {
+      if(mouseDrag?.id===event.pointerId) {
+        if(mouseDrag.dragging) {
+          suppressClick={x:event.clientX,y:event.clientY,until:performance.now()+500};
+          setPanning(false);
+        }
+        mouseDrag=null;
+      }
+      if(contacts.delete(event.pointerId)&&gesture) {
+        suppressClick={x:event.clientX,y:event.clientY,until:performance.now()+500};
+        if(!contacts.size) gesture=false;
+      }
+    }
+    for(const type of ['pointerup','pointercancel','lostpointercapture']) window.addEventListener(type,endPointer);
+    stage.addEventListener('click',event=>{
+      if(!suppressClick||!event.detail||!overWorld(event)) return;
+      const {x,y,until}=suppressClick;
+      if(performance.now()>until||Math.hypot(event.clientX-x,event.clientY-y)>30) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },true);
     stage.addEventListener('wheel',event=>{
-      if(!overWorld(event)||!event.deltaY) return;
+      if(!overWorld(event)||(!event.deltaY&&!event.deltaX)) return;
       event.preventDefault();
       if(gestureZoom!==undefined) return;
       const unit=event.deltaMode===1?16:event.deltaMode===2?camera.height:1;
-      const delta=clamp(event.deltaY*unit,-160,160);
-      const sensitivity=event.ctrlKey ? .008 : .0027;
-      zoomAt(zoom*Math.exp(-delta*sensitivity),event);
+      const dx=clamp(event.deltaX*unit,-160,160);
+      const dy=clamp(event.deltaY*unit,-160,160);
+      if(event.ctrlKey||event.altKey) {
+        zoomAt(zoom*Math.exp(-dy*(event.ctrlKey ? .008 : .0037)),event);
+      } else {
+        placeCamera(camera.scale,camera.x-dx-(event.shiftKey?dy:0),camera.y-(event.shiftKey?0:dy));
+      }
     },{passive:false});
 
     // Safari can report a trackpad pinch as a GestureEvent rather than a wheel event.
     stage.addEventListener('gesturestart',event=>{
       if(!overWorld(event)) return;
       event.preventDefault();
-      gestureZoom=zoom;
+      if(!contacts.size) gestureZoom=zoom;
     },{passive:false});
     stage.addEventListener('gesturechange',event=>{
       if(gestureZoom===undefined) return;
@@ -137,7 +249,7 @@ const GameViewport = (() => {
       const rect=stage.getBoundingClientRect();
       return {x:(clientX-rect.left-camera.x)/camera.scale,y:(clientY-rect.top-camera.y)/camera.scale};
     }
-    return {startFrame,toArt,reset,setView};
+    return {startFrame,toArt,reset,setView,zoomBy,follow};
   }
 
   return {fit,attach};

@@ -20,7 +20,7 @@ Either character can approach the sink and open the fullscreen wash scene. Three
 
 The eight beds grow tomato, potato, carrot, cucumber and chilli. Thihan finds eight starter seeds in the weeds. Till, plant, water, then harvest the full yield after two or three watered game days. The seed shed can replenish discovered seeds. Older eggplant stock remains available.
 
-The pond refills the watering can and supports real-time fishing. Thihan discovers the rod in the shed. A cast uses five energy, rolls its outcome once and holds a bite while the player controls the other character. Caught fish go into inventory.
+The pond always offers **Collect Water** and **Go Fishing**. A hint points Thihan to the free rod in the storage shed on Day 1. He walks to shore before casting, and the outdoor HUD shows the wait and manual reel prompt. A cast uses five energy, rolls its outcome once and holds a bite while the player controls the other character. Caught fish go into the household basket. Older saves can collect the rod and keep their progress. See [pond fishing](docs/FISHING_SYSTEM.md).
 
 The farmyard also has the cottage exterior, gate, removable weeds, collectible branches and stones, and repairable fencing. Clearing both weed patches and repairing the fence unlock the doghouse repair.
 

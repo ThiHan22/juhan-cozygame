@@ -63,13 +63,19 @@ const GamePanels = (() => {
       if(state.harvest.eggplant>0&&!state.seeds.eggplant) {
         contents.append(textElement(`Eggplant from earlier saves · ${state.harvest.eggplant} harvested`));
       }
+      if(fishing.rod) {
+        const gear=document.createElement('section');
+        gear.className='carry-list';
+        gear.append(textElement('Outdoor gear','h3'),textElement('Old fishing rod · Use at the pond'));
+        contents.append(gear);
+      }
       const catches=Object.entries(Fishing.fish).filter(([id])=>fishing.inventory[id]>0);
       if(fishing.rod||catches.length) {
         const fishSection=document.createElement('section');
         fishSection.className='carry-list';
         fishSection.append(textElement(`Fish · ${Fishing.total(fishing)} caught`,'h3'));
         for(const [id,fish] of catches) fishSection.append(textElement(`${fish.name} ×${fishing.inventory[id]}`));
-        if(!catches.length) fishSection.append(textElement('The fishing rod is ready to use at the pond.'));
+        if(!catches.length) fishSection.append(textElement('No fish in the basket.'));
         contents.append(fishSection);
       }
       if(trash) contents.append(textElement(`Carried rubbish · ${trash} / ${Housekeeping.capacity}`));
@@ -92,8 +98,17 @@ const GamePanels = (() => {
       open('storage',inHouse?'House storage':'Garden basket',inHouse?'Laundry area':'Farmyard',contents);
       if(wasOpen) focusItem(contents);
     }
-    function seedShed(state,materials,restocked,refill,rod,discoverRod) {
+    function seedShed(state,materials,restocked,refill,rod) {
       const contents=document.createElement('div');
+      if(!rod.found) {
+        const discovery=document.createElement('section');
+        discovery.className='shed-discovery';
+        const name=document.createElement('h3');
+        name.innerHTML=rod.icon+'Old fishing rod';
+        discovery.append(name,textElement(rod.canTake?'A well-used rod leaning by the door. It’s free to take.':'Switch to Thihan to collect the rod.'));
+        if(rod.canTake) discovery.append(button('Take the old fishing rod',rod.take,true));
+        contents.append(discovery);
+      }
       contents.append(textElement(!state.discovered?'Thihan can find the first seeds while clearing weeds.':restocked?'Top up what you’ve used.':'Seed packets are ready for the farm plots.'));
       for(const [id,crop] of Object.entries(Farm.crops)) {
         contents.append(textElement(`${crop.name} · ${state.seeds[id]} ${state.seeds[id]===1?'seed':'seeds'}`));
@@ -104,10 +119,9 @@ const GamePanels = (() => {
       const actions=document.createElement('div');
       actions.className='panel-actions';
       actions.append(stock);
-      if(!rod) actions.append(button('Take the old fishing rod',discoverRod));
       contents.append(actions);
       const wasOpen=dialog.open;
-      open('shed','Seed shed','Farmyard',contents);
+      open('shed','Storage shed','Farmyard',contents);
       if(wasOpen) dialog.querySelector('[data-close]').focus({preventScroll:true});
     }
     function focusItem(contents) {
@@ -169,13 +183,16 @@ const GamePanels = (() => {
       contents.append(actions);
       open('sink','Kitchen sink','Kitchen',contents);
     }
-    function pause(restart,hasSave) {
+    function pause(restart,hasSave,touch) {
       const contents=document.createElement('div');
       contents.append(textElement(hasSave?'Progress saved in this browser.':'This browser has disabled local saves.'));
       const controls=document.createElement('dl');
       controls.className='pause-controls';
-      for(const [key,action] of [['WASD / Arrows','Walk'],['E','Interact'],['Q','Switch character'],
-        ['1–6','Equip a tool'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open basket'],['Esc','Pause or close overlay']]) {
+      const touchControls=[['D-pad / Tap ground','Walk'],['Interact / Tap a marker','Use a nearby object'],
+        ['Portrait','Switch character'],['Hotbar','Equip a tool'],['Pinch / + and −','Zoom the camera'],
+        ['Drag the scenery','Pan the camera'],['Tasks / Basket','Open chores or inventory']];
+      for(const [key,action] of (touch?touchControls:[['WASD / Arrows','Walk'],['E','Interact'],['Q','Switch character'],
+        ['1–6','Equip a tool'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open basket'],['Esc','Pause or close overlay']])) {
         controls.append(textElement(key,'dt'),textElement(action,'dd'));
       }
       contents.append(controls);

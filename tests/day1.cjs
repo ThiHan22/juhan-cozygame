@@ -119,3 +119,62 @@ test('stationary and off-dish sponge gestures do no work',()=>{
   assert.equal(DishScene.scrubStroke(marks,point,{x:.36,y:.53}),true);
   assert(marks[0]>0&&marks[0]<1);
 });
+
+test('the pond has a clickable outline and routes to a standable shore',()=>{
+  const {WorldScenes}=load();
+  const {maps:{garden},pondInteraction,isPondPoint}=WorldScenes;
+  assert(garden.objects.includes(pondInteraction));
+  assert.equal(pondInteraction.kind,'pond');
+  const water=garden.center(pondInteraction);
+  const point=garden.project(water.x,water.y);
+  assert.equal(isPondPoint(point),true);
+  assert.equal(isPondPoint({x:point.x,y:point.y-51}),false);
+  assert.equal(garden.canStand(water.x,water.y),false);
+
+  const start=WorldScenes.arrival('garden','porch');
+  const path=garden.findPath(start,water,null,pondInteraction);
+  assert(path?.length>0);
+  const shore=path.at(-1);
+  assert.equal(garden.canStand(shore.x,shore.y),true);
+  assert.equal(garden.canInteract(shore,pondInteraction),true);
+});
+
+test('existing saves without a rod allow discovery and keep other progress',()=>{
+  for(const version of [1,2,3,4]) {
+    const {Fishing,LocalGame}=load({version,done:['dust'],farm:{money:42}});
+    const state=LocalGame.read();
+    assert.equal(state.fishing.rod,false);
+    assert.equal(Fishing.start(state.fishing,'thithi'),false);
+    state.fishing.rod=true;
+    assert.equal(LocalGame.write(state),true);
+    const restored=LocalGame.read();
+    assert.equal(restored.fishing.rod,true);
+    assert.equal(restored.farm.money,42);
+    assert(restored.done.includes('dust'));
+    assert.equal(Fishing.start(restored.fishing,'thithi',()=>0),true);
+  }
+});
+
+test('legacy casts retain their remaining time and empty hooks never add fish',()=>{
+  const {Fishing,LocalGame}=load({version:4,fishing:{rod:true,inventory:{common:2},totalCaught:2,
+    attempt:{owner:'thithi',result:'none',phase:'waiting',remaining:2.1}}});
+  const {fishing}=LocalGame.read();
+  assert.equal(fishing.attempt.remaining,2.1);
+  assert.equal(fishing.attempt.wait,Fishing.duration.max);
+  assert.equal(Fishing.tick(fishing,2.5,false),'bite');
+  assert.equal(Fishing.tick(fishing,8,false),null);
+  assert.equal(Fishing.reel(fishing,'thithi'),'none');
+  assert.equal(Fishing.total(fishing),2);
+  assert.equal(fishing.inventory.common,2);
+  assert.equal(fishing.attempt,null);
+
+  assert.equal(Fishing.start(fishing,'thithi',()=>.2),true);
+  assert.equal(fishing.attempt.wait,6);
+  Fishing.tick(fishing,1,true);
+  const restored=Fishing.restore(fishing);
+  assert.equal(restored.attempt.wait,6);
+  assert.equal(restored.attempt.remaining,5);
+  assert.equal(Fishing.tick(restored,5,true),'bite');
+  assert.equal(Fishing.tick(restored,Fishing.duration.bite,true),'escaped');
+  assert.equal(Fishing.total(restored),2);
+});

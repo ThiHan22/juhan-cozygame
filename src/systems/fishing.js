@@ -20,8 +20,8 @@ const Fishing = (() => {
   }
   function start(state,owner,random=Math.random) {
     if(!state.rod||state.attempt) return false;
-    const remaining=duration.min+random()*(duration.max-duration.min);
-    state.attempt={owner,phase:'waiting',remaining,result:outcome(random)};
+    const wait=duration.min+random()*(duration.max-duration.min);
+    state.attempt={owner,phase:'waiting',wait,remaining:wait,result:outcome(random)};
     return true;
   }
   function tick(state,seconds,manualReady) {
@@ -59,7 +59,9 @@ const Fishing = (() => {
     const cast=raw?.attempt;
     if(state.rod&&['juju','thithi'].includes(cast?.owner)&&weights.some(([id])=>id===cast.result)&&
       ['waiting','bite'].includes(cast.phase)&&Number.isFinite(cast.remaining)&&cast.remaining>0) {
-      state.attempt={...cast,remaining:Math.min(cast.remaining,cast.phase==='bite'?duration.bite:duration.max)};
+      const wait=Number.isFinite(cast.wait)?Math.min(duration.max,Math.max(duration.min,cast.wait)):duration.max;
+      state.attempt={owner:cast.owner,phase:cast.phase,result:cast.result,wait,
+        remaining:Math.min(cast.remaining,cast.phase==='bite'?duration.bite:wait)};
     }
     return state;
   }

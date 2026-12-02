@@ -8,7 +8,9 @@
 | Living room, kitchen and bedroom | Daybed, dining stool, bed | Rest, sit or nap. The save records furniture, remaining time and character energy. The bed also has a make-bed chore. |
 | House and farmyard | Laundry chest and harvest basket | Store or take carried items. Item placement and ownership persist. |
 | House, farmyard, merchant road | Porch, house door and property gates | Change the active character's scene. Each character's location persists separately. |
-| Farmyard | Eight plots, pond and seed shed | Tend five vegetables, collect water, discover seeds or the rod, fish or restock seed packets. Growth, watering, harvests, tools, catches and an active cast persist. |
+| Farmyard | Eight plots | Tend five vegetables. Soil, watering, growth and harvest persist. |
+| Farmyard | Pond, saved visit ID `refill` | Click the water or marker, or press E from shore. The two actions are Collect Water and Go Fishing. The shore stays walkable and the pond stays solid. Catches and active casts persist. |
+| Farmyard | Storage shed at the seed-shed marker | Thihan can take the free old fishing rod on Day 1. The rod persists in the outdoor hotbar and basket. The shed also restocks discovered seeds. |
 | Farmyard | Weed patches, branches, loose stones, fence and doghouse | Clear, collect or repair. Debris, materials, repairs and story gates persist. |
 | Merchant road | Cart bay and town sign | Inspect the merchant stop or Chapter 2 gate. Visits persist. |
 

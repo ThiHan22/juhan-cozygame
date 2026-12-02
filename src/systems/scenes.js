@@ -12,7 +12,11 @@ const WorldScenes = (() => {
   }
 
   const cottage={id:'cottage',type:'cottage',x:1.35,y:1.45,w:House.width,d:House.depth,doorX:7.35};
-  const pond={id:'pond',type:'pond',x:1.9,y:16.15,w:4.65,d:3.65};
+  const pond={id:'pond',type:'pond',x:1.9,y:16.15,w:4.65,d:3.65,outline:[
+    [-125,0],[-118,-20],[-78,-36],[-42,-35],[-5,-49],[35,-43],[65,-27],[102,-19],[114,1],
+    [98,27],[60,37],[20,35],[-14,47],[-52,41],[-74,24],[-106,21],
+  ]};
+  const pondInteraction={id:'refill',target:pond.id,label:'Pond',bubble:60,kind:'pond',symbol:'rod'};
   const gate={id:'yard-gate',type:'gate',x:12.02,y:21.77,w:2.55,d:.18};
   const gateOpening={id:'yard-gate-opening',type:'gate-arch',x:gate.x,y:gate.y,w:gate.w,d:gate.d};
   const roadGate={id:'road-gate',type:'gate-arch',x:3.00,y:2.03,w:2.55,d:.18};
@@ -90,7 +94,7 @@ const WorldScenes = (() => {
     view:{x:676,y:102,width:1436,height:814,frame:{x:710,y:389,width:1355,height:770}},
     furniture:gardenFurniture,tools:Farm.tools,obstacles:gateWings(gateOpening),
     objects:[...Farm.plots,...portals.garden,
-      {id:'refill',target:pond.id,label:'Collect water at the pond',bubble:18,kind:'refill'},
+      pondInteraction,
       {id:'seed-discovery',x:16.11,y:13.38,label:'Search the seed pouch',bubble:19,kind:'seed-discovery',symbol:'seed'},
       {id:'supplies',target:'tool-rack',label:'Open the seed shed',bubble:63,kind:'supplies'},
       {id:'basket-storage',target:'storage',label:'Open the harvest basket',bubble:48,kind:'storage'},
@@ -126,5 +130,15 @@ const WorldScenes = (() => {
     return arrival(zone,zone==='garden'?'plots':'farmGate',peer);
   }
 
-  return {maps,names,portals,nextPortal,arrival,restorePoint,cottage,pond,gateOpening,roadGate,cartRoute,debris,repairs};
+  function isPondPoint(point) {
+    const center=garden.project(pond.x+pond.w/2,pond.y+pond.d/2);
+    const x=point.x-center.x, y=point.y-center.y;
+    let inside=false;
+    for(const [index,[ax,ay]] of pond.outline.entries()) {
+      const [bx,by]=pond.outline[(index+1)%pond.outline.length];
+      if((ay>y)!==(by>y)&&x<ax+(bx-ax)*(y-ay)/(by-ay)) inside=!inside;
+    }
+    return inside;
+  }
+  return {maps,names,portals,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,roadGate,cartRoute,debris,repairs};
 })();

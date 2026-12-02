@@ -20,8 +20,16 @@
 - [x] Persist object-level housekeeping states and per-character rubbish.
 - [x] Add the six-dish sink, pointer scrubbing, per-dish energy and completion.
 - [x] Add the approved crops, seed discovery, growth durations and yields.
-- [x] Add the rod discovery, fishing outcomes and fish inventory.
+- [x] Add rod discovery, fishing outcomes and fish inventory.
+- [x] Make pond actions visible with any tool, guide players to the free rod and show casting progress.
+- [x] Verify Day 1 fishing in the browser and rod discovery on an existing save with its progress intact.
 - [x] Preserve older saves, recovery and travel across the new activities.
+
+## Implemented · Mobile controls and camera
+
+- [x] Add landscape touch movement, nearby interaction and camera controls.
+- [x] Support scroll and drag panning, pinch zoom and return to overview.
+- [x] Fit the sink controls and dish states on a short landscape screen.
 
 ## Planned
 
