@@ -1,0 +1,49 @@
+'use strict';
+
+const WorldTargets = (() => {
+  // Art heights in canvas units for the visible faces over navigation footprints.
+  const heights={bed:41,sofa:46,table:32,radio:41,wardrobe:89,pantry:93,sink:49,stove:58,
+    dining:37,stool:20,bin:28,wash:31,fold:36,chest:35,shed:84,storage:39,clothesline:51,
+    doghouse:51,'broken-fence':27};
+  function inFootprint(point,project,{x,y,w,d,z,base=0}) {
+    const outline=[project(x,y+d,z),project(x,y,z),project(x+w,y,z),
+      project(x+w,y,base),project(x+w,y+d,base),project(x,y+d,base)];
+    return outline.every((a,index)=>{
+      const b=outline[(index+1)%outline.length];
+      return (b.x-a.x)*(point.y-a.y)-(b.y-a.y)*(point.x-a.x)>=-.01;
+    });
+  }
+
+  function objectAt(point,map,objects) {
+    const hits=new Map();
+    for(const item of objects) {
+      if(item.kind==='pond') continue;
+      const prop=map.byId[item.target];
+      const boxes=item.touch??(prop?[{...prop,z:heights[prop.type]??8}]:[]);
+      const center=map.center(item);
+      const anchor=map.project(center.x,center.y);
+      const box=boxes.find(shape=>inFootprint(point,map.project,shape));
+      const hit=box||(!boxes.length&&Math.hypot(point.x-anchor.x,(point.y-anchor.y+3)*1.35)<=15);
+      if(!hit) continue;
+      const id=item.target??item.id;
+      if(!hits.has(id)) hits.set(id,{depth:box?map.project(box.x+box.w,box.y+box.d).y:anchor.y,items:[]});
+      hits.get(id).items.push(item);
+    }
+    return [...hits.values()].sort((a,b)=>b.depth-a.depth)[0]?.items??[];
+  }
+
+  function characterAt(point,project,characters) {
+    return characters.map(character=>{
+      const feet=project(character.x,character.y);
+      const dx=point.x-feet.x;
+      const dy=point.y-feet.y;
+      const sleeping=character.pose==='sleep';
+      const seated=character.pose==='sit';
+      const hit=sleeping?dx>=-57&&dx<=10&&dy>=-73&&dy<=-27:
+        Math.abs(dx)<=17&&dy>=-62-(seated?14:0)&&dy<=4-(seated?14:0);
+      return {id:character.id,hit,depth:feet.y};
+    }).filter(entry=>entry.hit).sort((a,b)=>b.depth-a.depth)[0]?.id;
+  }
+
+  return {objectAt,characterAt};
+})();

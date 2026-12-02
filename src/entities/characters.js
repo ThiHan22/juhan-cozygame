@@ -147,7 +147,7 @@ const PeopleArt = (() => {
     const cover=person.cover;
     const face=cover?(cover.blink?'sleepy':cover.emotion):Feelings.get(person,now);
     const casting=fishing&&now-person.castAt<450;
-    const pose=person.sleeping?'sleep':person.rest?.item.pose ?? person.action?.pose ??
+    const pose=person.sleeping?'sleep':person.rest?.item.pose ?? person.action?.pose ?? person.householdPose ??
       (fishing?casting?'cast':'fish':(person.carried.length||person.dampCarry) ? 'carry' : person.moving ? 'walk':'idle');
     const elapsed=casting?now-person.castAt:person.action ? now-person.action.start : now;
     const clock=elapsed*.011;

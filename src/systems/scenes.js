@@ -70,14 +70,14 @@ const WorldScenes = (() => {
   ];
   const portals={
     house:[
-      {id:'garden-door',x:5.57,y:11.56,label:'Go to the farmyard',bubble:21,kind:'portal',to:'garden',arrival:'porch',symbol:'seed'},
+      {id:'garden-door',x:5.57,y:11.56,label:'Go to the farmyard',bubble:21,kind:'portal',to:'garden',arrival:'porch',symbol:'seed',touch:[{x:4.30,y:11.38,w:2.32,d:1.64,z:1,base:-24}]},
     ],
     garden:[
-      {id:'house-door',x:7.35,y:14.72,label:'Go inside the house',bubble:46,kind:'portal',to:'house',arrival:'entry',symbol:'house'},
-      {id:gate.id,x:13.30,y:21.42,label:'Go to the merchant road',bubble:39,kind:'portal',to:'road',arrival:'farmGate',symbol:'gate'},
+      {id:'house-door',x:7.35,y:14.72,label:'Go inside the house',bubble:46,kind:'portal',to:'house',arrival:'entry',symbol:'house',touch:[{x:6.42,y:13.43,w:1.86,d:.16,z:76,base:8},{x:6.24,y:13.44,w:2.22,d:.96,z:10}]},
+      {id:gate.id,x:13.30,y:21.42,label:'Go to the merchant road',bubble:39,kind:'portal',to:'road',arrival:'farmGate',symbol:'gate',touch:[{...gate,y:gate.y-.40,d:.74,z:71}]},
     ],
     road:[
-      {id:'farm-gate',x:4.28,y:2.6,label:'Return to the farmyard',bubble:43,kind:'portal',to:'garden',arrival:'roadGate',symbol:'seed'},
+      {id:'farm-gate',x:4.28,y:2.6,label:'Return to the farmyard',bubble:43,kind:'portal',to:'garden',arrival:'roadGate',symbol:'seed',touch:[{...roadGate,y:roadGate.y-.40,d:.74,z:71}]},
     ],
   };
   const arrivals={

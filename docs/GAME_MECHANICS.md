@@ -4,6 +4,8 @@
 
 WASD or arrows move, ground clicks route around obstacles, and E uses the nearest reachable interaction. Clicking a marker walks the active character to its target and interacts. Q and the portraits select Juju or Thihan. Both characters retain their world locations, energy, equipment and carried items. Timed house actions continue for the character who started them while the player switches or travels with the other character. An in-progress timed house action saves its remaining duration. The sink view saves each dish and scrub mark separately.
 
+On phones and tablets, tap the floor, a prop, an entrance or an avatar to walk, interact, travel or switch. The selected character routes around obstacles. The HUD uses compact portrait meters and drawers for Tasks and Basket. Drag and pinch move the camera. Close-up chores handle their own swipe gestures.
+
 ## Work
 
 Day 1 cleaning uses object-specific states for rubbish, dust, stains and organization. Dispose of rubbish at the kitchen bin. Use the cleaning cloth to wipe the table. The fullscreen sink has six dishes with independent wash state and a two-energy cost per completed dish.
@@ -16,7 +18,7 @@ Carried laundry and harvest baskets can be dropped on valid ground with G or sta
 
 ## Clock and saves
 
-Sunrise starts at 5 AM, daytime at 7 AM, sunset at 5 PM and night at 7 PM. Palettes blend during the hour before each transition. The shared clock advances 24 hours in 10 active real minutes. Pause stops the clock, crop growth, ambient motion and simultaneous character recovery. Reduced motion holds ambient art still and skips scene fades.
+Sunrise starts at 5 AM, daytime at 7 AM, sunset at 5 PM and night at 7 PM. Palettes blend during the hour before each transition. The shared clock has Fast, Normal and Relaxed modes at 10, 20 and 30 active minutes per full day. Pause stops the clock, crop growth, ambient motion and simultaneous character recovery. Reduced motion holds ambient art still and skips scene fades.
 
 The existing browser save key stores version 4. Versions 1 through 3 migrate on load. The first six crop slots retain their data, and plots 7 and 8 start packed. Pre-expansion farmyard coordinates are translated into the new plot area when possible. A nearby walkable start is used if the translated position lands on solid scenery. House positions, energy, inventory, money, day, daily tasks and dish progress are retained. Cleared debris, both repairs, the seed shed’s first restock and outdoor visits are saved alongside crops and the two independent character locations, energy and remaining recovery time.
 

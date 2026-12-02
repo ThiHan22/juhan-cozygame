@@ -31,4 +31,4 @@ Day 1 begins at 8 AM. Later days are introduced at 6 AM after the night transiti
 
 ## Future beats
 
-The evening merchant arrives with a cart and starts buying and selling goods. Lucky becomes a regular companion after a future introduction and adoption sequence. The characters travel into town when Chapter 2 opens.
+The evening cart now visits from 5 PM to 8 PM. Buying and selling goods is future work. Lucky becomes a regular companion after a future introduction and adoption sequence. The characters travel into town when Chapter 2 opens.

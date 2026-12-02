@@ -191,8 +191,8 @@ const GamePanels = (() => {
       status.setAttribute('role','status');
       const controls=document.createElement('dl');
       controls.className='pause-controls';
-      const touchControls=[['D-pad / Tap ground','Walk'],['Interact / Tap a marker','Use a nearby object'],
-        ['Portrait','Switch character'],['Hotbar','Equip a tool'],['Pinch / + and −','Zoom the camera'],
+      const touchControls=[['Tap ground','Walk'],['Tap an object, marker or doorway','Approach and interact'],
+        ['Tap a character or portrait','Switch character'],['Hotbar','Equip a tool'],['Pinch / + and −','Zoom the camera'],
         ['Drag the scenery','Pan the camera'],['Tasks / Basket','Open chores or inventory']];
       for(const [key,action] of (touch?touchControls:[['WASD / Arrows','Walk'],['E','Interact'],['Q','Switch character'],
         ['1–6','Equip a tool'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open basket'],['Esc','Pause or close overlay']])) {

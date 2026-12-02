@@ -39,11 +39,13 @@ The three scenes fill the browser viewport. The camera scales both axes evenly a
 
 The right-side Tasks button shows your daily count. It opens a drawer with House and Garden sections. The basket, pause menu, sink and plot inspection open over the world. The pause menu lists the controls for the current layout.
 
-## Play on a phone
+## Play on a phone or tablet
 
-Rotate your phone to landscape for the roomier layout. Hold an arrow on the D-pad or tap open ground to walk. Tap a world marker to walk up and use it, or use **Interact** when an object is nearby. Tap a portrait to switch characters, and pick tools, Tasks or the Basket directly from the HUD.
+Sweet Home fills the screen in portrait and landscape and keeps the HUD inside device safe areas. Tap open ground to walk around obstacles. A small ring briefly marks your destination. Tap an object, its marker, or an entrance to approach and use it. Furniture such as the bed shows a small action chooser when several actions are available.
 
-Drag the scenery with one finger to pan, and pinch to zoom. The right-side **+**, **−**, and camera reset buttons give you another way to frame the scene. The camera follows the moving character near the edges while zoomed in. At the sink, swipe over the food marks, then tap the faucet and drying rack. For fishing, tap **Reel in** at a bite.
+Tap Juju or Thihan in the scene or tap either portrait to switch control. Select tools in the hotbar. Open Tasks or the Basket when you need them. The touch layout uses the scene itself for movement.
+
+Drag the scenery with one finger to pan, and pinch to zoom. The right-side **+**, **−**, and reset buttons also frame the scene. At the sink, drag the sponge across food marks. In laundry, swipe across the stains. In cooking, swipe across the preparation board to work through the current step. For fishing, tap **Reel in** at a bite.
 
 ## First playthrough
 
@@ -57,9 +59,15 @@ Juju and Thihan each remember their equipped tool in the house and garden. The a
 - **Garden.** Use the porch marker to step into the farmyard, the cottage marker to return inside, or the gate to reach the merchant road. Choose Hoe and select a plot, equip Seeds and pick a crop, then use the Watering can. Focus, hover over, or walk up to a plot marker to see its soil and crop status. Have Thihan pull weeds to discover the first eight seeds. Water each plot again when it dries. The five crops need two or three watered game days. Harvest ripe crops with Hands. Choose Inspect and click a plot for an illustrated close-up with its growth stages and next action.
 - **Supplies and fishing.** Click the pond or press E from shore to open its actions. **Collect Water** refills the watering can. To unlock **Go Fishing**, select Thihan and take the free rod from the storage shed at the seed-shed marker. Wait for **Fish biting!**, then use E or **Reel in**. The rod appears in the basket and outdoor hotbar slot 6.
 - **Repairs.** Equip Hands to pull weeds and collect branches or stones. Mend the fence and clear both weed patches to unlock the doghouse repair. Materials appear in your basket.
-- **Merchant road.** Visit the reserved cart bay and inspect the Chapter 2 town sign. The farm gate takes you back.
+- **Merchant road.** Visit the cart bay between 5 PM and 8 PM or inspect the Chapter 2 town sign. The farm gate takes you back.
 - **Saving.** Use Pause → Save Game or Return to Main Menu → Save and Exit. The active slot also saves after important actions and about every 30 seconds during play. Reopen the same browser address to continue. Export JSON from Load Game to keep a backup.
 - **Overnight.** Choose **Sleep for the night** at the bed. Switch to the other character to keep playing, or put both to bed to end the day. Midnight also starts a new day. A short bed nap still recovers energy over 30 seconds.
+
+## Household routines
+
+Open **Daily Routine** near the clock to see the schedule. Juju can start preparing lunch at 9 AM and dinner at 7 PM. The couple shares lunch after 11 AM and dinner after 9 PM. Either character can cook or help. Used dishes start on the dining table.
+
+At the wash tub, fill the basin, soak and soap an outfit, scrub the stains, then rinse and squeeze. Carry the damp batch to the farmyard clothesline. Collect it when dry and put it away in the wardrobe. After two unfinished days, laundry and dishes become required before the next overnight transition.
 
 ## Implemented
 
@@ -67,7 +75,7 @@ Two playable characters with independent rest, a four-room interactive house, a 
 
 ## Prototype limits
 
-Ten real minutes equal 24 in-game hours. Day 1 starts at 8 AM and later mornings start at 6 AM. The clock and crops advance during active unpaused play. An overnight transition refreshes the garden checklist and dries watered soil for the new day. Housekeeping and dish states persist until a confirmed new game. Planted crops and harvested inventory carry over. Browser support for saving from a directly opened file varies. Use the local server if saves do not persist. Character movement and tasks use temporary procedural animation.
+The default Normal day is 20 real minutes per 24 game hours. Settings also offers Fast at 10 minutes and Relaxed at 30. Manual work slows the shared clock. Day 1 starts at 8 AM and later mornings start at 6 AM. The clock and crops advance during active unpaused play. An overnight transition refreshes the garden checklist and dries watered soil for the new day. Housekeeping and dish states persist until a confirmed new game. Planted crops and harvested inventory carry over. Browser support for saving from a directly opened file varies. Use the local server if saves do not persist. Character movement and tasks use temporary procedural animation.
 
 The original emotion sheet is included as a lossless WebP derived from the supplied artwork. The separate house image was unavailable, so `references/house-reference.webp` is a rendered composition from the implemented house.
 

@@ -641,67 +641,26 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 
 #house,.marker { touch-action:none; }
 .stage[data-panning=true] #house,.stage[data-panning=true] .marker { cursor:grabbing; }
-.touch-controls {
-  position:absolute; inset:0; pointer-events:none; z-index:1;
-  user-select:none; -webkit-user-select:none;
-}
-.touch-controls button { -webkit-touch-callout:none; }
-.d-pad {
-  --pad-slot:42px;
-  position:absolute; left:var(--left); bottom:var(--bottom);
-  display:grid; grid-template:repeat(3,var(--pad-slot))/repeat(3,var(--pad-slot));
-  place-items:stretch; isolation:isolate;
-}
-.d-pad::before {
-  content:""; position:absolute; z-index:-1; inset:11px; border-radius:50%;
-  background:#f7eed6bb; border:1px solid #9b865a75; box-shadow:var(--hud-shadow);
-}
-.d-pad::after {
-  content:""; position:absolute; width:10px; height:10px; place-self:center;
-  grid-area:2/2; border:1px solid #899573; border-radius:3px; background:#dce2c5;
-  transform:rotate(45deg);
-}
-.d-pad button {
-  display:grid; place-items:center; padding:0; touch-action:none;
-  border:1px solid #9a845b9c; border-radius:13px; background:#fcf2d9ed;
-  color:#485c42; box-shadow:0 2px 4px #60513431, inset 0 -2px #cdbf9e72;
-}
-.d-pad button[data-move=up] { grid-area:1/2; }
-.d-pad button[data-move=left] { grid-area:2/1; }
-.d-pad button[data-move=right] { grid-area:2/3; }
-.d-pad button[data-move=down] { grid-area:3/2; }
-.d-pad button[data-move=left] svg { transform:rotate(-90deg); }
-.d-pad button[data-move=right] svg { transform:rotate(90deg); }
-.d-pad button[data-move=down] svg { transform:rotate(180deg); }
-.d-pad .is-held { background:#dbe6c7; color:#2e542d; box-shadow:inset 0 2px 4px #5b6c473b; }
-.touch-interact {
-  position:absolute; right:var(--right); bottom:var(--bottom); display:grid; justify-items:center;
-  align-content:center; gap:2px; width:62px; height:62px; border-radius:50%;
-  border:1px solid #a58f62; background:#f9eed4f2; color:#5a624b;
-  font-size:10px; font-weight:800; box-shadow:0 3px 7px #5d4d3633,inset 0 -3px #c8b38b75;
-}
-.touch-interact svg { width:23px; height:23px; }
-.touch-interact.is-ready { color:#385435; background:#e7edcf; border-color:#82956e; }
-.touch-interact:active { background:#d9e5c2; transform:scale(.95); }
 .touch-camera {
-  position:absolute; right:var(--right); bottom:calc(var(--bottom) + 71px);
+  position:absolute; right:var(--right); bottom:calc(var(--bottom) + 65px);
   display:flex; gap:4px;
 }
 .touch-camera .icon-button { width:40px; height:40px; border-radius:10px; background:#fcf3dfec; }
 .touch-camera .icon-button svg { width:17px; height:17px; }
 .stage[data-touch=true] .hud kbd { display:none; }
+.stage[data-touch=true] .marker { min-width:26px; min-height:26px; }
+.stage[data-touch=true] .hotbar-area:has(:is(.pond-hud,.seed-picker,.carry-button):not([hidden])) { z-index:2; }
+.stage[data-touch=true] #world-actions .pond-choices button { min-height:44px; }
+#world-actions .pond-choices { flex-wrap:wrap; }
+#world-actions .pond-choices button { flex-basis:116px; }
 
 @media (orientation:portrait) {
-  .stage[data-touch=true] .d-pad,
-  .stage[data-touch=true] .touch-interact { bottom:calc(var(--bottom) + 65px); }
-  .stage[data-touch=true] .touch-camera { bottom:calc(var(--bottom) + 135px); }
   .stage[data-touch=true] .player-hud {
     top:calc(var(--top) + 57px); bottom:auto; display:grid; max-width:min(148px,42vw); gap:5px;
   }
   .stage[data-touch=true] .character-notices { position:static; width:auto; }
   .stage[data-touch=true] .character-notices:empty { display:none; }
-  .stage[data-touch=true] .tasks-button { top:calc(var(--top) + 83px); bottom:auto; }
-  .stage[data-touch=true] .hotbar-area:has(:is(.pond-hud,.seed-picker,.carry-button):not([hidden])) { z-index:2; }
+  .stage[data-touch=true] .tasks-button { top:calc(var(--top) + 83px); bottom:auto; transform:none; }
 }
 
 @media (orientation:landscape) and (max-height:560px) {
@@ -734,12 +693,8 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
   .stage[data-touch=true] .player-context p { font-size:11px; }
   .stage[data-touch=true] #speaker { font-size:16px; }
   .stage[data-touch=true] .tasks-button { top:calc(var(--top) + 45px); bottom:auto; transform:none; min-height:41px; padding:4px 8px; }
-  .stage[data-touch=true] .hotbar-area {
-    max-width:calc(100% - var(--left) - var(--right) - 230px);
-    grid-template-columns:minmax(0,1fr);
-  }
   .stage[data-touch=true] .hotbar {
-    --slot:clamp(38px,calc((100vw - var(--left) - var(--right) - 252px) / 7),53px);
+    --slot:clamp(38px,calc((100vw - var(--left) - var(--right) - 28px) / 7),53px);
     gap:4px; padding:4px;
   }
   .stage[data-touch=true] .tools { gap:2px; }
@@ -748,11 +703,9 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
   .stage[data-touch=true] .basket-button::before { left:-3px; }
   .stage[data-touch=true] .pond-hud { max-width:100%; }
   .stage[data-touch=true] .pond-hud .pond-choices button { min-height:40px; }
-  .stage[data-touch=true] .hotbar-area:has(.pond-hud:not([hidden])) { z-index:2; }
   .stage[data-touch=true] .touch-camera {
     flex-direction:column; bottom:calc(var(--bottom) + 69px);
   }
-  .stage[data-touch=true] .marker { min-width:24px; min-height:24px; }
   .stage[data-touch=true] .marker .marker-caption { font-size:9.5px; }
   .close-modal { width:42px; height:42px; flex:none; }
   .info-modal { max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom))); }
@@ -783,10 +736,10 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 }
 
 @media (orientation:landscape) and (max-height:360px) {
-  .stage[data-touch=true] .d-pad { --pad-slot:39px; }
   .stage[data-touch=true] .player-hud { gap:3px; }
   .stage[data-touch=true] .character-notices:not(:empty) { display:none; }
   .stage[data-touch=true] .touch-camera { flex-direction:row; }
+  .sink-rim { min-height:clamp(111px,40dvh,145px); }
   .dish-choice { min-height:40px; }
   .dish-choice .dish-token { display:none; }
   .dish-footer p { font-size:11px; }

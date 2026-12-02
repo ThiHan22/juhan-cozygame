@@ -113,27 +113,25 @@ test('zoom preserves the art coordinate under the cursor while within pan limits
   assert(Math.abs(actual.y-anchor.y)<.01);
 });
 
-test('D-pad holds a direction, clears cancelled input and supports a quick tap',()=>{
-  const controls=load({file:'touch-controls.js',name:'TouchControls'},target());
-  const classes=new Set();
-  const right=target({dataset:{move:'right'},classList:classes});
-  right.classList.remove=token=>classes.delete(token);
-  const label={textContent:'Interact'};
-  const interact=target({querySelector:()=>label,classList:{toggle(){}}});
-  const buttons={'#touch-interact':interact,'#zoom-in':target(),'#zoom-out':target(),'#zoom-reset':target()};
-  const root={querySelectorAll:()=>[right],querySelector:selector=>buttons[selector]};
-  const pad=controls.attach(root,{icon:()=>'',canMove:()=>true,onMove(){},onInteract(){},onZoom(){},onReset(){}});
+test('HUD interactions do not pan or consume the next ground tap',()=>{
+  const {stage,pointer,end,position}=camera(true);
+  const original=position();
+  const button=target();
+  pointer('pointerdown',{target:button,pointerType:'touch'});
+  pointer('pointermove',{target:button,pointerType:'touch',clientX:500});
+  end({target:button,clientX:500});
+  const wheel=stage.fire('wheel',{target:button,deltaX:40,deltaY:120,deltaMode:0});
+  assert.equal(wheel.defaultPrevented,false);
+  assert.deepEqual(position(),original);
+  assert.equal(pointer('click',{target:button,pointerType:'touch'}).stopped,undefined);
+  pointer('pointerdown',{pointerType:'touch'});
+  end();
+  assert.equal(pointer('click',{pointerType:'touch'}).stopped,undefined);
+});
 
-  right.fire('pointerdown',{button:0,pointerId:1});
-  assert(classes.has('is-held'));
-  assert.equal(pad.takeDirection().join(), '1,-1');
-  assert.equal(pad.takeDirection().join(), '1,-1');
-  right.fire('pointercancel',{pointerId:1});
-  assert.equal(pad.takeDirection(),undefined);
-  assert(!classes.has('is-held'));
-
-  right.fire('pointerdown',{button:0,pointerId:2});
-  right.fire('pointerup',{pointerId:2});
-  assert.equal(pad.takeDirection().join(), '1,-1');
-  assert.equal(pad.takeDirection(),undefined);
+test('compact scene fit uses the landscape width without a movement control gutter',()=>{
+  const {Viewport}=camera(true);
+  const frame={x:459,y:268,width:745,height:490};
+  assert(Viewport.fit(568,320,frame,true).scale>.45);
+  assert(Viewport.fit(390,844,frame,true).scale>.47);
 });

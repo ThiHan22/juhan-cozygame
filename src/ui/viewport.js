@@ -8,9 +8,9 @@ const GameViewport = (() => {
     const compact=width<780;
     const short=height<500;
     const landscape=touch&&width>height;
-    const side=landscape?Math.min(114,width*.16):compact?16:Math.min(104,width*.074);
+    const side=touch?(landscape?Math.min(38,width*.048):14):compact?16:Math.min(104,width*.074);
     const top=landscape?43:short?56:72;
-    const bottom=landscape?53:compact?(short?105:153):(short?72:89);
+    const bottom=touch?(landscape?52:68):compact?(short?105:153):(short?72:89);
     // Frame the floor, far walls and porch. The surrounding field can bleed.
     const scale=Math.max(.12,Math.min((width-side*2)/frame.width,(height-top-bottom)/frame.height));
     return {

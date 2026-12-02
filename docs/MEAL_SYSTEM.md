@@ -1,0 +1,9 @@
+# Meals
+
+Optional breakfast is available from 7 AM. Lunch at 11 AM and dinner at 9 PM are required. Their preparation begins at 9 AM and 7 PM. Each daily meal belongs to a specific schedule day and tracks its status, recipe, two portions, attendance and whether its dishes have been created.
+
+Juju usually handles preparation. The scheduler first uses two matching prepared portions from the fridge, then an available recipe. If ingredients are unavailable or the household otherwise cannot complete a required meal in time, a basic emergency meal can satisfy that meal. Emergency portions cannot be stocked or sold. Early bedtime still checks required meals.
+
+After a safe work boundary both characters take normal portal routes to the dining table. A live cast is suspended with its existing result and can be resumed at the pond by the same character. The eating animation holds the clock. Breakfast restores 10 energy per person and lunch and dinner restore 20, up to 100. Each finished meal creates exactly two used bowls and two cups at the table.
+
+If both characters cannot path to the table, routing releases control and keeps the portions ready. Walk them to the table and the same meal resumes there.

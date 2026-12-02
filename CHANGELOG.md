@@ -1,5 +1,19 @@
 # Changelog
 
+## Touch gameplay
+
+- Removed the virtual joystick and permanent Interact button from phone and tablet layouts. Kept camera controls and desktop keys.
+- Added direct taps on avatars, furniture, and entrance artwork. Ground taps now show a brief destination ring. Shared furniture presents an action chooser.
+- Reworked touch framing and reclaimed the joystick space. Checked the HUD and close-ups at phone and tablet sizes.
+- Added regression coverage for touch targeting, routes around furniture, gesture handling, and separation of world and HUD input.
+
+## Daily household routines
+
+- Added Fast, Normal and Relaxed speeds, quarter-speed focused work and a collapsible daily schedule.
+- Added recurring outfits, manual handwashing, clothesline drying, and wardrobe storage.
+- Added a shared refrigerator and pantry, recipes, cooking and kitchen help, and shared meals with recurring dishes.
+- Added the two-day chore allowance, a safe midnight grace period, and version 6 household snapshots.
+
 ## Sweet Home Beta v0.1.0
 
 - Renamed the game and added an animated title cover, a four-scene opening, and optional Day 1 guidance.

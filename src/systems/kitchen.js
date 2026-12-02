@@ -21,8 +21,10 @@ const Kitchen = (() => {
     ...Object.fromEntries(Object.entries(Farm.crops).map(([id,value])=>[`seed-${id}`,{name:`${value.name} seeds`,category:'Seeds and supplies'}])),
     ...Object.fromEntries(Object.entries(recipes).map(([id,value])=>[`meal-${id}`,{name:`${value.name} portion`,category:'Prepared meals',fridge:true}])),
     rice:{name:'Dry rice',category:'Dry ingredients'},seasoning:{name:'Seasoning',category:'Dry ingredients'},
+    wood:{name:'Wood',category:'Repair materials'},stone:{name:'Stone',category:'Repair materials'},
   };
   const initial=()=>({stock:{basket:{},pantry:{...starters.pantry},fridge:{...starters.fridge}},job:null});
+  const isMaterial=id=>id==='wood'||id==='stone';
   const quantity=value=>Number.isSafeInteger(value)?Math.max(0,Math.min(config.maxStock,value)):0;
 
   function restore(raw) {
@@ -39,8 +41,11 @@ const Kitchen = (() => {
     state.job={recipe:job.recipe,worker:job.worker,mode:job.mode==='manual'?'manual':'auto',
       meal:mealIds.includes(job.meal)?job.meal:null,step,progress:Math.max(0,Math.min(recipes[job.recipe].seconds[step]??0,Number(job.progress)||0)),
       source:job.source==='fridge'?'fridge':'pantry',
+      reserved:Array.isArray(job.reserved)?job.reserved.filter(entry=>Object.hasOwn(items,entry?.id)&&
+        Object.hasOwn(locations,entry?.place)&&quantity(entry.count)>0).map(entry=>({id:entry.id,place:entry.place,count:quantity(entry.count)})):[],
+      fetched:['fridge','pantry'].filter(place=>job.fetched?.includes?.(place)),
       helper:actors.includes(job.helper?.id)&&job.helper.id!==job.worker?
-        {id:job.helper.id,leg:job.helper.leg==='stove'?'stove':'storage'}:null,
+        {id:job.helper.id,leg:job.helper.leg==='stove'?'stove':'storage',kind:job.helper.kind==='table'?'table':'ingredients'}:null,
       helped:job.helped===true};
     return state;
   }
@@ -54,6 +59,11 @@ const Kitchen = (() => {
     return [state.stock[place],id];
   }
   function amount(state,context,place,id) {
+    if(isMaterial(id)) {
+      const total=context.materials?.()[id]??0;
+      const stored=Math.min(total,quantity(state.stock.pantry[id]));
+      return place==='basket'?total-stored:place==='pantry'?stored:0;
+    }
     const [bank,key]=counter(state,context,place,id);
     return quantity(bank[key]);
   }
@@ -68,8 +78,12 @@ const Kitchen = (() => {
        (to==='fridge'&&!items[id].fridge)) return false;
     if(!Number.isSafeInteger(count)||count<1||amount(state,context,from,id)<count||
       amount(state,context,to,id)+count>config.maxStock) return false;
-    change(state,context,from,id,-count);
-    change(state,context,to,id,count);
+    if(isMaterial(id)) {
+      state.stock.pantry[id]=amount(state,context,'pantry',id)+(to==='pantry'?count:-count);
+    } else {
+      change(state,context,from,id,-count);
+      change(state,context,to,id,count);
+    }
     return true;
   }
   function stockFor(state,context,id) {
@@ -80,19 +94,25 @@ const Kitchen = (() => {
 
   function start(state,context,recipe,worker,mode,meal) {
     if(state.job||!canCook(state,context,recipe)) return false;
+    const reserved=[];
     let fromFridge=false;
     for(const [id,quantity] of Object.entries(recipes[recipe].needs)) {
       let need=quantity;
       for(const place of ['fridge','pantry','basket']) {
         const taken=Math.min(need,amount(state,context,place,id));
         if(!taken) continue;
+        reserved.push({id,place,count:taken});
         change(state,context,place,id,-taken);
         fromFridge||=place==='fridge';
         need-=taken;
       }
     }
-    state.job={recipe,worker,mode,meal,step:0,progress:0,source:fromFridge?'fridge':'pantry',helper:null,helped:false};
+    state.job={recipe,worker,mode,meal,step:0,progress:0,source:fromFridge?'fridge':'pantry',reserved,fetched:[],helper:null,helped:false};
     return true;
+  }
+  function pickupLocations(job) {
+    const sources=['fridge','pantry'].filter(place=>job.reserved.some(item=>item.place===place));
+    return sources.length?sources:[job.source];
   }
   function progress(job,seconds) {
     if(!job||job.step>=phases.length) return false;
@@ -137,5 +157,5 @@ const Kitchen = (() => {
     return true;
   }
 
-  return {config,recipes,phases,locations,items,initial,restore,amount,transfer,canCook,start,progress,finish,fromFridge,completeMeal};
+  return {config,recipes,phases,locations,items,initial,restore,amount,transfer,canCook,start,pickupLocations,progress,finish,fromFridge,completeMeal};
 })();

@@ -27,7 +27,10 @@
 
 ## Implemented · Mobile controls and camera
 
-- [x] Add landscape touch movement, nearby interaction and camera controls.
+- [x] Remove the virtual joystick and its listeners and reserve the full viewport for the world and HUD.
+- [x] Route touch taps to walkable destinations, objects, doors, and gates. Show contextual actions and support avatar or portrait switching.
+- [x] Check phone portrait, short landscape, and tablet layouts with the hotbar and collapsible panels.
+- [x] Cover world hit testing, obstacle routing, camera gestures and HUD input isolation with regression tests.
 - [x] Support scroll and drag panning, pinch zoom and return to overview.
 - [x] Fit the sink controls and dish states on a short landscape screen.
 
@@ -38,9 +41,19 @@
 - [x] Advance time at 2.4 game minutes per second and display period icons and lighting.
 - [x] Support independent sleep, automatic midnight, dawn cards and exactly-once overnight processing.
 
+## Household routine milestone
+
+- [x] A. Shared clock modes, daily thresholds, clothing changes, and skip counters.
+- [x] B. Handwash and carry outfits, hang and dry them, then store them in the wardrobe.
+- [x] C. Transfer household stock between general storage, basket and refrigerator.
+- [x] D. Reserve recipes once and support manual, automatic and assisted preparation.
+- [x] E. Resolve required shared meals through the existing world routes.
+- [x] F. Add meal dishes to the original wash stages and preserve the backlog.
+- [x] G. Verify saves, bedtime holds, routine rollover and the existing world controls.
+
 ## Planned
 
-- [ ] Add eating, rent payment and the Chapter 1 ending when commerce is ready.
+- [ ] Add rent payment and the Chapter 1 ending when commerce is ready.
 - [ ] Move remaining object actions into a generalized contextual registry.
 - [ ] Draw and schedule the evening merchant cart, then add trade.
 - [ ] Introduce Lucky and implement adoption and routines.

@@ -136,7 +136,6 @@
   .stage[data-touch=true] .save-notice { right:calc(var(--right) + 66px); }
 }
 @media (max-height:355px) and (orientation:landscape) {
-  .stage[data-touch=true] .hud:has(.onboarding:not([hidden])) .touch-camera { bottom:calc(var(--bottom) + 67px); }
   .stage[data-touch=true] .onboarding { top:calc(var(--top) + 91px); padding:5px 6px; font-size:11px; }
 }
 :root[data-reduced-motion=true] *, :root[data-reduced-motion=true] *::before, :root[data-reduced-motion=true] *::after {

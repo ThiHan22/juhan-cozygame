@@ -18,7 +18,8 @@ const PondHUD = (() => {
     document.getElementById('close-pond').addEventListener('click',onDismiss);
     reel.addEventListener('click',onReel);
 
-    function show(reason) {
+    function show(reason,resuming=false) {
+      fish.innerHTML=icon('rod')+(resuming?'Resume Fishing':'Go Fishing');
       fish.disabled=!!reason;
       guide.textContent=reason;
       guide.hidden=!reason;

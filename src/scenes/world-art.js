@@ -595,8 +595,14 @@ const HouseArt = (() => {
         tableBase(o,26);
         surface(x+.19,y+.46,w-.38,.56,26.22,'#cda183','#966951',3);
         const q=middle(26);
-        dish(q.x-10,q.y+3,'#f6ddb0',false);
-        dish(q.x+9,q.y-6,'#f6ddb0',false);
+        const used=state.usedDishes?.table.length>0;
+        const eating=state.meal?.phase==='eat';
+        dish(q.x-10,q.y+3,'#f6ddb0',used);
+        dish(q.x+9,q.y-6,'#f6ddb0',used);
+        if(eating||state.readyMeal) {
+          ellipse(q.x-10,q.y+3,4.4,2.1,'#d48855','#a66541',.7);
+          ellipse(q.x+9,q.y-6,4.4,2.1,'#d48855','#a66541',.7);
+        }
         jar(q.x,q.y-9,.52,'#9da782');
       },
       stool() {
@@ -762,10 +768,13 @@ const HouseArt = (() => {
     }
   }
 
-  function route(x,y,time) {
-    const q=p(x,y,1);
-    ellipse(q.x,q.y,10+Math.sin(time*.006)*2,4.8,'#f9e9b56f','#867a59',.9);
+  function route(marker,time,animated) {
+    const q=p(marker.x,marker.y,1);
+    ctx.save();
+    if(marker.until&&animated) ctx.globalAlpha=Math.min(1,(marker.until-time)/230);
+    ellipse(q.x,q.y,10+(animated?Math.sin(time*.006)*2:0),4.8,'#f9e9b56f','#867a59',.9);
     ellipse(q.x,q.y,2.5,1.25,'#6d805b',null);
+    ctx.restore();
   }
 
   function outsideForeground() {
@@ -994,7 +1003,7 @@ const HouseArt = (() => {
   function fishingLine(state,time) {
     const cast=state.fishing.attempt;
     const person=state.people.find(person=>person.id===cast?.owner);
-    if(!person) return;
+    if(!person||cast.suspended||person.zone!=='garden') return;
     const at=p(person.x,person.y);
     const pond=WorldScenes.pond;
     const water=p(pond.x+pond.w*.53,pond.y+pond.d*.53);
@@ -1010,6 +1019,22 @@ const HouseArt = (() => {
       const x=water.x+8+pulse*4;
       bez(`M${x-7} ${water.y+5} q7 -5 11 0 l3 -3 v6 l-3 -3 q-5 3 -11 0Z`,'#648d8488',null);
     }
+  }
+
+  function merchantCart(context,point) {
+    ctx=context;
+    const {x,y}=point;
+    ellipse(x,y+10,37,11,'#5d66513f',null);
+    for(const dx of [-25,24]) {
+      ellipse(x+dx,y+1,10,12,'#936646','#694934',1.4);
+      ellipse(x+dx,y+1,5,6,'#d0a477','#7b553c',.8);
+    }
+    poly([[x-32,y-26],[x+33,y-23],[x+29,y-4],[x-29,y-6]],'#aa7650','#6d4e37',1.4,3);
+    for(const dx of [-27,26]) trace([[x+dx,y-24],[x+dx,y-57]],'#8f613e',3);
+    poly([[x-36,y-52],[x-29,y-67],[x+25,y-66],[x+37,y-49]],'#c99575','#795241',1.4,4);
+    for(let i=0;i<6;i++) trace([[x-27+i*10,y-65],[x-33+i*13,y-51]],'#f2cd9b',2);
+    for(const [dx,color] of [[-17,'#bec29b'],[0,'#cd9e68'],[16,'#b98366']])
+      ellipse(x+dx,y-28,7,5,color,'#795b42',.9);
   }
 
   function clothesline(item,clothing,time) {
@@ -1037,7 +1062,7 @@ const HouseArt = (() => {
     ctx.lineJoin='round';
     ctx.lineCap='round';
     if(zone==='house') cleaningFloor(state,time);
-    if(marker) route(marker.x,marker.y,time);
+    if(marker&&(!marker.until||marker.until>time)) route(marker,time,ambientTime!==0);
     for(const item of orders[zone](actors)) {
       if(item.draw) item.draw(ctx,p(item.x,item.y));
       else if(zone==='house') eachFurniture(item,state);
@@ -1088,5 +1113,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,dynamic,carriedBasket,plotPortrait,cropIcon};
+  return {makeBase,makeOutdoorBase,dynamic,carriedBasket,plotPortrait,cropIcon,merchantCart};
 })();

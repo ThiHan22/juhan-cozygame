@@ -19,7 +19,7 @@ const DailyRoutine = (() => {
   const statuses=['upcoming','available','queued','in progress','postponed','required','completed'];
   const events=Object.fromEntries(config.schedule.map(([id,,label])=>[id,label]));
 
-  function initial(day,at=360,legacy=false) {
+  function initial(day,at=360) {
     const fired=config.schedule.filter(([,minute])=>minute<=at).map(([id])=>id);
     const meals=Object.fromEntries(mealIds.map(id=>{
       const plan=config.meals[id];
@@ -27,13 +27,13 @@ const DailyRoutine = (() => {
         at>=plan.prep?'queued':'upcoming';
       return [id,{status,recipe:null,portions:0,attendance:[],servedDishes:id==='breakfast'&&at>plan.at}];
     }));
-    return {day,fired,meals,dining:null,grace:false,merchant:at>=1020&&at<1200,laundrySkips:0,dishSkips:0,postponed:[],notices:[],legacy};
+    return {day,fired,meals,dining:null,manualGather:false,grace:false,merchant:at>=1020&&at<1200,laundrySkips:0,dishSkips:0,postponed:[],notices:[]};
   }
 
   function restore(raw,time) {
     const day=time.lastOvernight;
     const at=Math.max(0,Math.min(1440,time.minutes-(day-1)*1440));
-    const state=initial(day,at,!raw);
+    const state=initial(day,at);
     if(raw?.day!==day) return state;
     state.fired=config.schedule.map(([id])=>id).filter(id=>raw.fired?.includes?.(id));
     state.grace=raw.grace===true&&at>=1440;
@@ -43,7 +43,7 @@ const DailyRoutine = (() => {
     }
     state.merchant=!state.grace&&at>=1020&&at<1200;
     state.postponed=['laundry','dishes'].filter(id=>raw.postponed?.includes?.(id));
-    state.legacy=raw.legacy===true;
+    state.manualGather=raw.manualGather===true;
     const noticeIds=['laundry','dishes','prepLunch','prepDinner','lunch','dinner','breakfast'];
     state.notices=Array.isArray(raw.notices)?[...new Set(raw.notices.filter(id=>noticeIds.includes(id)))]:[];
     for(const [kind,limit] of [['laundrySkips',config.skipLaundry],['dishSkips',config.skipDishes]]) {

@@ -3,9 +3,9 @@
 const Onboarding = (() => {
   const rentDay=7;
   const steps=[
-    {id:'switch',title:'Meet your household',text:'Choose Juju or Thihan by tapping their portrait or pressing Q.',target:'.character-picker'},
-    {id:'move',title:'Make yourself at home',text:'Tap an open spot on the floor to walk there. You can also use the D-pad or arrow keys.',target:'#house'},
-    {id:'interact',title:'Try an interaction',text:'Tap a floating marker to walk up and use it. Use Interact or E when you’re nearby.',marker:'dust'},
+    {id:'switch',title:'Meet your household',text:'Choose Juju or Thihan by tapping them or their portrait. You can also press Q.',target:'.character-picker'},
+    {id:'move',title:'Make yourself at home',text:'Tap or click an open spot on the floor to walk there. On a keyboard, use WASD or the arrow keys.',target:'#house'},
+    {id:'interact',title:'Try an interaction',text:'Tap an object or its floating marker to walk up and use it. On a keyboard, press E when nearby.',marker:'dust'},
     {id:'tool',title:'Pick the right tool',text:'Choose the broom in the hotbar. Surface dust needs a broom.',target:'[data-tool="broom"]'},
     {id:'clean',title:'Sweep the living room',text:'Select a dust marker and let your character finish sweeping.',marker:'dust'},
     {id:'energy',title:'Check your energy',text:'Chores spend energy. Juju and Thihan each have their own meter.',button:'Check the meters',target:'.character-picker'},

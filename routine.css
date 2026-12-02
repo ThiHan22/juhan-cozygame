@@ -62,3 +62,50 @@
   .household-scene :is(.routine-note,.routine-actions) { margin:5px 0; }
   .dish-stack { max-height:49dvh; }
 }
+.wash-garment::before {
+  content:""; position:absolute; inset:9% 10%; border:1px solid #f8edc958; border-radius:inherit;
+  box-shadow:inset 0 0 0 2px #4a322317; pointer-events:none;
+}
+.wash-garment[data-phase=soaped]::after {
+  content:""; position:absolute; pointer-events:none; inset:-16% -18%;
+  background:radial-gradient(circle at 19% 24%,#f7f7df 0 3px,#bdd4c1 4px,transparent 5px),
+    radial-gradient(circle at 76% 25%,#e9f4db 0 4px,#b0cfbc 5px,transparent 6px),
+    radial-gradient(circle at 83% 70%,#e9f4db 0 3px,#a3cbbb 4px,transparent 5px),
+    radial-gradient(circle at 16% 73%,#eef7de 0 5px,#a7c8b5 6px,transparent 7px);
+  animation:laundry-bubbles 2s ease-in-out infinite alternate;
+}
+@keyframes laundry-bubbles { to { transform:translateY(-5px); opacity:.7; } }
+.cook-still-life { display:flex; justify-content:center; align-items:baseline; gap:7px; min-height:45px; margin:4px auto 8px; pointer-events:none; }
+.cook-still-life canvas { width:44px; height:44px; }
+.ingredient-bowl {
+  display:block; width:36px; height:21px; border-radius:50% 50% 42% 42%; border:1px solid #805f47;
+  background:#c88962; box-shadow:inset 0 4px #f4d1aa, inset 0 -3px #b17858, 0 3px 0 #795c4630;
+}
+.cook-pot {
+  display:block; position:relative; width:78px; height:37px; margin:11px auto 2px;
+  border-radius:48% 48% 31% 31%; border:2px solid #8d694f; background:#b77554;
+  box-shadow:inset 0 6px #e8af80, inset 0 -5px #a36146, 0 4px 0 #825d452e;
+}
+.cook-pot::before {
+  content:""; position:absolute; left:5px; right:5px; top:1px; height:17px; border-radius:50%;
+  border:1px solid #906147; background:radial-gradient(circle at 42% 50%,#f2b775 12%,#d6945f 43%,#ac6849 76%);
+}
+.cook-pot::after {
+  content:""; position:absolute; left:25%; right:25%; height:18px; top:-20px; opacity:.78;
+  border-radius:50%; background:radial-gradient(ellipse,#f9ecd8,#fff7e000 74%); animation:laundry-bubbles 1.45s infinite alternate;
+}
+.sink-time-note { display:block; text-align:center; color:#5f704d; font-size:10px; font-weight:750; }
+@media (min-height:561px) and (orientation:landscape) {
+  .hud .onboarding { top:calc(var(--top) + 110px); }
+}
+.stage[data-touch=true] .routine-shortcuts { position:fixed; z-index:5; margin:0; }
+@media (orientation:landscape) {
+  .stage[data-touch=true] .routine-shortcuts {
+    top:calc(var(--top) + 48px); right:calc(var(--right) + 78px);
+  }
+  .stage[data-touch=true] .routine-shortcuts #clock-mode { order:-1; }
+}
+@media (orientation:portrait) {
+  .stage[data-touch=true] .routine-shortcuts { top:calc(var(--top) + 128px); right:var(--right); }
+  .stage[data-touch=true] .hud .onboarding { top:calc(var(--top) + 163px); }
+}

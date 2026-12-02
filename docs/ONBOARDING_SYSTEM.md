@@ -4,4 +4,6 @@ Day 1 guidance is a non-blocking HUD card. It uses the existing character dialog
 
 The ordered guidance checks character selection, successful movement, reaching an interaction, choosing the broom, finishing a sweep, checking both energy meters, starting a 30-second recovery, switching during recovery, and going to the farmyard. The last card explains the starting 0 kyat balance and the Day 7 rent goal. Player actions are recorded as they happen, even when a different hint is visible. Reading the meters and acknowledging the rent goal use explicit buttons.
 
+Touch guidance introduces ground taps, direct object or marker taps, and switching through either an avatar or its portrait. Desktop guidance also describes WASD, arrows, E and Q.
+
 Slots store completed IDs and the skip flag. Existing saves from before onboarding keep their progress and skip tutorial prompts. The Objectives and Tasks drawer shows the rent goal and current money. Rent payment and the Day 7 ending are future story work.

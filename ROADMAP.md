@@ -26,6 +26,12 @@
 - Three local saves with versioned migration, autosave and JSON backups.
 - Ten-minute day clock, sunrise to night lighting, independent sleep and overnight processing.
 
+## Implemented · Daily household routine
+
+- Adjustable clock, 25% focused work, daily reminders, mandatory grace and recurring outfits.
+- Handwashing, outdoor drying, wardrobe storage and recurring sink dishes.
+- Shared food storage, automatic and assisted cooking, household meals and the scheduled roadside cart.
+
 ## Next · Evening merchant
 
 - Add illustrated cart and merchant sprites and a visit driven by the existing clock.
@@ -34,7 +40,7 @@
 
 ## Later
 
-- Add food recovery and a reusable contextual action registry.
+- Polish clothing, eating and handoff illustrations and add a reusable contextual action registry.
 - Introduce rent payment and the Chapter 1 ending once earning and trade are playable.
 
 - Lucky’s introduction, adoption and pet interactions.

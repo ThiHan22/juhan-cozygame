@@ -1,6 +1,6 @@
 # Housekeeping
 
-Day 1 starts with three pieces of rubbish, two dust patches, two floor stains, a dirty table, misplaced books, an unmade bed and daybed pillows to arrange. The kitchen dishes have their own sink activity. Laundry and cooking retain their original timed interactions.
+Day 1 starts with three pieces of rubbish, two dust patches, two floor stains, a dirty table, misplaced books, an unmade bed and daybed pillows to arrange. The kitchen dishes have their own sink activity. Laundry and cooking now use dedicated household views. The original six dirty dishes remain the opening chore.
 
 ## Tools and actions
 
@@ -24,4 +24,4 @@ Open Tasks with Tab to see collection, disposal, sweeping, mopping, furniture, o
 
 The save stores completed object IDs, the location of each rubbish item, the low-energy rest milestone, both character energy values and selected tools. Time spent on basic chores survives switching, scene changes and reload. Both characters can work on different objects, or one can rest and recover for 30 seconds while the other works. A confirmed new game resets the Day 1 house.
 
-See [dishwashing](DISHWASHING_SYSTEM.md) for sink progress and [time and energy](TIME_AND_ENERGY.md) for activity timing. Dedicated laundry and cooking mini-games remain planned.
+See [dishwashing](DISHWASHING_SYSTEM.md) for sink progress and [time and energy](TIME_AND_ENERGY.md) for activity timing. See [handwashing laundry](LAUNDRY_SYSTEM.md) and [cooking](COOKING_SYSTEM.md) for recurring work.

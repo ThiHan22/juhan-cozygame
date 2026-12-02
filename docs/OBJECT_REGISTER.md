@@ -15,3 +15,14 @@
 | Merchant road | Cart bay and town sign | Inspect the merchant stop or Chapter 2 gate. Visits persist. |
 
 See [the asset register](ASSET_REGISTER.md) for artwork and visual states, and [interaction dispatch](INTERACTION_SYSTEM.md) for system ownership.
+
+| Object | Household action |
+| --- | --- |
+| Wash tub | Open the fullscreen handwashing basin. Take the damp batch from the washed basket. |
+| Farmyard clothesline | Hang damp outfits and collect dry ones. |
+| Wardrobe | Store dry outfits. |
+| Refrigerator | Transfer ingredients and prepared portions. |
+| House chest and storage shed | Open shared general supplies. |
+| Stove | Start a recipe, take over an existing plan, or help the cook. |
+| Dining table | Start optional breakfast or pick up used dishes. |
+| Roadside cart | Available from 5 PM until 8 PM. |

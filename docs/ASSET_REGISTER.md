@@ -25,3 +25,5 @@
 | Merchant and cart | Pending | Merchant road | Evening visitor and trade | Planned | Arriving, parked and departing | Cart and merchant movement | Planned |
 | Lucky | Pending | Farmyard | Future companion | Planned | Idle, walk, rest and reactions | Pet interactions | Planned |
 | Town assets | Pending | Chapter 2 | Town map and storefronts | Planned | To be designed | To be designed | Planned |
+
+The household update adds procedural basin and garment art, cooking board and pot art, three color variations per protagonist, the enamel refrigerator, visible dishes on the dining table, the outdoor clothesline, and an evening cart. Custom washing and wringing frames, ingredient handoffs, eating gestures, and a merchant character illustration remain art production work.

@@ -40,6 +40,7 @@ const HouseholdUI = (() => {
       const laundryRequired=laundry>0&&state.laundrySkips>=DailyRoutine.config.skipLaundry;
       const dishesRequired=dirtyDishes>0&&state.dishSkips>=DailyRoutine.config.skipDishes;
       if(state.grace) content.append(node('p','Almost time for bed. Let’s finish a few things before tomorrow.','routine-note'));
+      if(state.manualGather) content.append(node('p','Bring both characters to the dining table when the path is clear.','routine-note'));
       const summary=node('div','','routine-summary');
       summary.append(node('p',`Merchant · ${state.merchant?'At the roadside bay':'5:00–8:00 PM'}`),
         node('p',`Laundry · ${laundry} to wash or hang · ${state.laundrySkips} skipped${laundryRequired?' · required':''}`),
@@ -53,7 +54,8 @@ const HouseholdUI = (() => {
       content.append(tasks);
       const schedule=node('ol','','routine-timeline');
       for(const [id,minute,label] of DailyRoutine.config.schedule) {
-        const status=mealStatus?.(id)??state.meals[id]?.status??(state.fired.includes(id)?'completed':'upcoming');
+        const status=state.postponed.includes(id)?'postponed':mealStatus?.(id)??state.meals[id]?.status??
+          (state.fired.includes(id)?'completed':'upcoming');
         const row=node('li');
         row.append(node('time',GameTime.format(minute)),node('span',label),node('small',status));
         schedule.append(row);
@@ -70,7 +72,10 @@ const HouseholdUI = (() => {
       for(const option of choices) {
         const name=`${option.owner==='juju'?'Juju':'Thihan'} · ${Laundry.palette(option.owner,option.color).name}`;
         const pick=button(name,()=>{
-          if(option.phase==='dirty'&&!act(option,'collect')) return;
+          if(option.phase==='dirty'&&!act(option,'collect')) {
+            tip.textContent='Recover one energy before collecting this outfit.';
+            return;
+          }
           washLaundry({state,person,act,onScrub,save,exit},option.id);
         },{primary:option===item});
         pick.title=option.phase;
@@ -121,7 +126,7 @@ const HouseholdUI = (() => {
       controls.append(button(state.basin?'Basin filled':'Fill basin',()=>{
         act(null,'fill'); washLaundry({state,person,act,onScrub,save,exit},item?.id);
       },{disabled:state.basin}));
-      const next={collected:['Soak clothes','soak'],soaked:['Apply soap','soap'],scrubbed:['Rinse','rinse'],rinsed:['Squeeze into basket','squeeze']}[item?.phase];
+      const next={collected:['Soak clothes','soak'],soaked:[state.soap?'Use batch suds':'Apply soap','soap'],scrubbed:['Rinse','rinse'],rinsed:['Squeeze into basket','squeeze']}[item?.phase];
       if(next) controls.append(button(next[0],()=>{
         if(act(item,next[1])) washLaundry({state,person,act,onScrub,save,exit},item.id);
         else tip.textContent='Use the daybed or kitchen stool to regain more energy.';
@@ -235,9 +240,10 @@ Reusable tools and laundry soap stay available.`));
       const recipe=Kitchen.recipes[job.recipe];
       if(job.worker!==person.id) {
         content.append(node('p',`Your partner is making ${recipe.name.toLowerCase()}.`));
-        content.append(button(person.id==='thithi'?'Help Juju Cook':'Help Thihan Cook',help,
+        content.append(button(person.id==='thithi'?'Help Juju Cook':'Help Thihan Cook',()=>help('ingredients'),
           {primary:true,disabled:!!job.helper||job.helped}));
-        content.append(node('p','Carry the reserved ingredients from storage to the stove. Helping shortens preparation.'));
+        content.append(button('Set the dining table',()=>help('table'),{disabled:!!job.helper||job.helped}));
+        content.append(node('p','Bring reserved ingredients from storage or set the table. Helping shortens preparation.'));
         render('help','Cook together','Kitchen',content);
         return;
       }
@@ -250,6 +256,21 @@ Reusable tools and laundry soap stay available.`));
       const prep=job.step===1||job.step===2;
       const board=node('div',prep?'Swipe across the board to work. Use the action button for keyboard play.':
         job.step===3?'Let the pot simmer.':caption,'cook-board');
+      board.dataset.phase=String(job.step);
+      const stillLife=node('div','','cook-still-life');
+      stillLife.setAttribute('aria-hidden','true');
+      if(job.step===3||job.step>=5) stillLife.append(node('i','','cook-pot'));
+      else {
+        for(const ingredient of Object.keys(recipe.needs)) {
+          if(Object.hasOwn(Farm.catalog,ingredient)) {
+            const art=node('canvas');
+            art.width=art.height=54;
+            HouseArt.cropIcon(art,ingredient);
+            stillLife.append(art);
+          } else stillLife.append(node('i','','ingredient-bowl'));
+        }
+      }
+      board.prepend(stillLife);
       const actions=node('div','','routine-actions');
       const label=['Collect ingredients','Wash ingredients','Chop ingredients','Cooking…','Prepare two portions','Serve or store'][job.step];
       actions.append(button(label,()=>advance(Infinity),{primary:true,disabled:job.step===3}),

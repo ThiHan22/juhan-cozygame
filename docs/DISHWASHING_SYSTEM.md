@@ -30,3 +30,9 @@ All six dishes cost 12 energy in total. Partial or aborted work stays available.
 The save records each dish by stable catalog ID, with dirty, soaped, scrubbed, rinsed and racked states. Per-mark values represent partly scrubbed dishes. The selected dish survives reopening. A rinse in progress restores as scrubbed and can be restarted. Energy and the rack update in the same save. Saves from the earlier three-dish sink preserve unfinished plates and progress. An already completed legacy sink stays complete.
 
 Verified pointer movement, stationary input, racking, energy exhaustion, both characters washing, pause, recovery during the sink, exit, reload and all six dishes completing the house chore.
+
+## Recurring dishes
+
+Each shared meal creates two bowls and two cups with stable IDs tied to meal and day. Select **Collect used dishes** at the dining table, then bring them to the sink using the character who collected them. The same six original tutorial dishes remain at the start. Additional dishes use the same stages, saved scrub marks and single energy charge at the rack. The sink clock runs at one-quarter speed while the other character can continue resting.
+
+After two consecutive days of unfinished dishes, the third day requires the full backlog. The 10 PM reminder can be postponed while the skip allowance remains. Dirty dishes stay on the table, with their current carrier, or in the sink until washed. Overnight does not clear or create dishes.

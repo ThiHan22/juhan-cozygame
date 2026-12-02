@@ -15,12 +15,12 @@ function load(save=null) {
     Date:{now:()=>now++},
   });
   const modules=['systems/time','systems/routine','systems/laundry','systems/options','systems/onboarding','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm','systems/kitchen','systems/scenes','systems/outdoors','scenes/dishes','systems/save'];
+    'systems/farm','systems/kitchen','systems/scenes','systems/outdoors','scenes/dishes','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen})',context);
+  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets})',context);
 }
 
 test('the Day 1 pouch, crop durations and yields match the approved settings',()=>{
@@ -354,4 +354,107 @@ test('shared storage transfers reject overdrafts and cooking reserves edible ing
   assert.equal(Kitchen.finish(restored,routine),null);
   assert.equal(routine.meals.lunch.portions,2);
   assert.equal(routine.meals.lunch.status,'required');
+});
+
+test('an eating event awards bounded recovery once and retains stable recurring dish IDs',()=>{
+  const {DailyRoutine,Kitchen,LocalGame,DishScene}=load();
+  const routine=DailyRoutine.initial(1,1259);
+  const events=DailyRoutine.cross(routine,1260);
+  assert.equal(events.join(),'dinner');
+  assert.equal(routine.meals.dinner.status,'required');
+  const dinner=routine.meals.dinner;
+  dinner.portions=2;
+  dinner.attendance=['juju','thithi'];
+  const people=[{energy:91},{energy:36}];
+  assert(Kitchen.completeMeal(routine,'dinner',people));
+  assert.equal(Kitchen.completeMeal(routine,'dinner',people),false);
+  assert.deepEqual(people.map(person=>person.energy),[100,56]);
+  dinner.servedDishes=true;
+  const ids=DishScene.dishes.map(dish=>dish.id);
+  const mealDish='meal-1-dinner-cup-1';
+  ids.push(mealDish);
+  assert(LocalGame.write(0,{time:{minutes:1280,lastOvernight:1},routine,farm:{},people:{juju:{},thithi:{}},
+    dishIds:ids,dishes:[...DishScene.empty(),'soaped'],dishScrub:[...DishScene.emptyProgress(),[.25,0,0,0]],done:['dishes'],
+    usedDishes:{table:[mealDish,'meal-1-dinner-plate-1'],juju:['meal-1-dinner-plate-1'],thithi:[]}}));
+  const restored=LocalGame.read(0);
+  assert.equal(restored.routine.meals.dinner.status,'completed');
+  assert.equal(restored.dishes.at(-1),'soaped');
+  assert.equal(restored.dishScrub.at(-1)[0],.25);
+  assert.equal(restored.usedDishes.table.join(),'meal-1-dinner-plate-1');
+  assert.equal(restored.usedDishes.juju.length,0);
+});
+
+test('a cast suspended during a meal keeps its bite and resumes without charging for a new attempt',()=>{
+  const {Fishing}=load();
+  const raw={rod:true,attempt:{owner:'thithi',phase:'bite',remaining:4,result:'common',suspended:true}};
+  const restored=Fishing.restore(raw);
+  assert.equal(Fishing.tick(restored,150,true),null);
+  assert.equal(Fishing.reel(restored,'thithi'),null);
+  assert.equal(restored.attempt.remaining,4);
+  restored.attempt.suspended=false;
+  assert.equal(Fishing.reel(restored,'thithi'),'common');
+  assert.equal(restored.inventory.common,1);
+  assert.equal(Fishing.reel(restored,'thithi'),null);
+});
+
+test('repair materials use one aggregate balance across the storage transfer UI',()=>{
+  const {Kitchen,Farm,Fishing}=load();
+  let wood=4;
+  const context={farm:Farm.initial(),fishing:Fishing.initial(),materials:()=>({wood,stone:2})};
+  const kitchen=Kitchen.initial();
+  assert(Kitchen.transfer(kitchen,context,'basket','pantry','wood',3));
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','wood'),3);
+  assert.equal(Kitchen.amount(kitchen,context,'basket','wood'),1);
+  assert.equal(Kitchen.transfer(kitchen,context,'pantry','fridge','wood',1),false);
+  wood=1;
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','wood'),1);
+  assert(Kitchen.transfer(kitchen,context,'pantry','basket','wood',1));
+  assert.equal(Kitchen.amount(kitchen,context,'basket','wood'),1);
+});
+
+test('real-time rest completes in 30 seconds at every game speed and during slow manual work',()=>{
+  const {CharacterEnergy,GameTime}=load();
+  for(const speed of Object.keys(GameTime.config.speeds)) {
+    const person={energy:21,rest:CharacterEnergy.startRest({id:'sit'},21)};
+    assert.equal(CharacterEnergy.tickRest(person,19),false);
+    assert(person.energy<100);
+    assert.equal(CharacterEnergy.tickRest(person,11),true);
+    assert.equal(person.energy,100);
+    assert.equal(person.rest.remaining,0);
+    assert.equal(GameTime.clockRate(speed,'slow'),GameTime.clockRate(speed)*.25);
+  }
+});
+
+test('touch targets distinguish floor, visible props, shared actions and characters',()=>{
+  const {House,WorldTargets}=load();
+  const props=[...House.chores,...House.rests];
+  const ids=point=>Array.from(WorldTargets.objectAt(point,House,props),item=>item.id);
+
+  assert.deepEqual(ids(House.project(9.8,1.05,42)),['dishes']);
+  assert.deepEqual(ids(House.project(2.6,1.9,25)),['bedmake','sleep']);
+  assert.deepEqual(ids(House.project(6.2,8.35)),[]);
+  const people=[{id:'juju',x:6.04,y:8.91},{id:'thithi',x:8.14,y:4.88}];
+  assert.equal(WorldTargets.characterAt(House.project(8.14,4.88,48),House.project,people),'thithi');
+  assert.equal(WorldTargets.characterAt(House.project(6.2,7.9),House.project,people),undefined);
+
+  const from={x:3.05,y:7.25},to={x:3.05,y:10};
+  assert(!House.clearSegment(from,to,null));
+  const route=House.findPath(from,to,null);
+  assert(route.length>1);
+  assert(route.every((point,index)=>House.clearSegment(route[index-1]??from,point,null)));
+});
+
+test('visible porch, cottage door and gate artwork select the corresponding portal',()=>{
+  const {WorldScenes,WorldTargets}=load();
+  for(const [zone,id,point] of [
+    ['house','garden-door',[5.3,12.53,-16]],
+    ['garden','house-door',[7.35,13.48,40]],
+    ['garden','yard-gate',[13.3,21.77,60]],
+    ['road','farm-gate',[4.3,2.03,55]],
+  ]) {
+    const map=WorldScenes.maps[zone];
+    const portals=WorldScenes.portals[zone];
+    const artwork=map.project(...point);
+    assert.equal(WorldTargets.objectAt(artwork,map,portals)[0]?.id,id);
+  }
 });

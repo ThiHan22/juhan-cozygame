@@ -1,6 +1,6 @@
 # Day and night
 
-The clock configuration lives in `src/systems/time.js`. A full day is 600 active real seconds, or 2.4 in-game minutes per second. One in-game hour takes 25 active seconds. A new save starts at 8:00 AM. New mornings start at 6:00 AM.
+The clock configuration lives in `src/systems/time.js`. A full day is 600, 1200, or 1800 active seconds in Fast, Normal, or Relaxed. Normal is the default. One game hour in Normal takes 50 active seconds during ordinary play. A new save starts at 8:00 AM. New mornings start at 6:00 AM.
 
 | Period | In-game time |
 | --- | --- |
@@ -11,4 +11,4 @@ The clock configuration lives in `src/systems/time.js`. A full day is 600 active
 
 The top-left readout shows the day, AM/PM and a matching outline icon. The world tint blends over the last hour before changing periods. The evening wash becomes blue-purple at night. Cottage windows glow, and the bedroom lamp adds a warm pool of light. The world tint sits below HUD elements and interaction markers.
 
-The same clock travels with both characters. It runs during manual dishwashing, while a character sleeps or rests, and while inventory or tasks are open. Explicit pause, paused settings, a blocked story screen, hidden browser tabs and overnight stop simulation time. Ambient motion and sound settings are independent of the clock.
+The same clock travels with both characters. It runs during manual dishwashing, while a character sleeps or rests. It slows to 25% during focused manual work. Explicit pause, inventory, settings, storage, the routine panel, shared eating, hidden tabs and overnight stop world time. A grace period holds midnight while the household finishes required tasks. Ambient motion and sound settings are independent of the clock.

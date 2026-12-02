@@ -19,6 +19,7 @@ const CharacterHUD = (() => {
     }
 
     function activity(person,washOwner,cast) {
+      if(person.activity) return person.activity;
       if(person.sleeping) return 'Sleeping for the night';
       if(person.rest) {
         const {item,remaining}=person.rest;
@@ -27,7 +28,7 @@ const CharacterHUD = (() => {
         return `${label} · ${Math.ceil(remaining)}s`;
       }
       if(person===washOwner) return 'Washing dishes';
-      if(cast?.owner===person.id) return cast.phase==='bite'?'Fish biting':'Fishing';
+      if(cast?.owner===person.id&&!cast.suspended) return cast.phase==='bite'?'Fish biting':'Fishing';
       if(person.action&&person.action.pose!=='celebrate') return 'Working';
       if(person.moving||person.route.length) return 'Walking';
       return 'Idle';

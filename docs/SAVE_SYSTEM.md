@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 5 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 6 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -14,11 +14,14 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Per-character scene, position, facing, energy, ongoing house work, sleeping flag, remaining rest timer and equipment. The active character and held items are saved.
 - Cleaning, rubbish disposition, carried and stored items, dish states and scrub progress, crops and remaining moisture, harvests, seeds, money, repair materials, outdoor discoveries and the current fishing cast.
 - Tutorial completion and the skipped flag.
+- Scheduled events, queued notices, meal status, grace, the recipe with its reserved ingredients and helper, household stock and refrigerator portions.
+- Wardrobe palettes, unique outfit IDs, wash and drying progress, skip counters and meal-generated dishes on the table, in a character’s hands, or at the sink.
+- The game-speed preference is shared across slots and the snapshot records the last played speed.
 
 The active slot auto-saves after about 30 seconds without another checkpoint during gameplay. Work completion, farming changes, cast results, new days, manual Save Game, and Save and Exit also checkpoint. Page hide attempts a final write. Each committed save replaces the whole slot snapshot in one write. Rest, fishing and work resume from saved time. The clock stays still while the page is closed. Transient walking paths, open dialogs and rinse animations are not saved.
 
 ## Migration
 
-An existing single save is copied into Slot 1 on first use of the slot menu. The old key remains available as a fallback copy and a deleted slot does not resurrect. Earlier clock seconds convert at the old two-minutes-per-second scale to preserve the displayed time. Version 1 garden positions, old crop and moisture units, stable dish IDs, recovery and fishing data continue to migrate. Continuing such a save skips the opening and tutorial.
+An existing single save is copied into Slot 1 on first use of the slot menu. The old key remains available as a fallback copy and a deleted slot does not resurrect. Earlier clock seconds convert at the old two-minutes-per-second scale to preserve the displayed time. Version 1 garden positions, old crop and moisture units, stable dish IDs, recovery and fishing data continue to migrate. Continuing such a save skips the opening and tutorial. Version 5 and earlier create the household routine and clothes for the current day on first load. Historical reminders are suppressed. The original six dish IDs retain their progress.
 
 Overnight writes the new morning with the completed transition ID before showing the morning card. Loading the save during that card resumes the new morning without applying the transition twice.

@@ -3,8 +3,10 @@
 | Activity | Playable location | Input |
 | --- | --- | --- |
 | Dishwashing | Fullscreen sink with six dishes | Select, apply soap, scrub with pointer or Space, rinse and rack |
+| Laundry | Fullscreen basin and washboard | Fill, select, soak, soap, drag to scrub, rinse and squeeze |
+| Cooking | Fullscreen prep board and pot | Choose a recipe, prep with pointer or action buttons, simmer and serve |
 | Fishing | Existing farmyard pond | Cast from the shore and reel with E or click when the bobber moves |
 
 The sink locks character control until the player returns to the house. Fishing saves an in-progress cast and allows switching characters. Pause freezes both activities. Each supports the shared energy and inventory or task systems.
 
-See [dishwashing](DISHWASHING_SYSTEM.md) and [fishing](FISHING_SYSTEM.md) for detailed states and acceptance tests. Dedicated laundry and cooking mini-games remain planned.
+See [dishwashing](DISHWASHING_SYSTEM.md) and [fishing](FISHING_SYSTEM.md) for detailed states and acceptance tests. See [handwashing](LAUNDRY_SYSTEM.md) and [cooking](COOKING_SYSTEM.md) for their full rules.
