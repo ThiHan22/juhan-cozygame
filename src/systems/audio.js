@@ -45,8 +45,8 @@ const HomeAudio = (() => {
     }
     function cue(kind) {
       if(!ready()) return;
-      const [from,to,length]={soap:[490,650,.12],scrub:[190,140,.085],water:[170,97,.30],rack:[780,530,.115]}[kind];
-      runTone('effects',from,to,sound.currentTime,length,.036,kind==='water'||kind==='scrub'?'triangle':'sine');
+      const [from,to,length]={soap:[490,650,.12],scrub:[190,140,.085],water:[170,97,.30],rack:[780,530,.115],bark:[380,158,.16]}[kind];
+      runTone('effects',from,to,sound.currentTime,length,.036,['water','scrub','bark'].includes(kind)?'triangle':'sine');
     }
     function tick(scene,period) {
       if(!ready()) return;

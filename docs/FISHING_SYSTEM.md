@@ -13,7 +13,7 @@ There is no seed, repair, or story prerequisite. **Collect Water** equips and re
 
 A cast spends five energy once and chooses one weighted result. Waiting takes five to ten real seconds. The character pose, rod, line, bobber, ripples and bite prompt show the cast in the farmyard. Reeling plays a splash and reports a catch or an empty hook.
 
-| Result | Chance | Future selling price |
+| Result | Chance | Merchant selling price |
 | --- | ---: | ---: |
 | Common fish | 55% | 20 kyat |
 | Large fish | 15% | 35 kyat |
@@ -26,7 +26,7 @@ Only one cast can be active at the pond. The 4.5-second manual reel window runs 
 
 The original pond marker dispatched one action based on the equipped tool. Fishing was visible only with a rod equipped, and clicking the water itself tried to walk onto a solid tile. The rod was a secondary button below the seed controls. A save without a rod therefore had no visible fishing option or directions to it. The fishing system, rod flag and pond collision were already implemented. No story gate or save reset was needed.
 
-The pond interaction keeps its existing visit ID. The save stays at version 4 and keeps the rod, catches, lifetime count, angler, phase, timer and selected result. New casts also save their starting wait for the progress bar. Existing casts keep their remaining time and result on reload. Existing saves without the rod can discover it at the shed, including when their crops, chores or repairs are already underway. Resolving a cast clears it and updates the basket in one save.
+The pond interaction keeps its existing visit ID. Save version 8 keeps the rod, catches, lifetime count, angler, phase, timer and selected result. New casts also save their starting wait for the progress bar. Existing casts keep their remaining time and result on reload. Existing saves without the rod can discover it at the shed, including when their crops, chores or repairs are already underway. Resolving a cast clears it and updates the basket in one save.
 
 ## Verification
 

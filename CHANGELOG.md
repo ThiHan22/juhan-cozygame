@@ -1,5 +1,39 @@
 # Changelog
 
+## Uncle Ben and Lucky
+
+- Added Uncle Ben’s separate merchant actor, the town cart route and a shop with Buy, Sell, Talk and Leave.
+- Added Lucky’s Day 4 rescue, adoption, per-pet state, regular food, water, follow and sleep. Lucky uses a porch spot until the doghouse is repaired.
+- Save version 9 keeps merchant and pet state and migrates older slots.
+
+## Merchant schedule, harvests and farmyard repairs
+
+- Moved trading to 11 AM–5 PM from Day 2. Added saved arrival, closing reminder and departure notifications that wait during shared meals.
+- Increased the five harvest yields and added illustrated floating gains and a meal-shortage warning on sales.
+- Added timed fence, shed and Day 4 doghouse repairs, shared gear, material reservations, hammering art and in-progress save recovery.
+- Added a first-week balance check that pays Day 7 rent after all three repairs and 12 home-cooked shared meals.
+
+## Merchant and household economy
+
+- Added Uncle Ben and his travelling cart, a once-per-save introduction, and an illustrated shop starting on Day 2. The current hours are 11 AM–5 PM.
+- Connected buying and location-specific sales to the shared basket, general storage and refrigerator. Removed prototype cash payouts from harvesting.
+- Added a 500-kyat starting wallet for fresh games, a finance ledger, and the 700-kyat Day 7 rent envelope with late payment.
+- Save version 7 persists stock, transactions and the introduction. Older saves retain their inventory and wallet.
+- Verified shop access for both characters, clock pause, quantity checkout, sales, closing time, compact viewports and rent persistence. Added economy regressions to the gameplay suite.
+
+## Character artwork and emotions
+
+- Archived all three supplied references and added transparent original front and rear cutouts, 24 emotion portraits, and expression layers for the game.
+- Reworked the body and clothing renderer for connected sleeves, correct rear clothing, consistent foot anchors, and seated and reclining poses.
+- Added independent dialogue portraits and a developer preview for directions, poses, outfits, scale and missing illustrated frames.
+
+## House views and shared dining
+
+- Expanded the interior to four room zones with wider passages, partial dividers, and a utility washstand. Removed the decorative indoor drying rack. The working clothesline remains in the farmyard.
+- Added the Rooms & icons guide, room camera views, and separate activity, storage, trash, rest, and shared-meal markers.
+- Added automatic 6 PM warm room lighting and a two-chair dining scene. The heart requests the next meal or gathers both characters for a ready one. Used dishes have their own marker.
+- Kept existing save coordinates when walkable and repositioned occupants and baskets around moved furniture when needed.
+
 ## Touch gameplay
 
 - Removed the virtual joystick and permanent Interact button from phone and tablet layouts. Kept camera controls and desktop keys.
@@ -51,5 +85,5 @@
 ## Save version 2 · Chapter 1 outdoors
 
 - Connected the house, eight-plot farmyard and merchant road.
-- Added the pond, shed, outdoor materials, repairs, an evening cart bay and a Chapter 2 barrier.
+- Added the pond, shed, outdoor materials, repairs, a cart bay and a Chapter 2 barrier.
 - Preserved separate character locations and added clock-based lighting.

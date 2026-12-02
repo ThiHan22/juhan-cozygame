@@ -4,7 +4,7 @@
 
 ## Entry
 
-The animated title cover uses the couple and cottage. Play chooses a save slot and opens the four-scene story. Continue and Load enter the saved world. Settings and the pause menu share preferences. Day 1 guidance responds to actual actions. The Day 7 rent objective starts with a shared wallet of 0 kyat. Rent payment is reserved for the future story milestone.
+The animated title cover uses the couple and cottage. Play chooses a save slot and opens the four-scene story. Continue and Load enter the saved world. Settings and the pause menu share preferences. Day 1 guidance responds to actual actions. A new household starts with 500 kyat in a shared wallet. The first rent payment costs 700 kyat and becomes available on Day 7.
 
 ## Play loop
 
@@ -18,31 +18,35 @@ Phones and tablets use taps directly on the full-screen world in either orientat
 
 ## House
 
-Living room, bedroom, kitchen and laundry area share an isometric floor plan. Furniture and other characters block movement. Interaction markers move the character to a reachable spot with a clear line to the target. Routes account for furniture and the other standing character. Draw order uses the objects’ footprints, with individual fence panels sorted independently and resting characters drawn on their furniture.
+The living room, bedroom, kitchen and restroom/laundry area share a 16 × 14 isometric floor plan. Materials and low dividers distinguish the spaces while leaving the central passages open. Rooms & icons offers a camera view for each space and a whole-house overview. A selected room shows its own interaction markers. Furniture and other characters block movement. Interaction markers move the character to a reachable spot with a clear line to the target. Routes account for furniture and the other standing character. Draw order uses the objects’ footprints, with individual fence panels sorted independently and resting characters drawn on their furniture.
 
-The Day 1 house tracks individual rubbish, dust, stains and misplaced objects. Recurring outfits and meal dishes accumulate afterward. The wash tub, outdoor clothesline, wardrobe, refrigerator and dining table form a shared household loop. Carry rubbish by hand and empty it at the kitchen bin. Use the broom for dust, mop for stains and cloth for the table. Fixed objects change their art as work completes. The task drawer shows room and category progress. The daybed, kitchen stool and bed support independent 30-second recovery.
+The Day 1 house tracks individual rubbish, dust, stains and misplaced objects. Recurring outfits and meal dishes accumulate afterward. The wash tub, outdoor clothesline, wardrobe, refrigerator and dining table form a shared household loop. Carry rubbish by hand and empty it at the kitchen bin. Use the broom for dust, mop for stains and cloth for the table. Fixed objects change their art as work completes. The task drawer shows room and category progress. The daybed, dining chair and bed support independent 30-second recovery.
 
 ### Sink task view
 
 Either character can approach the sink and open the fullscreen wash scene. Three plates, two bowls and one cup each have saved stains and washing stages. Soap, scrub, rinse and rack each dish. Racking costs two energy. Continue returns to the kitchen after all six are clean. Recovery and ongoing chores continue for the other character while the sink is open.
 
+### Interior design brief
+
+Keep the hand-drawn teak, plaster, fabric, and tiled-floor palette. Use yellow sparkles for activities, existing chest colors for storage, orange bins for trash, sky-blue markers for rest, and a pink heart for shared meals. The side guide explains each shape and color. Light the four indoor zones at 6 PM through 6 AM while the outdoor tint follows its own cycle. Keep the clothesline in the farmyard and the washing and folding stations inside. The dining table has two facing chairs and two place settings. The heart requests a meal through the household schedule and brings both characters to those chairs when two portions are available.
+
 ## Farmyard
 
-The eight beds grow tomato, potato, carrot, cucumber and chilli. Thihan finds eight starter seeds in the weeds. Till, plant, water, then harvest the full yield after two or three watered game days. The seed shed can replenish discovered seeds. Older eggplant stock remains available.
+The eight beds grow tomato, potato, carrot, cucumber and chilli. Thihan finds eight starter seeds in the weeds. Till, plant, water, then harvest the full yield after two or three watered game days. One seed produces five tomatoes, three potatoes, three carrots, four cucumbers or six chillies. A floating illustrated gain shows the result. The seed shed can replenish discovered seeds. Older eggplant stock remains available.
 
 The pond always offers **Collect Water** and **Go Fishing**. A hint points Thihan to the free rod in the storage shed on Day 1. He walks to shore before casting, and the outdoor HUD shows the wait and manual reel prompt. A cast uses five energy, rolls its outcome once and holds a bite while the player controls the other character. Caught fish go into the household basket. Older saves can collect the rod and keep their progress. See [pond fishing](docs/FISHING_SYSTEM.md).
 
-The farmyard also has the cottage exterior, gate, removable weeds, collectible branches and stones, and repairable fencing. Clearing both weed patches and repairing the fence unlock the doghouse repair.
+The farmyard has three timed repairs for the fence, storage shed and doghouse. Either character can use the shared hammer. Materials in the basket or general storage are reserved when work starts. Work continues through character switches, and the repaired state and in-progress work persist. The Day 4 doghouse objective requires both weed patches cleared and the fence repaired. On Day 4 at 3 PM the rescue waits for a safe moment, then introduces Lucky. Feeding, water and comfort build trust. Lucky can be adopted before his doghouse is ready and uses a porch spot until it is repaired. After adoption he can wander, follow either character, eat, drink, play and sleep. See [pet care](docs/PET_SYSTEM.md). See [farmyard repairs](docs/REPAIR_SYSTEM.md).
 
 ## Merchant road
 
-The gate leads to a dirt road with a reserved merchant cart bay and marked town barrier. Merchant trading, Lucky adoption and town access are planned.
+The farmyard gate leads to Uncle Ben’s roadside cart. Uncle Ben and the cart travel into the bay from Day 2 and trade from 11 AM to 5 PM. The arrival, 4:30 PM reminder and departure use saved clock events. Lunch takes priority over the arrival notice. Either character can approach Uncle Ben, talk, buy seeds, groceries and supplies, or sell from shared stock. The illustrated counter displays checkout and prices. See [the shop](docs/SHOP_UI.md). Harvest and catch actions provide goods for sale. The shop pauses time. Select the wallet for the ledger and rent envelope. After Day 7, play continues while the household saves for any outstanding rent. See [the merchant](docs/MERCHANT_SYSTEM.md), [stock and prices](docs/SHOP_INVENTORY.md) and [rent](docs/RENT_SYSTEM.md).
 
 ## Time and storage
 
 The shared clock has Fast, Normal and Relaxed settings at 10, 20 and 30 real minutes per full day. Normal is the default. Focused manual work uses one-quarter speed and blocking interfaces pause both the clock and routine work. Day 1 starts at 8 AM. Other mornings start at 6 AM. A sun, sunrise, sunset or night icon follows the time, and the world lighting changes underneath the HUD. Either character can sleep independently. Required meals and accumulated chores can hold the clock at midnight. Once the household is ready, overnight restores energy, advances damp crops and hanging clothes, changes outfits, and refreshes the daily schedule and garden checklist. Mid-task state and completed housework carry over.
 
-Three local slots store the full household state, including chores, crops, dishes, fishing, sleep, real-time rest, story and tutorial progress. Older saves migrate into Slot 1. Each slot supports validated local JSON backups. See [time and energy](docs/TIME_AND_ENERGY.md), [daily progression](docs/DAILY_PROGRESSION.md) and [save behavior](docs/SAVE_SYSTEM.md).
+Three local slots store the full household state, including chores, crops, dishes, fishing, sleep, real-time rest, story, tutorial progress, daily cart stock and the finance ledger. Older saves migrate into Slot 1. Each slot supports validated local JSON backups. See [time and energy](docs/TIME_AND_ENERGY.md), [daily progression](docs/DAILY_PROGRESSION.md) and [save behavior](docs/SAVE_SYSTEM.md).
 
 ## Chapter 1 reference
 
@@ -53,3 +57,7 @@ See [character activities](docs/CHARACTER_SYSTEM.md), [interaction dispatch](doc
 See [housekeeping](docs/HOUSEKEEPING_SYSTEM.md), [mini-games](docs/MINIGAMES.md), [farming](docs/FARMING_SYSTEM.md), [inventory](docs/INVENTORY_SYSTEM.md) and [economy](docs/GAME_ECONOMY.md).
 
 See [daily routine](docs/DAILY_ROUTINE_SYSTEM.md), [laundry](docs/LAUNDRY_SYSTEM.md), [cooking](docs/COOKING_SYSTEM.md), [meals](docs/MEAL_SYSTEM.md) and [food storage](docs/FOOD_STORAGE_SYSTEM.md).
+
+## Character artwork
+
+The world renderer uses the original faces, hairstyles and Myanmar longyi with shared, recolorable clothing geometry. Front and rear art, procedural movement and chair or bed anchors keep the characters consistent during activities. The speech portrait shows each character’s own reaction while their activity continues. See [character design](docs/CHARACTER_DESIGN.md) and [emotion system](docs/CHARACTER_EMOTION_SYSTEM.md).

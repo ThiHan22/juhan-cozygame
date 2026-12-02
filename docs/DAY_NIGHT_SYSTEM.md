@@ -9,6 +9,6 @@ The clock configuration lives in `src/systems/time.js`. A full day is 600, 1200,
 | Sunset | 5:00–7:00 PM |
 | Night | 7:00 PM–5:00 AM |
 
-The top-left readout shows the day, AM/PM and a matching outline icon. The world tint blends over the last hour before changing periods. The evening wash becomes blue-purple at night. Cottage windows glow, and the bedroom lamp adds a warm pool of light. The world tint sits below HUD elements and interaction markers.
+The top-left readout shows the day, AM/PM and a matching outline icon. The world tint blends over the last hour before changing periods. The evening wash becomes blue-purple at night. Cottage windows follow the outdoor lighting. Indoor lamps switch on at 6 PM and off at 6 AM in all four rooms, using the same game clock. The world tint sits below HUD elements and interaction markers.
 
 The same clock travels with both characters. It runs during manual dishwashing, while a character sleeps or rests. It slows to 25% during focused manual work. Explicit pause, inventory, settings, storage, the routine panel, shared eating, hidden tabs and overnight stop world time. A grace period holds midnight while the household finishes required tasks. Ambient motion and sound settings are independent of the clock.

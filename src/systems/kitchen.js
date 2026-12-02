@@ -21,10 +21,16 @@ const Kitchen = (() => {
     ...Object.fromEntries(Object.entries(Farm.crops).map(([id,value])=>[`seed-${id}`,{name:`${value.name} seeds`,category:'Seeds and supplies'}])),
     ...Object.fromEntries(Object.entries(recipes).map(([id,value])=>[`meal-${id}`,{name:`${value.name} portion`,category:'Prepared meals',fridge:true}])),
     rice:{name:'Dry rice',category:'Dry ingredients'},seasoning:{name:'Seasoning',category:'Dry ingredients'},
+    oil:{name:'Cooking oil',category:'Dry ingredients'},
+    'meal-market':{name:'Market meal portion',category:'Prepared meals',fridge:true},
+    'laundry-soap':{name:'Laundry soap',category:'Seeds and supplies'},
+    'dish-soap':{name:'Dishwashing soap',category:'Seeds and supplies'},
+    'dog-food':{name:'Dog food',category:'Seeds and supplies'},
     wood:{name:'Wood',category:'Repair materials'},stone:{name:'Stone',category:'Repair materials'},
+    nails:{name:'Nails',category:'Repair materials'},hammer:{name:'Hammer',category:'Outdoor gear'},
   };
   const initial=()=>({stock:{basket:{},pantry:{...starters.pantry},fridge:{...starters.fridge}},job:null});
-  const isMaterial=id=>id==='wood'||id==='stone';
+  const isMaterial=id=>['wood','stone','nails'].includes(id);
   const quantity=value=>Number.isSafeInteger(value)?Math.max(0,Math.min(config.maxStock,value)):0;
 
   function restore(raw) {
@@ -73,11 +79,27 @@ const Kitchen = (() => {
     if(delta<0&&place==='basket'&&Object.hasOwn(Farm.catalog,id))
       context.takeCrop?.(id,-delta);
   }
+  const capacity=(place,id)=>place==='basket'&&id.startsWith('seed-')?99:config.maxStock;
+  const accepts=(place,id)=>Object.hasOwn(locations,place)&&Object.hasOwn(items,id)&&(place!=='fridge'||items[id].fridge);
+  function deposit(state,context,place,id,count) {
+    if(!accepts(place,id)||!Number.isSafeInteger(count)||count<1||
+      amount(state,context,place,id)+count>capacity(place,id)) return false;
+    if(id==='hammer') return place==='basket'&&!!context.addHammer?.(count);
+    if(isMaterial(id)) return place==='basket'&&!!context.addMaterial?.(id,count);
+    change(state,context,place,id,count);
+    return true;
+  }
+  function withdraw(state,context,place,id,count) {
+    if(!accepts(place,id)||isMaterial(id)||!Number.isSafeInteger(count)||count<1||
+      amount(state,context,place,id)<count) return false;
+    change(state,context,place,id,-count);
+    return true;
+  }
   function transfer(state,context,from,to,id,count) {
     if(from===to||!Object.hasOwn(locations,from)||!Object.hasOwn(locations,to)||!Object.hasOwn(items,id)||
        (to==='fridge'&&!items[id].fridge)) return false;
     if(!Number.isSafeInteger(count)||count<1||amount(state,context,from,id)<count||
-      amount(state,context,to,id)+count>config.maxStock) return false;
+      amount(state,context,to,id)+count>capacity(to,id)) return false;
     if(isMaterial(id)) {
       state.stock.pantry[id]=amount(state,context,'pantry',id)+(to==='pantry'?count:-count);
     } else {
@@ -91,6 +113,31 @@ const Kitchen = (() => {
   }
   const canCook=(state,context,id)=>Object.hasOwn(recipes,id)&&
     Object.entries(recipes[id].needs).every(([item,count])=>stockFor(state,context,item)>=count);
+
+  function mealsFromStock(state,context,limit,removed) {
+    const ingredients={};
+    const available=id=>stockFor(state,context,id)-(removed?.id===id?removed.count:0);
+    let prepared=0;
+    for(const id of [...Object.keys(recipes),'market']) {
+      prepared+=Math.floor(Math.max(0,available(`meal-${id}`))/config.portions);
+    }
+    if(prepared>=limit) return limit;
+    const plans=Object.values(recipes).map(recipe=>Object.entries(recipe.needs));
+    for(const plan of plans) for(const [id] of plan) ingredients[id]??=available(id);
+    function cookMore(left) {
+      if(!left) return 0;
+      let best=0;
+      for(const plan of plans) {
+        if(!plan.every(([id,count])=>ingredients[id]>=count)) continue;
+        for(const [id,count] of plan) ingredients[id]-=count;
+        best=Math.max(best,1+cookMore(left-1));
+        for(const [id,count] of plan) ingredients[id]+=count;
+        if(best===left) break;
+      }
+      return best;
+    }
+    return prepared+cookMore(limit-prepared);
+  }
 
   function start(state,context,recipe,worker,mode,meal) {
     if(state.job||!canCook(state,context,recipe)) return false;
@@ -141,7 +188,7 @@ const Kitchen = (() => {
   function fromFridge(state,routine,id) {
     const meal=routine.meals[id];
     if(meal.portions) return true;
-    const recipe=Object.keys(recipes).find(key=>(state.stock.fridge[`meal-${key}`]??0)>=config.portions);
+    const recipe=[...Object.keys(recipes),'market'].find(key=>(state.stock.fridge[`meal-${key}`]??0)>=config.portions);
     if(!recipe) return false;
     state.stock.fridge[`meal-${recipe}`]-=config.portions;
     meal.recipe=recipe;
@@ -157,5 +204,5 @@ const Kitchen = (() => {
     return true;
   }
 
-  return {config,recipes,phases,locations,items,initial,restore,amount,transfer,canCook,start,pickupLocations,progress,finish,fromFridge,completeMeal};
+  return {config,recipes,phases,locations,items,initial,restore,amount,capacity,deposit,withdraw,transfer,canCook,mealsFromStock,start,pickupLocations,progress,finish,fromFridge,completeMeal};
 })();

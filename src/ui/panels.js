@@ -15,6 +15,11 @@ const GamePanels = (() => {
       if(!dialog.open) dialog.showModal();
     }
     function close() { dialog.close(); }
+    function message(text) {
+      const status=textElement(text);
+      status.setAttribute('role','status');
+      body.append(status);
+    }
     function button(label, action, primary=false) {
       const element=document.createElement('button');
       element.type='button';
@@ -44,7 +49,7 @@ const GamePanels = (() => {
       if(!items.length) section.append(textElement(empty));
       return section;
     }
-    function inventory(state,materials,carried,laundryLocation,drop,fishing,trash) {
+    function inventory(state,materials,carried,laundryLocation,drop,fishing,trash,groceries,hammer) {
       const contents=document.createElement('div');
       contents.innerHTML='<div class="inventory-heading"><strong>Crop</strong><span>Seeds</span><span>Harvested</span></div>';
       for(const [id,crop] of Farm.seedOptions(state)) {
@@ -63,10 +68,12 @@ const GamePanels = (() => {
       if(state.harvest.eggplant>0&&!state.seeds.eggplant) {
         contents.append(textElement(`Eggplant from earlier saves · ${state.harvest.eggplant} harvested`));
       }
-      if(fishing.rod) {
+      if(fishing.rod||hammer) {
         const gear=document.createElement('section');
         gear.className='carry-list';
-        gear.append(textElement('Outdoor gear','h3'),textElement('Old fishing rod · Use at the pond'));
+        gear.append(textElement('Outdoor gear','h3'));
+        if(fishing.rod) gear.append(textElement('Old fishing rod · Use at the pond'));
+        if(hammer) gear.append(textElement('Hammer · Shared by both characters'));
         contents.append(gear);
       }
       const catches=Object.entries(Fishing.fish).filter(([id])=>fishing.inventory[id]>0);
@@ -78,9 +85,17 @@ const GamePanels = (() => {
         if(!catches.length) fishSection.append(textElement('No fish in the basket.'));
         contents.append(fishSection);
       }
+      const supplies=Object.entries(groceries).filter(([id,count])=>Kitchen.items[id]&&count>0);
+      if(supplies.length) {
+        const stock=document.createElement('section');
+        stock.className='carry-list';
+        stock.append(textElement('Groceries and supplies','h3'));
+        for(const [id,count] of supplies) stock.append(textElement(`${Kitchen.items[id].name} ×${count}`));
+        contents.append(stock);
+      }
       if(trash) contents.append(textElement(`Carried rubbish · ${trash} / ${Housekeeping.capacity}`));
       contents.append(textElement(`Watering can ${state.water} / 6 · ${state.money} kyat`));
-      contents.append(textElement(`Repair materials · Wood ${materials.wood} · Stone ${materials.stone}`));
+      contents.append(textElement(`Repair materials · Wood ${materials.wood} · Nails ${materials.nails} · Stone ${materials.stone}`));
       if(laundryLocation) contents.append(textElement(laundryLocation));
       contents.append(itemList('In your hands',carried,'Set down',drop,'Your hands are free.'));
       const wasOpen=dialog.open;
@@ -96,11 +111,18 @@ const GamePanels = (() => {
       const wasOpen=dialog.open;
       if(supplies) contents.append(button('General supplies',supplies,true));
       const inHouse=place==='chest';
-      open('storage',inHouse?'House storage':'Garden basket',inHouse?'Laundry area':'Farmyard',contents);
+      open('storage',inHouse?'House storage':'Garden basket',inHouse?'Restroom & laundry':'Farmyard',contents);
       if(wasOpen) focusItem(contents);
     }
-    function seedShed(state,materials,restocked,refill,rod,supplies) {
+    function seedShed(state,materials,restocked,refill,rod,supplies,kit) {
       const contents=document.createElement('div');
+      if(!kit.taken) {
+        const discovery=document.createElement('section');
+        discovery.className='shed-discovery';
+        discovery.append(textElement('Starter repair kit','h3'),textElement('A free hammer and two nails for the first repair.'),
+          button(kit.hammer?'Take the starter nails':'Take the free hammer and nails',kit.take,true));
+        contents.append(discovery);
+      }
       if(!rod.found) {
         const discovery=document.createElement('section');
         discovery.className='shed-discovery';
@@ -114,17 +136,43 @@ const GamePanels = (() => {
       for(const [id,crop] of Object.entries(Farm.crops)) {
         contents.append(textElement(`${crop.name} · ${state.seeds[id]} ${state.seeds[id]===1?'seed':'seeds'}`));
       }
-      contents.append(textElement(`Repair materials in your basket · Wood ${materials.wood} · Stone ${materials.stone}`));
+      contents.append(textElement(`Available supplies · Wood ${materials.wood} · Nails ${materials.nails} · Stone ${materials.stone}`));
       const stock=button('Refill seed packets',refill,true);
       stock.disabled=!state.discovered||(restocked&&Object.keys(Farm.crops).every(id=>state.seeds[id]>=4));
       const actions=document.createElement('div');
       actions.className='panel-actions';
       actions.append(stock);
       if(supplies) actions.append(button('General supplies',supplies));
+      if(kit.repair) actions.append(button('Inspect storage shed repair',kit.repair));
       contents.append(actions);
       const wasOpen=dialog.open;
       open('shed','Storage shed','Farmyard',contents);
       if(wasOpen) dialog.querySelector('[data-close]').focus({preventScroll:true});
+    }
+    function repair({site,stock,job,condition,reason},hammer,start) {
+      const contents=document.createElement('div');
+      contents.className='repair-details';
+      contents.append(textElement(condition,'strong'));
+      const info=document.createElement('dl');
+      for(const [id,count] of Object.entries(site.materials)) {
+        info.append(textElement(Kitchen.items[id].name,'dt'),textElement(`${count} required · ${stock[id]} available`,'dd'));
+      }
+      info.append(textElement('Energy','dt'),textElement(`${site.energy} energy`,'dd'),
+        textElement('Tool','dt'),textElement(`${Repair.tool} · ${hammer?'In shared gear':'Missing'}`,'dd'),
+        textElement('Work time','dt'),textElement(`${site.seconds} seconds`,'dd'));
+      contents.append(info);
+      if(job) {
+        const progress=document.createElement('progress');
+        progress.max=job.duration;
+        progress.value=job.duration-job.remaining;
+        progress.setAttribute('aria-label','Repair progress');
+        contents.append(progress);
+      }
+      if(reason) contents.append(textElement(reason));
+      const control=button('Repair',start,true);
+      control.disabled=!!reason;
+      if(condition!=='Repaired') contents.append(control);
+      open('repair',site.name,'Farmyard repair',contents);
     }
     function focusItem(contents) {
       (contents.querySelector('button')??dialog.querySelector('[data-close]')).focus({preventScroll:true});
@@ -221,7 +269,7 @@ const GamePanels = (() => {
       open('exit','Return to Main Menu?','Sweet Home',contents);
       actions.lastChild.focus({preventScroll:true});
     }
-    return {dialog,inventory,storage,seedShed,plot,sink,pause,leave,close};
+    return {dialog,inventory,storage,seedShed,repair,message,plot,sink,pause,leave,close};
   }
   return {build};
 })();

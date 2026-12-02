@@ -14,3 +14,9 @@ Juju and Thihan use independent profiles with persistent IDs, scene, position, f
 Switching ends the previous character's manual walk. Timed chores and rest already underway keep running. The sink overlay holds character control until closed. Each completed dish and partial scrubbing progress remains available when the overlay reopens.
 
 House chores save their remaining time. Seated and sleeping poses use existing procedural character artwork. A resting person reserves their furniture while the other character can use a different spot. Movement keeps the existing obstacle and arrival checks. See [time and energy](TIME_AND_ENERGY.md) and [save behavior](SAVE_SYSTEM.md).
+
+## Visual state and portraits
+
+The centralized resolver in `src/entities/character-visuals.js` reads each character's own movement, activity, direction, reaction and outfit. The renderer uses their existing collision and furniture anchors. The dialogue portrait and the selected gameplay pose can change independently. Thihan keeps the internal ID `thithi` in saves and the artist-facing folder name `thihan`.
+
+See [design](CHARACTER_DESIGN.md), [animation](CHARACTER_ANIMATION.md) and [emotions](CHARACTER_EMOTION_SYSTEM.md).

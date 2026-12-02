@@ -23,6 +23,7 @@ const GameViewport = (() => {
   function attach(stage,canvas,markers,art,touchLayout) {
     let frame=art.frame??houseFrame;
     let camera;
+    let selectedFrame;
     let pixelRatio;
     let zoom=1;
     let gestureZoom;
@@ -88,7 +89,8 @@ const GameViewport = (() => {
       camera={...overview,width,height,baseScale:overview.scale};
       canvas.width=Math.round(width*pixelRatio);
       canvas.height=Math.round(height*pixelRatio);
-      if(oldCenter&&zoom!==1) {
+      if(selectedFrame) frameRoom(selectedFrame);
+      else if(oldCenter&&zoom!==1) {
         const scale=zoom*overview.scale;
         placeCamera(scale,width/2-oldCenter.x*scale,height/2-oldCenter.y*scale);
       } else positionMarkers();
@@ -101,6 +103,7 @@ const GameViewport = (() => {
     touchLayout?.addEventListener?.('change',resize);
 
     function reset() {
+      selectedFrame=null;
       zoom=1;
       gestureZoom=undefined;
       clearPointers();
@@ -137,8 +140,18 @@ const GameViewport = (() => {
       transform(zoom*factor,anchor);
     }
 
+    function frameRoom(room) {
+      selectedFrame=room;
+      const {width,height,baseScale}=camera;
+      const framing=fit(width,height,room,touch);
+      zoom=clamp(framing.scale/baseScale,1,2.3);
+      const scale=zoom*baseScale;
+      const centerY=framing.y+room.y*framing.scale;
+      placeCamera(scale,width/2-room.x*scale,centerY-room.y*scale);
+    }
+
     function follow(point) {
-      if(!touch||zoom<=1||contacts.size||mouseDrag?.dragging) return;
+      if(selectedFrame||!touch||zoom<=1||contacts.size||mouseDrag?.dragging) return;
       const {width,height,scale,x,y}=camera;
       const sx=x+point.x*scale, sy=y+point.y*scale;
       const dx=clamp(sx,width*.24,width*.76)-sx;
@@ -250,7 +263,7 @@ const GameViewport = (() => {
       const rect=stage.getBoundingClientRect();
       return {x:(clientX-rect.left-camera.x)/camera.scale,y:(clientY-rect.top-camera.y)/camera.scale};
     }
-    return {startFrame,toArt,reset,setView,zoomBy,follow};
+    return {startFrame,toArt,reset,setView,zoomBy,follow,frameRoom};
   }
 
   return {fit,attach};

@@ -14,20 +14,20 @@ function load(save=null) {
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>{storage.set(key,value);}},
     Date:{now:()=>now++},
   });
-  const modules=['systems/time','systems/routine','systems/laundry','systems/options','systems/onboarding','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm','systems/kitchen','systems/scenes','systems/outdoors','scenes/dishes','systems/save','ui/world-targets'];
+  const modules=['systems/time','systems/laundry','systems/options','systems/energy','systems/world','systems/housekeeping','systems/fishing',
+    'systems/farm','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets})',context);
+  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky})',context);
 }
 
 test('the Day 1 pouch, crop durations and yields match the approved settings',()=>{
   const {Farm}=load();
   const rows=[
-    ['tomato',3,10,3,15],['potato',2,5,2,10],['carrot',2,5,2,12],
-    ['cucumber',3,8,3,12],['chili',3,8,4,8],
+    ['tomato',3,10,5,15],['potato',2,5,3,10],['carrot',2,5,3,12],
+    ['cucumber',3,8,4,12],['chili',3,8,6,8],
   ];
   const farm=Farm.initial();
   assert.equal(farm.plots.length,8);
@@ -50,6 +50,8 @@ test('the Day 1 pouch, crop durations and yields match the approved settings',()
     assert.equal(results.yield,qty);
     assert.equal(farm.harvest[id],qty);
     assert.equal(farm.plots[index].crop,null);
+    assert.equal(Farm.apply(farm,index,'hands',id).yield,undefined);
+    assert.equal(farm.harvest[id],qty);
   }
 });
 
@@ -293,7 +295,7 @@ test('routine crosses event boundaries once, and Day 1 skips expired breakfast',
   assert.equal(state.meals.lunch.status,'required');
   assert.equal(DailyRoutine.cross(state,661).length,0);
   assert(DailyRoutine.cross(state,1120).includes('laundry'));
-  assert(state.merchant);
+  assert(!state.merchant);
   assert(DailyRoutine.cross(state,1261).includes('dinner'));
   assert(!state.merchant);
   const restored=DailyRoutine.restore(JSON.parse(JSON.stringify(state)),{minutes:1261,lastOvernight:1});
@@ -437,7 +439,7 @@ test('touch targets distinguish floor, visible props, shared actions and charact
   assert.equal(WorldTargets.characterAt(House.project(8.14,4.88,48),House.project,people),'thithi');
   assert.equal(WorldTargets.characterAt(House.project(6.2,7.9),House.project,people),undefined);
 
-  const from={x:3.05,y:7.25},to={x:3.05,y:10};
+  const from={x:3.05,y:7.62},to={x:3.05,y:10.82};
   assert(!House.clearSegment(from,to,null));
   const route=House.findPath(from,to,null);
   assert(route.length>1);
@@ -447,7 +449,7 @@ test('touch targets distinguish floor, visible props, shared actions and charact
 test('visible porch, cottage door and gate artwork select the corresponding portal',()=>{
   const {WorldScenes,WorldTargets}=load();
   for(const [zone,id,point] of [
-    ['house','garden-door',[5.3,12.53,-16]],
+    ['house','garden-door',[5.3,WorldScenes.maps.house.depth+.53,-16]],
     ['garden','house-door',[7.35,13.48,40]],
     ['garden','yard-gate',[13.3,21.77,60]],
     ['road','farm-gate',[4.3,2.03,55]],
@@ -457,4 +459,585 @@ test('visible porch, cottage door and gate artwork select the corresponding port
     const artwork=map.project(...point);
     assert.equal(WorldTargets.objectAt(artwork,map,portals)[0]?.id,id);
   }
+});
+
+test('the four larger rooms keep reachable portals and recover blocked legacy positions',()=>{
+  const {House,WorldScenes,LocalGame}=load({version:1,people:{juju:{x:9.8,y:1},thithi:{x:8.1,y:4.9}}});
+  assert.equal(House.width*House.depth,224);
+  assert.equal(House.roomAt({x:4,y:12}).id,'living');
+  assert.equal(House.roomAt({x:4,y:4}).id,'bedroom');
+  assert.equal(House.roomAt({x:10,y:4}).id,'kitchen');
+  assert.equal(House.roomAt({x:10,y:12}).id,'laundry');
+  assert(House.rooms.every(room=>House.roomFrame(room).height>200));
+  assert(!House.byId['drying-rack']);
+  assert(WorldScenes.maps.garden.byId['yard-clothesline']);
+
+  const stored=LocalGame.read(0);
+  assert.equal(stored.people.juju.x,9.8);
+  const point=WorldScenes.restorePoint('house',stored.people.juju);
+  assert(House.canStand(point.x,point.y));
+  assert(Math.hypot(point.x-9.8,point.y-1)<2);
+  const doorway=WorldScenes.portals.house[0];
+  const arrival=WorldScenes.arrival('house','entry');
+  assert(House.canInteract(arrival,doorway));
+  for(const seat of Object.values(House.diningSeats)) {
+    const path=House.findPath(arrival,House.center(seat),null,seat);
+    assert(path?.length>0);
+    assert(House.canInteract(path.at(-1),seat));
+  }
+  assert.notEqual(House.diningSeats.juju.target,House.diningSeats.thithi.target);
+});
+
+test('indoor lights switch on at 6 PM, hold through midnight, and turn off at 6 AM',()=>{
+  const {GameTime}=load();
+  for(const [minute,lit] of [[359,true],[360,false],[1079.99,false],[1080,true],[1439,true],[1440,true],[1800,false]]) {
+    assert.equal(GameTime.lightAt(minute).lamps,lit);
+  }
+  assert.equal(GameTime.lightAt(1080).id,'sunset');
+});
+
+test('the heart can request a daily meal before schedule and keep the request through saves',()=>{
+  const {DailyRoutine}=load();
+  const state=DailyRoutine.initial(1,480);
+  assert.equal(DailyRoutine.requestMeal(state),'lunch');
+  assert.equal(state.meals.lunch.status,'queued');
+  const restored=DailyRoutine.restore(JSON.parse(JSON.stringify(state)),{minutes:480,lastOvernight:1});
+  assert.equal(restored.requestedMeal,'lunch');
+  assert.equal(DailyRoutine.readyMeal(restored),undefined);
+  restored.meals.lunch.portions=2;
+  assert.equal(DailyRoutine.readyMeal(restored), 'lunch');
+  assert.equal(DailyRoutine.readyMeal(restored,659),undefined);
+  assert.equal(DailyRoutine.readyMeal(restored,660),'lunch');
+});
+
+test('automatic cooks approach the burners from the working side of the stove',()=>{
+  const {House}=load();
+  const stove=House.byId.stove;
+  const target=House.cookStand;
+  const start={x:6.04,y:8.91};
+  const path=House.findPath(start,target,{x:8.14,y:4.88},target);
+  assert(path?.length>0);
+  const point=path.at(-1);
+  assert(House.canInteract(point,target));
+  assert(point.x>stove.x&&point.x<stove.x+stove.w);
+  assert(point.y>stove.y+stove.d);
+});
+
+function merchantFixture() {
+  const systems=load();
+  const {Economy,GameTime,Farm,Fishing,Kitchen,OutdoorProgress,CarryItems}=systems;
+  const day=2,minutes=GameTime.config.minutesPerDay+Economy.config.opens;
+  const farm=Farm.initial(),outdoors=OutdoorProgress.initial(),fishing=Fishing.initial(),kitchen=Kitchen.initial();
+  const carriedItems=CarryItems.restore(null,new Set());
+  farm.money=Economy.config.startingMoney;
+  const context={farm,fishing,materials:()=>OutdoorProgress.materials(outdoors),
+    addMaterial:(id,count)=>OutdoorProgress.addMaterial(outdoors,id,count),
+    addHammer:count=>OutdoorProgress.addHammer(outdoors,count),hasHammer:()=>outdoors.hammer,
+    takeCrop:(id,count)=>CarryItems.takeCrop(carriedItems,id,count,'thithi')};
+  const state={day,minutes,economy:Economy.initial(day),farm,fishing,kitchen,outdoors,carriedItems,context,
+    story:{rentPaid:false,luckyAdopted:false}};
+  return {...systems,state,buy:(id,count)=>Economy.trade(state,{kind:'buy',id,count,place:'basket'}),
+    sell:(id,count,place='basket')=>Economy.trade(state,{kind:'sell',id,count,place})};
+}
+
+test('the cart travels into the bay, trades from 11 to 5, and does not visit on Day 1',()=>{
+  const {Economy,DailyRoutine,WorldScenes}=load();
+  assert.equal(Economy.market(1,660),null);
+  const day=2,offset=1440;
+  assert.equal(Economy.market(day,offset+651).phase,'arriving');
+  assert.equal(Economy.market(day,offset+659).phase,'arriving');
+  assert.equal(Economy.market(day,offset+660).phase,'open');
+  assert.equal(Economy.market(day,offset+1019.999).phase,'open');
+  assert.equal(Economy.market(day,offset+1020).phase,'leaving');
+  assert.equal(Economy.market(day,offset+1029),null);
+  const routine=DailyRoutine.initial(day,659);
+  DailyRoutine.cross(routine,offset+660);
+  assert(routine.merchant);
+  DailyRoutine.cross(routine,offset+1020);
+  assert(!routine.merchant);
+  const {road}=WorldScenes.maps;
+  const stall=road.objects.find(item=>item.kind==='merchant');
+  const arrival=WorldScenes.arrival('road','farmGate');
+  const path=road.findPath(arrival,road.center(stall),null,stall);
+  assert(path?.length>0);
+  assert(road.canInteract(path.at(-1),stall));
+});
+
+test('shop checks hours, funds, stock, quantities, capacity and Lucky before changing the basket',()=>{
+  const {Economy,state,buy}=merchantFixture();
+  assert.equal(state.farm.money,500);
+  assert.equal(Economy.offers(state.economy,state.kitchen,state.context,false,'buy').some(row=>row.id==='dog-food'),false);
+  assert.equal(buy('dog-food',1).ok,false);
+  const opening=state.minutes;
+  state.minutes=opening-1;
+  assert.equal(buy('seed-tomato',1).ok,false);
+  state.minutes=opening;
+  for(const count of [0,-1,1.5,'1',11]) assert.equal(buy('seed-tomato',count).ok,false);
+  state.farm.money=9;
+  assert.equal(buy('seed-tomato',1).ok,false);
+  state.farm.money=500;
+  state.farm.seeds.tomato=98;
+  assert.equal(buy('seed-tomato',2).ok,false);
+  assert.equal(state.economy.stock['seed-tomato'],10);
+  assert.equal(state.economy.history.length,0);
+  assert.equal(buy('seed-tomato',1).ok,true);
+  assert.equal(state.farm.seeds.tomato,99);
+  assert.equal(state.economy.stock['seed-tomato'],9);
+  assert.equal(state.farm.money,490);
+  assert.equal(state.economy.totals.expenses,10);
+  state.story.luckyAdopted=true;
+  assert(buy('dog-food',1).ok);
+});
+
+test('market sells from each real inventory and deducts matching carried baskets',()=>{
+  const {Economy,CarryItems,state,sell}=merchantFixture();
+  state.farm.harvest.tomato=2;
+  CarryItems.addHarvest(state.carriedItems,'thithi','tomato',2);
+  state.fishing.inventory.golden=1;
+  state.kitchen.stock.pantry.potato=2;
+  state.kitchen.stock.fridge['meal-soup']=2;
+  state.kitchen.stock.fridge['meal-market']=2;
+  const options=Economy.offers(state.economy,state.kitchen,state.context,false,'sell');
+  assert(options.some(row=>row.id==='tomato'&&row.place==='basket'&&row.available===2));
+  assert(options.some(row=>row.id==='potato'&&row.place==='pantry'));
+  assert(options.some(row=>row.id==='meal-soup'&&row.place==='fridge'&&row.available===1&&row.units===2));
+  assert.equal(sell('potato',1).ok,false);
+  assert.equal(sell('tomato',3).ok,false);
+  assert.equal(sell('meal-market',1,'fridge').ok,false);
+  assert.equal(sell('meal-emergency',1,'fridge').ok,false);
+  assert(sell('tomato',2).ok);
+  assert(sell('golden',1).ok);
+  assert(sell('potato',1,'pantry').ok);
+  assert(sell('meal-soup',1,'fridge').ok);
+  assert.equal(sell('meal-soup',1,'fridge').ok,false);
+  assert.equal(state.farm.money,640);
+  assert.equal(state.economy.totals.income,140);
+  assert.equal(state.farm.harvest.tomato,0);
+  assert.equal(state.carriedItems.entries.length,0);
+  assert.equal(state.fishing.inventory.golden,0);
+  assert.equal(state.kitchen.stock.pantry.potato,1);
+  assert.equal(state.kitchen.stock.fridge['meal-soup'],0);
+});
+
+test('grocery and material purchases feed the existing kitchen, storage and repair ledgers',()=>{
+  const {state,buy,Kitchen,DailyRoutine,OutdoorProgress,Repair,sell}=merchantFixture();
+  assert(buy('common',1).ok);
+  assert(buy('wood',2).ok);
+  assert(buy('stone',1).ok);
+  assert(buy('meal-market',2).ok);
+  assert(buy('dish-soap',1).ok);
+  assert(Kitchen.transfer(state.kitchen,state.context,'basket','pantry','dish-soap',1));
+  assert.equal(state.kitchen.stock.pantry['dish-soap'],1);
+  assert.equal(OutdoorProgress.materials(state.outdoors).wood,2);
+  assert(buy('nails',2).ok);
+  assert(buy('hammer',1).ok);
+  assert(!buy('hammer',1).ok);
+  assert(Repair.start(state.outdoors,state.kitchen.stock.pantry,'fence',{id:'thithi',energy:100},2).ok);
+  assert.equal(Repair.tick(state.outdoors,6)[0].id,'fence');
+  assert.equal(OutdoorProgress.materials(state.outdoors).wood,0);
+  assert(Kitchen.start(state.kitchen,state.context,'grilled','juju','auto','dinner'));
+  assert.equal(Kitchen.amount(state.kitchen,state.context,'basket','common'),0);
+  assert.equal(sell('common',1).ok,false);
+  assert(Kitchen.transfer(state.kitchen,state.context,'basket','fridge','meal-market',2));
+  const day=DailyRoutine.initial(2,1200);
+  assert(Kitchen.fromFridge(state.kitchen,day,'lunch'));
+  assert.equal(day.meals.lunch.portions,2);
+  assert.equal(state.kitchen.stock.fridge['meal-market'],0);
+});
+
+test('stock, history and introduction persist across reload and restock once at the next dawn',()=>{
+  const {Economy,LocalGame,state,buy}=merchantFixture();
+  state.economy.introStep=Economy.speakers.length;
+  assert(buy('rice',2).ok);
+  const time={minutes:state.minutes,lastOvernight:state.day};
+  const snapshot={...state,time,done:[],people:{juju:{},thithi:{}}};
+  const token=LocalGame.commit(0,snapshot,null);
+  assert(token);
+  assert.equal(LocalGame.commit(0,{...snapshot,economy:Economy.initial(state.day)},null),null);
+  const restored=LocalGame.read(0);
+  assert.equal(restored.slotRevision,token);
+  assert.equal(restored.farm.money,480);
+  assert.equal(restored.kitchen.stock.basket.rice,2);
+  assert.equal(restored.economy.stock.rice,4);
+  assert.equal(restored.economy.introStep,Economy.speakers.length);
+  assert.equal(restored.economy.history[0].total,20);
+  Economy.advanceDay(restored.economy,2);
+  assert.equal(restored.economy.stock.rice,4);
+  Economy.advanceDay(restored.economy,3);
+  assert.equal(restored.economy.stock.rice,6);
+  assert.equal(restored.economy.totals.expenses,0);
+  assert.equal(restored.economy.history.length,1);
+});
+
+test('rent payment is date and balance gated and remains paid after loading',()=>{
+  const {Economy,LocalGame,state}=merchantFixture();
+  state.farm.money=820;
+  assert.equal(Economy.payRent(state).ok,false);
+  state.day=7;
+  Economy.advanceDay(state.economy,7);
+  state.farm.money=699;
+  assert.equal(Economy.payRent(state).ok,false);
+  assert.equal(state.economy.history.length,0);
+  state.farm.money=820;
+  state.day=8;
+  Economy.advanceDay(state.economy,8);
+  assert(Economy.payRent(state).ok);
+  assert.equal(state.farm.money,120);
+  const time={minutes:(state.day-1)*1440+480,lastOvernight:state.day};
+  assert(LocalGame.write(0,{...state,time,done:[],people:{juju:{},thithi:{}}}));
+  const restored=LocalGame.read(0);
+  assert(restored.story.rentPaid);
+  assert.equal(Economy.payRent({...restored,day:8}).ok,false);
+  assert.equal(restored.farm.money,120);
+  assert.equal(restored.economy.history[0].kind,'rent');
+  assert.equal(restored.economy.totals.expenses,700);
+});
+
+test('harvesting creates sellable crops, and migrating an old save keeps its wallet',()=>{
+  const {Farm,Economy,LocalGame}=load({version:4,farm:{money:124}});
+  assert.equal(LocalGame.read(0).farm.money,124);
+  const farm=Farm.initial();
+  farm.money=Economy.config.startingMoney;
+  farm.plots[0]={soil:'tilled',crop:'tomato',growth:Farm.duration('tomato'),moisture:0};
+  assert.equal(Farm.apply(farm,0,'hands',null).yield,5);
+  assert.equal(farm.money,500);
+  assert.equal(farm.harvest.tomato,5);
+});
+
+test('market notifications cross skipped minutes once and survive pending or delivered reloads',()=>{
+  const {DailyRoutine,Economy,LocalGame}=load();
+  const day=2,offset=1440;
+  const state=DailyRoutine.initial(day,658);
+  const open=DailyRoutine.cross(state,offset+668);
+  assert.deepEqual([...open],['lunch','merchantOpen']);
+  assert.equal(state.meals.lunch.status,'required');
+  assert.deepEqual([...state.notices],['merchantOpen']);
+  assert.equal(DailyRoutine.cross(state,offset+668).length,0);
+  let restored=DailyRoutine.restore(JSON.parse(JSON.stringify(state)),{lastOvernight:day,minutes:offset+668});
+  assert.deepEqual([...restored.notices],['merchantOpen']);
+  restored.notices.shift();
+  restored=DailyRoutine.restore(JSON.parse(JSON.stringify(restored)),{lastOvernight:day,minutes:offset+668});
+  assert.equal(DailyRoutine.cross(restored,offset+668).length,0);
+  assert.equal(restored.notices.length,0);
+  assert(DailyRoutine.cross(restored,offset+1022).includes('merchantClose'));
+  assert.deepEqual([...restored.notices],['merchantWarning','merchantClose']);
+  assert.equal(DailyRoutine.cross(restored,offset+1022).length,0);
+  assert.equal(DailyRoutine.initial(1,480).notices.length,0);
+  const dayOne=DailyRoutine.initial(1,480);
+  DailyRoutine.cross(dayOne,1030);
+  assert.equal(dayOne.notices.length,0);
+  const legacy=LocalGame.decode({version:7,time:{lastOvernight:day,minutes:offset+970},routine:{day,fired:[]}});
+  assert(legacy.routine.fired.includes('merchantOpen'));
+  assert.deepEqual([...legacy.routine.notices],[]);
+  DailyRoutine.cross(legacy.routine,offset+990);
+  assert.deepEqual([...legacy.routine.notices],['merchantWarning']);
+  assert.equal(Economy.marketHours(),'11 AM to 5 PM');
+});
+
+test('the store warns for a sale that removes meal coverage and allows partial sales around reservations',()=>{
+  const {Economy,Kitchen,DailyRoutine,Farm,CarryItems,state,sell}=merchantFixture();
+  const routine=DailyRoutine.initial(2,700);
+  routine.meals.lunch.status='completed';
+  state.kitchen.stock={basket:{},pantry:{},fridge:{tomato:1,carrot:1}};
+  state.farm.plots[0]={soil:'tilled',crop:'potato',growth:Farm.duration('potato'),moisture:0};
+  const harvest=Farm.apply(state.farm,0,'hands',null);
+  CarryItems.addHarvest(state.carriedItems,'thithi','potato',harvest.yield);
+  assert.equal(harvest.yield,3);
+  assert.equal(Economy.saleRisksMeal(state.kitchen,state.context,routine,{id:'carrot',units:1},1),true);
+  assert.equal(Economy.saleRisksMeal(state.kitchen,state.context,routine,{id:'potato',units:1},2),false);
+  assert(Kitchen.start(state.kitchen,state.context,'stew','juju','auto','dinner'));
+  assert.equal(Kitchen.amount(state.kitchen,state.context,'basket','potato'),2);
+  assert.equal(sell('potato',3).ok,false);
+  assert(sell('potato',2).ok);
+  assert.equal(state.farm.harvest.potato,0);
+  assert.equal(state.carriedItems.entries.length,0);
+  assert.equal(state.farm.money,520);
+  assert.equal(state.kitchen.job.reserved.find(item=>item.id==='potato').count,1);
+});
+
+test('an older ripe crop adopts the new yield and already harvested stock is unchanged',()=>{
+  const {LocalGame,Farm}=load({version:7,time:{minutes:480},farm:{harvest:{chili:4},plots:[{soil:'tilled',crop:'chili',growth:4320}]}});
+  const {farm}=LocalGame.read(0);
+  assert.equal(farm.harvest.chili,4);
+  assert.equal(Farm.apply(farm,0,'hands',null).cost,5);
+  assert.equal(farm.harvest.chili,10);
+});
+
+test('repairs validate story, hammer, goods and energy, then persist separate real-time jobs and reservations',()=>{
+  const {Repair,OutdoorProgress,Kitchen,WorldScenes,LocalGame,state,buy}=merchantFixture();
+  const {outdoors,kitchen,context}=state;
+  const thihan={id:'thithi',energy:80},juju={id:'juju',energy:80};
+  const start=(id,person,day=2)=>Repair.start(outdoors,kitchen.stock.pantry,id,person,day);
+  const allDebris=WorldScenes.debris.map(item=>item.id);
+  assert.match(start('doghouse',thihan,3).message,/Day 4/);
+  assert.match(start('doghouse',thihan,4).message,/weed/);
+  assert.match(start('fence',thihan).message,/hammer/);
+  assert(OutdoorProgress.takeStarterKit(outdoors));
+  assert(!OutdoorProgress.takeStarterKit(outdoors));
+  assert.match(start('fence',thihan).message,/missing materials/);
+  outdoors.cleared.push(...allDebris);
+  assert.match(start('fence',{...thihan,energy:9}).message,/energy/);
+  assert.equal(OutdoorProgress.materials(outdoors).wood,4);
+  assert(Kitchen.transfer(kitchen,context,'basket','pantry','wood',3));
+  assert.equal(start('fence',thihan).energy,10);
+  assert.equal(kitchen.stock.pantry.wood,2);
+  assert.equal(OutdoorProgress.materials(outdoors).nails,0);
+  assert.equal(outdoors.spent.wood,0);
+  assert(!start('fence',juju).ok);
+  assert(buy('wood',7).ok);
+  assert(buy('nails',8).ok);
+  assert.equal(start('shed',thihan).ok,false);
+  assert.equal(start('shed',juju).energy,15);
+  assert.equal(Repair.tick(outdoors,3).length,0);
+  const snapshot={...state,time:{minutes:state.minutes,lastOvernight:2},done:[],
+    people:{juju:{zone:'garden',energy:65},thithi:{zone:'garden',energy:70}}};
+  assert(LocalGame.write(0,snapshot));
+  const restored=LocalGame.read(0);
+  assert.equal(restored.people.thithi.energy,70);
+  assert.equal(restored.outdoors.repairs.fence.remaining,3);
+  assert.equal(restored.outdoors.repairs.shed.remaining,5);
+  assert.equal(OutdoorProgress.materials(restored.outdoors).wood,4);
+  assert.deepEqual([...Repair.tick(restored.outdoors,3)].map(entry=>entry.id),['fence']);
+  assert.equal(restored.outdoors.spent.wood,2);
+  assert.deepEqual([...Repair.tick(restored.outdoors,2)].map(entry=>entry.id),['shed']);
+  assert.equal(restored.outdoors.spent.wood,7);
+  assert.equal(OutdoorProgress.materials(restored.outdoors).wood,4);
+  assert.equal(Repair.tick(restored.outdoors,90).length,0);
+  assert(Repair.start(restored.outdoors,restored.kitchen.stock.pantry,'doghouse',thihan,4).ok);
+  assert.equal(Repair.doghouseReady(restored.outdoors),false);
+  assert.equal(Repair.tick(restored.outdoors,8)[0].id,'doghouse');
+  assert(Repair.doghouseReady(OutdoorProgress.restore(JSON.parse(JSON.stringify(restored.outdoors)))));
+  assert.equal(OutdoorProgress.materials(restored.outdoors).wood,0);
+  assert.equal(OutdoorProgress.materials(restored.outdoors).nails,0);
+});
+
+test('legacy repair flags preserve their old wood and stone balances and every site has a walking route',()=>{
+  const {OutdoorProgress,Repair,WorldScenes}=load();
+  const outdoors=OutdoorProgress.restore({cleared:WorldScenes.debris.map(item=>item.id),repaired:{fence:true,doghouse:true},supplies:{wood:4,stone:2}});
+  assert.deepEqual({...OutdoorProgress.materials(outdoors)},{wood:4,stone:2,nails:0});
+  assert(outdoors.repaired.fence);
+  assert(Repair.doghouseReady(outdoors));
+  assert(!outdoors.repaired.shed);
+  const garden=WorldScenes.maps.garden;
+  for(const site of Repair.tasks) {
+    const start=WorldScenes.arrival('garden','porch');
+    const path=garden.findPath(start,garden.center(site),null,site);
+    assert(path?.length>0,site.id);
+    assert(garden.canInteract(path.at(-1),site));
+  }
+});
+
+test('nine plot harvests fund Day 7 rent, meals and full repairs without fishing income',()=>{
+  const {Farm,GameTime,Economy,Kitchen,DailyRoutine,OutdoorProgress,Repair,WorldScenes,state,buy,sell}=merchantFixture();
+  const {farm,kitchen,outdoors,context}=state;
+  const time=GameTime.initial();
+  const people=[{id:'juju',energy:100},{id:'thithi',energy:100}];
+  const crops=['tomato','tomato','potato','potato','carrot','carrot','cucumber','chili'];
+  const at=minute=>{
+    const target=(state.day-1)*1440+minute;
+    Farm.tick(farm,target-time.minutes);
+    time.minutes=state.minutes=target;
+  };
+  const work=(index,tool,crop=crops[index])=>Farm.apply(farm,index,tool,crop);
+  const water=index=>{
+    if(!farm.water) farm.water=6;
+    assert(work(index,'water').milestone);
+  };
+  const dinnerPlan=day=>{
+    const routine=DailyRoutine.initial(day,1260);
+    for(const id of ['lunch','dinner']) {
+      const recipe=day===1&&id==='lunch'?'stew':'rice';
+      assert(Kitchen.start(kitchen,context,recipe,'juju','auto',id),`day ${day} ${id}`);
+      for(const interval of Kitchen.recipes[recipe].seconds) Kitchen.progress(kitchen.job,interval);
+      assert(Kitchen.finish(kitchen,routine));
+      assert.equal(routine.meals[id].portions,2);
+      routine.meals[id].attendance=['juju','thithi'];
+      assert(Kitchen.completeMeal(routine,id,people));
+    }
+  };
+
+  for(let day=1;day<=6;day++) {
+    state.day=day;
+    Economy.advanceDay(state.economy,day);
+    if(day===1) {
+      Farm.discover(farm);
+      for(let i=0;i<crops.length;i++) {
+        assert(work(i,'hoe').milestone);
+        assert(work(i,'seed').milestone);
+      }
+      outdoors.cleared.push(...WorldScenes.debris.map(item=>item.id));
+      assert(OutdoorProgress.takeStarterKit(outdoors));
+      assert(Repair.start(outdoors,kitchen.stock.pantry,'fence',people[1],day).ok);
+      Repair.tick(outdoors,6);
+    }
+    for(const [i,plot] of farm.plots.entries()) if(plot.crop&&Farm.stage(plot)!=='harvestable') water(i);
+    at(720);
+    if(day===2) {
+      assert(buy('rice',2).ok);
+      assert(buy('wood',7).ok);
+      assert(buy('nails',8).ok);
+      assert(buy('dish-soap',1).ok);
+      assert(buy('laundry-soap',1).ok);
+      assert(Repair.start(outdoors,kitchen.stock.pantry,'shed',people[1],day).ok);
+      Repair.tick(outdoors,8);
+    }
+    if(day===3) assert(buy('seed-potato',1).ok);
+    if(day>=3&&day<=5) assert(buy('rice',2).ok);
+    for(const [i,plot] of farm.plots.entries()) {
+      if(Farm.stage(plot)!=='harvestable') continue;
+      const id=plot.crop;
+      const harvest=work(i,'hands');
+      assert(sell(id,harvest.yield).ok);
+      if(day===3&&i===2) {
+        assert(work(i,'seed','potato').milestone);
+        water(i);
+      }
+    }
+    if(day===4) {
+      assert(Repair.start(outdoors,kitchen.stock.pantry,'doghouse',people[1],day).ok);
+      Repair.tick(outdoors,8);
+    }
+    dinnerPlan(day);
+    at(1440);
+    assert(GameTime.overnight(time,farm,people,day));
+  }
+  assert(Repair.doghouseReady(outdoors));
+  assert.equal(farm.money,717);
+  state.day=7;
+  Economy.advanceDay(state.economy,7);
+  assert(Economy.payRent(state).ok);
+  assert.equal(farm.money,17);
+});
+
+test('Uncle Ben and his cart keep separate positions on the town route and restore an old introduction',()=>{
+  const {MerchantNPC,LocalGame,WorldScenes,Economy}=load();
+  const at=1440;
+  const early=MerchantNPC.visit(2,at+651.5);
+  const open=MerchantNPC.visit(2,at+660);
+  const preparing=MerchantNPC.visit(2,at+990);
+  const leaving=MerchantNPC.visit(2,at+1028);
+  assert(early.cart.x>open.cart.x);
+  assert(leaving.cart.x>open.cart.x);
+  assert.notDeepEqual(open.person,open.cart);
+  assert.equal(open.activity,'idle');
+  assert.equal(preparing.activity,'prepare');
+  assert.equal(leaving.activity,'push');
+  assert.equal(MerchantNPC.visit(2,at+1029),null);
+  assert.equal(MerchantNPC.visit(1,660),null);
+  assert.equal(LocalGame.decode({version:8,time:{minutes:at+660,lastOvernight:2},economy:{introStep:4}}).economy.introStep,Economy.speakers.length);
+  assert.equal(WorldScenes.cartRoute.arrival[0].x,WorldScenes.cartRoute.departure.at(-1).x);
+});
+
+test('Lucky queues once at the Day 4 crossing, resumes after save, and accepts care without a repaired doghouse',()=>{
+  const {Lucky,LocalGame,WorldScenes}=load();
+  const late=LocalGame.decode({version:8,time:{minutes:6*1440+480,lastOvernight:7}}).lucky;
+  assert(Lucky.clock(late,7,6*1440+480,6*1440+481));
+  assert.equal(late.stage,'queued');
+  assert.equal(Lucky.restore({stage:'adopted',x:'12',y:'17'}).x,Lucky.spots.porch.x);
+  const state=Lucky.initial();
+  const start=3*1440;
+  assert(!Lucky.clock(state,4,start+850,start+899));
+  assert(Lucky.clock(state,4,start+899,start+903));
+  assert.equal(state.stage,'queued');
+  assert(!Lucky.clock(state,4,start+903,start+921));
+  assert(Lucky.startRescue(state));
+  assert(!Lucky.startRescue(state));
+  assert(Lucky.nextLine(state));
+  const snapshot={farm:{},done:[],people:{juju:{},thithi:{}},time:{minutes:start+903,lastOvernight:4},lucky:state};
+  assert(LocalGame.write(0,snapshot));
+  const restored=LocalGame.read(0).lucky;
+  assert.equal(restored.stage,'rescue');
+  assert.equal(restored.line,1);
+  while(restored.stage==='rescue') Lucky.nextLine(restored);
+  assert(!Lucky.interact(restored,'lead'));
+  let foodCharges=0;
+  for(const action of ['feed','water','pet']) assert(Lucky.interact(restored,action,{food:()=>++foodCharges,water:()=>++foodCharges}));
+  assert.equal(foodCharges,0);
+  assert(!Lucky.interact(restored,'feed'));
+  assert(Lucky.interact(restored,'lead'));
+  const nav=Lucky.navigation();
+  const garden=WorldScenes.maps.garden;
+  for(let i=0;i<450&&restored.stage==='leading';i++) {
+    Lucky.tick(restored,nav,{dt:.04,seconds:.04,minute:905,ready:false,people:[]});
+    assert(garden.canStand(restored.x,restored.y));
+  }
+  assert.equal(restored.stage,'welcome');
+  assert(Math.hypot(restored.x-Lucky.spots.porch.x,restored.y-Lucky.spots.porch.y)<.3);
+  while(restored.stage==='welcome') Lucky.nextLine(restored);
+  assert.equal(restored.stage,'adopted');
+  assert(!Lucky.nextLine(restored));
+  assert(!Lucky.clock(restored,4,start+907,start+922));
+  assert(LocalGame.write(0,{...snapshot,lucky:restored}));
+  assert.equal(LocalGame.read(0).story.luckyAdopted,true);
+});
+
+test('Lucky follows the chosen character, eats once per serving, and sleeps at the repaired doghouse',()=>{
+  const {Lucky,LocalGame,WorldScenes}=load();
+  const state=Lucky.restore(null,true);
+  const nav=Lucky.navigation();
+  const juju={id:'juju',zone:'garden',x:13.8,y:18.8};
+  const thihan={id:'thithi',zone:'garden',x:8.1,y:18.5};
+  const people=[juju,thihan];
+  const tick=(minute=600)=>Lucky.tick(state,nav,{dt:.04,seconds:.04,minute,ready:true,people});
+  assert(Lucky.interact(state,'follow',{person:'juju'}));
+  for(let i=0;i<220;i++) tick();
+  assert.equal(state.follow,'juju');
+  const separation=Math.hypot(state.x-juju.x,state.y-juju.y);
+  assert(separation>1&&separation<2);
+  assert(WorldScenes.maps.garden.canStand(state.x,state.y));
+  const happy=state.happiness;
+  assert(Lucky.interact(state,'pet'));
+  assert(state.happiness>happy);
+  let servings=0,water=0;
+  state.hunger=30;
+  assert(Lucky.interact(state,'feed',{food:()=>++servings}));
+  assert(!Lucky.interact(state,'feed',{food:()=>++servings}));
+  assert(Lucky.interact(state,'water',{water:()=>++water}));
+  assert.equal(servings,1);
+  assert.equal(water,1);
+  let ate=false,drank=false;
+  for(let i=0;i<480;i++) {
+    tick(1150);
+    ate||=state.activity==='eat';
+    drank||=state.activity==='drink';
+  }
+  assert(ate&&drank);
+  assert.equal(state.hunger,78);
+  assert.equal(state.activity,'sleep');
+  assert.equal(state.bowls.water,false);
+  assert.equal(state.bowls.food,false);
+  assert(Math.hypot(state.x-Lucky.spots.doghouse.x,state.y-Lucky.spots.doghouse.y)<.3);
+  state.hunger=42;
+  assert(Lucky.clock(state,5,4*1440+477,4*1440+480));
+  assert(state.reminderPending);
+  assert(!Lucky.clock(state,5,4*1440+478,4*1440+481));
+  assert(LocalGame.write(1,{farm:{},done:[],people:{juju,thithi:thihan},time:{minutes:4*1440+481,lastOvernight:5},lucky:state}));
+  const restored=LocalGame.read(1).lucky;
+  assert.equal(restored.activity,'sleep');
+  assert.equal(restored.follow,'juju');
+  assert.equal(restored.reminderDay,5);
+  assert(restored.reminderPending);
+  assert.equal(restored.x,state.x);
+});
+
+test('Lucky takes a safe daytime nap after exercise and dog food stocks unlock only after adoption',()=>{
+  const {Lucky,Economy,Kitchen,state,buy}=merchantFixture();
+  const pet=Lucky.restore(null,true);
+  const nav=Lucky.navigation();
+  for(let i=0;i<3;i++) assert(Lucky.interact(pet,'play'));
+  let napped=false;
+  for(let i=0;i<250;i++) {
+    Lucky.tick(pet,nav,{dt:.04,seconds:.04,minute:840,ready:false,people:[]});
+    napped||=pet.activity==='sleep';
+  }
+  assert(napped);
+  assert(pet.restLoad<.2);
+  assert(!buy('dog-food',1).ok);
+  state.story.luckyAdopted=true;
+  assert(buy('dog-food',1).ok);
+  assert.equal(state.farm.money,490);
+  assert.equal(Kitchen.amount(state.kitchen,state.context,'basket','dog-food'),1);
+  assert(Lucky.interact(pet,'feed',{food:()=>Kitchen.withdraw(state.kitchen,state.context,'basket','dog-food',1)}));
+  assert.equal(Kitchen.amount(state.kitchen,state.context,'basket','dog-food'),0);
+  assert.equal(Economy.sell['dog-food'],undefined);
 });

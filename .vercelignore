@@ -2,3 +2,5 @@ references/
 docs/
 tests/
 *.md
+dev/
+assets/references/

@@ -42,7 +42,7 @@ const HouseholdUI = (() => {
       if(state.grace) content.append(node('p','Almost time for bed. Let’s finish a few things before tomorrow.','routine-note'));
       if(state.manualGather) content.append(node('p','Bring both characters to the dining table when the path is clear.','routine-note'));
       const summary=node('div','','routine-summary');
-      summary.append(node('p',`Merchant · ${state.merchant?'At the roadside bay':'5:00–8:00 PM'}`),
+      summary.append(node('p',`Merchant · ${state.merchant?'At the roadside bay':state.day<Economy.config.firstMarketDay?'Starts on Day 2':Economy.marketHours()}`),
         node('p',`Laundry · ${laundry} to wash or hang · ${state.laundrySkips} skipped${laundryRequired?' · required':''}`),
         node('p',`Dishes · ${dirtyDishes} to wash · ${state.dishSkips} skipped${dishesRequired?' · required':''}`));
       content.append(summary);
@@ -54,7 +54,8 @@ const HouseholdUI = (() => {
       content.append(tasks);
       const schedule=node('ol','','routine-timeline');
       for(const [id,minute,label] of DailyRoutine.config.schedule) {
-        const status=state.postponed.includes(id)?'postponed':mealStatus?.(id)??state.meals[id]?.status??
+        const status=state.day<Economy.config.firstMarketDay&&Object.hasOwn(Economy.marketNotices,id)?'starts Day 2':
+          state.postponed.includes(id)?'postponed':mealStatus?.(id)??state.meals[id]?.status??
           (state.fired.includes(id)?'completed':'upcoming');
         const row=node('li');
         row.append(node('time',GameTime.format(minute)),node('span',label),node('small',status));
@@ -217,7 +218,7 @@ const HouseholdUI = (() => {
       }
       drawStock();
       content.append(form,status,rows);
-      if(kind==='pantry') content.append(node('p',`Shared repair supplies · Wood ${resources.wood} · Stone ${resources.stone}
+      if(kind==='pantry') content.append(node('p',`Shared repair supplies · Wood ${resources.wood} · Nails ${resources.nails} · Stone ${resources.stone}
 Reusable tools and laundry soap stay available.`));
       render('storage',Kitchen.locations[kind],`Shared household · ${person.name} · Time paused`,content);
     }

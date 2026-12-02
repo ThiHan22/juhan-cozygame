@@ -10,6 +10,6 @@ Tap open ground to route the active character and briefly mark the accepted dest
 
 The object data uses IDs, map positions or furniture targets, and interaction labels. Chores also specify their required tool, energy, duration, pose and completion message. Rest stations specify the furniture, seated or sleeping pose, and marker position. Collision footprints and standable destinations come from `src/systems/world.js` and `src/systems/scenes.js`.
 
-House chores charge energy at completion after checking it before work. Farm and repair handlers validate state and resources before applying changes or charging energy. Persistent flags and current object state guard against repeat rewards. State updates refresh the art or markers and save the result. See [the object register](OBJECT_REGISTER.md).
+House chores charge energy at completion after checking it before work. Farm handlers validate and apply actions once. The repair panel checks requirements before walking, then checks again on arrival before charging energy and reserving materials. Persistent flags and current object state guard against repeat rewards. State updates refresh the art or markers and save the result. See [the object register](OBJECT_REGISTER.md).
 
 The Day 1 tutorial, household stations, eating and overnight are implemented. A generalized registry for all contextual actions remains future work.

@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=6;
-  const supported=[1,2,3,4,5,version];
+  const version=9;
+  const supported=[1,2,3,4,5,6,7,8,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -13,7 +13,7 @@ const LocalGame = (() => {
   function decode(data) {
     if(!object(data)||!supported.includes(data.version)) return null;
     const farm=Farm.initial();
-    farm.money=integer(data.farm?.money,1_000_000);
+    farm.money=integer(data.farm?.money,Economy.config.walletLimit);
     farm.water=integer(data.farm?.water,6,6);
     const milestones=Array.isArray(data.farm?.milestones)?data.farm.milestones:[];
     farm.milestones=Farm.chores.map(item=>item.id).filter(id=>milestones.includes(id));
@@ -42,11 +42,12 @@ const LocalGame = (() => {
     const marks=indices.map(i=>data.dishScrub?.[i]);
     if(data.version<6&&done.includes('dishes')) dishes.fill('clean');
     const time=GameTime.restore(data,data.version);
-    return { version:data.version, farm, outdoors:OutdoorProgress.restore(data.outdoors), legacyGarden:data.version===1, done, dishIds, usedDishes:restoreUsedDishes(data.usedDishes,dishIds), housekeeping:data.housekeeping, fishing:Fishing.restore(data.fishing), dishes, dishScrub:DishScene.readProgress(marks,dishes), dishSelection:dishIds.includes(data.dishSelection)?data.dishSelection:null, people:data.people, active:data.active, laundry:data.laundry, carriedItems:data.carriedItems,
-      chapter:1,time,routine:DailyRoutine.restore(data.routine,time),laundryState:Laundry.restore(data.laundryState,time.lastOvernight), kitchen:Kitchen.restore(data.kitchen),
+    const lucky=Lucky.restore(data.lucky,!data.lucky&&data.story?.luckyAdopted===true);
+    return { lucky,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes),version:data.version, farm, outdoors:OutdoorProgress.restore(data.outdoors), legacyGarden:data.version===1, done, dishIds, usedDishes:restoreUsedDishes(data.usedDishes,dishIds), housekeeping:data.housekeeping, fishing:Fishing.restore(data.fishing), dishes, dishScrub:DishScene.readProgress(marks,dishes), dishSelection:dishIds.includes(data.dishSelection)?data.dishSelection:null, people:data.people, active:data.active, laundry:data.laundry, carriedItems:data.carriedItems,
+      chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine:DailyRoutine.restore(data.routine,time,data.version<8),laundryState:Laundry.restore(data.laundryState,time.lastOvernight), kitchen:Kitchen.restore(data.kitchen),
       tutorial:Onboarding.restore(data.tutorial,data.version<5),
       story:{introSeen:data.version<5||data.story?.introSeen===true,
-        rentPaid:data.story?.rentPaid===true,morning:integer(data.story?.morning,100_001,1)},
+        rentPaid:data.story?.rentPaid===true,luckyAdopted:lucky.stage==='adopted',morning:integer(data.story?.morning,100_001,1)},
       seed:data.seed, toolSet:data.toolSet };
   }
   function restoreUsedDishes(raw,existing) {
@@ -65,7 +66,7 @@ const LocalGame = (() => {
   function valid(data) {
     return object(data)&&supported.includes(data.version)&&object(data.farm)&&object(data.people)&&
       object(data.people.juju)&&object(data.people.thithi)&&Array.isArray(data.done)&&
-      (data.version!==version||(object(data.time)&&Number.isFinite(data.time.minutes)&&data.time.minutes>=0));
+      (data.version<6||(object(data.time)&&Number.isFinite(data.time.minutes)&&data.time.minutes>=0));
   }
 
   function loadStorage() {
@@ -103,14 +104,20 @@ const LocalGame = (() => {
   }
   function read(index) {
     const entry=validSlot(index)?loadStorage()[index]:null;
-    return valid(entry?.data)?decode(entry.data):null;
+    return valid(entry?.data)?{...decode(entry.data),slotRevision:entry.revision??null}:null;
   }
-  function write(index,data) {
-    if(!validSlot(index)) return false;
+  let sequence=0;
+  const nextRevision=()=>`${Date.now()}-${++sequence}-${Math.random().toString(36).slice(2)}`;
+  const revision=index=>validSlot(index)?loadStorage()[index]?.revision??null:null;
+  function commit(index,data,expected) {
+    if(!validSlot(index)) return null;
     const slots=loadStorage();
-    slots[index]={savedAt:Date.now(),data:{...data,version,dishIds:data.dishIds??DishScene.dishes.map(item=>item.id)}};
-    return persist(slots);
+    if(expected!==undefined&&(slots[index]?.revision??null)!==expected) return null;
+    const token=nextRevision();
+    slots[index]={savedAt:Date.now(),revision:token,data:{...data,version,dishIds:data.dishIds??DishScene.dishes.map(item=>item.id)}};
+    return persist(slots)?token:null;
   }
+  const write=(index,data)=>!!commit(index,data);
   function latest() {
     return list().filter(entry=>entry.valid).sort((a,b)=>b.savedAt-a.savedAt)[0]?.index??null;
   }
@@ -135,8 +142,8 @@ const LocalGame = (() => {
   function importSlot(index,data) {
     if(!validSlot(index)||!valid(data)) return false;
     const slots=loadStorage();
-    slots[index]={data,savedAt:Date.now()};
+    slots[index]={data,savedAt:Date.now(),revision:nextRevision()};
     return persist(slots);
   }
-  return {version,list,read,write,decode,latest,remove,exportSlot,parseImport,importSlot};
+  return {version,list,read,write,revision,commit,decode,latest,remove,exportSlot,parseImport,importSlot};
 })();

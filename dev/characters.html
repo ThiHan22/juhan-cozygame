@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Sweet Home · Character preview</title>
+  <link rel="stylesheet" href="dev/characters.css">
+  <script defer src="src/systems/energy.js"></script>
+  <script defer src="src/systems/laundry.js"></script>
+  <script defer src="src/entities/character-visuals.js?v=character-beta4"></script>
+  <script defer src="src/entities/characters.js?v=character-beta4"></script>
+  <script defer src="dev/characters.js?v=character-beta4"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Sweet Home character preview</h1></header>
+    <div class="preview-layout">
+      <section class="studio" aria-label="Character artwork">
+        <canvas id="preview" width="660" height="480" aria-label="Character, with a cross marking the ground anchor"></canvas>
+        <output id="sprite-state" aria-live="off"></output>
+      </section>
+      <section class="controls" aria-label="Preview settings">
+        <label>Character<select id="character"></select></label>
+        <label>Emotion<select id="emotion"></select></label>
+        <label>Activity<select id="activity"></select></label>
+        <label>Facing<select id="facing"></select></label>
+        <label>Outfit<select id="outfit"></select></label>
+        <label>Scale<input type="range" id="scale" min="1.5" max="6" step=".1" value="4"></label>
+        <fieldset>
+          <label><input type="checkbox" id="animate" checked> Animate</label>
+          <label><input type="checkbox" id="anchor" checked> Show ground anchor</label>
+          <label><input type="checkbox" id="reference"> Show original idle cutout</label>
+        </fieldset>
+        <figure><img id="portrait" alt=""><figcaption id="portrait-label"></figcaption></figure>
+      </section>
+    </div>
+    <section class="artwork-gaps">
+      <h2>Missing illustrated frames</h2>
+      <ul id="missing"></ul>
+    </section>
+  </main>
+</body>
+</html>

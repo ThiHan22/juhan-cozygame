@@ -1,0 +1,9 @@
+# Uncle Ben’s shop
+
+Click or tap Uncle Ben on Merchant Road during business hours to walk up to his stall. The cart and keyboard interaction use the same target. The first visit introduces him. Thereafter the interaction opens **Buy**, **Sell**, **Talk** and **Leave**.
+
+The market uses a warm illustrated counter, wooden shelves of seed packets and groceries, and baskets of vegetables. Select a product, check its price and location, pick a quantity and confirm the total. The dialogue shows purchase and sale feedback. Smaller screens give the catalog and checkout their own scrollable area and keep Ben visible in a compact panel.
+
+Both tabs read the same household stock and wallet. The existing purchase caps, recipe reservations, partial sales and meal warning still apply. Shop and dialogue overlays pause game time.
+
+See [inventory and prices](SHOP_INVENTORY.md) and [trade rules](GAME_ECONOMY.md).

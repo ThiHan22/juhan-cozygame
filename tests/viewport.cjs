@@ -49,7 +49,7 @@ function camera(touch=false) {
   const pointer=(type,options={})=>stage.fire(type,{target:canvas,pointerId:1,
     pointerType:'mouse',button:0,buttons:1,clientX:410,clientY:190,...options});
   const end=(options={})=>window.fire('pointerup',{pointerId:1,clientX:410,clientY:190,...options});
-  return {Viewport,stage,view,canvas,pointer,end,position};
+  return {Viewport,stage,view,canvas,pointer,end,position,window};
 }
 
 test('wheel and mouse drag pan without changing zoom or dispatching a walk',()=>{
@@ -134,4 +134,23 @@ test('compact scene fit uses the landscape width without a movement control gutt
   const frame={x:459,y:268,width:745,height:490};
   assert(Viewport.fit(568,320,frame,true).scale>.45);
   assert(Viewport.fit(390,844,frame,true).scale>.47);
+});
+
+test('room framing survives resize without following a character and resets to overview',()=>{
+  const {stage,view,position,window}=camera(true);
+  const overview=position();
+  const room={x:559,y:294,width:423,height:270};
+  view.frameRoom(room);
+  const framed=position();
+  assert(parseFloat(framed.width)>parseFloat(overview.width));
+  view.follow({x:100,y:100});
+  assert.deepEqual(position(),framed);
+
+  stage.clientWidth=568;
+  stage.clientHeight=320;
+  window.fire('resize');
+  const resizedRoom=position();
+  assert.notDeepEqual(resizedRoom,framed);
+  view.reset();
+  assert(parseFloat(position().width)<parseFloat(resizedRoom.width));
 });

@@ -149,17 +149,17 @@ const HouseArt = (() => {
 
   function exterior() {
     for (let i = 0; i < 95; i++) {
-      const x = 30 + hash(i + 1200) * 835;
-      const y = 32 + hash(i + 1300) * 494;
+      const x = 30 + hash(i + 1200) * (view.width-60);
+      const y = 32 + hash(i + 1300) * (view.height-64);
       grass(x, y, .55 + hash(i + 1400) * .75, i % 4 ? '#a5ae88' : '#b6ae82');
     }
 
     const shadow = tile(-.38, -.35, width + 1.2, depth + .94, -29);
     shape(shadow, '#5866462e', null, 1, 30);
     shape(tile(-.16, -.28, width + .62, depth + .67, -29), '#58664630', null, 1, 20);
-    const stones = [[4.55, 14.40], [5.06, 13.88], [5.37, 13.35], [6.10, 12.88]];
-    for (const [x, y] of stones) {
-      const point = p(x, y, -26);
+    const stones = [[4.55,2.40],[5.06,1.88],[5.37,1.35],[6.10,.88]];
+    for(const [x,offset] of stones) {
+      const point=p(x,depth+offset,-26);
       poly([[point.x-16,point.y-1],[point.x-5,point.y-8],[point.x+15,point.y-5],[point.x+20,point.y+1],
         [point.x+7,point.y+7],[point.x-12,point.y+6]], '#d6c8a5', '#a99d79', .9, 4);
       trace([[point.x-8,point.y+4],[point.x+4,point.y+5],[point.x+11,point.y+2]], '#bdab86', 1);
@@ -247,16 +247,20 @@ const HouseArt = (() => {
   }
 
   function floor() {
-    planks(0,0,7,6,['#e6bb89','#ebc69a','#e9c297','#dfae7e','#f0cda0'],31);
-    planks(0,6,7,6,['#d5a372','#dfb17e','#e5b987','#e1b481','#deb07d'],73);
-    tiled(7,0,7,6,['#e5d0a7','#e8d8b5','#e6d2ad','#ddc69d','#efdfbe'],172,true);
-    tiled(7,6,7,6,['#cdd1b2','#d3d6bb','#d4d8bc','#c2cbb2','#dedec0'],232);
-    for (const [x,y,w,d] of [[6.94,0,.12,12],[0,5.96,14,.08]]) surface(x,y,w,d,.08,'#9f7553','#87674e');
+    const [living,bedroom,kitchen,laundry]=House.rooms;
+    planks(bedroom.x,bedroom.y,bedroom.w,bedroom.d,['#e6bb89','#ebc69a','#e9c297','#dfae7e','#f0cda0'],31);
+    planks(living.x,living.y,living.w,living.d,['#d5a372','#dfb17e','#e5b987','#e1b481','#deb07d'],73);
+    tiled(kitchen.x,kitchen.y,kitchen.w,kitchen.d,['#e5d0a7','#e8d8b5','#e6d2ad','#ddc69d','#efdfbe'],172,true);
+    tiled(laundry.x,laundry.y,laundry.w,laundry.d,['#c9d2bf','#d0d9c8','#d6dfcf','#becdbb','#dce0ca'],232);
+    for(const [x,y,w,d] of [[7.94,0,.12,depth],[0,6.95,width,.10]]) {
+      surface(x,y,w,d,.08,'#bc976b','#9c7757');
+    }
     shape(tile(0,0,width,depth,.15),null,ink,1.7,4);
-    rug(1.32,7.17,3.46,3.17,['#b97763','#ecd0a5','#935748']);
+    rug(1.32,7.73,3.70,3.24,['#b97763','#ecd0a5','#935748']);
     rug(2.31,3.58,1.69,1.62,['#b19b76','#e8cfa7','#8a745a']);
-    rug(12.66,1.97,.68,1.28,['#98a685','#e6dcc0','#758568']);
-    rug(4.92,11.11,1.34,.48,['#a48b67','#e6c697','#87704e']);
+    rug(13.93,1.99,.68,1.28,['#98a685','#e6dcc0','#758568']);
+    rug(4.92,depth-.89,1.34,.48,['#a48b67','#e6c697','#87704e']);
+    rug(13.62,12.33,1.08,1.02,['#93ac9c','#e1e7cb','#5b826e']);
   }
 
   function sunOnFloor() {
@@ -342,19 +346,20 @@ const HouseArt = (() => {
     windowOn('x',1.42,4.32,48,92);
     windowOn('y',1.17,3.52,47,90);
     windowOn('y',7.56,10.15,48,94);
-    windowOn('x',8.93,11.05,53,92,false);
+    windowOn('x',10.08,12.26,53,92,false);
+    windowOn('y',12.71,13.66,55,88,false);
     wallPicture('x',5.13,5.74,65,86,'#a4ab83');
     wallPicture('x',5.96,6.45,60,79,'#c98f78');
     wallPicture('y',4.62,5.29,65,88,'#9ba57a');
     wallPicture('y',6.38,7.03,54,78,'#ca9374');
 
-    panel('x',7.62,8.56,66,70,'#b78859',ink);
-    panel('x',11.31,13.39,69,73,'#b78859',ink);
-    for (const [x,z,color] of [[7.85,77,'#afad86'],[8.22,75,'#c88662'],[11.63,82,'#d6a878'],[12.04,83,'#e1b483'],[12.53,80,'#9f9f7c'],[13.02,81,'#c68763']]) {
+    panel('x',8.56,9.56,74,78,'#b78859',ink);
+    panel('x',12.49,14.54,69,73,'#b78859',ink);
+    for(const [x,z,color] of [[8.75,84,'#afad86'],[9.22,83,'#c88662'],[12.83,82,'#d6a878'],[13.24,83,'#e1b483'],[13.73,80,'#9f9f7c'],[14.22,81,'#c68763']]) {
       const q = p(x,.014,z);
-      jar(q.x,q.y, x < 9 ? .61 : .76, color);
+      jar(q.x,q.y, x < 10 ? .61 : .76, color);
     }
-    for (const x of [11.62,12.17,12.76]) {
+    for (const x of [12.78,13.35,13.95]) {
       const q = p(x,.035,67);
       trace([[q.x,q.y],[q.x+1,q.y+13]],'#795842',1.2);
       ellipse(q.x+1,q.y+15,2.7,4.5,'#b68559','#795842',.8);
@@ -366,6 +371,8 @@ const HouseArt = (() => {
       panel('y',10.64,11.21,lo,hi,c,null,.014,1);
       for(let u=10.7;u<11.19;u+=.13) strokeAlong('y',u,u+.06,lo+.3,hi-.3,'#f5dca4',.7,.017);
     }
+    lamp(p(.16,11.65,72),.7);
+    lamp(p(15.45,.22,78),.76);
     const clock = p(3.95,0,101);
     ellipse(clock.x,clock.y,7,8.5,'#b67d55',ink,1,-.25);
     ellipse(clock.x,clock.y,5.15,6.5,'#f4dfb9',ink,.65,-.25);
@@ -407,6 +414,33 @@ const HouseArt = (() => {
       ellipse(x,y-1,1.55,.72,'#ac764e',null);
     }
     ctx.restore();
+  }
+
+  function lamp(q,scale=1,lit=false) {
+    ctx.save();
+    ctx.translate(q.x,q.y);
+    ctx.scale(scale,scale);
+    ellipse(0,0,7,3,'#a27049',ink,.85);
+    trace([[0,0],[0,-16]],'#78573f',1.8);
+    bez('M-6 -27 L-10 -17 Q0 -12 10 -17 L6 -27Z',lit?'#ffedb2':'#efd297','#906846',1);
+    for(const v of [-5,-2,2,5]) trace([[v*.75,-26],[v,-17]],'#cba36a',.75);
+    ctx.restore();
+  }
+
+  function roomGlow() {
+    const bedside=House.byId.bedside;
+    const basin=House.byId.washstand;
+    for(const [x,y,z,radius] of [
+      [bedside.x+.57,bedside.y+.56,44,76],[.22,11.65,60,93],[15.45,.22,65,94],
+      [basin.x+.44,basin.y+.91,44,75],
+    ]) {
+      const q=p(x,y,z);
+      const glow=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,radius);
+      glow.addColorStop(0,'#ffe3a4a3');
+      glow.addColorStop(.40,'#ffda8e55');
+      glow.addColorStop(1,'#ffd78e00');
+      ellipse(q.x,q.y,radius,radius,glow,null);
+    }
   }
 
   function eachFurniture(o, state) {
@@ -453,12 +487,7 @@ const HouseArt = (() => {
         panel('x',x+.12,x+w-.12,5,17,'#bc8755','#8c5f41',y+d+.004,2);
         const handle = p(x+.56,y+d+.007,11);
         ellipse(handle.x,handle.y,2,1.6,'#ead0a0',ink,.7);
-        const q = p(x+.57,y+.56,24);
-        ellipse(q.x,q.y,7,3,'#a27049',ink,.85);
-        trace([[q.x,q.y],[q.x,q.y-16]],'#78573f',1.8);
-        bez(`M${q.x-6} ${q.y-27} L${q.x-10} ${q.y-17} Q${q.x} ${q.y-12} ${q.x+10} ${q.y-17} L${q.x+6} ${q.y-27}Z`,
-          '#efd297','#906846',1);
-        for (const v of [-5,-2,2,5]) trace([[q.x+v*.75,q.y-26],[q.x+v,q.y-17]],'#cba36a',.75);
+        lamp(p(x+.57,y+.56,24),1,state.lamps);
       },
       wardrobe() {
         box(x,y,w,d,64,teak,0,3);
@@ -597,29 +626,31 @@ const HouseArt = (() => {
         const q=middle(26);
         const used=state.usedDishes?.table.length>0;
         const eating=state.meal?.phase==='eat';
-        dish(q.x-10,q.y+3,'#f6ddb0',used);
-        dish(q.x+9,q.y-6,'#f6ddb0',used);
-        if(eating||state.readyMeal) {
-          ellipse(q.x-10,q.y+3,4.4,2.1,'#d48855','#a66541',.7);
-          ellipse(q.x+9,q.y-6,4.4,2.1,'#d48855','#a66541',.7);
+        for(const dx of [.43,w-.43]) {
+          const place=p(x+dx,y+d*.53,26.25);
+          dish(place.x,place.y,'#f6ddb0',used&&!eating);
+          if(eating||state.readyMeal) ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
+          jar(place.x+8,place.y-8,.35,'#96a89a');
         }
-        jar(q.x,q.y-9,.52,'#9da782');
+        jar(q.x,q.y-10,.52,'#9da782');
       },
-      stool() {
-        tableBase(o,12,teak);
-        surface(x+.1,y+.11,w-.20,d-.22,12.11,'#dab785','#9b704f',4);
+      chair() {
+        tableBase(o,13,teak);
+        surface(x+.08,y+.09,w-.16,d-.18,13.11,'#dab785','#9b704f',4);
+        const back=o.facing==='se'?x:x+w-.11;
+        for(const offset of [.04,d-.15]) box(back,y+offset,.11,.11,33,wood,0,1.7);
+        panel('y',y+.08,y+d-.08,26,33,'#c69665','#845941',back+.065,3);
+        strokeAlong('y',y+.19,y+d-.19,30,30,'#ead1a0',.85,back+.075);
       },
-      rack() {
-        const h=63;
-        for(const dx of [.09,w-.12]) for(const dy of [.08,d-.13]) box(x+dx,y+dy,.12,.12,h-3,wood,0,2);
-        for (const dx of [.10,w-.10]) line([p(x+dx,y+.10,h),p(x+dx,y+d-.11,h)],'#8e6745',3.15);
-        for (const [s,e,c,dy] of [[.12,.50,'#ebd2aa',.030],[.56,1.03,'#8ba8a1',.055],[1.10,1.52,'#cc8d79',.037]]) {
-          const a=p(x+w-.082,y+s,h), b=p(x+w-.08,y+e,h);
-          poly([[a.x,a.y],[b.x,b.y],[b.x+3,b.y+28],[b.x-2,b.y+30],[a.x+2,a.y+28],[a.x-3,a.y+25]],c,'#86694f',.9,2.4);
-          trace([[a.x-1,a.y+5],[a.x,a.y+22],[a.x+4,a.y+26]],'#6b5c4b55',.9);
-          const clip=p(x+w-.08,y+s+dy,h+1);
-          trace([[clip.x,clip.y-2],[clip.x,clip.y+3]],'#a36d45',1.7);
-        }
+      washstand() {
+        tableBase(o,23,wood);
+        const q=middle(24);
+        ellipse(q.x,q.y,11,6,'#dae5d7','#688476',1.1);
+        ellipse(q.x,q.y+.2,8,4,'#abcbc1','#799991',.82);
+        ellipse(q.x+1,q.y+.6,1.4,1,'#6c8e80',null);
+        const tap=p(x+.16,y+.46,25);
+        bez(`M${tap.x} ${tap.y} v-5 q1-4 5-4 l2 1 v3`,null,'#657d76',1.45);
+        lamp(p(x+.44,y+.91,24),.73,state.lamps);
       },
       wash() {
         const q=middle(30);
@@ -778,11 +809,15 @@ const HouseArt = (() => {
   }
 
   function outsideForeground() {
-    pot(259,424,.79,'terracotta',true);
-    pot(285,431,.65,'cream');
-    pot(531,465,.77,'blue',true);
-    pot(659,422,.85,'terracotta');
-    for (const [x,y] of [[185,403],[214,419],[656,432],[702,418],[569,478]]) grass(x,y,1.1,'#879b71');
+    for(const [x,y,scale,color] of [[6.62,depth+.72,.79,'terracotta'],[7.45,depth+.67,.65,'cream'],
+      [width-.42,depth+.32,.77,'blue'],[width+.48,5.8,.85,'terracotta']]) {
+      const q=p(x,y,-23);
+      pot(q.x,q.y,scale,color,true);
+    }
+    for(const [x,y] of [[2.8,depth+.7],[4,depth+1.8],[12.1,depth+.7],[width+.6,8.3],[width+.4,11.7]]) {
+      const q=p(x,y,-25);
+      grass(q.x,q.y,1.1,'#879b71');
+    }
   }
 
   function makeBase(context, scale) {
@@ -850,7 +885,7 @@ const HouseArt = (() => {
     crops.produce(canvas.width/2,canvas.height/2,id,true,1.6);
   }
 
-  function gardenPiece(o, state, time) {
+  function gardenPiece(o, state, time, repairedShed=false) {
     const {x,y,w,d}=o;
     const center=(z=0)=>p(x+w/2,y+d/2,z);
     if(o.type==='plot') {
@@ -891,13 +926,13 @@ const HouseArt = (() => {
       return;
     }
     if(o.type==='shed'){
-      box(x+.10,y+.07,w-.27,d-.17,37,['#ae7950','#b78253','#956247'],0,3);
+      box(x+.10,y+.07,w-.27,d-.17,37,repairedShed?['#bd865b','#cb9666','#a36c4c']:['#a07a5c','#a88362','#8b674f'],0,3);
       box(x+.02,y+.1,w-.05,d-.10,7,wood,35,5);
       panel('x',x+.18,x+w-.2,3,36,'#a97450','#7f5a3e',y+d-.1,3);
       const top=p(x+w/2,y+d-.02,48), left=p(x-.15,y+d+.13,37), right=p(x+w+.15,y+d+.13,37);
       const far=p(x+w/2,y-.21,53);
-      shape([p(x-.15,y-.2,42),far,top,left],'#ba825f',ink,1.2,3);
-      shape([far,p(x+w+.19,y-.17,42),right,top],'#ce9573',ink,1.2,3);
+      shape([p(x-.15,y-.2,42),far,top,left],repairedShed?'#ba825f':'#a58469',ink,1.2,3);
+      shape([far,p(x+w+.19,y-.17,42),right,top],repairedShed?'#ce9573':'#b49178',ink,1.2,3);
       for(let dx=.10;dx<w-.05;dx+=.22) {
         const r=p(x+dx,y+d+.13,37), t=p(x+dx,y-.16,42);
         line([r,t],'#81563b72',.8);
@@ -911,6 +946,13 @@ const HouseArt = (() => {
       for (const [dx,c] of [[.58,'#d58e70'],[.95,'#a5b48b'],[1.23,'#dcbc80']]){
         const a=p(x+dx,y+d+.04,11);
         jar(a.x,a.y,.58,c);
+      }
+      if(!repairedShed) {
+        const dent=p(x+w*.76,y+d*.73,40);
+        poly([[dent.x-13,dent.y-4],[dent.x-4,dent.y-8],[dent.x+10,dent.y+2],[dent.x-1,dent.y+6]],'#725841','#87684d',.9,1);
+        const front=p(x+w*.78,y+d+.04,19);
+        trace([[front.x-2,front.y-12],[front.x+4,front.y-5],[front.x-3,front.y+1],[front.x+4,front.y+9]],'#6d5240',1.7);
+        box(x+w-.55,y+d-.07,.36,.12,3,['#b79c7a','#9e8166','#927158'],2,1);
       }
       return;
     }
@@ -1021,13 +1063,18 @@ const HouseArt = (() => {
     }
   }
 
-  function merchantCart(context,point) {
+  function merchantCart(context,point,step=0) {
     ctx=context;
     const {x,y}=point;
     ellipse(x,y+10,37,11,'#5d66513f',null);
     for(const dx of [-25,24]) {
       ellipse(x+dx,y+1,10,12,'#936646','#694934',1.4);
       ellipse(x+dx,y+1,5,6,'#d0a477','#7b553c',.8);
+      for(let i=0;i<3;i++) {
+        const angle=i*Math.PI/3+step*.6;
+        const ax=Math.cos(angle)*6,ay=Math.sin(angle)*7;
+        trace([[x+dx-ax,y+1-ay],[x+dx+ax,y+1+ay]],'#704d34',.6);
+      }
     }
     poly([[x-32,y-26],[x+33,y-23],[x+29,y-4],[x-29,y-6]],'#aa7650','#6d4e37',1.4,3);
     for(const dx of [-27,26]) trace([[x+dx,y-24],[x+dx,y-57]],'#8f613e',3);
@@ -1071,23 +1118,36 @@ const HouseArt = (() => {
         ctx.drawImage(canvas,left,top,width,height);
         if(windows>0) outdoors.cottage(item,windows);
       } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
-      else if(!outdoors.piece(item,state.outdoors,ambientTime)) gardenPiece(item,state.farm,ambientTime);
+      else if(!outdoors.piece(item,state.outdoors,ambientTime)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
     }
-    if(zone==='house'&&windows>0) {
-      const lamp=House.byId.bedside;
-      const q=p(lamp.x+.57,lamp.y+.56,45);
-      const glow=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,48);
-      glow.addColorStop(0,`rgba(255,225,154,${windows*.54})`);
-      glow.addColorStop(.30,`rgba(255,211,129,${windows*.24})`);
-      glow.addColorStop(1,'rgba(255,201,109,0)');
-      ellipse(q.x,q.y,48,48,glow,null);
-    }
+    if(zone==='house'&&state.lamps) roomGlow();
     if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);
     if(zone==='garden') fishingLine(state,ambientTime);
     for(const effect of effects) {
-      const progress=(time-effect.start)/790;
+      const progress=(time-effect.start)/(effect.duration??790);
       const q=p(effect.x,effect.y,effect.z);
       ctx.save();
+      if(effect.crop) {
+        const label=`${Farm.catalog[effect.crop].name} +${effect.count}`;
+        const y=q.y-68-(ambientTime?progress*22:0);
+        ctx.globalAlpha=Math.min(1,(1-progress)*3);
+        ctx.font='700 13px system-ui, sans-serif';
+        const width=ctx.measureText(label).width+37;
+        ctx.beginPath();
+        ctx.roundRect(q.x-width/2,y-14,width,28,10);
+        ctx.fillStyle='#fff2d5';
+        ctx.fill();
+        ctx.strokeStyle='#b98e53';
+        ctx.lineWidth=1;
+        ctx.stroke();
+        crops.produce(q.x-width/2+15,y,effect.crop,true,1.1);
+        ctx.textAlign='left';
+        ctx.textBaseline='middle';
+        ctx.fillStyle='#674733';
+        ctx.fillText(label,q.x-width/2+28,y);
+        ctx.restore();
+        continue;
+      }
       ctx.globalAlpha=Math.max(0,1-progress);
       if(effect.fish) {
         const y=q.y-Math.sin(progress*Math.PI)*35;
@@ -1096,6 +1156,7 @@ const HouseArt = (() => {
       for (const [dx,dy,r] of [[-15,0,4],[3,7,5],[15,1,3.5],[-3,-6,2.8]]) {
         const x=q.x+dx*(1+progress*.9),y=q.y-dy-progress*26;
         if(effect.kind==='splash') ellipse(x,y,r*.67,r*.42,'#d5eee3','#86a9a2',.75,-.4);
+        else if(effect.kind==='wood') ellipse(x,y,r*.73,r*.27,'#d5a874','#936847',.68,dx*.16);
         else star(x,y,r,'#fff0ae','#a78c58');
       }
       ctx.restore();

@@ -51,12 +51,48 @@
 - [x] F. Add meal dishes to the original wash stages and preserve the backlog.
 - [x] G. Verify saves, bedtime holds, routine rollover and the existing world controls.
 
+## Implemented · House views and shared dining
+
+- [x] Open up the interiors and give the four rooms selectable views.
+- [x] Add an icon legend and turn on room lighting at 6 PM.
+- [x] Move clothes drying entirely to the farmyard and keep the indoor washing stations.
+- [x] Give both characters separate dining chairs and a shared-meal request. Keep dishes collectible afterward.
+- [x] Check room routing, relocated save positions, and meal request persistence.
+
+## Implemented · Character artwork
+
+- [x] Archive the three supplied PNGs and prepare transparent identity, expression and portrait assets.
+- [x] Draw the playable poses from a common anchor and preserve each actor’s activity and outfit.
+- [x] Add 12 emotion portraits per character and a local-only preview.
+- [ ] Obtain illustrated, character-only movement, chore, furniture and couple keyframes.
+
+## Implemented · Merchant and household economy
+
+- [x] Animate Uncle Ben’s cart on the road and trade from 11 AM to 5 PM starting Day 2.
+- [x] Connect buying and selling to the existing household balances and persist each trade and day’s stock.
+- [x] Show the finance ledger and handle a single Day 7 or late rent payment.
+- [x] Verify trading, price totals, reloads, the cart schedule and compact layouts in the browser.
+
+## Implemented · Harvest and farmyard repairs
+
+- [x] Update all five yields and keep already-harvested balances through migration.
+- [x] Warn before shorting a scheduled meal and retain partial transfers and sales.
+- [x] Show three daily market notices with saved flags and defer them during shared meals.
+- [x] Add the hammer kit, shop supplies, independent repair timers, and damaged and repaired artwork.
+- [x] Verify Day 4 readiness and the first-week balance scenario.
+
+## Implemented · Uncle Ben and Lucky
+
+- [x] Add Uncle Ben’s original artwork, town route, interaction menu and shop counter.
+- [x] Verify the existing repair system and doghouse readiness.
+- [x] Add the Day 4 rescue, interactive care and one-time adoption.
+- [x] Add Lucky’s daily care, following, pathfinding, naps and persistent states.
+
 ## Planned
 
-- [ ] Add rent payment and the Chapter 1 ending when commerce is ready.
+- [ ] Add the Chapter 1 ending and tune the first-week economy.
 - [ ] Move remaining object actions into a generalized contextual registry.
-- [ ] Draw and schedule the evening merchant cart, then add trade.
-- [ ] Introduce Lucky and implement adoption and routines.
+- [ ] Add hand-illustrated merchant and Lucky animation frames.
 - [ ] Add fuller seed shed storage and illustrated player animation.
 - [ ] Design and open the town in Chapter 2.
 

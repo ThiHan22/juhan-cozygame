@@ -12,7 +12,7 @@ Day 1 cleaning uses object-specific states for rubbish, dust, stains and organiz
 
 The eight farm plots support tomato, potato, carrot, cucumber and chilli, with legacy eggplant retained for older saves. Plots grow over two or three watered game days. The pond supplies water and an in-world fishing activity after rod discovery. Harvests add produce and a prototype bonus. Fish go into household inventory.
 
-Use Hands to pull two patches of weeds or collect four wood from two branch piles and three stone from two stone piles. Repairing the damaged fence costs two wood and one stone. Both weed patches and the fence must be complete before the doghouse repair becomes available. Repairing the doghouse costs two wood and two stone. The inventory shows materials available after completed repairs.
+Use Hands to pull two patches of weeds or collect four wood from two branch piles and three stone from two stone piles. Inspect the fence, shed and doghouse to see their wood, nail, hammer and energy requirements. Doghouse repair becomes available from Day 4 once the fence and both weed patches are finished. The inventory excludes reserved materials while work is underway. See [repair rules](REPAIR_SYSTEM.md).
 
 Carried laundry and harvest baskets can be dropped on valid ground with G or stashed in the house chest or farmyard basket. Either character can pick up a dropped item.
 
@@ -20,7 +20,7 @@ Carried laundry and harvest baskets can be dropped on valid ground with G or sta
 
 Sunrise starts at 5 AM, daytime at 7 AM, sunset at 5 PM and night at 7 PM. Palettes blend during the hour before each transition. The shared clock has Fast, Normal and Relaxed modes at 10, 20 and 30 active minutes per full day. Pause stops the clock, crop growth, ambient motion and simultaneous character recovery. Reduced motion holds ambient art still and skips scene fades.
 
-The existing browser save key stores version 4. Versions 1 through 3 migrate on load. The first six crop slots retain their data, and plots 7 and 8 start packed. Pre-expansion farmyard coordinates are translated into the new plot area when possible. A nearby walkable start is used if the translated position lands on solid scenery. House positions, energy, inventory, money, day, daily tasks and dish progress are retained. Cleared debris, both repairs, the seed shed’s first restock and outdoor visits are saved alongside crops and the two independent character locations, energy and remaining recovery time.
+The existing browser save key stores version 8. Earlier versions migrate on load. The first six crop slots retain their data, and plots 7 and 8 start packed. Pre-expansion farmyard coordinates are translated into the new plot area when possible. A nearby walkable start is used if the translated position lands on solid scenery. House positions, energy, inventory, money, day, daily tasks and dish progress are retained. Cleared debris, timed repairs, the seed shed’s first restock and outdoor visits are saved alongside crops and the two independent character locations, energy and remaining recovery time.
 
 A new in-game day refreshes the farm checklist. House chores and dishes retain their saved progress. Crops, harvest inventory, outdoor repairs and cleanup persist. Saves remain tied to the browser and launch address.
 

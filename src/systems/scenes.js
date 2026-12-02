@@ -11,7 +11,7 @@ const WorldScenes = (() => {
     return {width,depth,view,furniture,objects,tools,project,unproject,...makeNavigation(width,depth,[...furniture,...obstacles])};
   }
 
-  const cottage={id:'cottage',type:'cottage',x:1.35,y:1.45,w:House.width,d:House.depth,doorX:7.35};
+  const cottage={id:'cottage',type:'cottage',x:1.35,y:1.45,w:14,d:12,doorX:7.35};
   const pond={id:'pond',type:'pond',x:1.9,y:16.15,w:4.65,d:3.65,outline:[
     [-125,0],[-118,-20],[-78,-36],[-42,-35],[-5,-49],[35,-43],[65,-27],[102,-19],[114,1],
     [98,27],[60,37],[20,35],[-14,47],[-52,41],[-74,24],[-106,21],
@@ -35,10 +35,6 @@ const WorldScenes = (() => {
     {id:'pond-stones',type:'stones',x:6.68,y:20.44,material:'stone',count:2,label:'Collect smooth stones'},
     {id:'fence-stones',type:'stones',x:20.70,y:19.73,material:'stone',count:1,label:'Collect fence stones'},
   ];
-  const repairs={
-    fence:{id:'repair-fence',wood:2,stone:1,label:'Repair the fence'},
-    doghouse:{id:'repair-doghouse',wood:2,stone:2,label:'Repair the doghouse'},
-  };
   const gardenFurniture=[
     cottage,pond,...Farm.beds,
     {id:'yard-clothesline',type:'clothesline',x:14.8,y:16.8,w:2.9,d:.18},
@@ -70,7 +66,7 @@ const WorldScenes = (() => {
   ];
   const portals={
     house:[
-      {id:'garden-door',x:5.57,y:11.56,label:'Go to the farmyard',bubble:21,kind:'portal',to:'garden',arrival:'porch',symbol:'seed',touch:[{x:4.30,y:11.38,w:2.32,d:1.64,z:1,base:-24}]},
+      {id:'garden-door',x:5.57,y:House.depth-.44,label:'Go to the farmyard',bubble:21,kind:'portal',to:'garden',arrival:'porch',symbol:'seed',touch:[{x:4.30,y:House.depth-.62,w:2.32,d:1.64,z:1,base:-24}]},
     ],
     garden:[
       {id:'house-door',x:7.35,y:14.72,label:'Go inside the house',bubble:46,kind:'portal',to:'house',arrival:'entry',symbol:'house',touch:[{x:6.42,y:13.43,w:1.86,d:.16,z:76,base:8},{x:6.24,y:13.44,w:2.22,d:.96,z:10}]},
@@ -81,7 +77,7 @@ const WorldScenes = (() => {
     ],
   };
   const arrivals={
-    house:{entry:{facing:'ne',points:[[5.58,10.91],[6.22,11.18],[5.39,10.34]]}},
+    house:{entry:{facing:'ne',points:[[5.58,House.depth-1.09],[6.22,House.depth-.82],[5.39,House.depth-1.66]]}},
     garden:{
       porch:{facing:'sw',points:[[7.38,15.02],[8.25,15.43],[7.20,15.71]]},
       roadGate:{facing:'ne',points:[[13.27,20.95],[12.48,20.32],[14.14,20.55]]},
@@ -89,7 +85,11 @@ const WorldScenes = (() => {
     },
     road:{farmGate:{facing:'sw',points:[[4.27,3.23],[5.17,3.68],[3.44,3.72]]}},
   };
-  const cartRoute={arrival:{x:.65,y:6.23},bay:{x:7.7,y:9.35},departure:{x:14.65,y:6.23}};
+  const cartRoute={
+    bay:{x:7.7,y:9.35},
+    arrival:[{x:16,y:6.13},{x:13.02,y:6.38},{x:10.19,y:6.47},{x:9.6,y:8.30}],
+    departure:[{x:9.6,y:8.30},{x:10.19,y:6.47},{x:13.02,y:6.38},{x:16,y:6.13}],
+  };
   const garden=exteriorMap({
     width:26,depth:23,
     view:{x:676,y:102,width:1436,height:814,frame:{x:710,y:389,width:1355,height:770}},
@@ -101,8 +101,7 @@ const WorldScenes = (() => {
       {id:'supplies',target:'tool-rack',label:'Open the seed shed',bubble:63,kind:'supplies'},
       {id:'basket-storage',target:'storage',label:'Open the harvest basket',bubble:48,kind:'storage'},
       ...debris.map(item=>({...item,bubble:24,kind:'debris'})),
-      {id:repairs.fence.id,target:'broken-rail',label:repairs.fence.label,bubble:35,kind:'repair',repair:'fence'},
-      {id:repairs.doghouse.id,target:'doghouse',label:'Inspect the doghouse',bubble:53,kind:'repair',repair:'doghouse'},
+      ...Repair.tasks,
     ],
   });
   const road=exteriorMap({
@@ -110,7 +109,7 @@ const WorldScenes = (() => {
     view:{x:420,y:111,width:900,height:554,frame:{x:459,y:278,width:821,height:460}},
     furniture:roadFurniture,tools:House.tools.slice(0,1),obstacles:gateWings(roadGate),
     objects:[...portals.road,
-      {id:'merchant-bay',x:cartRoute.bay.x,y:cartRoute.bay.y,label:'Visit the merchant stop',bubble:31,kind:'road-note',symbol:'cart'},
+      {id:'merchant-bay',x:cartRoute.bay.x-.32,y:cartRoute.bay.y+.68,label:'Visit the merchant stop',bubble:62,kind:'merchant',symbol:'cart'},
       {id:'town-entrance',x:14.59,y:6.17,label:'Town road',bubble:28,kind:'road-note',symbol:'lock'},
     ],
   });
@@ -128,7 +127,17 @@ const WorldScenes = (() => {
       const y=legacy&&zone==='garden'?point.y-.37:point.y;
       if(maps[zone].canStand(x,y,peer)) return {x,y};
     }
-    if(zone==='house') return null;
+    if(zone==='house') {
+      if(!Number.isFinite(point?.x)||!Number.isFinite(point?.y)) return null;
+      for(const radius of [.32,.64,.96,1.28,1.60,1.92]) {
+        for(let step=0;step<16;step++) {
+          const angle=step*Math.PI/8;
+          const x=point.x+Math.cos(angle)*radius,y=point.y+Math.sin(angle)*radius;
+          if(House.canStand(x,y,peer)) return {x,y};
+        }
+      }
+      return null;
+    }
     return arrival(zone,zone==='garden'?'plots':'farmGate',peer);
   }
 
@@ -142,5 +151,5 @@ const WorldScenes = (() => {
     }
     return inside;
   }
-  return {maps,names,portals,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,roadGate,cartRoute,debris,repairs};
+  return {maps,names,portals,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,roadGate,cartRoute,debris};
 })();

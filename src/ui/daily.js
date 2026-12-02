@@ -8,7 +8,7 @@ const DailyTasks = (() => {
     const entries=[];
     const groups=[
       {id:'house',label:'House',tasks:Housekeeping.tasks,tools:House.tools},
-      {id:'garden',label:'Garden',tasks:Farm.chores,tools:Farm.tools},
+      {id:'garden',label:'Garden',tasks:[...Farm.chores,...Repair.tasks],tools:Farm.tools},
     ];
     for(const group of groups) {
       group.jump=document.querySelector(`[data-task-zone="${group.id}"]`);
@@ -34,41 +34,45 @@ const DailyTasks = (() => {
         });
         li.append(button);
         list.append(li);
-        entries.push({task,group,button,tool:group.tools.find(entry=>entry.id===task.tool)});
+        entries.push({task,group,li,button,tool:group.tools.find(entry=>entry.id===task.tool)});
       }
     }
 
-    function update(zone,done,milestones) {
-      const completed={house:done,garden:new Set(milestones)};
-      for(const {task,group,button,tool} of entries) {
+    function update(zone,done,milestones,outdoors,day) {
+      const completed={house:done,garden:new Set([...milestones,...Repair.tasks.filter(task=>outdoors.repaired[task.repair]).map(task=>task.id)])};
+      for(const {task,group,li,button,tool} of entries) {
         const finished=completed[group.id].has(task.id);
-        const locked=task.id==='fold'&&!done.has('laundry');
+        li.hidden=task.day>day&&!finished;
+        const locked=task.kind==='repair'?Repair.gate(outdoors,task.repair,day):task.id==='fold'&&!done.has('laundry')?'Wash the clothes first':'';
         const state=finished?'done':locked?'locked':group.id===zone?'here':'away';
         if(button.dataset.state===state) continue;
         button.dataset.state=state;
         // Keep the just-completed row focusable until the player moves away.
         button.setAttribute('aria-disabled',String(finished));
-        button.setAttribute('aria-label',`${task.label}, ${task.room}${finished?', complete':locked?', wash the clothes first':''}`);
+        button.setAttribute('aria-label',`${task.label}, ${task.room}${finished?', complete':locked?`, ${locked}`:''}`);
         button.querySelector('.checkbox').innerHTML=finished?icon('check'):'';
-        button.querySelector('.chore-symbol').innerHTML=finished?'':icon(locked?'lock':task.tool??'sit');
-        button.title=finished?'Complete':locked?'Wash the clothes first':group.id===zone?`Use ${(tool?.label??'a rest spot').toLowerCase()}`:`Go to the ${group.label.toLowerCase()}`;
+        button.querySelector('.chore-symbol').innerHTML=finished?'':icon(locked?'lock':task.kind==='repair'?'hammer':task.tool??'sit');
+        button.title=finished?'Complete':locked|| (task.kind==='repair'?'Inspect repair requirements':
+          group.id===zone?`Use ${(tool?.label??'a rest spot').toLowerCase()}`:`Go to the ${group.label.toLowerCase()}`);
       }
       for(const group of groups) {
         const count=completed[group.id].size;
-        group.jump.querySelector('span').textContent=`${count}/${group.tasks.length}`;
+        const total=entries.filter(entry=>entry.group===group&&!entry.li.hidden).length;
+        group.jump.querySelector('span').textContent=`${count}/${total}`;
         group.jump.classList.toggle('is-local',group.id===zone);
       }
       const count=done.size+completed.garden.size;
-      const label=`${count} / ${entries.length}`;
+      const total=entries.filter(entry=>!entry.li.hidden).length;
+      const label=`${count} / ${total}`;
       document.getElementById('chore-count').textContent=label;
       document.getElementById('task-summary').textContent=label;
       const progress=document.getElementById('chore-progress');
-      progress.max=entries.length;
+      progress.max=total;
       progress.value=count;
     }
 
     function focus(zone) {
-      const inGroup=entries.filter(entry=>entry.group.id===zone);
+      const inGroup=entries.filter(entry=>entry.group.id===zone&&!entry.li.hidden);
       const target=inGroup.find(entry=>entry.button.getAttribute('aria-disabled')==='false')??inGroup[0];
       if(!target) return;
       target.button.focus({preventScroll:true});

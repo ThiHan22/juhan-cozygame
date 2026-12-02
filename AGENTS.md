@@ -2,6 +2,7 @@
 
 - Run the project through a local static server and test the normal controls in a browser. The build uses classic deferred scripts and local assets so a direct file launch can still play offline.
 - Keep world collision and pathfinding in `src/systems/world.js`. Use the same navigation routines in all three scenes. Keep map footprints, projection, portals and arrivals in `src/systems/scenes.js`.
+- Define room bounds and paired dining seats in `src/systems/world.js`. Keep room views on the shared map, use the same categories for the HUD legend and interaction markers, and test legacy positions after moving furniture.
 - Keep crop rules in `src/systems/farm.js`, outdoor progress and lighting in `src/systems/outdoors.js`, and save validation in `src/systems/save.js`. Extended saves should continue to load the current format or migrate it.
 - Keep input and scene coordination in `src/main.js`. Keep the shared daily checklist in `src/ui/daily.js`, detailed sink flow in `src/scenes/dishes.js`, and crop descriptions in `src/systems/farm.js`.
 - On mobile and tablet, tap ground to walk, tap object artwork or markers to interact, and tap avatars or portraits to switch. Keep art hit tests in `src/ui/world-targets.js` and camera gesture detection in `src/ui/viewport.js`. Preserve keyboard controls, keep touch HUD and overlay events separate from canvas input, and check portrait and landscape. The touch layout has no virtual joystick.
@@ -21,3 +22,11 @@ Keep the Day 1 work catalog and rubbish tracking in `src/systems/housekeeping.js
 
 - Keep schedule crossings and obligations in `routine.js`, clothing and drying in `laundry.js`, and transfers and recipe reservations in `kitchen.js`. Use the existing pathfinder for daily activity routes. Block overnight through the routine gate and never advance the clock by applying an action cost.
 - Test the previous save formats with ongoing work. Test the dish rack, household ledger, meals, clothing generation and overnight mutations as single-save transactions. Document household requirements in [daily routines](docs/DAILY_ROUTINE_SYSTEM.md).
+
+- Keep market hours, stock, price validation, ledger entries and rent in `src/systems/economy.js`. Reuse the Basket, General storage and Refrigerator balances in `src/systems/kitchen.js`, including real crop and repair material counts. Stage purchases, sales and rent as one slot write. Check rejected transactions, day rollover, old wallets and reloads when changing the economy. See [the merchant](docs/MERCHANT_SYSTEM.md) and [economy](docs/GAME_ECONOMY.md).
+
+- Keep facility definitions and real-time repair work in `src/systems/repair.js`, stock and legacy material migration in `src/systems/outdoors.js`, and repair panels in `src/ui/panels.js`. Reserve shared materials and charge energy together on the arrival checkpoint. Test independent jobs and saved timers before changing repair rules. Use the existing completed doghouse flag for Lucky’s story. See [farmyard repairs](docs/REPAIR_SYSTEM.md).
+
+- Keep merchant state, dialogue and route interpolation in `src/systems/merchant.js`. Keep Lucky’s story, care and movement using the garden pathfinder in `src/systems/lucky.js`. Save pet feeding and bowl changes in the same checkpoint as inventory. Check rescue deferral, late migration and the temporary porch spot. See [NPCs](docs/NPC_SYSTEM.md) and [Lucky](docs/PET_SYSTEM.md).
+
+- Keep the supplied character references under `assets/references/characters/` and derived cutouts under `assets/characters/`. Keep the manifest and visual-state resolver independent of gameplay in `src/entities/character-visuals.js`. Verify direction, palette, anchor and fallback behavior in the local character preview. Keep earlier artwork available for comparison.

@@ -6,10 +6,11 @@ const DailyRoutine = (() => {
     schedule:[
       ['wake',360,'Wake and change clothes'],['breakfast',420,'Optional breakfast'],['morning',480,'Free activities'],
       ['prepLunch',540,'Start preparing lunch'],['lunch',660,'Lunch together'],['afternoon',720,'Free afternoon'],
-      ['merchantOpen',1020,'Merchant arrives'],['laundry',1080,'Laundry reminder'],['prepDinner',1140,'Start preparing dinner'],
-      ['merchantClose',1200,'Merchant leaves'],['dinner',1260,'Dinner together'],['dishes',1320,'Dishes and personal time'],
+      ['laundry',1080,'Laundry reminder'],['prepDinner',1140,'Start preparing dinner'],
+      ['dinner',1260,'Dinner together'],['dishes',1320,'Dishes and personal time'],
       ['midnight',1440,'End of day'],
-    ],
+      ...Economy.marketEvents.map(([id,minute,label])=>[id,minute,label]),
+    ].sort((a,b)=>a[1]-b[1]),
     meals:{
       breakfast:{prep:420,at:420,energy:10,required:false},lunch:{prep:540,at:660,energy:20,required:true},
       dinner:{prep:1140,at:1260,energy:20,required:true},
@@ -27,24 +28,26 @@ const DailyRoutine = (() => {
         at>=plan.prep?'queued':'upcoming';
       return [id,{status,recipe:null,portions:0,attendance:[],servedDishes:id==='breakfast'&&at>plan.at}];
     }));
-    return {day,fired,meals,dining:null,manualGather:false,grace:false,merchant:at>=1020&&at<1200,laundrySkips:0,dishSkips:0,postponed:[],notices:[]};
+    return {day,fired,meals,dining:null,requestedMeal:null,manualGather:false,grace:false,merchant:Economy.market(day,(day-1)*1440+at)?.phase==='open',laundrySkips:0,dishSkips:0,postponed:[],notices:[]};
   }
 
-  function restore(raw,time) {
+  function restore(raw,time,legacyMarket=false) {
     const day=time.lastOvernight;
     const at=Math.max(0,Math.min(1440,time.minutes-(day-1)*1440));
     const state=initial(day,at);
     if(raw?.day!==day) return state;
-    state.fired=config.schedule.map(([id])=>id).filter(id=>raw.fired?.includes?.(id));
+    state.fired=config.schedule.filter(([id,minute])=>legacyMarket&&Object.hasOwn(Economy.marketNotices,id)?
+      minute<=at:raw.fired?.includes?.(id)).map(([id])=>id);
     state.grace=raw.grace===true&&at>=1440;
     if(mealIds.includes(raw.dining?.id)&&['gather','eat'].includes(raw.dining.phase)) {
       state.dining={id:raw.dining.id,phase:raw.dining.phase,
         remaining:Math.max(0,Math.min(4,Number(raw.dining.remaining)||0))};
     }
-    state.merchant=!state.grace&&at>=1020&&at<1200;
+    state.merchant=!state.grace&&Economy.market(day,time.minutes)?.phase==='open';
     state.postponed=['laundry','dishes'].filter(id=>raw.postponed?.includes?.(id));
     state.manualGather=raw.manualGather===true;
-    const noticeIds=['laundry','dishes','prepLunch','prepDinner','lunch','dinner','breakfast'];
+    const noticeIds=['laundry','dishes','prepLunch','prepDinner','lunch','dinner','breakfast',
+      ...(legacyMarket?[]:Object.keys(Economy.marketNotices))];
     state.notices=Array.isArray(raw.notices)?[...new Set(raw.notices.filter(id=>noticeIds.includes(id)))]:[];
     for(const [kind,limit] of [['laundrySkips',config.skipLaundry],['dishSkips',config.skipDishes]]) {
       state[kind]=Number.isInteger(raw[kind])?Math.max(0,Math.min(limit,raw[kind])):0;
@@ -58,7 +61,25 @@ const DailyRoutine = (() => {
         servedDishes:old.servedDishes===true};
     }
     if(state.dining&&(state.meals[state.dining.id].portions<2||state.meals[state.dining.id].status==='completed')) state.dining=null;
+    if(mealIds.includes(raw.requestedMeal)&&state.meals[raw.requestedMeal].status!=='completed') state.requestedMeal=raw.requestedMeal;
     return state;
+  }
+
+  function readyMeal(state,minutes=Infinity) {
+    return mealIds.find(id=>{
+      const meal=state.meals[id];
+      return meal.portions===2&&meal.status!=='completed'&&
+        minutes>=(state.day-1)*GameTime.config.minutesPerDay+config.meals[id].at;
+    });
+  }
+
+  function requestMeal(state) {
+    const id=readyMeal(state)??state.requestedMeal??mealIds.find(key=>state.meals[key].status!=='completed');
+    if(!id) return null;
+    state.requestedMeal=id;
+    const meal=state.meals[id];
+    if(!meal.portions&&['upcoming','available','postponed'].includes(meal.status)) meal.status='queued';
+    return id;
   }
 
   function cross(state,minutes) {
@@ -66,11 +87,13 @@ const DailyRoutine = (() => {
     const at=minutes-(state.day-1)*1440;
     const fired=[];
     for(const [id,minute] of config.schedule) {
+      if(state.day<Economy.config.firstMarketDay&&Object.hasOwn(Economy.marketNotices,id)) continue;
       if(minute>at||state.fired.includes(id)) continue;
       state.fired.push(id);
       fired.push(id);
-      if(id==='merchantOpen') state.merchant=true;
+      if(id==='merchantOpen') state.merchant=state.day>=Economy.config.firstMarketDay;
       if(id==='merchantClose'||id==='midnight') state.merchant=false;
+      if(Object.hasOwn(Economy.marketNotices,id)) state.notices.push(id);
       if(id==='prepLunch'||id==='prepDinner') {
         const meal=state.meals[id==='prepLunch'?'lunch':'dinner'];
         if(meal.status==='upcoming') meal.status='queued';
@@ -97,5 +120,5 @@ const DailyRoutine = (() => {
     return next;
   }
 
-  return {config,mealIds,events,initial,restore,cross,unresolved,morning};
+  return {readyMeal,requestMeal,config,mealIds,events,initial,restore,cross,unresolved,morning};
 })();

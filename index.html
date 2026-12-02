@@ -6,41 +6,58 @@
   <meta name="theme-color" content="#d2dec0">
   <title>Sweet Home · Build a life together</title>
   <link rel="icon" href="assets/home.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=touch-beta1">
+  <link rel="preload" as="image" href="assets/characters/juju/emotions/neutral.png">
+  <link rel="preload" as="image" href="assets/characters/juju/idle/head-front.png">
+  <link rel="preload" as="image" href="assets/characters/juju/idle/head-back.png">
+  <link rel="preload" as="image" href="assets/characters/thihan/emotions/neutral.png">
+  <link rel="preload" as="image" href="assets/characters/thihan/idle/head-front.png">
+  <link rel="preload" as="image" href="assets/characters/thihan/idle/head-back.png">
+  <link rel="stylesheet" href="styles.css?v=character-beta4">
   <link rel="stylesheet" href="sweet-home.css?v=touch-beta1">
-  <link rel="stylesheet" href="routine.css">
-  <script defer src="src/systems/time.js?v=household-beta1"></script>
-  <script defer src="src/systems/routine.js?v=household-beta1"></script>
+  <link rel="stylesheet" href="routine.css?v=market1">
+  <link rel="stylesheet" href="market.css?v=lucky1">
+  <link rel="stylesheet" href="lucky.css?v=lucky1">
+  <script defer src="src/systems/time.js?v=house-beta2"></script>
   <script defer src="src/systems/laundry.js?v=household-beta1"></script>
   <script defer src="src/systems/options.js?v=household-beta1"></script>
-  <script defer src="src/systems/audio.js"></script>
-  <script defer src="src/systems/onboarding.js?v=touch-beta1"></script>
-  <script defer src="src/systems/energy.js?v=day1-6"></script>
-  <script defer src="src/systems/world.js?v=day1-6"></script>
-  <script defer src="src/systems/housekeeping.js?v=day1-6"></script>
+  <script defer src="src/systems/audio.js?v=lucky1"></script>
+  <script defer src="src/systems/energy.js?v=repair1"></script>
+  <script defer src="src/systems/world.js?v=character-beta4"></script>
+  <script defer src="src/systems/housekeeping.js?v=house-beta2"></script>
   <script defer src="src/systems/fishing.js?v=household-beta1"></script>
-  <script defer src="src/systems/farm.js?v=household-beta1"></script>
-  <script defer src="src/systems/kitchen.js?v=household-beta1"></script>
-  <script defer src="src/systems/scenes.js?v=touch-beta1"></script>
-  <script defer src="src/systems/outdoors.js?v=sweet-beta1"></script>
+  <script defer src="src/systems/farm.js?v=repair1"></script>
+  <script defer src="src/systems/kitchen.js?v=repair1"></script>
+  <script defer src="src/systems/repair.js?v=lucky1"></script>
+  <script defer src="src/systems/merchant.js?v=lucky1"></script>
+  <script defer src="src/systems/economy.js?v=lucky1"></script>
+  <script defer src="src/systems/routine.js?v=market2"></script>
+  <script defer src="src/systems/onboarding.js?v=market2"></script>
+  <script defer src="src/systems/scenes.js?v=lucky1"></script>
+  <script defer src="src/systems/outdoors.js?v=repair1"></script>
   <script defer src="src/systems/carry.js?v=household-beta1"></script>
-  <script defer src="src/systems/save.js?v=household-beta1"></script>
+  <script defer src="src/systems/lucky.js?v=lucky1"></script>
+  <script defer src="src/systems/save.js?v=lucky1"></script>
   <script defer src="src/scenes/depth.js?v=day1-6"></script>
   <script defer src="src/scenes/outdoor-art.js?v=pond-fix1"></script>
   <script defer src="src/scenes/crop-art.js?v=day1-6"></script>
-  <script defer src="src/scenes/world-art.js?v=touch-beta1"></script>
-  <script defer src="src/entities/characters.js?v=household-beta1"></script>
+  <script defer src="src/scenes/world-art.js?v=repair1"></script>
+  <script defer src="src/entities/character-visuals.js?v=repair1"></script>
+  <script defer src="src/entities/characters.js?v=character-beta4"></script>
   <script defer src="src/scenes/dishes.js?v=household-beta1"></script>
-  <script defer src="src/ui/viewport.js?v=touch-beta1"></script>
-  <script defer src="src/ui/daily.js?v=day1-6"></script>
-  <script defer src="src/ui/panels.js?v=touch-beta1"></script>
+  <script defer src="src/scenes/lucky-art.js?v=lucky1"></script>
+  <script defer src="src/scenes/merchant-art.js?v=lucky1"></script>
+  <script defer src="src/ui/viewport.js?v=house-beta2"></script>
+  <script defer src="src/ui/daily.js?v=repair1"></script>
+  <script defer src="src/ui/panels.js?v=repair1"></script>
   <script defer src="src/ui/character-hud.js?v=household-beta1"></script>
   <script defer src="src/ui/pond.js?v=household-beta1"></script>
-  <script defer src="src/ui/world-targets.js?v=touch-beta1"></script>
-  <script defer src="src/scenes/cover.js"></script>
+  <script defer src="src/ui/world-targets.js?v=character-beta4"></script>
+  <script defer src="src/scenes/cover.js?v=character-beta4"></script>
   <script defer src="src/ui/entry.js?v=household-beta1"></script>
-  <script defer src="src/ui/household.js?v=household-beta1"></script>
-  <script defer src="src/main.js?v=touch-beta1"></script>
+  <script defer src="src/ui/household.js?v=repair1"></script>
+  <script defer src="src/ui/market.js?v=lucky1"></script>
+  <script defer src="src/ui/lucky.js?v=lucky1"></script>
+  <script defer src="src/main.js?v=lucky1"></script>
 </head>
 <body>
   <main id="home-screen" class="home-screen" aria-label="Sweet Home">
@@ -98,7 +115,7 @@
 
       <section class="hud-status" aria-label="Money, energy and game settings">
         <div class="status-readouts">
-          <span class="money"><span id="coin-mark" aria-hidden="true"></span><output id="money">0 kyat</output></span>
+          <button id="finance-button" type="button" class="money" aria-label="Household finances" aria-haspopup="dialog"><span id="coin-mark" aria-hidden="true"></span><span id="money">500 kyat</span></button>
           <div class="energy-row">
             <span id="energy-mark" aria-hidden="true"></span>
             <progress id="energy" max="100" value="100" aria-label="Juju’s energy"></progress>
@@ -115,11 +132,19 @@
         <span id="tasks-mark" aria-hidden="true"></span><span><strong>Tasks</strong><small id="task-summary">0 / 21</small></span>
       </button>
 
+      <details id="house-guide" class="house-guide">
+        <summary>Rooms &amp; icons</summary>
+        <section class="house-guide-panel" aria-label="House guide">
+          <fieldset class="house-room-buttons" id="house-room-buttons"><legend>Room view</legend></fieldset>
+          <div><h2>Icon guide</h2><ul id="house-icon-legend"></ul></div>
+        </section>
+      </details>
+
       <section class="player-hud" aria-label="Active character and context">
         <div class="character-picker" aria-label="Choose a character">
           <div class="character-card">
             <button id="play-juju" class="player-portrait hud-control" type="button" aria-label="Play as Juju" aria-pressed="true">
-              <span class="portrait-frame"><img src="assets/juju-neutral.svg" alt=""></span>
+              <span class="portrait-frame"><img src="assets/characters/juju/emotions/neutral.png" alt=""></span>
               <span>Juju</span>
             </button>
             <div class="character-vitals">
@@ -132,7 +157,7 @@
           </div>
           <div class="character-card">
             <button id="play-thithi" class="player-portrait hud-control" type="button" aria-label="Play as Thihan" aria-pressed="false">
-              <span class="portrait-frame"><img src="assets/thithi-neutral.svg" alt=""></span>
+              <span class="portrait-frame"><img src="assets/characters/thihan/emotions/neutral.png" alt=""></span>
               <span>Thihan</span>
             </button>
             <div class="character-vitals">
@@ -149,7 +174,10 @@
         <div class="player-context">
           <div class="player-name"><strong id="speaker" aria-live="polite">Juju</strong><span id="current-room">Living room</span></div>
           <p class="stage-hint" id="stage-hint">Click the ground to walk</p>
-          <p id="speech" aria-live="polite" hidden></p>
+          <div id="speech-row" hidden>
+            <span class="speech-face"><img id="speech-portrait" alt="" src="assets/characters/juju/emotions/neutral.png"></span>
+            <p id="speech" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 
@@ -165,6 +193,7 @@
         <button id="confirm-tutorial" class="header-button" type="button" hidden></button>
       </aside>
       <output id="save-notice" class="save-notice" role="status" hidden></output>
+      <p id="market-notice" role="status" aria-atomic="true" hidden></p>
 
       <section class="hotbar-area" aria-label="Tools and basket">
         <div id="garden-readout" class="garden-readout" hidden>
@@ -228,7 +257,7 @@
         <div class="dish-progress"><progress id="dish-total" max="6" value="0" aria-label="Dishes on the rack"></progress><output id="dish-count">0 / 6 clean</output></div><small class="sink-time-note">Time slowed</small>
       </div>
       <div class="sink-player">
-        <img id="dish-owner-portrait" src="assets/juju-neutral.svg" alt="">
+        <img id="dish-owner-portrait" src="assets/characters/juju/emotions/neutral.png" alt="">
         <div><strong id="dish-owner-name">Juju</strong><span id="dish-energy">100% energy</span></div>
         <button class="header-button" id="dish-pause" type="button" aria-pressed="false">Pause</button>
       </div>

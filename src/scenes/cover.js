@@ -44,7 +44,7 @@ const HomeCover = (() => {
       const costume=view==='wedding'?{shirt:juju?'#fff3df':'#f3e2b5',shaded:'#dcc59a',skirt:juju?'#ca6563':'#647f70'}:{};
       PeopleArt.draw(ctx,{x:juju?-12.6:12.6,y:0},{
         ...profile,...costume,energy:100,carried:[],facing:'se',still:!time,
-        cover:{linked:true,lean:juju?lean:0,embrace:lean>.68,emotion:view==='arrival'&&juju?'neutral':'happy',
+        cover:{linked:true,lean:juju?lean:0,embrace:lean>.68,emotion:view==='arrival'&&juju?'neutral':view==='wedding'||view==='dream'?'in-love':'happy',
           blink:time>0&&((time+(juju?80:1300))%4900)<130},
         moving,stride:time/470,
       },time,false);

@@ -53,13 +53,17 @@ Juju and Thihan each remember their equipped tool in the house and garden. The a
 
 **Today’s tasks** shows both areas together. Choose a task to equip its tool and walk to it, through the porch or farmyard gate if needed. Ground markers use the tool you already have equipped.
 
-- **House.** Match your tool to the checklist icon. Use the daybed, kitchen stool, or bed to recover gradually over 30 seconds. You can switch to the other character while recovery runs. Walking or choosing another action ends the rest and keeps the energy already recovered. Use Hands to collect rubbish and the kitchen bin to dispose of it. Press 6 for the cleaning cloth. For folding, wash the clothes and pick up the clean basket beside the tub first.
+- **House.** Match your tool to the checklist icon. Use the daybed, dining chair, or bed to recover gradually over 30 seconds. You can switch to the other character while recovery runs. Walking or choosing another action ends the rest and keeps the energy already recovered. Use Hands to collect rubbish and the kitchen bin to dispose of it. Press 6 for the cleaning cloth. For folding, wash the clothes and pick up the clean basket beside the tub first.
+- **Rooms & icons.** Open the guide on the right to focus the living room, bedroom, kitchen, or restroom and laundry area. Select **Whole house** or press **0** to return to the overview. The same guide explains the colored action markers. Indoor lights turn on automatically at 6 PM.
+- **Eat together.** Select the pink heart at the dining table. If a meal needs preparation, the request waits for two portions. Both characters then walk to their chairs and eat together. Use the separate dish marker to collect the used bowls and cups afterward.
 - **Storage.** Click the wooden chest in the laundry area to store or take clean laundry and harvest baskets. The garden basket also accepts carried items. Either character can pick up items from the floor or take them from storage.
 - **Sink.** Click the sink and choose Wash Dishes. Apply soap, drag the sponge over each food mark until it fades, then use the tap and drying rack. The next dish is selected when you rack the current one. You can also focus the sponge and press Space to scrub. Six dishes track their progress separately, and each completed dish costs two energy. Continue returns to the kitchen.
-- **Garden.** Use the porch marker to step into the farmyard, the cottage marker to return inside, or the gate to reach the merchant road. Choose Hoe and select a plot, equip Seeds and pick a crop, then use the Watering can. Focus, hover over, or walk up to a plot marker to see its soil and crop status. Have Thihan pull weeds to discover the first eight seeds. Water each plot again when it dries. The five crops need two or three watered game days. Harvest ripe crops with Hands. Choose Inspect and click a plot for an illustrated close-up with its growth stages and next action.
+- **Garden.** Use the porch marker to step into the farmyard, the cottage marker to return inside, or the gate to reach the merchant road. Choose Hoe and select a plot, equip Seeds and pick a crop, then use the Watering can. Focus, hover over, or walk up to a plot marker to see its soil and crop status. Have Thihan pull weeds to discover the first eight seeds. Water each plot again when it dries. The five crops need two or three watered game days. Harvest ripe crops with Hands. A potato seed yields three potatoes, and the other crops have their own yields. Transfer, cook or sell part of your harvest. Choose Inspect and click a plot for an illustrated close-up with its growth stages and next action.
 - **Supplies and fishing.** Click the pond or press E from shore to open its actions. **Collect Water** refills the watering can. To unlock **Go Fishing**, select Thihan and take the free rod from the storage shed at the seed-shed marker. Wait for **Fish biting!**, then use E or **Reel in**. The rod appears in the basket and outdoor hotbar slot 6.
-- **Repairs.** Equip Hands to pull weeds and collect branches or stones. Mend the fence and clear both weed patches to unlock the doghouse repair. Materials appear in your basket.
-- **Merchant road.** Visit the cart bay between 5 PM and 8 PM or inspect the Chapter 2 town sign. The farm gate takes you back.
+- **Repairs.** Equip Hands to pull weeds and collect branches or stones. Take the free hammer and nails inside the storage shed. Inspect the fence, shed or doghouse and select **Repair** to walk over and start work. The doghouse opens on Day 4 once the fence and weed patches are finished. Repairs continue while you play as the other character.
+- **Merchant road.** From Day 2, take the farmyard gate to the road between 11 AM and 5 PM. Tap Uncle Ben or the **Merchant cart** marker. Buy supplies or sell goods from the basket, storage or refrigerator. The shop pauses the clock. The farm gate takes you back.
+- **Lucky.** On Day 4 around 3 PM, finish any open activity to see the rescue. Find the little terrier inside the farmyard gate, offer food and water, pet him and lead him home. After adoption, Uncle Ben sells dog food for 10 kyat.
+- **Rent.** A new household starts with 500 kyat. Select the wallet to check your ledger and save toward the 700-kyat rent. On Day 7 or later, select **Pay 700 kyat rent** when you have enough.
 - **Saving.** Use Pause → Save Game or Return to Main Menu → Save and Exit. The active slot also saves after important actions and about every 30 seconds during play. Reopen the same browser address to continue. Export JSON from Load Game to keep a backup.
 - **Overnight.** Choose **Sleep for the night** at the bed. Switch to the other character to keep playing, or put both to bed to end the day. Midnight also starts a new day. A short bed nap still recovers energy over 30 seconds.
 
@@ -81,6 +85,10 @@ The original emotion sheet is included as a lossless WebP derived from the suppl
 
 ## Next improvements
 
-The next planned gameplay milestone is the evening merchant and the first buy-and-sell loop. It gives the harvest and fishing inventories a use beyond collecting. See [the design](GAME_DESIGN.md) and [roadmap](ROADMAP.md).
+Lucky’s rescue and adoption are playable. The Chapter 1 ending and town remain upcoming. See [the design](GAME_DESIGN.md) and [roadmap](ROADMAP.md).
 
 Run the dependency-free save and gameplay regression checks with `node --test tests/*.cjs`.
+
+## Character artwork preview
+
+With the local server running, open `/dev/characters.html` to inspect Juju and Thihan’s expressions, directions, outfit palettes and procedural poses. See [character design](docs/CHARACTER_DESIGN.md) for the reference files and the list of available artwork.

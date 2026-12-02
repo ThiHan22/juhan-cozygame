@@ -1,6 +1,6 @@
 # Art direction
 
-The furnished house in `references/house-reference.webp` is the primary art reference. Match its hand-drawn 2D isometric dollhouse angle, warm cream and beige walls, muted sage accents, natural wood, soft shading and thin dark-brown outlines. Keep the original body proportions and expressions from `references/juju-thithi-emotion-sheet.webp`. Store runtime character derivatives in `assets/`.
+The furnished house in `references/house-reference.webp` is the primary art reference. Match its hand-drawn 2D isometric dollhouse angle, warm cream and beige walls, muted sage accents, natural wood, soft shading and thin dark-brown outlines. Keep the identities in `assets/references/characters/01-original-character-design.png`. Use the second sheet to guide expression and activity posing. Store runtime character derivatives in `assets/characters/`. See [character design](CHARACTER_DESIGN.md).
 
 ## Implemented outdoor art
 

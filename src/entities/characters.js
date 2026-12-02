@@ -1,90 +1,158 @@
 'use strict';
 
-const Feelings = (() => {
-  const reactions = new Map();
-  function express(id, name, until) { reactions.set(id, { name, until }); }
-  function get(person, now) {
-    if (person.sleeping || person.rest?.item.pose === 'sleep'&&person.rest.remaining>0) return 'sleepy';
-    const reaction = reactions.get(person.id);
-    if (reaction && reaction.until > now) return reaction.name;
-    return CharacterEnergy.low(person.energy) ? 'tired' : 'neutral';
-  }
-  function portrait(id, mood) {
-    const image = mood === 'happy' && id === 'juju' ? 'smile' : mood;
-    const extension = mood === 'neutral' || mood === 'sleepy' ? 'svg' : 'png';
-    return `assets/${id}-${image}.${extension}`;
-  }
-  function clear() { reactions.clear(); }
-  return { express, get, portrait, clear };
-})();
-
 const PeopleArt = (() => {
-  const profiles = [
-    { id: 'juju', name: 'Juju', shirt: '#f4ebdc', shaded: '#dfcfc0', skirt: '#c75235', skirtDark: '#a6412d' },
-    { id: 'thithi', name: 'Thihan', shirt: '#87aca9', shaded: '#68918f', skirt: '#43545a', skirtDark: '#324248' },
-  ];
-  const images = new Map();
-  for (const {id} of profiles) {
-    for (const emotion of ['neutral','happy','puzzled','tired','sleepy','celebrate']) {
-      const src = Feelings.portrait(id, emotion);
-      if (images.has(src)) continue;
-      const image = new Image();
-      image.src = src;
-      images.set(src,image);
-    }
+  const {profiles,imageAnchors,imageScale}=CharacterAssets;
+  const images=new Map();
+  for(const src of CharacterAssets.sources()) {
+    const image=new Image();
+    image.decoding='async';
+    image.src=src;
+    images.set(src,image);
   }
-  const outline = '#62432d';
-  const skin = '#f3a674';
-  const darkerSkin = '#db8d62';
-  const hair = '#35241a';
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const outline='#614022', skin='#f9b485', shade='#db9166', hair='#36281b';
+  const preferStill=matchMedia('(prefers-reduced-motion: reduce)');
 
-  function path(ctx, data, fill, stroke = outline, size = 1) {
-    const shape = new Path2D(data);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(shape); }
-    if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=size; ctx.stroke(shape); }
+  function path(ctx,data,fill,stroke=outline,size=.94) {
+    const shape=new Path2D(data);
+    if(fill) { ctx.fillStyle=fill;ctx.fill(shape); }
+    if(stroke) { ctx.strokeStyle=stroke;ctx.lineWidth=size;ctx.stroke(shape); }
   }
 
-  function oval(ctx,x,y,rx,ry,fill,stroke=null, weight=1) {
+  function oval(ctx,x,y,rx,ry,fill,stroke=null,weight=1) {
     ctx.beginPath();
     ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
-    if (fill) {ctx.fillStyle=fill; ctx.fill();}
-    if (stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke();}
+    if(fill) {ctx.fillStyle=fill;ctx.fill();}
+    if(stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke();}
   }
 
-  function imageAt(ctx, src, x, y, width, maxHeight) {
-    const image = images.get(src);
-    if (!image || !image.complete || !image.naturalWidth) return false;
-    const scale = Math.min(width / image.naturalWidth, maxHeight / image.naturalHeight);
-    const drawWidth = image.naturalWidth * scale;
-    const height = image.naturalHeight * scale;
-    ctx.drawImage(image, x - drawWidth / 2, y - height, drawWidth, height);
+  function imageAt(ctx,src,x,y,anchor) {
+    const image=images.get(src);
+    if(!image?.complete||!image.naturalWidth) return false;
+    ctx.drawImage(image,x-anchor.x*imageScale,y-anchor.y*imageScale,
+      image.naturalWidth*imageScale,image.naturalHeight*imageScale);
     return true;
   }
 
-  function backHead(ctx, juju) {
-    if (juju) {
-      path(ctx,'M-12 -49 Q-18 -59 -22 -54 Q-26 -50 -23 -45 Q-19 -41 -15 -45Z',hair);
-      path(ctx,'M12 -50 Q17 -58 22 -55 Q26 -51 23 -46 Q20 -43 15 -46Z',hair);
-      path(ctx,'M-17 -51 q1 2 1 4 M17 -51 q-1 2 -1 4',null,'#e5a650',1.65);
+  function sideHead(ctx,juju,mood) {
+    // Genuine side silhouette for the turnaround. The game uses the four isometric views.
+    if(juju) {
+      path(ctx,'M-8 -52 Q-13 -62 -20 -58 Q-23 -54 -27 -55 Q-26 -49 -20 -48 Q-13 -48 -10 -51Z',hair);
+      path(ctx,'M3 -56 Q9 -63 14 -58 Q17 -55 21 -57 Q21 -51 15 -49 Q8 -48 5 -53Z',hair);
+      path(ctx,'M-14 -53 Q-13 -55 -12 -55 M8 -54 Q10 -57 11 -56',null,'#edb755',1.5);
     }
-    oval(ctx,-13,-38.5,3.2,4.1,skin,outline,.9);
-    oval(ctx,13,-38.5,3.2,4.1,skin,outline,.9);
-    path(ctx,'M-13 -39 Q-17 -54 -7 -58 Q4 -61 12 -54 Q17 -48 14 -39 L11 -35 Q5 -34 4 -37 Q-3 -33 -6 -36Z',hair);
-    path(ctx,'M-10 -50 Q-7 -54 -3 -55 M1 -55 q8 0 11 6',null,'#63402b',.95);
-    path(ctx,'M-12 -40 Q-5 -34 0 -37 Q6 -34 12 -39 L11 -34 Q3 -28 -8 -32Z',darkerSkin,outline,.85);
+    path(ctx,'M-13 -43 Q-16 -55 -6 -58 Q6 -61 11 -51 L12 -46 Q15 -44 12 -42 Q13 -36 8 -33 Q0 -29 -8 -33 Q-13 -35 -13 -43Z',skin);
+    path(ctx,juju?
+      'M-14 -42 Q-17 -55 -6 -59 Q3 -61 10 -54 Q5 -55 3 -51 Q-1 -47 -8 -47 L-10 -41 Q-12 -42 -14 -42Z':
+      'M-14 -41 Q-17 -53 -8 -57 Q4 -63 11 -53 L11 -48 L6 -51 L7 -49 L2 -51 L3 -49 L-3 -51 Q-9 -53 -10 -42Z',hair);
+    oval(ctx,-10,-41,3.1,3.45,skin,outline,.82);
+    path(ctx,'M-11 -42 q1.5-1 2 1',null,outline,.75);
+    path(ctx,'M4 -48 q2.5-1 4 .1',null,outline,.8);
+    if(['happy','laughing','excited','in-love','asleep','sad','embarrassed','tired'].includes(mood)) path(ctx,'M4 -45 q1.5-1.7 3 0',null,outline,.88);
+    else oval(ctx,6,-44.5,.84,1.16,outline);
+    if(juju) {
+      oval(ctx,3,-39,2.5,2.45,'#f8d99d','#f4c17f',.55);
+      path(ctx,'M1.3 -40.2 q1.5-1.5 3.1-.6',null,'#ffebbf',.68);
+    }
+    if(['laughing','excited','surprised','in-love'].includes(mood)) oval(ctx,8,-37.5,1.4,1.25,outline);
+    else path(ctx,mood==='sad'||mood==='worried'?'M6 -37 q1.5 -1 3 .1':'M6 -38 q1.5 1.5 3 .1',null,outline,.78);
   }
 
-  function arm(ctx, profile, side, end, phase) {
-    const s=side;
-    const shoulder={x:s*8.8,y:-27};
-    const bend={x:(shoulder.x+end.x)/2+s*1.8,y:(shoulder.y+end.y)/2+phase};
-    const arc=`M${shoulder.x} ${shoulder.y} Q${bend.x} ${bend.y} ${end.x} ${end.y}`;
-    path(ctx,arc,null,outline,6.1);
-    path(ctx,arc,null,skin,4.2);
-    path(ctx,`M${s*8.3} -27 L${(shoulder.x*.57 + bend.x*.43)} ${(shoulder.y*.57+bend.y*.43)}`,null,outline,7.1);
-    path(ctx,`M${s*8.3} -27 L${(shoulder.x*.57 + bend.x*.43)} ${(shoulder.y*.57+bend.y*.43)}`,null,profile.shirt,5.2);
-    oval(ctx,end.x,end.y,3,2.8,skin,outline,.72);
+  function handPositions(pose,phase,walk,progress) {
+    const sway=Math.sin(phase);
+    const reach=(x,y,farX=-10.1,farY=-17.3)=>[{x:farX,y:farY},{x,y}];
+    switch(pose) {
+      case 'walk': return reach(11+walk*2,-15+walk*2,-11+walk*2,-15-walk*2);
+      case 'sweep':
+      case 'mop': return reach(11+sway*3,-18,3+sway*2,-24);
+      case 'fish':
+      case 'cast':
+      case 'reel': return reach(11+(pose==='cast'?5*sway:0),-20-5*sway,1,-21);
+      case 'carry':
+      case 'ingredients': return reach(8,-19,-8,-18);
+      case 'wipe': return reach(14+3*sway,-20);
+      case 'till': return reach(12+3*sway,-22,5,-24);
+      case 'plant':
+      case 'pick':
+      case 'clear':
+      case 'harvest': return reach(13,-14+7*Math.sin(progress*Math.PI),-10,-19);
+      case 'water': return reach(14,-21+sway*2,5,-20);
+      case 'repair': return reach(13,-22+4*sway,-9,-19);
+      case 'hang': return reach(11,-37+2*sway,-3,-26);
+      case 'cook':
+      case 'prep':
+      case 'dishes':
+      case 'wash':
+      case 'fold': return reach(14+2*sway,-21+2*Math.cos(phase),2,-20);
+      case 'eat': {
+        const lift=(sway+1)/2;
+        return reach(11-lift*5,-12-lift*10,-10,-14);
+      }
+      case 'sit': return reach(10,-10,-10,-10);
+      case 'celebrate': return reach(16,-31+sway*2,-16,-31-sway*2);
+      case 'linked': return reach(12,-17,-12,-17);
+      case 'embrace': return reach(12,-23,-8,-23);
+      default: return reach(11.4,-14.7,-11.4,-14.7);
+    }
+  }
+
+  function arm(ctx,fabric,side,hand) {
+    const start={x:side*7.0,y:-28};
+    const cuff={x:start.x+(hand.x-start.x)*.44+side*1.35,y:start.y+(hand.y-start.y)*.44};
+    // The torso covers the shoulder seam. The cuff and hand share one arm silhouette.
+    const motion=`M${start.x} ${start.y} Q${cuff.x} ${cuff.y} ${hand.x} ${hand.y}`;
+    path(ctx,motion,null,outline,6.1);
+    path(ctx,motion,null,skin,4.55);
+    path(ctx,`M${start.x} ${start.y} L${cuff.x} ${cuff.y}`,null,outline,7.85);
+    path(ctx,`M${start.x} ${start.y} L${cuff.x} ${cuff.y-.42}`,null,fabric.shirt,6.2);
+    oval(ctx,hand.x,hand.y,2.85,2.85,skin,outline,.76);
+    return cuff;
+  }
+
+  function costume(ctx,person,view,seated,walk,normalFacing) {
+    const juju=person.id==='juju';
+    const side=view==='side';
+    const back=view==='back';
+    const waist=seated?-16.4:-18.7;
+    const hem=side?8.1:juju?10.1:10.6;
+    const hemSwing=walk*1.3;
+    const bend=seated?3.8:0;
+    oval(ctx,-4.2+bend-walk*2.25,-2.0+walk*1.15,4,2.65,skin,outline,.82);
+    oval(ctx,4.5+bend+walk*2.25,-1.9-walk*1.15,4.05,2.7,skin,outline,.82);
+    if(seated) {
+      path(ctx,'M-8 -16.4 Q0 -18 8 -16.4 L12 -11 Q15 -9 13 -4.2 Q5 -.7 -4.5 -3 L-8 -6 Q-9 -10 -8 -16.4Z',person.skirt);
+      path(ctx,'M-2 -15 Q0 -11 6 -9 Q9 -6 8 -3.8 M5 -12 Q9 -11 11 -8',null,person.skirtDark,.84);
+    } else {
+      path(ctx,`M-8 ${waist} Q0 ${waist-1.6} 8 ${waist} L${hem+hemSwing} -4.4 Q3.5 -.15 -4.5 -2.1 Q-8 -2.3 ${-hem+hemSwing} -4.45Z`,person.skirt);
+      const fold=back?1.4:side?-.5:-2.8;
+      path(ctx,`M${fold} ${waist+.7} Q${fold-1} ${waist+7} ${fold+1.5+hemSwing} -3.6 M${hem-2.6} ${waist+1.4} l1.3 7.7`,null,person.skirtDark,.83);
+    }
+    oval(ctx,0,-31.6,4.6,3.6,back?shade:skin,outline,.77);
+    const width=side?7.8:9.2;
+    path(ctx,`M-5.6 -32.7 Q-${width} -32.4 -${width} -26.9 L-${width-1.05} ${waist} Q1 ${waist+3} ${width-1.1} ${waist-.3} L${width} -27 Q${width-1.2} -32.1 5.3 -32.7 Q.8 -28.3 -5.6 -32.7Z`,person.shirt,null);
+    path(ctx,`M-${width-.4} -29.9 Q-${width-1.4} -32.1 -5.6 -32.7 Q.8 -28.3 5.3 -32.7 Q${width-1.2} -32.1 ${width-.35} -29.9
+      M-${width-.4} -22.8 L-${width-1.05} ${waist} Q1 ${waist+3} ${width-1.1} ${waist-.3} L${width-.3} -22.7`,null);
+    path(ctx,`M${width-2} -26 Q${width-2.8} -21.8 ${width-2} ${waist-.35}`,null,person.shaded,.8);
+    if(!juju&&!back) {
+      const knot=normalFacing==='front'?1.0:side?5:2.3;
+      oval(ctx,knot,waist+.9,2.7,1.72,'#607147','#4d472d',.69);
+    }
+  }
+
+  function sleep(ctx,person,state) {
+    // Draw a reclining body on the bed's existing anchor. Bedding belongs to the room.
+    path(ctx,'M1 -32 Q8 -34 20 -29 L25 -20 Q21 -15 13 -18 L1 -22Z',person.skirt);
+    path(ctx,'M6 -27 Q12 -26 22 -20',null,person.skirtDark,.86);
+    oval(ctx,23.5,-21,3.9,2.5,skin,outline,.72);
+    path(ctx,'M-10 -32 Q-3 -35 5 -33 Q6 -28 3 -22 Q-3 -22 -10 -24Z',person.shirt);
+    path(ctx,'M-6 -25 Q-2 -22 0 -25',null,skin,3);
+    ctx.save();
+    ctx.translate(-14,-27);
+    ctx.rotate(-.24);
+    if(!imageAt(ctx,state.head,0,1,imageAnchors.head)) {
+      ctx.translate(0,32.75);
+      sideHead(ctx,person.id==='juju','asleep');
+    }
+    ctx.restore();
   }
 
   function drawProp(ctx, pose, hand, clock) {
@@ -114,7 +182,7 @@ const PeopleArt = (() => {
       }
       ctx.restore();
     }
-    if (pose==='pick' && clock>3) path(ctx,`M${x-2} ${y-4}l4-2 4 3-1 4-4 2-4-3Z`,'#ebd9b1',outline,.75);
+    if (['pick','clear'].includes(pose) && clock>2) path(ctx,`M${x-2} ${y-4}l4-2 4 3-1 4-4 2-4-3Z`,'#ebd9b1',outline,.75);
     if (pose==='till') {
       const tip=x+12+Math.sin(clock)*5;
       path(ctx,`M${x-4} ${y-15} L${tip} -1 M${tip} -1 l8-1`,null,outline,3);
@@ -130,7 +198,7 @@ const PeopleArt = (() => {
         oval(ctx,x+dx,y+dy+(clock%2)*2,1.2,1.7,'#add0c9');
       }
     }
-    if (pose==='cook') {
+    if (pose==='cook'||pose==='prep'||pose==='eat') {
       path(ctx,`M${x-4} ${y+2} l10-10`,null,'#956444',2.0);
       oval(ctx,x+7,y-9,3,2.2,'#bd8a62',outline,.8);
     }
@@ -138,138 +206,83 @@ const PeopleArt = (() => {
       oval(ctx,x+2,y+2,6,3.4,'#eddbb0',outline,.8);
       path(ctx,`M${x-2} ${y-3}q3-3 7 0v3q-3 1-7 0Z`,'#d1b467',outline,.6);
     }
-    if(pose==='wash' || pose==='fold') path(ctx,`M${x-6} ${y}q4 1 7-1l6 2-2 6-8 1-4-4Z`,
+    if(['wash','fold','hang'].includes(pose)) path(ctx,`M${x-6} ${y}q4 1 7-1l6 2-2 6-8 1-4-4Z`,
       pose==='wash'?'#a0b7a9':'#d99983',outline,.72);
+    if(pose==='repair') {
+      path(ctx,`M${x-3} ${y+4} l6 -13`,null,'#89603e',2.15);
+      path(ctx,`M${x} ${y-11} l7 3 -1 3 -7-3Z`,'#b9b5a0',outline,.75);
+    }
+    if(pose==='harvest') {
+      oval(ctx,x+1,y-4,3.4,3.8,'#d89164',outline,.7);
+      path(ctx,`M${x+1} ${y-7} q3 -5 5 -3 M${x+1} ${y-7} q-4 -4 -5 -2`,null,'#778d58',1.2);
+    }
   }
 
-  function draw(ctx,point,person,now,active,fishing=false) {
+  function draw(ctx,point,person,now,active,fishing=false,visual={}) {
+    const still=person.still||preferStill.matches;
+    const state=CharacterVisual.resolve(still&&!person.still?{...person,still}:person,now,{...visual,fishing});
+    const {pose,view,mirror,seated,mood,elapsed,frame}=state;
     const juju=person.id==='juju';
-    const cover=person.cover;
-    const face=cover?(cover.blink?'sleepy':cover.emotion):Feelings.get(person,now);
-    const casting=fishing&&now-person.castAt<450;
-    const pose=person.sleeping?'sleep':person.rest?.item.pose ?? person.action?.pose ?? person.householdPose ??
-      (fishing?casting?'cast':'fish':(person.carried.length||person.dampCarry) ? 'carry' : person.moving ? 'walk':'idle');
-    const elapsed=casting?now-person.castAt:person.action ? now-person.action.start : now;
-    const clock=elapsed*.011;
-    const time=now+ (juju?0:601);
-    const puzzledGlance = face === 'puzzled' && !person.moving && !person.action;
-    const back = !puzzledGlance && (person.facing === 'nw' || person.facing === 'ne');
-    const flip = person.facing === 'sw' || person.facing === 'nw' ? -1 : 1;
-    const moving = !!person.moving && !person.action;
-    const walk= moving ? Math.sin(person.stride*5.7) : 0;
-    const bounce= reduced || person.still ? 0 : moving ? Math.abs(walk)*2.1 : Math.sin(time*.0038)*.52;
+    const walk=Math.sin(state.steps);
+    const pop=pose==='celebrate'&&!still?Math.sin(Math.min(1,elapsed/760)*Math.PI)*3.5:0;
+    const bob=still?0:state.moving?Math.abs(walk)*1.02:Math.sin((now+(juju?0:534))*.003)*.42;
+    const timed=pose==='cast'||pose==='reel'||pose==='pick'||pose==='hang'||pose==='harvest'||pose==='repair'||pose==='clear';
+    const phase=still?0:pose==='fish'?now*.003:timed?frame/state.animation.frameCount*Math.PI*2:now*.010;
+    const progress=still?.55:Math.min(1,elapsed/(state.animation.frameCount*state.animation.frameDuration));
 
     ctx.save();
     ctx.translate(point.x,point.y);
     ctx.lineCap='round';
     ctx.lineJoin='round';
-    if (pose!=='sit' && pose!=='sleep') {
-      oval(ctx,0,1,13,5,'#5b463c38');
-      if (active) {
+    if(!seated&&pose!=='sleep') {
+      oval(ctx,0,1,13,4.7,'#5b463c38');
+      if(active) {
         const tint=juju?'#a75e44':'#397671';
-        const switched=Math.max(0,1-(now-person.switchAt)/570);
-        oval(ctx,0,1,12.6,5.1,'#fff1cd72','#fff4d7',1.7);
+        oval(ctx,0,1,12.6,5.1,'#fff1cd72','#fff4d7',1.65);
         oval(ctx,0,1,14.4,6.25,null,tint,1.65);
-        if(!reduced&&switched>0) {
-          ctx.globalAlpha=switched;
-          oval(ctx,0,1,14+(1-switched)*11,6+(1-switched)*4,null,tint,1.4);
+        const pulse=Math.max(0,1-(now-(person.switchAt??-Infinity))/570);
+        if(pulse>0&&!still) {
+          ctx.globalAlpha=pulse;
+          oval(ctx,0,1,14+(1-pulse)*9,6+(1-pulse)*3,null,tint,1.25);
           ctx.globalAlpha=1;
         }
       }
     }
-    if (pose==='celebrate') {
-      const jump = reduced ? 0 : Math.sin(Math.min(Math.PI,elapsed/730*Math.PI))*9.6;
-      if (imageAt(ctx,Feelings.portrait(person.id,'celebrate'),0,-jump,juju?39:38,56)) {
-        ctx.restore();
-        return;
-      }
-    }
-
-    const seated=pose==='sit';
-    const asleep=pose==='sleep';
-    if (asleep) {
-      ctx.translate(-2,-35);
-      ctx.rotate(-1.05);
-    } else if (seated) ctx.translate(1,-14);
-    ctx.scale(flip,1);
-    ctx.translate(0,-bounce);
-    if (pose==='pick') {
-      ctx.translate(3,Math.sin(Math.min(elapsed/900,1)*Math.PI)*10);
-      ctx.rotate(Math.sin(Math.min(elapsed/900,1)*Math.PI)*.27);
-    }
-    if (pose==='sweep' || pose==='mop') ctx.rotate(reduced?0:Math.sin(clock)*.075);
-
-    const f=seated?4:walk*3.2;
-    oval(ctx,-5-f, -1+walk*1.9,4.3,2.9,skin,outline,.86);
-    oval(ctx, 5+f, -1-walk*1.9,4.3,2.9,skin,outline,.86);
-    const hem=(moving?walk*2.2:0)+(seated?3:0);
-    const top=seated?-15:-19;
-    path(ctx,`M-7 ${top} Q0 ${top-2} 8 ${top} L${11+hem} -4 Q7 0 0 -3 Q-5 0 ${-10+hem*.67} -4Z`,person.skirt);
-    path(ctx,`M1 ${top+1} Q3 ${top+8} ${3+hem*.8} -4`,null,person.skirtDark,1.06);
-    path(ctx,`M-7 ${top+.5} Q-5 ${top+9} ${-7+hem*.58} -5`,null,person.skirtDark,.72);
-    path(ctx,`M-6 -32 Q-10 -29 -9 -23 L-8 ${top-.2} Q-1 ${top+3} 8 ${top} L10 -28 Q7 -33 4 -33Z`,person.shirt);
-    path(ctx,`M5 -29 Q7 -23 7 ${top-.5} L4 ${top+.4}`,null,person.shaded,.94);
-    if(!juju) oval(ctx,3,top+.5,2.8,1.7,'#52633f','#4b4932',.65);
-
-    const work = ['sweep','mop','pick','cook','dishes','wash','fold','till','plant','water','fish','reel','cast','wipe'].includes(pose);
-    const left = {x:-11+(work?2:walk*2),y:seated?-14:work?-17:-17-walk*2.2};
-    const right = {x:11+(pose==='wipe'?3+Math.sin(clock)*6:work?4:walk*2.1),y:seated?-14:work?-18+Math.sin(clock)*4:-17+walk*2.4};
-    if(pose==='carry'){left.x=-8;left.y=-18;right.x=10;right.y=-18;}
-    if(pose==='pick')right.y=-8+Math.cos(clock)*3;
-    if(cover?.linked) {
-      if(juju) { right.x=13; right.y=-18; }
-      else { left.x=-13; left.y=-18; }
-    }
-    if(cover?.embrace&&!juju) { right.x=-12; right.y=-22; }
-
-    if (back && !asleep && !seated) {
-      drawProp(ctx,pose,right,clock);
-      arm(ctx,person,-1,left,.8);
-      arm(ctx,person,1,right,1.8);
-      backHead(ctx,juju);
-    } else {
-      oval(ctx,0,-32.1,4,4.2,skin,outline,.83);
-      const src = Feelings.portrait(person.id,face);
-      const neutral = Feelings.portrait(person.id,'neutral');
-      const width = juju ? 43 : 32;
-      ctx.save();
-      if(cover?.lean) {
-        ctx.translate(4*cover.lean,-31);
-        ctx.rotate(cover.lean*.34);
-        ctx.translate(0,31);
-      }
-      if (!imageAt(ctx,src,0,-30.5,width,28) && !imageAt(ctx,neutral,0,-30.5,width,28)) backHead(ctx,juju);
+    if(state.frameAsset&&(visual.sourceFrames||(!visual.forceRig&&state.outfitId===0&&mood==='neutral'))&&
+      imageAt(ctx,state.frameAsset,0,0,imageAnchors.full)) {
       ctx.restore();
-      arm(ctx,person,-1,left,1.8);
-      drawProp(ctx,pose,right,clock);
-      arm(ctx,person,1,right,2.15);
+      return state;
     }
-
-    const carried=pose==='fold'?person.carried.filter(item=>item.kind!=='laundry'):person.carried;
-    if(person.dampCarry) HouseArt.carriedBasket(5,-10,.68,{kind:'laundry'});
-    carried.forEach((item,index)=>HouseArt.carriedBasket(5-index*12,-10+(index*2),.67,item));
-    if (pose==='dishes' || pose==='wash' || pose==='cook') {
-      for(let i=0;i<4;i++) {
-        const t=(elapsed/760+i*.23)%1;
-        ctx.globalAlpha=(1-t)*.75;
-        oval(ctx,14+i*3+Math.sin(t*5+i)*3,-25-t*18,2.3+t,1.8+t,
-          pose==='cook'?'#fff3cf':'#e2f0db',pose==='cook'?null:'#8ba79d',.65);
-      }
-      ctx.globalAlpha=1;
+    if(pose==='sleep') {
+      sleep(ctx,person,state);
+      ctx.restore();
+      return state;
     }
+    const seatLift=seated?Math.max(0,(visual.seatHeight??15)-13):0;
+    ctx.translate(0,-seatLift-bob-pop);
+    ctx.scale(mirror,1);
+    const [far,near]=handPositions(pose,phase,walk,progress);
+    const useTool=!['idle','walk','sit','talk','linked','embrace','carry','ingredients','celebrate'].includes(pose);
+    arm(ctx,person,-1,far);
+    const cuff=arm(ctx,person,1,near);
+    costume(ctx,person,view,seated,walk,state.facing);
+    if(useTool) drawProp(ctx,pose,near,phase);
+    if(useTool||pose==='carry'||pose==='ingredients') {
+      path(ctx,`M${cuff.x} ${cuff.y} Q${near.x+1} ${near.y-1} ${near.x} ${near.y}`,null,skin,3.5);
+      oval(ctx,near.x,near.y,2.6,2.63,skin,outline,.7);
+    }
+    const caring=person.cover?.lean??0;
+    const bow=['pick','clear','harvest'].includes(pose)?2.1*Math.sin(progress*Math.PI):0;
+    if(view==='side') sideHead(ctx,juju,mood);
+    else if(!imageAt(ctx,state.head,caring*2.3+bow,-31.75+bow,imageAnchors.head)) {
+      if(!imageAt(ctx,CharacterAssets.head(person.id,view,'neutral'),0,-31.75,imageAnchors.head)) sideHead(ctx,juju,mood);
+    }
+    const carried=pose==='fold'?(person.carried??[]).filter(item=>item.kind!=='laundry'):person.carried??[];
+    if(person.dampCarry) HouseArt.carriedBasket(4,-10,.66,{kind:'laundry'});
+    carried.forEach((item,index)=>HouseArt.carriedBasket(5-index*12,-10+index*2,.66,item));
     ctx.restore();
-
-    if (face==='puzzled' || (asleep && (person.sleeping||person.rest?.remaining>0))) {
-      ctx.save();
-      ctx.translate(point.x+(asleep?6:17),point.y-(asleep?45:65));
-      oval(ctx,0,0,7.4,7.4,'#fbf0d2','#a38a63',.9);
-      ctx.font='700 11px Georgia';
-      ctx.textAlign='center';
-      ctx.textBaseline='middle';
-      ctx.fillStyle='#805d44';
-      ctx.fillText(asleep?'z':'?',0,.1);
-      ctx.restore();
-    }
+    return state;
   }
-  return { profiles, draw };
+
+  return {profiles,draw};
 })();

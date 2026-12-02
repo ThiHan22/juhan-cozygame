@@ -3,7 +3,7 @@
 const WorldTargets = (() => {
   // Art heights in canvas units for the visible faces over navigation footprints.
   const heights={bed:41,sofa:46,table:32,radio:41,wardrobe:89,pantry:93,sink:49,stove:58,
-    dining:37,stool:20,bin:28,wash:31,fold:36,chest:35,shed:84,storage:39,clothesline:51,
+    dining:37,chair:36,bin:28,wash:31,fold:36,chest:35,shed:84,storage:39,clothesline:51,
     doghouse:51,'broken-fence':27};
   function inFootprint(point,project,{x,y,w,d,z,base=0}) {
     const outline=[project(x,y+d,z),project(x,y,z),project(x+w,y,z),
@@ -38,9 +38,9 @@ const WorldTargets = (() => {
       const dx=point.x-feet.x;
       const dy=point.y-feet.y;
       const sleeping=character.pose==='sleep';
-      const seated=character.pose==='sit';
-      const hit=sleeping?dx>=-57&&dx<=10&&dy>=-73&&dy<=-27:
-        Math.abs(dx)<=17&&dy>=-62-(seated?14:0)&&dy<=4-(seated?14:0);
+      const seatLift=character.pose==='sit'?Math.max(0,(character.seatHeight??15)-13):0;
+      const hit=sleeping?dx>=-34&&dx<=28&&dy>=-57&&dy<=-16:
+        Math.abs(dx)<=17&&dy>=-62-seatLift&&dy<=4-seatLift;
       return {id:character.id,hit,depth:feet.y};
     }).filter(entry=>entry.hit).sort((a,b)=>b.depth-a.depth)[0]?.id;
   }

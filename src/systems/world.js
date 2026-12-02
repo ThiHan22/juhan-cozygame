@@ -16,7 +16,7 @@ function makeNavigation(width, depth, furniture) {
       Math.max(box.y - point.y, 0, point.y - box.y - box.d),
     );
   };
-  const reach = item => item.target ? .93 : .92;
+  const reach = item => item.reach ?? (item.target ? .93 : .92);
   function canStand(x, y, other) {
     if (x < .27 || y < .27 || x > width - .27 || y > depth - .27) return false;
     if (other && Math.hypot(x - other.x, y - other.y) < .54) return false;
@@ -143,9 +143,16 @@ function makeNavigation(width, depth, furniture) {
 }
 
 const House = (() => {
-  const view = { width: 900, height: 554, x: 430, y: 139, tileX: 27.2, tileY: 13.5 };
-  const width = 14;
-  const depth = 12;
+  const width = 16;
+  const depth = 14;
+  const view = {width:1000,height:650,x:462,y:143,tileX:27.2,tileY:13.5,
+    frame:{x:493,y:311,width:864,height:560}};
+  const rooms=[
+    {id:'living',name:'Living room',x:0,y:7,w:8,d:7},
+    {id:'bedroom',name:'Bedroom',x:0,y:0,w:8,d:7},
+    {id:'kitchen',name:'Kitchen',x:8,y:0,w:8,d:7},
+    {id:'laundry',name:'Restroom & laundry',x:8,y:7,w:8,d:7},
+  ];
   const project = (x, y, z = 0) => ({
     x: view.x + (x - y) * view.tileX,
     y: view.y + (x + y) * view.tileY - z,
@@ -155,34 +162,36 @@ const House = (() => {
     y: ((y - view.y) / view.tileY - (x - view.x) / view.tileX) / 2,
   });
   const furniture = [
-    { id: 'bed', type: 'bed', x: .56, y: .58, w: 4.06, d: 2.86 },
-    { id: 'bedside', type: 'bedside', x: 4.9, y: .58, w: 1.12, d: 1.16 },
-    { id: 'wardrobe', type: 'wardrobe', x: .44, y: 4.02, w: 1.17, d: 1.58 },
-    { id: 'divider', type: 'divider', x: .1, y: 5.82, w: 2.12, d: .24 },
-    { id: 'sofa', type: 'sofa', x: .52, y: 7.02, w: 1.63, d: 3.54 },
-    { id: 'tea-table', type: 'table', x: 2.66, y: 7.78, w: 1.06, d: 1.90 },
-    { id: 'radio', type: 'radio', x: .48, y: 10.9, w: 1.12, d: .85 },
-    { id: 'living-plant', type: 'plant', x: 2.14, y: 11.1, w: .64, d: .61, color: 'terracotta' },
-    { id: 'kitchen-divider', type: 'divider', x: 6.82, y: .04, w: .23, d: 1.84 },
-    { id: 'pantry', type: 'pantry', x: 7.22, y: .42, w: 1.17, d: 1.30 },
-    { id: 'sink', type: 'sink', x: 8.46, y: .42, w: 2.40, d: 1.30 },
-    { id: 'stove', type: 'stove', x: 10.96, y: .42, w: 2.61, d: 1.30 },
-    { id: 'dining-table', type: 'dining', x: 10.49, y: 3.51, w: 2.02, d: 1.53 },
-    { id: 'trash-bin', type: 'bin', x: 13.05, y: 2.82, w: .66, d: .61 },
-    { id: 'dining-stool', type: 'stool', x: 11.48, y: 5.33, w: .75, d: .66 },
-    { id: 'drying-rack', type: 'rack', x: 7.42, y: 6.91, w: .94, d: 1.68 },
-    { id: 'wash-tub', type: 'wash', x: 10.20, y: 6.26, w: 1.57, d: 1.38 },
-    { id: 'fold-table', type: 'fold', x: 12.06, y: 8.70, w: 1.48, d: 1.58 },
-    { id: 'house-storage', type: 'chest', x: 9.05, y: 10.64, w: 1.55, d: .94 },
-    { id: 'laundry-plant', type: 'plant', x: 12.93, y: 11.01, w: .63, d: .67, color: 'blue' },
+    { id:'bed',type:'bed',x:.56,y:.58,w:4.06,d:2.86 },
+    { id:'bedside',type:'bedside',x:4.9,y:.58,w:1.12,d:1.16 },
+    { id:'wardrobe',type:'wardrobe',x:.44,y:4.02,w:1.17,d:1.58 },
+    { id:'bedroom-divider',type:'divider',x:.10,y:6.86,w:2.80,d:.24 },
+    { id:'hall-divider',type:'divider',x:7.86,y:.07,w:.24,d:2.35 },
+    { id:'utility-divider',type:'divider',x:14.12,y:6.86,w:1.72,d:.24 },
+    { id:'sofa',type:'sofa',x:.52,y:7.58,w:1.63,d:3.54 },
+    { id:'tea-table',type:'table',x:2.66,y:8.34,w:1.06,d:1.90 },
+    { id:'radio',type:'radio',x:.48,y:11.46,w:1.12,d:.85 },
+    { id:'living-plant',type:'plant',x:2.14,y:11.66,w:.64,d:.61,color:'terracotta' },
+    { id:'pantry',type:'pantry',x:8.31,y:.42,w:1.17,d:1.30 },
+    { id:'sink',type:'sink',x:9.60,y:.42,w:2.40,d:1.30 },
+    { id:'stove',type:'stove',x:12.13,y:.42,w:2.61,d:1.30 },
+    { id:'dining-table',type:'dining',x:11.36,y:3.83,w:2.15,d:1.50 },
+    { id:'dining-stool',type:'chair',x:10.36,y:4.20,w:.73,d:.76,facing:'se' },
+    { id:'dining-chair-east',type:'chair',x:13.78,y:4.20,w:.73,d:.76,facing:'nw' },
+    { id:'trash-bin',type:'bin',x:14.70,y:2.71,w:.66,d:.61 },
+    { id:'wash-tub',type:'wash',x:10.48,y:7.67,w:1.57,d:1.38 },
+    { id:'fold-table',type:'fold',x:13.12,y:9.28,w:1.48,d:1.58 },
+    { id:'house-storage',type:'chest',x:9.05,y:12.42,w:1.55,d:.94 },
+    { id:'washstand',type:'washstand',x:14.85,y:12.08,w:.82,d:1.26 },
+    { id:'laundry-plant',type:'plant',x:12.93,y:12.50,w:.63,d:.67,color:'blue' },
   ];
   const chores = [
     { id: 'dust', category:'dust', label: 'Sweep the dust', room: 'Living room', x: 4.44, y: 8.53, tool: 'broom', pose: 'sweep', ms: 1200, energy: CharacterEnergy.costs.house.dust, bubble: 21, line: 'That floor feels lovely underfoot.' },
-    { id: 'spill', category:'stain', label: 'Mop the spill', room: 'Kitchen', x: 8.61, y: 3.36, tool: 'mop', pose: 'mop', ms: 1400, energy: CharacterEnergy.costs.house.spill, bubble: 22, line: 'All dry. We can walk through now.' },
+    { id: 'spill', category:'stain', label: 'Mop the spill', room: 'Kitchen', x: 9.38, y: 3.28, tool: 'mop', pose: 'mop', ms: 1400, energy: CharacterEnergy.costs.house.spill, bubble: 22, line: 'All dry. We can walk through now.' },
     { id: 'rubbish', category:'trash', label: 'Pick up the wrappers', room: 'Bedroom', x: 4.87, y: 4.26, tool: 'hands', pose: 'pick', ms: 900, energy: CharacterEnergy.costs.house.rubbish, bubble: 24, line: 'A little less clutter.' },
     { id: 'dishes', label: 'Wash the dishes', room: 'Kitchen', target: 'sink', tool: 'sponge', pose: 'dishes', ms: 1550, energy: CharacterEnergy.costs.house.dishes, bubble: 80, line: 'Clean dishes, ready for dinner.' },
-    { id: 'laundry', label: 'Wash the clothes', room: 'Laundry area', target: 'wash-tub', tool: 'soap', pose: 'wash', ms: 1600, energy: CharacterEnergy.costs.house.laundry, bubble: 56, line: 'The clean clothes are in the basket. Let’s take them to the folding table.' },
-    { id: 'fold', label: 'Fold the laundry', room: 'Laundry area', target: 'fold-table', tool: 'hands', pose: 'fold', ms: 1400, energy: CharacterEnergy.costs.house.fold, bubble: 61, line: 'Everything’s folded and ready to put away.' },
+    { id: 'laundry', label: 'Wash the clothes', room: 'Restroom & laundry', target: 'wash-tub', tool: 'soap', pose: 'wash', ms: 1600, energy: CharacterEnergy.costs.house.laundry, bubble: 56, line: 'The clean clothes are in the basket. Let’s take them to the folding table.' },
+    { id: 'fold', label: 'Fold the laundry', room: 'Restroom & laundry', target: 'fold-table', tool: 'hands', pose: 'fold', ms: 1400, energy: CharacterEnergy.costs.house.fold, bubble: 61, line: 'Everything’s folded and ready to put away.' },
     { id: 'bedmake', category:'organize', label: 'Make the bed', room: 'Bedroom', target: 'bed', tool: 'hands', pose: 'fold', ms: 1050, energy: CharacterEnergy.costs.house.bedmake, bubble: 55, line: 'The bed is ready for tonight.' },
     { id: 'wipe', category:'furniture', label: 'Wipe the table', room: 'Living room', target: 'tea-table', tool: 'cloth', pose: 'wipe', ms: 1050, energy: CharacterEnergy.costs.house.wipe, bubble: 53, line: 'Now we can set out the tea.' },
     { id: 'organize', category:'organize', label: 'Put away the books', room: 'Living room', target: 'radio', tool: 'hands', pose: 'pick', ms: 1050, energy: CharacterEnergy.costs.house.organize, bubble: 52, line: 'Everything back in its place.' },
@@ -190,7 +199,7 @@ const House = (() => {
   ];
   const rests = [
     {id:'sit',kind:'rest',label:'Rest on the daybed',target:'sofa',pose:'sit',seat:[.69,.77],marker:[0,.84,44]},
-    {id:'chair',kind:'rest',label:'Rest on the kitchen stool',target:'dining-stool',pose:'sit',seat:[.55,.55],marker:[0,0,38]},
+    {id:'chair',kind:'rest',label:'Rest on the dining chair',target:'dining-stool',pose:'sit',seat:[.55,.55],marker:[0,.15,50]},
     {id:'sleep',kind:'rest',label:'Nap on the bed',target:'bed',pose:'sleep',seat:[.60,.52],marker:[-.43,.52,67]},
   ];
   const tools = [
@@ -202,5 +211,21 @@ const House = (() => {
     { id: 'cloth', label: 'Cleaning cloth', key: '6' },
   ];
   const navigation = makeNavigation(width, depth, furniture);
-  return { view, width, depth, furniture, chores, rests, tools, project, unproject, ...navigation };
+  const stove=navigation.byId.stove;
+  const cookStand={id:'cook-at-burners',x:stove.x+stove.w*.66,y:stove.y+stove.d+.52,reach:.28};
+  const diningSeats={
+    juju:{id:'seat-juju',target:'dining-stool'},
+    thithi:{id:'seat-thithi',target:'dining-chair-east'},
+  };
+  function roomFrame(room) {
+    const low=project(room.x,room.y,room.x===0||room.y===0?114:18).y;
+    const high=project(room.x+room.w,room.y+room.d).y+16;
+    const center=project(room.x+room.w/2,room.y+room.d/2);
+    return {x:center.x,y:(low+high)/2,width:(room.w+room.d)*view.tileX+52,height:high-low};
+  }
+  function roomAt(point) {
+    return rooms.find(room=>point.x>=room.x&&point.x<room.x+room.w&&
+      point.y>=room.y&&point.y<room.y+room.d);
+  }
+  return {view,width,depth,rooms,roomFrame,roomAt,cookStand,diningSeats,furniture,chores,rests,tools,project,unproject,...navigation};
 })();

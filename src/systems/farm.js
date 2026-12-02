@@ -4,20 +4,20 @@ const Farm = (() => {
   const {minutesPerDay}=GameTime.config;
   const moisturePerPour=minutesPerDay;
   const crops={
-    tomato:{name:'Tomato',days:3,seedPrice:10,yield:3,price:15,color:'#d96f59',seed:'#e8cca0',leaf:'#789051',reward:10},
-    potato:{name:'Potato',days:2,seedPrice:5,yield:2,price:10,color:'#bc965f',seed:'#ba9b74',leaf:'#718e62',reward:5},
-    carrot:{name:'Carrot',days:2,seedPrice:5,yield:2,price:12,color:'#e09250',seed:'#9f7c58',leaf:'#81a16c',reward:5},
-    cucumber:{name:'Cucumber',days:3,seedPrice:8,yield:3,price:12,color:'#7c9c67',seed:'#e8ddac',leaf:'#77995f',reward:8},
-    chili:{name:'Chilli',days:3,seedPrice:8,yield:4,price:8,color:'#c85e42',seed:'#e1b777',leaf:'#759059',reward:8},
+    tomato:{name:'Tomato',days:3,seedPrice:10,yield:5,price:15,color:'#d96f59',seed:'#e8cca0',leaf:'#789051'},
+    potato:{name:'Potato',days:2,seedPrice:5,yield:3,price:10,color:'#bc965f',seed:'#ba9b74',leaf:'#718e62'},
+    carrot:{name:'Carrot',days:2,seedPrice:5,yield:3,price:12,color:'#e09250',seed:'#9f7c58',leaf:'#81a16c'},
+    cucumber:{name:'Cucumber',days:3,seedPrice:8,yield:4,price:12,color:'#7c9c67',seed:'#e8ddac',leaf:'#77995f'},
+    chili:{name:'Chilli',days:3,seedPrice:8,yield:6,price:8,color:'#c85e42',seed:'#e1b777',leaf:'#759059'},
   };
-  const catalog={...crops,eggplant:{name:'Eggplant',days:3,yield:1,price:12,color:'#84617d',seed:'#c39e72',leaf:'#809269',reward:12}};
+  const catalog={...crops,eggplant:{name:'Eggplant',days:3,yield:1,price:12,color:'#84617d',seed:'#c39e72',leaf:'#809269'}};
   const legacySeconds={chili:22,tomato:27,eggplant:32};
   const starter={tomato:2,potato:2,carrot:2,cucumber:1,chili:1};
   const duration=crop=>catalog[crop].days*minutesPerDay;
   const seedOptions=state=>Object.entries(catalog).filter(([id])=>Object.hasOwn(crops,id)||state.seeds[id]>0);
   function discover(state) {
     if(state.discovered) return false;
-    for(const [id,qty] of Object.entries(starter)) state.seeds[id]+=qty;
+    for(const [id,qty] of Object.entries(starter)) state.seeds[id]=Math.min(99,state.seeds[id]+qty);
     state.discovered=true;
     return true;
   }
@@ -119,10 +119,10 @@ const Farm = (() => {
       text='Watered. This crop grows while its soil stays damp.';
     } else {
       const entry=catalog[plot.crop];
+      if(state.harvest[plot.crop]+entry.yield>9999) return {text:'Move some produce out of the basket before harvesting.',error:true};
       state.harvest[plot.crop]+=entry.yield;
-      state.money+=entry.reward;
       state.plots[index]=empty('tilled');
-      text=`${entry.yield} × ${entry.name} in the basket. Harvest bonus: ${entry.reward} kyat.`;
+      text=`${entry.yield} × ${entry.name} in the basket.`;
       harvested=entry.yield;
     }
     if (!state.milestones.includes(milestone)) state.milestones.push(milestone);

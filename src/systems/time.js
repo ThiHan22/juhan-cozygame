@@ -2,7 +2,7 @@
 
 const GameTime = (() => {
   const config={
-    minutesPerDay:1440,speeds:{fast:600,normal:1200,relaxed:1800},manualRate:.25,firstMorning:480,morning:360,overnightMs:4200,
+    minutesPerDay:1440,speeds:{fast:600,normal:1200,relaxed:1800},manualRate:.25,firstMorning:480,morning:360,lampsAt:1080,overnightMs:4200,
     days:['Our New Home','Planting Hope','Our First Business','A Lucky Encounter',
       'The First Harvest','One More Day','The Beginning of Something Bigger'],
     periods:[
@@ -48,6 +48,7 @@ const GameTime = (() => {
     const blend=progress*progress*(3-2*progress);
     const tint=current.tint.map((value,i)=>value+(next.tint[i]-value)*blend);
     return {id:current.id,name:current.name,color:`rgba(${tint.slice(0,3).map(Math.round).join(',')},${tint[3].toFixed(3)})`,
+      lamps:time>=config.lampsAt||time<config.morning,
       windows:current.windows+(next.windows-current.windows)*blend};
   }
   function overnight(time,farm,people,completedDay) {

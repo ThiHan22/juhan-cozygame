@@ -8,7 +8,6 @@ const CharacterEnergy = (() => {
     house:{rubbish:2,dust:5,spill:5,dishes:2,laundry:10,fold:5,bedmake:5,wipe:3,organize:2,cook:10},
     farm:{till:5,plant:5,water:3,harvest:5},
     weeds:5,
-    repair:15,
     fish:5,
   };
   const clamp=(energy,fallback=maximum)=>Number.isFinite(energy)?Math.max(0,Math.min(maximum,energy)):fallback;

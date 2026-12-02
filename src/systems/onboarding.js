@@ -1,7 +1,7 @@
 'use strict';
 
 const Onboarding = (() => {
-  const rentDay=7;
+  const {rentDay}=Economy.config;
   const steps=[
     {id:'switch',title:'Meet your household',text:'Choose Juju or Thihan by tapping them or their portrait. You can also press Q.',target:'.character-picker'},
     {id:'move',title:'Make yourself at home',text:'Tap or click an open spot on the floor to walk there. On a keyboard, use WASD or the arrow keys.',target:'#house'},
@@ -12,7 +12,7 @@ const Onboarding = (() => {
     {id:'rest',title:'Take a short rest',text:'With some energy spent, use the daybed, stool, or bed nap. It takes 30 seconds to recover.',marker:'sit'},
     {id:'rest-switch',title:'Take turns',text:'Switch to the other character while someone is still recovering.',target:'.character-picker'},
     {id:'yard',title:'Explore the farmyard',text:'Use the Farmyard marker at the house entrance.',marker:'garden-door'},
-    {id:'rent',title:'Save for rent',text:'Your household wallet starts at 0 kyat. Save toward rent by Day 7. Harvest bonuses add money.',button:'Got it',target:'.money'},
+    {id:'rent',title:'Save for rent',text:'Rent is 700 kyat on Day 7. Sell produce, fish and homemade meals at the merchant cart from Day 2.',button:'Got it',target:'.money'},
   ];
   const initial=()=>({done:[],skipped:false});
   function restore(raw,legacy=false) {
