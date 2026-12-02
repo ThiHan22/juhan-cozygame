@@ -544,12 +544,15 @@ const HouseArt = (() => {
         pot(q.x,q.y,1,o.color,true);
       },
       pantry() {
-        box(x,y,w,d,33,teak,0,3);
-        box(x-.015,y-.015,w+.03,d+.04,5,wood,31,4);
-        panel('x',x+.09,x+w-.10,6,26,'#bb8857','#835b41',y+d+.005,3);
-        const q=p(x+.61,y+d+.01,18); ellipse(q.x,q.y,2.4,1.5,'#edc993',ink,.7);
-        const a=p(x+.40,y+.44,45), b=p(x+.76,y+.64,43);
-        jar(a.x,a.y,.98,'#c59066'); jar(b.x,b.y,.77,'#9ca388');
+        box(x,y,w,d,65,['#c7d7c1','#9aaa95','#8b9f8d'],0,5);
+        box(x-.015,y-.02,w+.04,d+.04,3,['#d9e0c8','#bcccb4','#92a997'],64,4);
+        const front=x+w+.005;
+        panel('y',y+.075,y+d-.075,35,61,'#cbd9c0','#809785',front,4);
+        panel('y',y+.075,y+d-.075,6,33,'#b9cdb7','#819889',front,4);
+        for(const z of [47,20]) line([p(front,y+.26,z-4),p(front,y+.26,z+5)],'#695e48',2.2);
+        const note=p(front,y+.71,49);
+        bez(`M${note.x-5} ${note.y-1} l8 -4 v9 l-8 4Z`,'#f3ddb0','#ab8e62',.68);
+        ellipse(note.x-1,note.y-2,1.7,1.4,'#ba7763',null);
       },
       sink() {
         cabinet(o,32);
@@ -1009,6 +1012,25 @@ const HouseArt = (() => {
     }
   }
 
+  function clothesline(item,clothing,time) {
+    const from=p(item.x,item.y),to=p(item.x+item.w,item.y);
+    for(const point of [from,to]) {
+      ellipse(point.x,point.y,7,3,'#69735357',null);
+      trace([[point.x,point.y],[point.x,point.y-59]],'#866346',6);
+      trace([[point.x+1,point.y-2],[point.x+1,point.y-58]],'#bc9466',1.4);
+    }
+    bez(`M${from.x} ${from.y-57} Q${(from.x+to.x)/2} ${(from.y+to.y)/2-47} ${to.x} ${to.y-57}`,null,'#e7d1a5',1.6);
+    const hanging=clothing?Laundry.line(clothing):[];
+    for(const [i,outfit] of hanging.slice(0,6).entries()) {
+      const q=(i+1)/7;
+      const x=from.x+(to.x-from.x)*q,y=from.y+(to.y-from.y)*q-57+18*q*(1-q);
+      const drift=Math.sin(time*.002+i)*2.1;
+      const color=Laundry.palette(outfit.owner,outfit.color);
+      bez(`M${x-5} ${y} l10 3 l${drift+1} 19 q-6 1 -11 -3Z`,outfit.phase==='dry'?color.shirt:color.skirt,'#72553f',.8);
+      trace([[x-3,y-3],[x-3,y+3]],'#c89353',2);
+    }
+  }
+
   function dynamic(context,state,actors,marker,effects,time,zone='house',windows=0,ambientTime=time) {
     ctx=context;
     p=WorldScenes.maps[zone].project;
@@ -1023,7 +1045,8 @@ const HouseArt = (() => {
         const {canvas,left,top,width,height}=cottageImage;
         ctx.drawImage(canvas,left,top,width,height);
         if(windows>0) outdoors.cottage(item,windows);
-      } else if(!outdoors.piece(item,state.outdoors,ambientTime)) gardenPiece(item,state.farm,ambientTime);
+      } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
+      else if(!outdoors.piece(item,state.outdoors,ambientTime)) gardenPiece(item,state.farm,ambientTime);
     }
     if(zone==='house'&&windows>0) {
       const lamp=House.byId.bedside;

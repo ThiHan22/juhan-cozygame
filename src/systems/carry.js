@@ -39,6 +39,18 @@ const CarryItems = (() => {
     const basket=held(state,owner).find(item=>item.kind==='harvest')??add(state,'harvest',{place:'hand',owner});
     basket.crops[crop]=(basket.crops[crop]??0)+quantity;
   }
+  function takeCrop(state,id,count,owner) {
+    const entries=state.entries.filter(item=>item.kind==='harvest'&&item.crops[id])
+      .sort((a,b)=>Number(b.owner===owner)-Number(a.owner===owner));
+    for(const item of entries) {
+      const taken=Math.min(count,item.crops[id]);
+      count-=taken;
+      item.crops[id]-=taken;
+      if(!item.crops[id]) delete item.crops[id];
+      if(!Object.keys(item.crops).length) remove(state,item);
+      if(!count) return;
+    }
+  }
   function description(item) {
     return item.kind==='harvest'
       ? Object.entries(item.crops).map(([id,count])=>`${Farm.catalog[id].name} ×${count}`).join(' · ')
@@ -86,5 +98,5 @@ const CarryItems = (() => {
     return state;
   }
 
-  return {restore,held,at,onFloor,laundry,get,label,description,move,remove,putLaundryAtTub,addHarvest};
+  return {restore,held,at,onFloor,laundry,get,label,description,move,remove,putLaundryAtTub,addHarvest,takeCrop};
 })();

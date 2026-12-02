@@ -26,7 +26,7 @@ const Fishing = (() => {
   }
   function tick(state,seconds,manualReady) {
     const cast=state.attempt;
-    if(!cast||(cast.phase==='bite'&&!manualReady)) return null;
+    if(!cast||cast.suspended||(cast.phase==='bite'&&!manualReady)) return null;
     cast.remaining=Math.max(0,cast.remaining-seconds);
     if(cast.remaining>0) return null;
     if(cast.phase==='waiting') {
@@ -39,7 +39,7 @@ const Fishing = (() => {
   }
   function reel(state,owner) {
     const cast=state.attempt;
-    if(cast?.owner!==owner||cast.phase!=='bite') return null;
+    if(cast?.owner!==owner||cast.suspended||cast.phase!=='bite') return null;
     state.attempt=null;
     if(Object.hasOwn(fish,cast.result)) {
       state.inventory[cast.result]++;
@@ -61,7 +61,7 @@ const Fishing = (() => {
       ['waiting','bite'].includes(cast.phase)&&Number.isFinite(cast.remaining)&&cast.remaining>0) {
       const wait=Number.isFinite(cast.wait)?Math.min(duration.max,Math.max(duration.min,cast.wait)):duration.max;
       state.attempt={owner:cast.owner,phase:cast.phase,result:cast.result,wait,
-        remaining:Math.min(cast.remaining,cast.phase==='bite'?duration.bite:wait)};
+        remaining:Math.min(cast.remaining,cast.phase==='bite'?duration.bite:wait),suspended:cast.suspended===true};
     }
     return state;
   }

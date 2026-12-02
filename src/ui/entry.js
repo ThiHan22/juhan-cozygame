@@ -189,6 +189,19 @@ const HomeEntry = (() => {
           });
           group.append(row);
         }
+        if(heading==='Gameplay') {
+          const row=text('label','Game Speed');
+          const select=document.createElement('select');
+          for(const [id,label] of [['fast','Fast · 10 minutes'],['normal','Normal · 20 minutes'],['relaxed','Relaxed · 30 minutes']]) {
+            const option=text('option',label);
+            option.value=id;
+            select.append(option);
+          }
+          select.value=settings.speed;
+          select.addEventListener('change',()=>{ settings.speed=select.value; changed(); });
+          row.append(select);
+          group.append(row);
+        }
         if(heading==='Display') {
           group.append(button(document.fullscreenElement?'Exit fullscreen':'Fullscreen',async()=>{
             try {

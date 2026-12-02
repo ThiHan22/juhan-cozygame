@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=5;
-  const supported=[1,2,3,4,version];
+  const version=6;
+  const supported=[1,2,3,4,5,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -35,16 +35,33 @@ const LocalGame = (() => {
     const tasks=Array.isArray(data.done)?data.done:[];
     const done=Housekeeping.work.map(item=>item.id).filter(id=>tasks.includes(id));
     const dishIds=DishScene.dishes.map(item=>item.id);
+    if(data.version>=6&&Array.isArray(data.dishIds))
+      dishIds.push(...new Set(data.dishIds.filter(DishScene.isMealDish)));
     const indices=dishIds.map((id,i)=>Array.isArray(data.dishIds)?data.dishIds.indexOf(id):i);
     const dishes=indices.map(i=>DishScene.stages.includes(data.dishes?.[i])?data.dishes[i]:'dirty');
     const marks=indices.map(i=>data.dishScrub?.[i]);
-    if(done.includes('dishes')) dishes.fill('clean');
-    return { version:data.version, farm, outdoors:OutdoorProgress.restore(data.outdoors), legacyGarden:data.version===1, done, housekeeping:data.housekeeping, fishing:Fishing.restore(data.fishing), dishes, dishScrub:DishScene.readProgress(marks,dishes), dishSelection:dishIds.includes(data.dishSelection)?data.dishSelection:null, people:data.people, active:data.active, laundry:data.laundry, carriedItems:data.carriedItems,
-      chapter:1,time:GameTime.restore(data,data.version),tutorial:Onboarding.restore(data.tutorial,data.version<5),
+    if(data.version<6&&done.includes('dishes')) dishes.fill('clean');
+    const time=GameTime.restore(data,data.version);
+    return { version:data.version, farm, outdoors:OutdoorProgress.restore(data.outdoors), legacyGarden:data.version===1, done, dishIds, usedDishes:restoreUsedDishes(data.usedDishes,dishIds), housekeeping:data.housekeeping, fishing:Fishing.restore(data.fishing), dishes, dishScrub:DishScene.readProgress(marks,dishes), dishSelection:dishIds.includes(data.dishSelection)?data.dishSelection:null, people:data.people, active:data.active, laundry:data.laundry, carriedItems:data.carriedItems,
+      chapter:1,time,routine:DailyRoutine.restore(data.routine,time),laundryState:Laundry.restore(data.laundryState,time.lastOvernight), kitchen:Kitchen.restore(data.kitchen),
+      tutorial:Onboarding.restore(data.tutorial,data.version<5),
       story:{introSeen:data.version<5||data.story?.introSeen===true,
         rentPaid:data.story?.rentPaid===true,morning:integer(data.story?.morning,100_001,1)},
       seed:data.seed, toolSet:data.toolSet };
   }
+  function restoreUsedDishes(raw,existing) {
+    const reserved=new Set(existing);
+    const hold=values=>{
+      if(!Array.isArray(values)) return [];
+      return values.filter(id=>{
+        if(!DishScene.isMealDish(id)||reserved.has(id)) return false;
+        reserved.add(id);
+        return true;
+      });
+    };
+    return {table:hold(raw?.table),juju:hold(raw?.juju),thithi:hold(raw?.thithi)};
+  }
+
   function valid(data) {
     return object(data)&&supported.includes(data.version)&&object(data.farm)&&object(data.people)&&
       object(data.people.juju)&&object(data.people.thithi)&&Array.isArray(data.done)&&
@@ -91,7 +108,7 @@ const LocalGame = (() => {
   function write(index,data) {
     if(!validSlot(index)) return false;
     const slots=loadStorage();
-    slots[index]={savedAt:Date.now(),data:{...data,version,dishIds:DishScene.dishes.map(item=>item.id)}};
+    slots[index]={savedAt:Date.now(),data:{...data,version,dishIds:data.dishIds??DishScene.dishes.map(item=>item.id)}};
     return persist(slots);
   }
   function latest() {

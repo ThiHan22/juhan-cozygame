@@ -87,18 +87,19 @@ const GamePanels = (() => {
       open('inventory','Your basket','Inventory',contents);
       if(wasOpen) focusItem(contents);
     }
-    function storage(place,carried,stored,transfer) {
+    function storage(place,carried,stored,transfer,supplies) {
       const contents=document.createElement('div');
       contents.append(
         itemList('In your hands',carried,'Store',item=>transfer(item,true),'Your hands are free.'),
         itemList('In storage',stored,'Take',item=>transfer(item,false),'Nothing stored yet.')
       );
       const wasOpen=dialog.open;
+      if(supplies) contents.append(button('General supplies',supplies,true));
       const inHouse=place==='chest';
       open('storage',inHouse?'House storage':'Garden basket',inHouse?'Laundry area':'Farmyard',contents);
       if(wasOpen) focusItem(contents);
     }
-    function seedShed(state,materials,restocked,refill,rod) {
+    function seedShed(state,materials,restocked,refill,rod,supplies) {
       const contents=document.createElement('div');
       if(!rod.found) {
         const discovery=document.createElement('section');
@@ -119,6 +120,7 @@ const GamePanels = (() => {
       const actions=document.createElement('div');
       actions.className='panel-actions';
       actions.append(stock);
+      if(supplies) actions.append(button('General supplies',supplies));
       contents.append(actions);
       const wasOpen=dialog.open;
       open('shed','Storage shed','Farmyard',contents);

@@ -41,6 +41,7 @@ const WorldScenes = (() => {
   };
   const gardenFurniture=[
     cottage,pond,...Farm.beds,
+    {id:'yard-clothesline',type:'clothesline',x:14.8,y:16.8,w:2.9,d:.18},
     {id:'porch-steps',type:'steps',x:6.24,y:13.44,w:2.22,d:.96},
     {id:'left-pot',type:'outdoor-pot',x:5.82,y:14.07,w:.42,d:.38,color:'terracotta'},
     {id:'right-pot',type:'outdoor-pot',x:8.58,y:14.02,w:.42,d:.38,color:'cream'},
@@ -95,6 +96,7 @@ const WorldScenes = (() => {
     furniture:gardenFurniture,tools:Farm.tools,obstacles:gateWings(gateOpening),
     objects:[...Farm.plots,...portals.garden,
       pondInteraction,
+      {id:'yard-laundry',target:'yard-clothesline',label:'Use the clothesline',bubble:57,kind:'clothesline',symbol:'cloth'},
       {id:'seed-discovery',x:16.11,y:13.38,label:'Search the seed pouch',bubble:19,kind:'seed-discovery',symbol:'seed'},
       {id:'supplies',target:'tool-rack',label:'Open the seed shed',bubble:63,kind:'supplies'},
       {id:'basket-storage',target:'storage',label:'Open the harvest basket',bubble:48,kind:'storage'},

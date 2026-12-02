@@ -14,13 +14,13 @@ function load(save=null) {
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>{storage.set(key,value);}},
     Date:{now:()=>now++},
   });
-  const modules=['systems/time','systems/options','systems/onboarding','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm','systems/scenes','systems/outdoors','scenes/dishes','systems/save'];
+  const modules=['systems/time','systems/routine','systems/laundry','systems/options','systems/onboarding','systems/energy','systems/world','systems/housekeeping','systems/fishing',
+    'systems/farm','systems/kitchen','systems/scenes','systems/outdoors','scenes/dishes','systems/save'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding})',context);
+  return vm.runInContext('({Farm,Fishing,Housekeeping,DishScene,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen})',context);
 }
 
 test('the Day 1 pouch, crop durations and yields match the approved settings',()=>{
@@ -185,9 +185,11 @@ test('legacy casts retain their remaining time and empty hooks never add fish',(
 
 test('the shared day is 600 seconds with the configured light boundaries and chapter titles',()=>{
   const {GameTime}=load();
-  assert.equal(GameTime.gameMinutes(600),1440);
-  assert.equal(GameTime.gameMinutes(25),60);
-  assert.equal(GameTime.gameMinutes(30),72);
+  assert.equal(GameTime.gameMinutes(600,'fast'),1440);
+  assert.equal(GameTime.gameMinutes(1200),1440);
+  assert.equal(GameTime.gameMinutes(1800,'relaxed'),1440);
+  assert.equal(GameTime.gameMinutes(50),60);
+  assert.equal(GameTime.gameMinutes(30,'fast'),72);
   assert.equal(GameTime.day(1439),1);
   assert.equal(GameTime.day(1440),2);
   assert.equal(GameTime.format(GameTime.initial().minutes),'8:00 AM');
@@ -278,4 +280,78 @@ test('preferences survive independently of slot deletion and legacy games skip i
   assert.equal(restored.music,.15);
   assert.equal(restored.reduced,true);
   assert.equal(restored.hints,false);
+});
+
+test('routine crosses event boundaries once, and Day 1 skips expired breakfast',()=>{
+  const {DailyRoutine,GameTime,Laundry}=load();
+  const state=DailyRoutine.initial(1,480);
+  assert.equal(state.meals.breakfast.status,'completed');
+  assert.equal(DailyRoutine.cross(state,539).length,0);
+  assert.equal(DailyRoutine.cross(state,540).join(),'prepLunch');
+  assert.equal(state.meals.lunch.status,'queued');
+  assert.equal(DailyRoutine.cross(state,661).join(),'lunch');
+  assert.equal(state.meals.lunch.status,'required');
+  assert.equal(DailyRoutine.cross(state,661).length,0);
+  assert(DailyRoutine.cross(state,1120).includes('laundry'));
+  assert(state.merchant);
+  assert(DailyRoutine.cross(state,1261).includes('dinner'));
+  assert(!state.merchant);
+  const restored=DailyRoutine.restore(JSON.parse(JSON.stringify(state)),{minutes:1261,lastOvernight:1});
+  assert.equal(DailyRoutine.cross(restored,1261).length,0);
+  assert.equal(GameTime.clockRate('normal','slow'),.3);
+  assert.equal(GameTime.clockRate('relaxed','paused'),0);
+  const clothes=Laundry.restore(null,1);
+  assert.equal(Laundry.dirty(clothes).length,2);
+  assert(!Laundry.change(clothes,1));
+  assert(Laundry.change(clothes,2));
+  assert.equal(clothes.outfits.juju,1);
+  assert.equal(Laundry.dirty(clothes).length,4);
+  const next=DailyRoutine.morning(DailyRoutine.morning(state,true,true),true,true);
+  assert.equal(next.laundrySkips,2);
+  assert(DailyRoutine.unresolved(next,1,1).includes('Wash and hang the laundry'));
+});
+
+test('handwashing saves each garment and charges only collection, squeezing and hanging',()=>{
+  const {Laundry}=load();
+  const state=Laundry.restore(null,1);
+  const item=state.items[0];
+  assert.equal(Laundry.step(state,item,'collect',90).cost,1);
+  assert.equal(Laundry.step(state,item,'collect',90),null);
+  assert.equal(Laundry.step(state,item,'soak',90),null);
+  Laundry.step(state,null,'fill',90);
+  Laundry.step(state,item,'soak',90);
+  Laundry.step(state,item,'soap',90);
+  item.phase='scrubbed';
+  Laundry.step(state,item,'rinse',90);
+  assert.equal(Laundry.step(state,item,'squeeze',2),null);
+  assert.equal(Laundry.step(state,item,'squeeze',90).cost,3);
+  Laundry.take(state,'juju');
+  assert.equal(Laundry.hang(state,'juju',90).count,1);
+  assert.equal(Laundry.hang(state,'juju',90).count,0);
+  const reloaded=Laundry.restore(JSON.parse(JSON.stringify(state)),1);
+  assert.equal(Laundry.tick(reloaded,1150,1222),0);
+  assert.equal(Laundry.tick(reloaded,480,552),1);
+  assert.equal(Laundry.dry(reloaded,'juju'),1);
+  assert.equal(Laundry.store(reloaded,'juju'),1);
+});
+
+test('shared storage transfers reject overdrafts and cooking reserves edible ingredients once',()=>{
+  const {Kitchen,Farm,Fishing,DailyRoutine}=load();
+  const kitchen=Kitchen.initial();
+  const context={farm:Farm.initial(),fishing:Fishing.initial()};
+  context.farm.harvest.tomato=2;
+  assert(Kitchen.transfer(kitchen,context,'basket','pantry','tomato',2));
+  assert.equal(context.farm.harvest.tomato,0);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','tomato'),2);
+  assert.equal(Kitchen.transfer(kitchen,context,'pantry','fridge','tomato',3),false);
+  assert(Kitchen.start(kitchen,context,'soup','juju','auto','lunch'));
+  assert.equal(Kitchen.start(kitchen,context,'soup','thithi','manual','lunch'),false);
+  const restored=Kitchen.restore(JSON.parse(JSON.stringify(kitchen)));
+  assert.equal(Kitchen.amount(restored,context,'fridge','tomato'),0);
+  const routine=DailyRoutine.initial(1,660);
+  for(let i=0;i<Kitchen.phases.length;i++) assert(Kitchen.progress(restored.job,30));
+  assert(Kitchen.finish(restored,routine));
+  assert.equal(Kitchen.finish(restored,routine),null);
+  assert.equal(routine.meals.lunch.portions,2);
+  assert.equal(routine.meals.lunch.status,'required');
 });

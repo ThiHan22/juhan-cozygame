@@ -8,8 +8,11 @@
   <link rel="icon" href="assets/home.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=sweet-beta1">
   <link rel="stylesheet" href="sweet-home.css">
-  <script defer src="src/systems/time.js"></script>
-  <script defer src="src/systems/options.js"></script>
+  <link rel="stylesheet" href="routine.css">
+  <script defer src="src/systems/time.js?v=routine1"></script>
+  <script defer src="src/systems/routine.js"></script>
+  <script defer src="src/systems/laundry.js"></script>
+  <script defer src="src/systems/options.js?v=routine1"></script>
   <script defer src="src/systems/audio.js"></script>
   <script defer src="src/systems/onboarding.js"></script>
   <script defer src="src/systems/energy.js?v=day1-6"></script>
@@ -17,6 +20,7 @@
   <script defer src="src/systems/housekeeping.js?v=day1-6"></script>
   <script defer src="src/systems/fishing.js?v=pond-fix1"></script>
   <script defer src="src/systems/farm.js?v=sweet-beta1"></script>
+  <script defer src="src/systems/kitchen.js"></script>
   <script defer src="src/systems/scenes.js?v=pond-fix1"></script>
   <script defer src="src/systems/outdoors.js?v=sweet-beta1"></script>
   <script defer src="src/systems/carry.js?v=day1-6"></script>
@@ -34,7 +38,8 @@
   <script defer src="src/ui/pond.js"></script>
   <script defer src="src/ui/touch-controls.js"></script>
   <script defer src="src/scenes/cover.js"></script>
-  <script defer src="src/ui/entry.js"></script>
+  <script defer src="src/ui/entry.js?v=routine1"></script>
+  <script defer src="src/ui/household.js"></script>
   <script defer src="src/main.js?v=sweet-beta1"></script>
 </head>
 <body>
@@ -84,6 +89,10 @@
         <div class="world-time">
           <span id="clock">Day 1 · 8:00 AM</span>
           <span id="time-period" class="weather"><span class="sun-mark" aria-hidden="true"></span><span id="period-label">Daytime</span></span>
+        </div>
+        <div class="routine-shortcuts">
+          <button id="routine-button" class="header-button" type="button" aria-haspopup="dialog">Daily Routine</button>
+          <span id="clock-mode"></span>
         </div>
       </header>
 
@@ -258,6 +267,13 @@
   <dialog id="info-scene" class="modal info-modal" aria-labelledby="info-title">
     <header class="modal-heading"><div><p class="modal-kicker" id="info-kicker"></p><h2 id="info-title"></h2></div><button type="button" class="close-modal" data-close aria-label="Return to the world">×</button></header>
     <div id="info-body"></div>
+  </dialog>
+  <dialog id="household-scene" class="modal household-scene" aria-labelledby="household-title">
+    <header class="modal-heading">
+      <div><p class="modal-kicker" id="household-kicker">Sweet Home</p><h2 id="household-title"></h2></div>
+      <button id="close-household" type="button" class="close-modal" aria-label="Return to the world">×</button>
+    </header>
+    <div id="household-body"></div>
   </dialog>
   <dialog id="entry-dialog" class="modal entry-dialog" aria-labelledby="entry-title">
     <header class="modal-heading">

@@ -19,13 +19,16 @@ const DishScene = (() => {
     rinsed:'Set the rinsed dish on the drying rack.',
   };
   const original=[{x:.32,y:.50},{x:.65,y:.36},{x:.63,y:.66},{x:.37,y:.265}];
-  const marks=dishes.map((_,index)=>index===0?original:original.map(({x,y},i)=>({
+  const marksFor=index=>index===0?original:original.map(({x,y},i)=>({
     x:Math.min(.74,Math.max(.23,x+Math.sin(index*2+i*1.25)*.12)),
     y:Math.min(.72,Math.max(.25,y+Math.cos(index*2+i*1.65)*.10)),
-  })));
+  }));
+  const isMealDish=id=>typeof id==='string'&&/^meal-[1-9]\d{0,5}-(breakfast|lunch|dinner)-(plate|cup)-[12]$/.test(id);
+  const definition=id=>dishes.find(item=>item.id===id)||(isMealDish(id)?{id,name:id.includes('-cup-')?'Meal cup':'Meal bowl',
+    shape:id.includes('-cup-')?'cup':'bowl',tint:id.includes('-cup-')?'#d6ae91':'#aebea2'}:null);
   const empty=()=>dishes.map(()=> 'dirty');
-  const emptyProgress=()=>dishes.map((_,i)=>marks[i].map(()=>0));
-  const readProgress=(raw,states)=>dishes.map((_,dish)=>marks[dish].map((_,mark)=>{
+  const emptyProgress=()=>dishes.map(()=>[0,0,0,0]);
+  const readProgress=(raw,states)=>states.map((_,dish)=>original.map((_,mark)=>{
     if(stages.indexOf(states[dish])>=2) return 1;
     const value=raw?.[dish]?.[mark];
     return states[dish]==='soaped'&&Number.isFinite(value)?Math.min(1,Math.max(0,value)):0;
@@ -79,9 +82,11 @@ const DishScene = (() => {
       return bubble;
     });
     let particleIndex=0,lastBubble=-Infinity;
-    let states=[], scrub=[], selected=-1, running=false, pointer=null, last=null, rinseTime=0, paused=false;
+    let states=[], scrub=[], load=[], marks=[], stack=[], selected=-1, running=false, pointer=null, last=null, rinseTime=0, paused=false;
 
-    const stack=dishes.map(({id,name,shape,tint},index)=>{
+    function buildStack() {
+      get('dirty-stack').replaceChildren();
+      stack=load.map(({id,name,shape,tint},index)=>{
       const button=document.createElement('button');
       button.type='button';
       button.className='dish-choice';
@@ -94,11 +99,12 @@ const DishScene = (() => {
       });
       get('dirty-stack').append(button);
       return { button,caption:button.querySelector('small') };
-    });
+      });
+    }
 
     function select(index) {
       selected=index;
-      selection(dishes[index]?.id??null);
+      selection(load[index]?.id??null);
       sponge.style.left='';
       sponge.style.top='';
       marks[index]?.forEach(({x,y},i)=>{
@@ -121,11 +127,11 @@ const DishScene = (() => {
       const step=stages.indexOf(state);
       const clean=states.filter(value=>value==='clean').length;
       get('dish-total').value=clean;
-      get('dish-count').textContent=`${clean} / ${dishes.length} clean`;
-      get('rack-plates').innerHTML=dishes.map(({shape,tint},i)=>states[i]==='clean'?
+      get('dish-count').textContent=`${clean} / ${load.length} clean`;
+      get('rack-plates').innerHTML=load.slice(0,24).map(({shape,tint},i)=>states[i]==='clean'?
         `<i data-shape="${shape}" style="--dish-tint:${tint}"></i>`:'').join('');
-      const full=clean===dishes.length;
-      get('dish-total').max=dishes.length;
+      const full=clean===load.length;
+      get('dish-total').max=load.length;
       continueButton.hidden=!full;
       pauseNotice.hidden=!paused;
       pauseButton.textContent=paused?'Resume':'Pause';
@@ -139,14 +145,14 @@ const DishScene = (() => {
         caption.textContent=states[index]==='soaped'&&average(scrub[index])>0?'Partly scrubbed':captions[phase];
       });
       soapSteps.forEach((item,index)=>{
-        item.classList.toggle('step-complete',index<step||clean===dishes.length);
+        item.classList.toggle('step-complete',index<step||clean===load.length);
         if(index===step) item.setAttribute('aria-current','step');
         else item.removeAttribute('aria-current');
       });
       basin.dataset.state=state;
-      basin.dataset.dish=dishes[selected]?.id??'none';
-      basin.dataset.shape=dishes[selected]?.shape??'plate';
-      plate.style.setProperty('--dish-tint',dishes[selected]?.tint??'#e8c79d');
+      basin.dataset.dish=load[selected]?.id??'none';
+      basin.dataset.shape=load[selected]?.shape??'plate';
+      plate.style.setProperty('--dish-tint',load[selected]?.tint??'#e8c79d');
       basin.classList.toggle('rinsing',running);
       dialog.classList.toggle('rack-complete',full);
       dialog.classList.toggle('sink-pausing',paused);
@@ -291,13 +297,16 @@ const DishScene = (() => {
     });
     dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());
 
-    function open(storedDishes,progress,remembered) {
+    function open(storedDishes,progress,remembered,ids=dishes.map(item=>item.id)) {
+      load=ids.map(definition);
+      marks=load.map((_,index)=>marksFor(index));
+      buildStack();
       states=storedDishes;
       scrub=progress;
       running=false;
       paused=false;
       const unfinished=states.findIndex(value=>value!=='dirty'&&value!=='clean');
-      const picked=dishes.findIndex((item,i)=>item.id===remembered&&states[i]!=='clean');
+      const picked=load.findIndex((item,i)=>item.id===remembered&&states[i]!=='clean');
       const index=picked>=0?picked:unfinished<0?states.findIndex(value=>value!=='clean'):unfinished;
       select(index);
       dialog.showModal();
@@ -307,5 +316,5 @@ const DishScene = (() => {
     }
     return {open,tick};
   }
-  return {build,dishes,stages,empty,emptyProgress,readProgress,scrubStroke,average};
+  return {build,dishes,stages,empty,emptyProgress,readProgress,isMealDish,definition,scrubStroke,average};
 })();

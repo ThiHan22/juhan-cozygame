@@ -148,7 +148,7 @@ const PeopleArt = (() => {
     const face=cover?(cover.blink?'sleepy':cover.emotion):Feelings.get(person,now);
     const casting=fishing&&now-person.castAt<450;
     const pose=person.sleeping?'sleep':person.rest?.item.pose ?? person.action?.pose ??
-      (fishing?casting?'cast':'fish':person.carried.length ? 'carry' : person.moving ? 'walk':'idle');
+      (fishing?casting?'cast':'fish':(person.carried.length||person.dampCarry) ? 'carry' : person.moving ? 'walk':'idle');
     const elapsed=casting?now-person.castAt:person.action ? now-person.action.start : now;
     const clock=elapsed*.011;
     const time=now+ (juju?0:601);
@@ -246,6 +246,7 @@ const PeopleArt = (() => {
     }
 
     const carried=pose==='fold'?person.carried.filter(item=>item.kind!=='laundry'):person.carried;
+    if(person.dampCarry) HouseArt.carriedBasket(5,-10,.68,{kind:'laundry'});
     carried.forEach((item,index)=>HouseArt.carriedBasket(5-index*12,-10+(index*2),.67,item));
     if (pose==='dishes' || pose==='wash' || pose==='cook') {
       for(let i=0;i<4;i++) {
