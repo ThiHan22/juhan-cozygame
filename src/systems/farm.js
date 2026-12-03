@@ -2,18 +2,27 @@
 
 const Farm = (() => {
   const {minutesPerDay}=GameTime.config;
-  const moisturePerPour=minutesPerDay;
+  const moisturePerPour=1;
   const crops={
-    tomato:{name:'Tomato',days:3,seedPrice:10,yield:5,price:15,color:'#d96f59',seed:'#e8cca0',leaf:'#789051'},
-    potato:{name:'Potato',days:2,seedPrice:5,yield:3,price:10,color:'#bc965f',seed:'#ba9b74',leaf:'#718e62'},
-    carrot:{name:'Carrot',days:2,seedPrice:5,yield:3,price:12,color:'#e09250',seed:'#9f7c58',leaf:'#81a16c'},
-    cucumber:{name:'Cucumber',days:3,seedPrice:8,yield:4,price:12,color:'#7c9c67',seed:'#e8ddac',leaf:'#77995f'},
-    chili:{name:'Chilli',days:3,seedPrice:8,yield:6,price:8,color:'#c85e42',seed:'#e1b777',leaf:'#759059'},
+    tomato:{seconds:20,name:'Tomato',days:3,seedPrice:10,yield:5,price:15,color:'#d96f59',seed:'#e8cca0',leaf:'#789051'},
+    potato:{seconds:18,name:'Potato',days:2,seedPrice:5,yield:3,price:10,color:'#bc965f',seed:'#ba9b74',leaf:'#718e62'},
+    carrot:{seconds:16,name:'Carrot',days:2,seedPrice:5,yield:3,price:12,color:'#e09250',seed:'#9f7c58',leaf:'#81a16c'},
+    cucumber:{seconds:22,name:'Cucumber',days:3,seedPrice:8,yield:4,price:12,color:'#7c9c67',seed:'#e8ddac',leaf:'#77995f'},
+    chili:{seconds:15,name:'Chilli',days:3,seedPrice:8,yield:6,price:8,color:'#c85e42',seed:'#e1b777',leaf:'#759059'},
   };
-  const catalog={...crops,eggplant:{name:'Eggplant',days:3,yield:1,price:12,color:'#84617d',seed:'#c39e72',leaf:'#809269'}};
+  const catalog={...crops,eggplant:{seconds:25,name:'Eggplant',days:3,yield:1,price:12,color:'#84617d',seed:'#c39e72',leaf:'#809269'}};
   const legacySeconds={chili:22,tomato:27,eggplant:32};
   const starter={tomato:2,potato:2,carrot:2,cucumber:1,chili:1};
-  const duration=crop=>catalog[crop].days*minutesPerDay;
+  const duration=crop=>catalog[crop].seconds;
+  const savedDayDuration=crop=>catalog[crop].days*minutesPerDay;
+  function restorePlot(stored,version) {
+    if(stored?.soil!=='tilled') return empty('untilled');
+    const crop=Object.hasOwn(catalog,stored.crop)?stored.crop:null;
+    if(!crop) return empty('tilled');
+    const old=version<4?legacySeconds[crop]??savedDayDuration(crop):version<12?savedDayDuration(crop):duration(crop);
+    const fraction=Number.isFinite(stored.growth)?Math.min(1,Math.max(0,stored.growth/old)):0;
+    return {soil:'tilled',crop,growth:fraction*duration(crop),moisture:stored.moisture>0||fraction>0?1:0};
+  }
   const seedOptions=state=>Object.entries(catalog).filter(([id])=>Object.hasOwn(crops,id)||state.seeds[id]>0);
   function discover(state) {
     if(state.discovered) return false;
@@ -55,9 +64,9 @@ const Farm = (() => {
     if (!plot.crop) return plot.soil;
     const ratio = plot.growth / duration(plot.crop);
     if (ratio >= 1) return 'harvestable';
-    if (ratio >= .78) return 'mature';
-    if (ratio >= .43) return 'growing';
-    if (ratio >= .16) return 'sprout';
+    if (ratio >= .75) return 'mature';
+    if (ratio >= .50) return 'growing';
+    if (ratio >= .25) return 'sprout';
     return 'seed';
   }
   const plotActions={untilled:{id:'till',tool:'hoe'},tilled:{id:'plant',tool:'seed'},
@@ -71,34 +80,31 @@ const Farm = (() => {
     const ready=phase==='harvestable';
     const soil=plot.moisture>0?'damp':crop&&!ready?'dry':phase==='untilled'?'packed':'loose';
     const title=crop?`${crop.name} · ${stageNames[phase]}`:stageNames[phase];
-    const advice=ready?'Pick with Hands.':soil==='damp'?'Damp soil · crop is growing.':
-      soil==='dry'?'Dry soil · water to resume growth.':phase==='untilled'?
+    const remaining=crop&&!ready&&plot.moisture>0?Math.ceil(duration(plot.crop)-plot.growth):null;
+    const advice=ready?'Ready to harvest.':remaining!==null?`${crop.name} — Ready in ${remaining}s`:
+      soil==='dry'?'Water once to start growth.':phase==='untilled'?
         'Break up the soil with the hoe.':'Choose a seed to plant.';
     const symbol=ready?'basket':soil==='dry'?'water':soil==='damp'?'inspect':phase==='untilled'?'hoe':'seed';
-    return {phase,soil,title,advice,symbol,ready,percentage:crop?Math.min(100,Math.floor(plot.growth/duration(plot.crop)*100)):0};
+    return {phase,soil,title,advice,symbol,ready,remaining,percentage:crop?Math.min(100,Math.floor(plot.growth/duration(plot.crop)*100)):0};
   }
-  function tick(state, minutes) {
+  function tick(state, seconds) {
     let changed = false;
     for (const plot of state.plots) {
       if (!plot.crop || !plot.moisture || stage(plot)==='harvestable') continue;
       const prior=stage(plot);
-      const usable=Math.min(minutes, plot.moisture, duration(plot.crop)-plot.growth);
-      plot.growth+=usable;
-      plot.moisture=Math.max(0,plot.moisture-usable);
-      if (stage(plot)==='harvestable') plot.moisture=0;
-      changed ||= prior!==stage(plot) || !plot.moisture;
+      plot.growth=Math.min(duration(plot.crop),plot.growth+Math.max(0,seconds));
+      changed ||= prior!==stage(plot);
     }
     return changed;
   }
-  function finishDay(state,skippedMinutes) {
-    tick(state,skippedMinutes);
-    for(const plot of state.plots) plot.moisture=0;
+  function finishDay(state) {
     state.milestones.length=0;
   }
-  function apply(state,index,tool,crop,energy=CharacterEnergy.maximum) {
+  function apply(state,index,tool,crop,energy=CharacterEnergy.maximum,owner) {
     const plot=state.plots[index];
     const action=plotAction(plot);
     if(!action) return {text:'The soil is still damp. This crop is growing.',error:false};
+    if(!ContextActions.allowed(owner,action.id)) return {text:ContextActions.hint(action.id,action.id+' this plot'),error:true};
     if (tool!==action.tool) return {text:{
       hoe:'This plot needs the hoe first.',seed:'Pick a seed to plant in the tilled soil.',
       hands:'This crop is ready. Harvest it with Hands.',water:plot.moisture?'It’s growing. Come back when the crop is ready.':'This crop needs water.',
@@ -120,19 +126,17 @@ const Farm = (() => {
     } else if(tool==='water') {
       state.water--;
       plot.moisture=moisturePerPour;
-      text='Watered. This crop grows while its soil stays damp.';
+      text='Watered. It will grow while we play.';
     } else {
       const entry=catalog[plot.crop];
-      if(state.harvest[plot.crop]+entry.yield>9999) return {text:'Move some produce out of the basket before harvesting.',error:true};
-      state.harvest[plot.crop]+=entry.yield;
       state.totalHarvested+=entry.yield;
       state.plots[index]=empty('tilled');
-      text=`${entry.yield} × ${entry.name} in the basket.`;
+      text=`${entry.yield} × ${entry.name} in hand.`;
       harvested=entry.yield;
     }
     if (!state.milestones.includes(milestone)) state.milestones.push(milestone);
     return {text,milestone,cost,yield:harvested};
   }
   const indexOf = id => beds.findIndex(bed => bed.id===id);
-  return {crops,catalog,legacySeconds,moisturePerPour,starter,duration,seedOptions,discover,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
+  return {crops,catalog,moisturePerPour,starter,duration,restorePlot,seedOptions,discover,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
 })();

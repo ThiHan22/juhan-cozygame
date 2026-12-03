@@ -1,5 +1,34 @@
 # Sweet Home bug report
 
+## Phases 17–20 · Companion play and shared bedtime
+
+| Problem | Root cause | Fix |
+| --- | --- | --- |
+| Active play stopped at midnight or dawn started on reload | The animation loop and save-entry path could each trigger automatic overnight | The clock keeps running after midnight, and completed shared bed occupancy is the only route into overnight |
+| Bedtime requested unrelated chores and accepted brushes from the wrong sequence | The gate read dinner plates and generic evening-care timestamps | Live dinner attendance, an actual completion timestamp and each character’s later toothbrush return determine eligibility |
+| Unfinished dinner could fall out of the late-night routine | Meal selection used the time window and the staged recipe’s earlier meal label | Unfinished dinner takes priority after midnight, and the merchant can reopen during the next daylight hours while the household day continues |
+| Household work required frequent control changes | Chore and plate routing depended on the active player and the manual sink scene | An authorized Juju queue uses normal movement, tools, timed plate stages and object updates, with saved progress on takeover |
+| Relaxation used the dining chairs | The shared action reused dining seat coordinates and individual rest | Separate living-room sofa seats use a shared, cancellable recovery timer |
+| Lucky offered limited control and chose food implicitly | The care menu used an automatic source and lacked a stationary following state | Stay, individual food choice, quiet roaming and safe fishing observation have saved state |
+
+Browser and automated results are in [TEST_REPORT.md](TEST_REPORT.md). The Phase 01 section below records the former rules.
+
+## Update 04 · Crop timing and duplicate harvest stock
+
+**Root cause.** Crops advanced with the shared clock’s game minutes and ran out of moisture before reaching the multi-day growth target. Overnight also advanced the crop clock and cleared moisture. Harvesting recorded the same batch in the crop counter and a carried basket.
+
+**Fix.** Measure elapsed active gameplay seconds after the first watering. Overnight preserves timers. Hold a new harvest physically until it is packed or stored, and migrate old mirrored stock into single holdings.
+
+**Verification.** Juju watered chilli in the browser, explicit Pause held it for 35 seconds, and Thihan harvested it the same game morning. Automated tests cover configured growth times, old-save migration, a full basket, stored ingredient reservation, cooking cancellation and exact consumption.
+
+## Update 05 · Empty hooks displayed as bites
+
+**Root cause.** The old timer entered the bite state for every cast, including an empty hook. That false cue and a 4.5-second input deadline could produce long stretches of apparent failed catches.
+
+**Fix.** Resolve misses directly after 2–5 seconds. Raise bite odds over consecutive failed attempts and guarantee the third. Keep the hooked fish and its reel progress until the player returns. Land an individually identified fish only after the required reels.
+
+**Verification.** The browser retained partial reel progress across a character switch, displayed and packed a 0.97 kg catfish, transferred it into the refrigerator and used it in a completed recipe. A separate merchant sale displayed the weight and price and credited the wallet. Deterministic tests cover repeated attempts, interruptions, save migration and exactly-once cooking and selling.
+
 ## Phase 01 · Day 3 bedtime and midnight progression
 
 **Status** Fixed and verified.

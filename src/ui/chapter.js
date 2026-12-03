@@ -128,6 +128,23 @@ const ChapterUI = (() => {
     household.render('chapter-complete','Chapter Complete','Sweet Home',content);
   }
 
+  function gift(household,{target,message,detail,cook}) {
+    const content=node('div','','chapter-couple');
+    const portrait=node('img');
+    portrait.src=Feelings.portrait(target.id,'happy');
+    portrait.alt=`${target.name} smiling`;
+    const status=node('p',detail,'chapter-message');
+    status.setAttribute('role','status');
+    const list=node('div','','chapter-actions');
+    if(cook) list.append(button('Cook for Us',()=>{
+      const feedback=cook();
+      if(feedback) status.textContent=feedback;
+    },{primary:true}));
+    list.append(button('Back to the world',household.close));
+    content.append(portrait,node('p',message),list,status);
+    household.render('chapter-couple',target.name,'A gift',content);
+  }
+
   function couple(household,{target,actions,act,switchTo}) {
     const content=node('div','','chapter-couple');
     const portrait=node('img');
@@ -145,5 +162,5 @@ const ChapterUI = (() => {
     household.render('chapter-couple',`Time with ${target.name}`,'Together',content);
   }
 
-  return {tick,dialogue,journal,landlord,receipt,complete,couple};
+  return {tick,dialogue,journal,landlord,receipt,complete,couple,gift};
 })();

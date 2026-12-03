@@ -2,9 +2,10 @@
 
 | Activity | Playable location | Input |
 | --- | --- | --- |
-| Dishwashing | Fullscreen sink with reusable plates | Select, soap, scrub with pointer or Space, rinse, rack and return plates to the cupboard |
+| Dishwashing | Fullscreen sink with reusable plates | As Juju, select, soap, scrub with pointer or Space, rinse, rack and return plates to the cupboard |
 | Laundry | Fullscreen basin and washboard | Fill, select, soak, soap, drag to scrub, rinse and squeeze |
-| Cooking | Fullscreen prep board and pot | Choose a recipe, prep with pointer or action buttons, simmer and serve |
+| Cooking | Fullscreen recipe menu and stove | Choose a recipe, press Cook, then Bring once Food Ready |
+| Toothbrushing | Fullscreen bathroom mirror | Pick a brush, apply toothpaste, drag across each mouth, rinse and return |
 | Fishing | Existing farmyard pond | Cast from the shore and reel with E or click when the bobber moves |
 
 The sink locks character control until the player returns to the house. Fishing saves an in-progress cast and allows switching characters. Pause freezes both activities. Each supports the shared energy and inventory or task systems.

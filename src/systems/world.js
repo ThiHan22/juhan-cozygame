@@ -2,6 +2,7 @@
 
 function makeNavigation(width, depth, furniture) {
   const radius = .24;
+  const solid=box=>box.blocks?.()??true;
   const byId = Object.fromEntries(furniture.map(item => [item.id,item]));
   const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
   const center = item => {
@@ -20,7 +21,7 @@ function makeNavigation(width, depth, furniture) {
   function canStand(x, y, other) {
     if (x < .27 || y < .27 || x > width - .27 || y > depth - .27) return false;
     if (other && Math.hypot(x - other.x, y - other.y) < .54) return false;
-    return !furniture.some(box => Math.hypot(
+    return !furniture.some(box => solid(box)&&Math.hypot(
       Math.max(box.x - x, 0, x - box.x - box.w),
       Math.max(box.y - y, 0, y - box.y - box.d),
     ) < radius);
@@ -51,8 +52,9 @@ function makeNavigation(width, depth, furniture) {
     const minY = Math.min(from.y, to.y);
     const maxY = Math.max(from.y, to.y);
     // Inflate the furniture by the player's radius using two strips and four corner circles.
-    return !furniture.some(({id,x,y,w,d}) => {
-      if (id===ignored) return false;
+    return !furniture.some(box => {
+      const {id,x,y,w,d}=box;
+      if(id===ignored||!solid(box)) return false;
       const right = x + w;
       const bottom = y + d;
       if (maxX <= x - padding || minX >= right + padding || maxY <= y - padding || minY >= bottom + padding) return false;
@@ -161,6 +163,7 @@ const House = (() => {
     x: ((x - view.x) / view.tileX + (y - view.y) / view.tileY) / 2,
     y: ((y - view.y) / view.tileY - (x - view.x) / view.tileX) / 2,
   });
+  let privacyClosed=false;
   const furniture = [
     { id:'bed',type:'bed',x:.56,y:.58,w:4.06,d:2.86 },
     { id:'bedside',type:'bedside',x:4.9,y:.58,w:1.12,d:1.16 },
@@ -180,10 +183,18 @@ const House = (() => {
     { id:'dining-chair-east',type:'chair',x:13.78,y:4.20,w:.73,d:.76,facing:'nw' },
     { id:'trash-bin',type:'bin',x:14.70,y:2.71,w:.66,d:.61 },
     { id:'wash-tub',type:'wash',x:10.48,y:7.67,w:1.57,d:1.38 },
-    { id:'fold-table',type:'fold',x:13.12,y:9.28,w:1.48,d:1.58 },
+    { id:'fold-table',type:'fold',x:13.12,y:7.74,w:1.48,d:1.46 },
     { id:'house-storage',type:'chest',x:9.05,y:12.42,w:1.55,d:.94 },
-    { id:'washstand',type:'washstand',x:14.85,y:12.08,w:.82,d:1.26 },
-    { id:'laundry-plant',type:'plant',x:12.93,y:12.50,w:.63,d:.67,color:'blue' },
+    { id:'washstand',type:'washstand',x:10.52,y:12.47,w:1.62,d:.96 },
+    { id:'laundry-plant',type:'plant',x:11.82,y:13.21,w:.51,d:.51,color:'blue' },
+    { id:'laundry-basket',type:'hamper',x:9.59,y:11.25,w:.67,d:.64 },
+    { id:'bathroom-partition',type:'bath-screen',x:12.55,y:11.30,w:.15,d:2.70 },
+    { id:'bathroom-entry-left',type:'bath-screen',x:12.70,y:11.30,w:.49,d:.16 },
+    { id:'bathroom-entry-right',type:'bath-screen',x:14.59,y:11.30,w:1.41,d:.16 },
+    { id:'bathroom-door',type:'privacy-door',x:13.19,y:11.30,w:1.40,d:.16,blocks:()=>privacyClosed },
+    { id:'bathroom-toilet',type:'toilet',x:14.96,y:11.78,w:.70,d:.93 },
+    { id:'bath-bucket',type:'bath-bucket',x:13.04,y:12.68,w:.72,d:.72 },
+    { id:'bath-towels',type:'towels',x:15.72,y:12.94,w:.28,d:.79 },
   ];
   const chores = [
     { id: 'dust', category:'dust', label: 'Sweep the dust', room: 'Living room', x: 4.44, y: 8.53, tool: 'broom', pose: 'sweep', ms: 1200, energy: CharacterEnergy.costs.house.dust, bubble: 21, line: 'That floor feels lovely underfoot.' },
@@ -217,6 +228,14 @@ const House = (() => {
     juju:{id:'seat-juju',target:'dining-stool'},
     thithi:{id:'seat-thithi',target:'dining-chair-east'},
   };
+  const sleepPlaces={
+    juju:{id:'bed-juju',x:3.95,y:3.77,reach:.24},
+    thithi:{id:'bed-thithi',x:2.42,y:3.77,reach:.24},
+  };
+  const relaxSeats={
+    juju:{id:'sofa-juju',x:2.46,y:8.02,reach:.22,seat:[.69,.25]},
+    thithi:{id:'sofa-thithi',x:2.46,y:10.51,reach:.22,seat:[.69,.77]},
+  };
   const sharedRests={
     juju:{...rests.find(item=>item.id==='chair'),id:'share-juju',seat:[.55,.55]},
     thithi:{id:'share-thithi',target:diningSeats.thithi.target,pose:'sit',seat:[.55,.55]},
@@ -231,5 +250,5 @@ const House = (() => {
     return rooms.find(room=>point.x>=room.x&&point.x<room.x+room.w&&
       point.y>=room.y&&point.y<room.y+room.d);
   }
-  return {view,width,depth,rooms,roomFrame,roomAt,cookStand,diningSeats,sharedRests,furniture,chores,rests,tools,project,unproject,...navigation};
+  return {setPrivacy:closed=>{privacyClosed=closed;},view,width,depth,rooms,roomFrame,roomAt,cookStand,diningSeats,sleepPlaces,relaxSeats,sharedRests,furniture,chores,rests,tools,project,unproject,...navigation};
 })();

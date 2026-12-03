@@ -36,6 +36,7 @@ const Repair = (() => {
   }
 
   function start(state,pantry,id,person,day) {
+    if(!ContextActions.allowed(person.id,'repair')) return {ok:false,message:ContextActions.hint('repair','repair this structure')};
     const {site,reason}=inspect(state,id,person,day);
     if(reason) return {ok:false,message:reason};
     if(jobFor(state,person.id)) return {ok:false,message:'Finish the current repair first.'};

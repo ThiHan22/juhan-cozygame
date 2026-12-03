@@ -1,11 +1,9 @@
-# Inventory
+# Physical inventory and equipment
 
-The basket opens with I. Household inventory contains seed packets, harvest totals, available water, repair materials, kyat and fish by species. Fish can supply recipes or be sold at the roadside cart. The rod and shared hammer remain available after discovery. Wood, nails and stone appear in the repair materials balance. Active repairs reserve their materials across the basket and storage.
+Open **Basket** with **I** to see what it carries and what the active character is holding. Open **Tools** with **T** to select the available equipment. Choose **Carry basket** or press **B** to equip the shared basket. Choosing Hands or an owned tool stows the basket with the same carrier and contents. Contextual actions equip the appropriate tool automatically. Free up a hand by packing, storing or putting down a loose fish or vegetable before switching to an incompatible tool.
 
-Character inventories track carried laundry, harvest baskets and rubbish independently. Harvest baskets contain the quantity yielded by each harvest. Put them down with G or transfer them through the house chest or the farmyard basket. The on-screen rubbish count follows the controlled character. Empty rubbish at the kitchen bin.
+Use **Put down** or **G** to put a loose item on an accessible spot near the character. With free hands, the same action sets down the shared basket. **Pick up** markers appear at the dropped item. An item keeps its record and its world position when the area closes or the game saves. Either character can collect permitted items. Reusable plates and personal items stay with their own household systems.
 
-Permanent states are stored with the existing browser save. Chilli retains its previous ID, and legacy eggplant crops, stored seed and harvest baskets remain accessible.
+Select the other character in the scene or press **C** to open their menu. **Give to Juju** or **Give to Thihan** walks the active character to the recipient and checks their availability and hands before transferring the item. You can give the basket the same way. Juju reacts with her illustrated smile and offers **Cook for Us** for fish and vegetables. She uses the exact gift and available ingredients while the player stays in control of Thihan. An unsuitable or interrupted recipe leaves the gift accessible.
 
-## Household inventory
-
-General storage and the refrigerator display the same household ledger as the basket, with separate locations. Transfers update the same crop, fish, and seed balances used by farming and fishing. Reserved ingredients live in the current cooking plan, and are removed from their source when reserved. Harvest baskets remain in the existing carry system. Uncle Ben’s purchases go to the same basket. Selling uses the chosen location and removes the corresponding units from any tracked crop carry stack. Storage and cooking immediately see the updated counts. See [food storage](FOOD_STORAGE_SYSTEM.md) and [shop inventory](SHOP_INVENTORY.md).
+The house chest is **Main storage**. The refrigerator has separate food slots. See [food storage](FOOD_STORAGE_SYSTEM.md) for the take-and-carry workflow.

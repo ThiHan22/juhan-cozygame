@@ -1,7 +1,7 @@
 'use strict';
 
 const PondHUD = (() => {
-  function build({icon,onChoice,onDismiss,onReel}) {
+  function build({icon,onChoice,onDismiss,onReel,onStop}) {
     const actions=document.getElementById('pond-actions');
     const water=document.getElementById('pond-water');
     const fish=document.getElementById('pond-fish');
@@ -11,6 +11,10 @@ const PondHUD = (() => {
     const seconds=document.getElementById('fishing-seconds');
     const progress=document.getElementById('fishing-progress');
     const reel=document.getElementById('reel-fish');
+    const reelActions=reel.closest('.reel-actions');
+    const result=document.getElementById('catch-result');
+    let shown=null;
+    document.getElementById('stop-fishing').addEventListener('click',onStop);
     water.innerHTML=icon('water')+'Collect Water';
     fish.innerHTML=icon('rod')+'Go Fishing';
     water.addEventListener('click',()=>onChoice('water'));
@@ -31,16 +35,27 @@ const PondHUD = (() => {
       status.hidden=!cast;
       if(!cast) return;
       const biting=cast.phase==='bite';
+      status.classList.toggle('is-reeling',biting);
       const label=biting?'Fish biting!':casting?'Casting…':'Watching the bobber…';
       if(phase.textContent!==label) phase.textContent=label;
-      const time=biting?'':Math.ceil(cast.remaining)+' s';
-      if(seconds.textContent!==time) seconds.textContent=time;
-      progress.hidden=biting;
-      if(!biting) progress.value=1-cast.remaining/cast.wait;
-      reel.hidden=!biting;
+      const text=biting?`${cast.progress} / ${Fishing.effort(cast)} reels`:`${Math.ceil(cast.remaining)} s`;
+      if(seconds.textContent!==text) seconds.textContent=text;
+      progress.value=biting?cast.progress/Fishing.effort(cast):1-cast.remaining/cast.wait;
+      progress.setAttribute('aria-label',biting?'Catch progress':'Time until bite');
+      reelActions.hidden=!biting;
     }
 
-    return {show,renderCast,isOpen:()=>!actions.hidden,close:()=>{actions.hidden=true;}};
+    function renderCatch(item) {
+      if(item===shown) return;
+      shown=item;
+      result.hidden=!item;
+      if(!item) return;
+      HouseArt.fishIcon(result.querySelector('canvas'),item.species);
+      result.querySelector('p').textContent=`${Fishing.describe(item)} · ${item.size} · Estimated ${item.value} kyat`;
+    }
+
+    return {show,renderCast,renderCatch,focusReel:()=>{if(!status.hidden&&!reelActions.hidden) reel.focus({preventScroll:true});},
+      isOpen:()=>!actions.hidden,close:()=>{actions.hidden=true;}};
   }
   return {build};
 })();

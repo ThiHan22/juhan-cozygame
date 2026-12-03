@@ -7,7 +7,7 @@ Select the other playable character in the scene or press **C** while both are i
 | Talk | Approach the other character and open a short contextual conversation with an emotion portrait. |
 | Hug or Hold hands | Use collision-aware routes, a coordinated temporary pose and a small heart effect. The characters resume independent control afterward. |
 | Sit together | Use the two dining chairs in the house. |
-| Relax together | Walk to the dining chairs and start each character’s existing 30-second recovery from their own energy level. Either can leave early. |
+| Relax together | Walk to distinct sofa seats for modest energy and happiness recovery. Talk on the sofa or leave by moving or selecting Stop. |
 | Eat together | Request the next shared meal through the routine and kitchen systems. |
 | Cook together | Start or join cooking through the existing recipe and helper system. |
 | Play with Lucky | After adoption, approach Lucky together in the farmyard and improve his happiness through the normal play action. |

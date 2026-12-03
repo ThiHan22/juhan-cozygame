@@ -9,15 +9,15 @@ Find the terrier just inside the farmyard gate. Offer the rescue food and water,
 ## Regular care
 
 - **Pet** and **Play** raise happiness. Lucky wags, bounces and takes short naps after exercise.
-- **Feed** puts one serving from the shared basket or general storage in his food bowl. Uncle Ben unlocks dog food for 10 kyat after adoption.
+- **Feed** shows available dog food or individual fish with their weight and source. Serving a selected portion removes that exact item and fills his bowl. Uncle Ben unlocks dog food for 10 kyat after adoption.
 - **Give water** adds one pour from the watering can to the water bowl. Refill it at the pond using **Collect Water**. A full bowl blocks a second fill or serving.
-- **Follow me** follows the chosen character without switching the pet’s control. Lucky stays inside the farmyard and resumes following when that character returns. **Stop following** frees him to wander. **Go home** clears the order and sends him to his resting spot.
+- **Follow me** follows the chosen character without switching the pet’s control. Lucky stays inside the farmyard and resumes following when that character returns. **Stay Here** releases the follow target and lets him wait in a safe spot. **Go home** clears the order and sends him to his resting spot.
 
-Lucky walks around the property using the existing garden pathfinder and ignores actors as collision blockers. He gives the person he follows about 1.5 map tiles of space. From 7 PM he returns to his repaired doghouse or the temporary porch spot and sleeps until morning. The food and water bowls move to the doghouse when it is repaired.
+Lucky walks around the property using the existing garden pathfinder and ignores actors as collision blockers. He gives the person he follows about 1.5 map tiles of space. He sometimes walks over to watch Thihan fish from a dry, reachable spot. At night he normally rests by the repaired doghouse or temporary porch spot. Follow and Stay keep their saved targets or position. The food and water bowls move to the doghouse when it is repaired.
 
 Hunger satisfaction and happiness run from 0 to 100. Feeding restores up to 48 hunger satisfaction. Petting and playing add up to 14 and 18 happiness. The 8 AM reminder is queued at most once per day when hunger satisfaction is below 65. Low meters allow normal play. Clock speed changes in-game decay, while motion uses real time. Meals and blocking panels take priority.
 
-The save records the current story line, adoption, pet position, visible activity, timed care animation, needs, follow choice, both bowls and the daily reminder. Loading rebuilds the walking path. The pet remains a single actor in the farmyard.
+The save records the current story line, adoption, pet position, visible activity, timed care animation, needs, follow choice, both bowls, feeding history, the stay order and the daily reminder. Loading rebuilds the walking path. The pet remains a single actor in the farmyard.
 
 See [Lucky’s artwork](LUCKY_CHARACTER.md), [doghouse repair](REPAIR_SYSTEM.md) and [save behavior](SAVE_SYSTEM.md).
 

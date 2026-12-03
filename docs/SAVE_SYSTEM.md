@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 11 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 17 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -14,7 +14,7 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Per-character scene, position, facing, energy, ongoing house work, sleeping flag, remaining rest timer and equipment. The active character and held items are saved.
 - Cleaning, rubbish disposition, carried and stored items, dish states and scrub progress, crops and remaining moisture, harvests, seeds, money, repair materials, outdoor discoveries and the current fishing cast.
 - Tutorial completion and the skipped flag.
-- Scheduled events, queued notices, meal status, the recipe with its reserved ingredients and helper, household stock and refrigerator portions.
+- Scheduled events, queued notices, independent meal attendance, the cooking timer and reservation ledger, the ready or carried batch, household stock and refrigerator portions.
 - Wardrobe palettes, unique outfit IDs, wash and drying progress, skip counters and meal-generated dishes on the table, in a character’s hands, or at the sink.
 - Shared hammer ownership, free starter kit, wood and nail inventory, completed repairs, reserved materials and the remaining real seconds for each repair.
 - Market event flags, pending notices, stock and last restock day, daily income and expenses, recent transactions, merchant introduction progress and the rent reminder. Trading hours and crop yields are read from current game configuration on load. The existing story field records completed rent.
@@ -31,4 +31,16 @@ Version 11 stores four plate records with stable IDs, locations, wash stages and
 
 An existing single save is copied into Slot 1 on first use of the slot menu. The old key remains available as a fallback copy and a deleted slot does not resurrect. Earlier clock seconds convert at the old two-minutes-per-second scale to preserve the displayed time. Version 1 garden positions, old crop and moisture units, stable dish IDs, recovery and fishing data continue to migrate. Continuing such a save skips the opening and tutorial. Version 5 and earlier create the household routine and clothes for the current day on first load. Historical reminders are suppressed. The dish migration preserves the selected wash and maps the old dish states into four reusable plates. Versions 1–6 keep their wallet, including a balance of zero. The merchant ledger and current day’s stock initialize on load. The 500-kyat starter balance applies to new games. Version 7 and earlier migrate merchant event flags to the new timetable without replaying past notices. Already repaired facilities keep their status and previously spent wood and stone. Existing harvested quantities are retained. Versions 1–9 retain paid rent and adoption. Past chapter introductions remain closed, and the current day’s card and eligible ending can start. The report labels income, harvested vegetables and meals as lower bounds when the old schema lacked lifetime counters.
 
-Overnight writes the new 6:00 AM state with the completed transition ID during the night sequence. Loading that checkpoint resumes the new morning. A slot held at midnight by the former grace rule rolls forward once. Plate stages and locations, laundry progress, reserved cooking ingredients and prepared meal portions carry forward.
+Version 15 keeps dirt and the last processed morning, wardrobe outfit locations, and cooked batch identity. Older staged recipes become timed jobs with their existing reservations or previous payment. Leftover cooked portions are preserved, including any prepared breakfast from an older save. Invalid plates held by Thihan move to the sink or rack with their existing IDs, condition and wash progress.
+
+Version 16 persists the shared basket’s carrier, ground location or stowed state, carried supplies, grounded fish, donated ingredients and requested meals. Older harvest items saved on the garden shelf or in the chest migrate to Main storage. Loose items and individual fish retain their identities.
+
+Version 17 records elapsed clock time, late-night household time, dinner completion, after-dinner toothbrush returns, requested bed occupancy, companion queues and partial progress, shared relaxation, and Lucky’s stay and feeding history. Loading a legacy midnight hold keeps the same day playable. Shared sleep writes the new 6:00 AM state with the completed transition ID during the night sequence. Plate stages and locations, laundry progress, reserved cooking ingredients and prepared meal portions carry forward.
+
+## Farming and fish migration
+
+Version 12 stores elapsed crop seconds and whether the first watering happened. Earlier games resume at the same proportion of completion. It reconciles mirrored harvest counts, saves physical produce in hand, and assigns IDs and fixed weights to legacy fish stacks. New catches retain their individual weights, locations and catch times. A pending cast retains its timer, bite, reel progress and guaranteed-cast eligibility. Character IDs retain the same roles when a slot loads.
+
+## Bathroom and dinner plate tags
+
+Version 14 stores personal needs, digestion and drinking timestamps, separate bathroom visits, evening care times, toothbrush phases and brush progress. The privacy door opens on reload and the visit can be resumed. The reusable plates carry meal provenance until cupboard return. Legacy saves with a completed dinner treat outstanding unlabelled plates as dinner plates. A legacy meal already underway uses its saved meal ID for the active place settings.

@@ -2,6 +2,7 @@
 
 const MarketUI = (() => {
   const {node,button}=HouseholdUI;
+  const source=place=>place==='hands'?'hand':Kitchen.locations[place];
   const kyat=amount=>`${amount.toLocaleString('en-US')} kyat`;
   const name=(id,kind)=>kind==='sell'&&Economy.sell[id]?.units===2?
     `${Kitchen.recipes[id.slice(5)].name} (2 portions)`:Kitchen.items[id]?.name??'Rent';
@@ -69,7 +70,7 @@ const MarketUI = (() => {
     let kind=initialKind;
     let selectedKey=null;
     let count=1;
-    const key=offer=>`${offer.id}/${offer.place}`;
+    const key=offer=>offer.specimen?.id??`${offer.id}/${offer.place}`;
 
     function render(message='',focus=null,scrollTop=0) {
       const balance=model.balance();
@@ -97,7 +98,7 @@ const MarketUI = (() => {
       wares.setAttribute('role','group');
       wares.setAttribute('aria-label',kind==='buy'?'Items for sale':'Products you can sell');
       const catalog=options.map(offer=>{
-        const label=name(offer.id,kind);
+        const label=offer.specimen?Fishing.describe(offer.specimen):name(offer.id,kind);
         const row=button('',()=>{
           selectedKey=key(offer);
           count=1;
@@ -109,7 +110,7 @@ const MarketUI = (() => {
         const detail=node('span','','market-product-detail');
         detail.append(node('strong',label),
           node('small',kind==='buy'?(offer.owned?'Already owned':offer.available?`${offer.available} in stock`:'Sold out today'):
-            `${Kitchen.locations[offer.place]} · ${offer.available} ${offer.units===2?(offer.available===1?'batch':'batches'):'available'}`));
+            `${source(offer.place)} · ${offer.available} ${offer.units===2?(offer.available===1?'batch':'batches'):'available'}`));
         row.append(illustration(offer.id),detail,node('span',kyat(offer.price),'market-price'));
         return row;
       });
@@ -134,7 +135,7 @@ const MarketUI = (() => {
         const increment=button('+',()=>step(1));
         decrement.setAttribute('aria-label','Decrease quantity');
         increment.setAttribute('aria-label','Increase quantity');
-        quantity.append(decrement,input,increment);
+        if(!selected.specimen) quantity.append(decrement,input,increment);
         const total=node('output');
         total.setAttribute('aria-label','Total transaction price');
         confirm=node('button',kind==='buy'?'Confirm purchase':'Confirm sale','action-button');
@@ -143,8 +144,8 @@ const MarketUI = (() => {
         guidance.id='market-guidance';
         confirm.setAttribute('aria-describedby',guidance.id);
         const description=node('div','','market-order');
-        description.append(node('strong',name(selected.id,kind)),
-          node('small',kind==='buy'?(selected.id==='hammer'?'To shared outdoor gear':'To household basket'):`From ${Kitchen.locations[selected.place]}`));
+        description.append(node('strong',selected.specimen?Fishing.describe(selected.specimen):name(selected.id,kind)),
+          node('small',kind==='buy'?(selected.id==='hammer'?'To shared outdoor gear':'To household basket'):`From ${source(selected.place)}`));
 
         function quote() {
           count=Number(input.value);
@@ -172,7 +173,7 @@ const MarketUI = (() => {
         checkout.addEventListener('submit',event=>{
           event.preventDefault();
           if(confirm.disabled) return;
-          const result=model.trade({kind,id:selected.id,place:selected.place,count});
+          const result=model.trade({kind,id:selected.id,place:selected.place,count,specimenId:selected.specimen?.id});
           if(result.ok) {
             count=1;
             render(result.message,selectedKey,wares.scrollTop);

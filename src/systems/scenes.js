@@ -99,7 +99,7 @@ const WorldScenes = (() => {
       {id:'yard-laundry',target:'yard-clothesline',label:'Use the clothesline',bubble:57,kind:'clothesline',symbol:'cloth'},
       {id:'seed-discovery',x:16.11,y:13.38,label:'Search the seed pouch',bubble:19,kind:'seed-discovery',symbol:'seed'},
       {id:'supplies',target:'tool-rack',label:'Open the seed shed',bubble:63,kind:'supplies'},
-      {id:'basket-storage',target:'storage',label:'Open the harvest basket',bubble:48,kind:'storage'},
+      {id:'basket-storage',target:'storage',label:'Open the garden shelf',bubble:48,kind:'storage'},
       ...debris.map(item=>({...item,bubble:24,kind:'debris'})),
       ...Repair.tasks,
     ],

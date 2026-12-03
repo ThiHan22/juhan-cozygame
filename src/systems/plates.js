@@ -24,9 +24,12 @@ const Plates = (() => {
     return plates.length;
   }
 
-  function serve(inventory,count) {
-    if(!Number.isInteger(count)||count<1||setting(inventory).length||!ready(inventory,count)) return false;
-    move(at(inventory,'cupboard').slice(0,count),'table');
+  const canHandle=owner=>ContextActions.allowed(owner,'plates');
+  function serve(inventory,count,meal,owner) {
+    if(!canHandle(owner)||!Number.isInteger(count)||count<1||setting(inventory).length||!ready(inventory,count)) return false;
+    const plates=at(inventory,'cupboard').slice(0,count);
+    for(const plate of plates) plate.meal=meal;
+    move(plates,'table');
     return true;
   }
   function leaveUsed(inventory) {
@@ -35,14 +38,18 @@ const Plates = (() => {
       plate.marks=emptyMarks();
     }
   }
-  const returnSetting=inventory=>move(setting(inventory),'cupboard');
-  const collectUsed=(inventory,owner)=>move(dirtyAt(inventory,'table'),hand(owner));
-  const unload=(inventory,owner)=>move(dirtyAt(inventory,hand(owner)),'sink');
-  const collectClean=(inventory,owner)=>move(at(inventory,'rack'),hand(owner));
-  const store=(inventory,owner)=>move(cleanHeld(inventory,owner),'cupboard');
+  function putInCupboard(items) {
+    for(const plate of items) delete plate.meal;
+    return move(items,'cupboard');
+  }
+  const returnSetting=inventory=>putInCupboard(setting(inventory));
+  const collectUsed=(inventory,owner)=>canHandle(owner)?move(dirtyAt(inventory,'table'),hand(owner)):0;
+  const unload=(inventory,owner)=>canHandle(owner)?move(dirtyAt(inventory,hand(owner)),'sink'):0;
+  const collectClean=(inventory,owner)=>canHandle(owner)?move(at(inventory,'rack'),hand(owner)):0;
+  const store=(inventory,owner)=>canHandle(owner)?putInCupboard(cleanHeld(inventory,owner)):0;
 
-  function wash(inventory,plate,next) {
-    if(!stages.includes(next)||!inventory.items.includes(plate)||plate.location!=='sink'||
+  function wash(inventory,plate,next,owner) {
+    if(!canHandle(owner)||!stages.includes(next)||!inventory.items.includes(plate)||plate.location!=='sink'||
       stages[stages.indexOf(plate.stage)+1]!==next) return false;
     if(next==='scrubbed'&&!plate.marks.every(value=>value>=1)) return false;
     plate.stage=next;
@@ -64,8 +71,9 @@ const Plates = (() => {
       if(!stages.includes(record?.stage)) continue;
       const locations=record.stage==='clean'?['cupboard','table','rack',...hands]:
         record.stage==='dirty'?['table','sink',...hands]:['sink'];
-      if(!locations.includes(record.location)) continue;
+      if(!locations.includes(record.location)&&record.location!==hand('thithi')) continue;
       Object.assign(plate,{stage:record.stage,location:record.location,marks:readMarks(record.marks,record.stage)});
+      if(record.location!=='cupboard'&&['breakfast','lunch','dinner'].includes(record.meal)) plate.meal=record.meal;
     }
     if(result.items.some(plate=>plate.id===raw?.selected&&plate.location==='sink')) result.selected=raw.selected;
     if(Number.isSafeInteger(raw?.washed)&&raw.washed>=0) result.washed=raw.washed;
@@ -104,6 +112,14 @@ const Plates = (() => {
     return result;
   }
 
+  function recover(inventory) {
+    const misplaced=at(inventory,hand('thithi'));
+    for(const plate of misplaced) plate.location=clean(plate)?'rack':'sink';
+    return misplaced.length;
+  }
+
+  const dinnerBacklog=inventory=>backlog({items:inventory.items.filter(item=>item.meal==='dinner')});
+
   function backlog(inventory) {
     const counts={sink:dirtyAt(inventory,'sink').length,table:dirtyAt(inventory,'table').length,
       juju:dirtyAt(inventory,hand('juju')).length,thithi:dirtyAt(inventory,hand('thithi')).length};
@@ -121,6 +137,6 @@ const Plates = (() => {
   const describeUnstored=counts=>[[counts.rack,'on the rack'],[counts.cleanJuju,'with Juju'],[counts.cleanThithi,'with Thihan']]
     .filter(([count])=>count>0).map(([count,place])=>`${count} ${place}`).join(', ');
   const label=count=>`${count} ${count===1?'plate':'plates'}`;
-  return {initial,restore,migrate,stages,at,hand,clean,dirtyAt,cleanHeld,ready,setting,lookup,serve,leaveUsed,
+  return {initial,restore,migrate,recover,canHandle,dinnerBacklog,stages,at,hand,clean,dirtyAt,cleanHeld,ready,setting,lookup,serve,leaveUsed,
     returnSetting,collectUsed,unload,collectClean,store,wash,backlog,describe,describeUnstored,label};
 })();

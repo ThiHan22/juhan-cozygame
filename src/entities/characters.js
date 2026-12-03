@@ -155,11 +155,11 @@ const PeopleArt = (() => {
     ctx.restore();
   }
 
-  function drawProp(ctx, pose, hand, clock) {
+  function drawProp(ctx, pose, hand, clock, tension=0) {
     const {x,y}=hand;
     if(pose==='fish'||pose==='reel'||pose==='cast') {
       const lift=pose==='reel'||pose==='cast'?Math.sin(Math.min(1,clock/5)*Math.PI)*9:0;
-      path(ctx,`M${x-7} ${y+12} Q${x+4} ${y-15-lift} ${x+11} ${y-23-lift}`,null,'#775844',1.75);
+      path(ctx,`M${x-7} ${y+12} Q${x+4} ${y-15-lift-tension*3} ${x+11+tension*2} ${y-23-lift+tension}`,null,'#775844',1.75);
       path(ctx,`M${x-3} ${y+4} l4 -8`,null,'#b68e65',2.6);
       oval(ctx,x+2,y-1,2.45,2.2,'#b6b39b','#75634d',.75);
     }
@@ -266,7 +266,7 @@ const PeopleArt = (() => {
     arm(ctx,person,-1,far);
     const cuff=arm(ctx,person,1,near);
     costume(ctx,person,view,seated,walk,state.facing);
-    if(useTool) drawProp(ctx,pose,near,phase);
+    if(useTool) drawProp(ctx,pose,near,phase,visual.tension);
     if(useTool||pose==='carry'||pose==='ingredients') {
       path(ctx,`M${cuff.x} ${cuff.y} Q${near.x+1} ${near.y-1} ${near.x} ${near.y}`,null,skin,3.5);
       oval(ctx,near.x,near.y,2.6,2.63,skin,outline,.7);
@@ -279,7 +279,15 @@ const PeopleArt = (() => {
     }
     const carried=pose==='fold'?(person.carried??[]).filter(item=>item.kind!=='laundry'):person.carried??[];
     if(person.dampCarry) HouseArt.carriedBasket(4,-10,.66,{kind:'laundry'});
-    carried.forEach((item,index)=>HouseArt.carriedBasket(5-index*12,-10+index*2,.66,item));
+    if(person.basketCarry) HouseArt.carriedBasket(-11,-6,.58,{kind:'basket',full:person.basketFilled});
+    for(const [index,item] of carried.entries()) {
+      if(item.kind==='harvest') HouseArt.carriedProduce(item,near.x+2,near.y);
+      else if(item.kind==='goods') HouseArt.looseItem(item,near.x+2,near.y+5);
+      else HouseArt.carriedBasket(5-index*12,-10+index*2,.66,item);
+    }
+    if(person.heldFish) HouseArt.drawFish(near.x+4,near.y-1,person.heldFish.species,
+      person.heldFish.size==='Large'?.85:person.heldFish.size==='Medium'?.73:.60);
+    if(person.mealCarry) HouseArt.servingBowl(near.x+1,near.y-1,.78);
     if(person.plateCarry?.length) HouseArt.carriedPlates(person.plateCarry,near.x,near.y+1);
     ctx.restore();
     return state;

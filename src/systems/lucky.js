@@ -4,7 +4,7 @@ const Lucky = (() => {
   const config={
     rescueDay:4,rescueMinute:900,reminderMinute:480,night:1140,morning:360,
     hungerDrain:.043,happinessDrain:.008,feedGain:48,petGain:14,playGain:18,needsFood:65,
-    followDistance:1.48,walkSpeed:2.2,runSpeed:3.6,exerciseFatigue:.045,playFatigue:.36,napRecovery:.48,
+    followDistance:1.48,walkSpeed:2.2,runSpeed:3.6,watchRadius:10,watchCooldown:40,exerciseFatigue:.045,playFatigue:.36,napRecovery:.48,
   };
   const spots={
     gate:{x:12.7,y:20.24},porch:{x:8.92,y:15.42},doghouse:{x:10.61,y:16.92},
@@ -13,7 +13,7 @@ const Lucky = (() => {
   const stages=['waiting','queued','rescue','care','leading','welcome','adopted'];
   const activities={
     idle:'Idle',walk:'Walking',run:'Running',follow:'Following',sit:'Sitting',eat:'Eating',
-    drink:'Drinking',play:'Playing',sleep:'Sleeping',greet:'Greeting',petted:'Being petted',bark:'Barking',
+    drink:'Drinking',play:'Playing',sleep:'Sleeping',greet:'Greeting',petted:'Being petted',bark:'Barking',watch:'Watching the bobber',
   };
   const rescue=[
     ['Lucky','Bark! Bark!','A little white terrier runs toward the farm gate. A larger stray is close behind.'],
@@ -34,7 +34,8 @@ const Lucky = (() => {
   const initial=()=>({
     stage:'waiting',line:0,...spots.gate,facing:'left',activity:'sit',hunger:42,happiness:30,
     care:{food:false,water:false,pet:false},bowls:{food:false,water:false},action:null,follow:null,
-    homeOrder:false,restLoad:0,reminderDay:0,reminderPending:false,
+    homeOrder:false,stay:false,restLoad:0,reminderDay:0,reminderPending:false,watchCooldown:0,
+    feedHistory:{servings:0,last:null},
   });
   const visible=state=>['rescue','care','leading','welcome','adopted'].includes(state.stage);
   const home=ready=>ready?spots.doghouse:spots.porch;
@@ -62,6 +63,10 @@ const Lucky = (() => {
     if(lines&&Number.isSafeInteger(raw.line)) state.line=Math.max(0,Math.min(lines.length-1,raw.line));
     if(owner(raw.follow)&&state.stage==='adopted') state.follow=raw.follow;
     state.homeOrder=raw.homeOrder===true;
+    state.stay=raw.stay===true&&!state.follow&&!state.homeOrder;
+    state.watchCooldown=Number.isFinite(raw.watchCooldown)?Math.max(0,Math.min(config.watchCooldown,raw.watchCooldown)):0;
+    if(Number.isSafeInteger(raw.feedHistory?.servings)) state.feedHistory.servings=Math.max(0,raw.feedHistory.servings);
+    if(typeof raw.feedHistory?.last==='string') state.feedHistory.last=raw.feedHistory.last.slice(0,64);
     if(Number.isFinite(raw.restLoad)) state.restLoad=Math.max(0,Math.min(1,raw.restLoad));
     if(Number.isSafeInteger(raw.reminderDay)) state.reminderDay=Math.max(0,raw.reminderDay);
     state.reminderPending=state.stage==='adopted'&&raw.reminderPending===true;
@@ -151,17 +156,30 @@ const Lucky = (() => {
       return 'Lucky bounces happily.';
     }
     if(command==='follow'&&owner(person)) {
-      state.follow=state.follow===person?null:person;
+      state.follow=person;
+      state.stay=false;
       state.homeOrder=false;
-      return state.follow?'Lucky will follow you around the farmyard.':'Lucky is free to wander again.';
+      return 'Lucky will follow you around the farmyard.';
+    }
+    if(command==='stay') {
+      state.follow=null;
+      state.homeOrder=false;
+      state.stay=true;
+      state.activity='sit';
+      return 'Lucky sits nearby. He’ll stay here.';
     }
     if(command==='home') {
       state.follow=null;
+      state.stay=false;
       state.homeOrder=true;
       return 'Lucky is heading to his resting spot.';
     }
-    if(command==='feed'&&!state.bowls.food&&food?.()) {
+    if(command==='feed'&&!state.bowls.food&&state.action?.kind!=='eat') {
+      const serving=food?.();
+      if(!serving) return '';
       state.bowls.food=true;
+      state.feedHistory.servings++;
+      if(typeof serving==='string') state.feedHistory.last=serving.slice(0,64);
       return 'One serving is ready in Lucky’s food bowl.';
     }
     if(command==='water'&&!state.bowls.water&&water?.()) {
@@ -171,7 +189,7 @@ const Lucky = (() => {
     return '';
   }
 
-  const navigation=()=>({points:[],aim:null,cooldown:0,wander:0,wait:3});
+  const navigation=()=>({points:[],aim:null,cooldown:0,wander:0,wait:3,watching:false});
   function approachGoal(state,goal,nav,dt,speed) {
     if(distance(state,goal)<.25) return 'arrived';
     nav.cooldown-=dt;
@@ -210,7 +228,7 @@ const Lucky = (() => {
     return null;
   }
 
-  function tick(state,nav,{dt,seconds,minute,ready,people,held}) {
+  function tick(state,nav,{dt,seconds,minute,ready,people,held,fishing=null}) {
     if(!visible(state)) return false;
     if(state.action) {
       state.activity=state.action.kind;
@@ -240,9 +258,10 @@ const Lucky = (() => {
       return true;
     }
     const night=minute>=config.night||minute<config.morning;
+    state.watchCooldown=Math.max(0,state.watchCooldown-seconds);
     const leader=people.find(person=>person.id===state.follow&&person.zone==='garden');
     const napping=!leader&&(state.restLoad>=1||state.activity==='sleep'&&state.restLoad>0);
-    if(night||napping||state.homeOrder||state.bowls.food||state.bowls.water) {
+    if(napping||state.homeOrder||state.bowls.food||state.bowls.water) {
       const result=approachGoal(state,bed,nav,dt,config.walkSpeed);
       if(result!=='arrived') {
         state.activity=result==='moving'?'walk':'sit';
@@ -251,6 +270,7 @@ const Lucky = (() => {
       if(state.bowls.food) {
         state.bowls.food=false;
         state.hunger=bound(state.hunger+config.feedGain);
+        state.happiness=bound(state.happiness+9);
         playAction(state,'eat',2.25);
         return true;
       }
@@ -265,6 +285,32 @@ const Lucky = (() => {
       state.activity=resting?'sleep':'sit';
       if(resting) state.restLoad=Math.max(0,state.restLoad-seconds*config.napRecovery);
       return changed;
+    }
+    if(state.stay) {
+      state.activity='sit';
+      nav.aim=null;
+      return false;
+    }
+    if(fishing&&(!leader||leader.id===fishing.id)&&distance(state,fishing)<=config.watchRadius&&
+      (nav.watching||state.activity==='watch'||state.watchCooldown===0)&&(!night||distance(state,fishing)<3)) {
+      const goal=followerGoal(state,fishing);
+      const before=state.activity;
+      nav.watching=true;
+      const moved=goal&&approachGoal(state,goal,nav,dt,config.runSpeed)==='moving';
+      state.activity=moved?'walk':'watch';
+      if(!moved) state.facing=fishing.x-state.x-(fishing.y-state.y)<0?'left':'right';
+      return before!=='watch'&&state.activity==='watch';
+    }
+    if(nav.watching) {
+      nav.watching=false;
+      state.watchCooldown=config.watchCooldown;
+    }
+    if(night) {
+      const result=approachGoal(state,bed,nav,dt,config.walkSpeed);
+      const next=result==='arrived'?'sleep':result==='moving'?'walk':'sit';
+      const changed=state.activity!==next;
+      state.activity=next;
+      return changed&&next==='sleep';
     }
     if(leader) {
       const goal=followerGoal(state,leader);
@@ -281,12 +327,17 @@ const Lucky = (() => {
       state.activity=nav.wait>1.6?'sit':'idle';
       return false;
     }
-    const moved=approachGoal(state,wander[nav.wander],nav,dt,config.walkSpeed);
+    const nearby=nav.wander%3===2&&people.find(person=>person.zone==='garden'&&distance(state,person)<5);
+    const greeting=nearby&&followerGoal(state,nearby);
+    const moved=approachGoal(state,greeting||wander[nav.wander],nav,dt,config.walkSpeed);
     if(moved==='moving') state.restLoad=Math.min(1,state.restLoad+dt*config.exerciseFatigue);
     state.activity=moved==='moving'?'walk':'sit';
     if(moved!=='moving') {
       nav.wander=(nav.wander+1)%wander.length;
       nav.wait=5;
+      if(moved==='arrived'&&nearby) playAction(state,'greet',1.1);
+      else if(moved==='arrived'&&nav.wander===1) playAction(state,'play',1.6);
+      return moved==='arrived';
     }
     return false;
   }

@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=11;
-  const supported=[1,2,3,4,5,6,7,8,9,10,version];
+  const version=17;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -24,30 +24,68 @@ const LocalGame = (() => {
       farm.harvest[crop]=integer(data.farm?.harvest?.[crop],9999);
     }
     if(data.version<10) farm.totalHarvested=Object.values(farm.harvest).reduce((total,count)=>total+count,0);
-    farm.plots=farm.plots.map((plot,index)=>{
-      const stored=data.farm?.plots?.[index];
-      if (stored?.soil!=='tilled') return plot;
-      const crop=Object.hasOwn(Farm.catalog,stored.crop)?stored.crop:null;
-      const duration=crop?Farm.duration(crop):0;
-      const oldDuration=data.version<4&&crop?Farm.legacySeconds[crop]:null;
-      return {soil:'tilled',crop,
-        growth:crop?oldDuration?number(stored.growth,oldDuration)/oldDuration*duration:number(stored.growth,duration):0,
-        moisture:crop?data.version<4?number(stored.moisture,24)/24*Farm.moisturePerPour:number(stored.moisture,Farm.moisturePerPour):0};
-    });
+    farm.plots=farm.plots.map((_,index)=>Farm.restorePlot(data.farm?.plots?.[index],data.version));
     const tasks=Array.isArray(data.done)?data.done:[];
     const done=Housekeeping.work.map(item=>item.id).filter(id=>tasks.includes(id));
     const time=GameTime.restore(data,data.version);
     const chapterProgress=ChapterStory.restore(data.chapterProgress,time.lastOvernight,data.story?.rentPaid===true,data.version<10);
     const plates=data.version<11?Plates.migrate(data):Plates.restore(data.plates);
-    const routine=DailyRoutine.restore(data.routine,time,data.version<8);
-    if(routine.dining?.phase==='eat'&&Plates.setting(plates).length!==Kitchen.config.portions) routine.dining.phase='gather';
-    if(routine.dining?.phase!=='eat') Plates.returnSetting(plates);
-    const kitchen=Kitchen.restore(data.kitchen);
+    Plates.recover(plates);
+    const routine=DailyRoutine.restore(data.routine,time,data.version<8,data.version<15);
+
+    if(!routine.dining||data.version<15&&routine.dining.phase!=='eat') Plates.returnSetting(plates);
+    if(data.version<14) for(const plate of plates.items) {
+      if(plate.location==='table'&&Plates.clean(plate)&&routine.dining?.phase==='eat') plate.meal=routine.dining.id;
+      else if(plate.location!=='cupboard'&&routine.meals.dinner.status==='completed') plate.meal='dinner';
+    }
+    const kitchen=Kitchen.restore(data.kitchen,data.version<12,data.version<15);
+    if(data.version<15) {
+      for(const id of ['breakfast',...DailyRoutine.mealIds]) {
+        const previous=data.routine?.meals?.[id];
+        if(!previous||previous.portions!==2||previous.status==='completed') continue;
+        if(routine.dining?.id===id&&routine.dining.phase==='eat') continue;
+        Kitchen.recoverPortions(kitchen,previous.recipe,id==='breakfast'?null:id);
+        if(routine.meals[id]) {
+          routine.meals[id].portions=0;
+          routine.meals[id].status='available';
+        }
+        if(routine.dining?.id===id) routine.dining=null;
+      }
+    }
+    if(routine.dining&&Plates.setting(plates).length!==Kitchen.config.portions) {
+      const meal=routine.meals[routine.dining.id];
+      Kitchen.recoverPortions(kitchen,meal.recipe,routine.dining.id);
+      Object.assign(meal,{portions:0,status:'available'});
+      routine.dining=null;
+      Plates.returnSetting(plates);
+    }
+    const fishing=Fishing.restore(data.fishing);
+    const carriedItems=CarryItems.restore({...data,legacyGarden:data.version===1},new Set(done));
+    if(data.version<12) {
+      CarryItems.reconcileLegacy(carriedItems,farm);
+      for(const place of Object.keys(Kitchen.locations)) for(const id of Object.keys(Fishing.legacy)) {
+        Fishing.addLegacy(fishing,id,place,kitchen.stock[place][id]??0);
+        delete kitchen.stock[place][id];
+      }
+    }
+    if(data.version<16) for(const item of carriedItems.entries.filter(entry=>
+      entry.kind==='harvest'&&['chest','garden-cache'].includes(entry.place))) {
+      for(const [crop,count] of Object.entries(item.crops)) kitchen.stock.pantry[crop]=(kitchen.stock.pantry[crop]??0)+count;
+      CarryItems.remove(carriedItems,item);
+    }
+    const giftId=kitchen.gift??kitchen.job?.giftId;
+    if(giftId&&!CarryItems.isHeld(CarryItems.find(carriedItems,fishing,giftId),'juju')) {
+      kitchen.gift=null;
+      if(kitchen.job?.giftId) kitchen.job=null;
+    }
+    for(const item of Fishing.at(fishing,'cooking')) {
+      if(kitchen.job?.fishId!==item.id) Fishing.move(fishing,item.id,'cooking','fridge');
+    }
     if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
     const lucky=Lucky.restore(data.lucky,!data.lucky&&data.story?.luckyAdopted===true);
     return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes),version:data.version,farm,
-      outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,done,plates,housekeeping:data.housekeeping,
-      fishing:Fishing.restore(data.fishing),people:data.people,active:data.active,laundry:data.laundry,carriedItems:data.carriedItems,
+      outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
+      fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
       chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
       tutorial:Onboarding.restore(data.tutorial,data.version<5),

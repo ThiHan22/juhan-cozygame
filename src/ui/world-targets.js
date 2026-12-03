@@ -3,7 +3,7 @@
 const WorldTargets = (() => {
   // Art heights in canvas units for the visible faces over navigation footprints.
   const heights={bed:41,sofa:46,table:32,radio:41,wardrobe:89,pantry:93,sink:49,stove:58,
-    dining:37,chair:36,bin:28,wash:31,fold:36,chest:35,shed:84,storage:39,clothesline:51,
+    dining:37,washstand:73,toilet:25,'bath-bucket':24,'privacy-door':48,chair:36,bin:28,wash:31,fold:36,chest:35,shed:84,storage:39,clothesline:51,
     doghouse:51,'broken-fence':27};
   function inFootprint(point,project,{x,y,w,d,z,base=0}) {
     const outline=[project(x,y+d,z),project(x,y,z),project(x+w,y,z),
@@ -18,14 +18,14 @@ const WorldTargets = (() => {
     const hits=new Map();
     for(const item of objects) {
       if(item.kind==='pond') continue;
-      const prop=map.byId[item.target];
+      const prop=map.byId[item.prop??item.target];
       const boxes=item.touch??(prop?[{...prop,z:heights[prop.type]??8}]:[]);
       const center=map.center(item);
       const anchor=map.project(center.x,center.y);
       const box=boxes.find(shape=>inFootprint(point,map.project,shape));
       const hit=box||(!boxes.length&&Math.hypot(point.x-anchor.x,(point.y-anchor.y+3)*1.35)<=15);
       if(!hit) continue;
-      const id=item.target??item.id;
+      const id=item.prop??item.target??item.id;
       if(!hits.has(id)) hits.set(id,{depth:box?map.project(box.x+box.w,box.y+box.d).y:anchor.y,items:[]});
       hits.get(id).items.push(item);
     }

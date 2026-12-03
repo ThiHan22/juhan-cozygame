@@ -63,6 +63,7 @@ const DishScene = (() => {
       return bubble;
     });
     let particleIndex=0,lastBubble=-Infinity;
+    let actorId=null;
     let inventory, load=[], marks=[], stack=[], selected=-1, running=false, pointer=null, last=null, rinseTime=0, paused=false;
 
     function buildStack() {
@@ -149,7 +150,7 @@ const DishScene = (() => {
       renderScrub();
     }
     function write(state) {
-      if(!Plates.wash(inventory,load[selected],state)) return;
+      if(!Plates.wash(inventory,load[selected],state,actorId)) return;
       changed();
       render();
     }
@@ -183,7 +184,7 @@ const DishScene = (() => {
     }
     rack.addEventListener('click',()=>{
       if(rack.disabled||load[selected]?.stage!=='rinsed'||!canWash()) return;
-      if(!Plates.wash(inventory,load[selected],'clean')) return;
+      if(!Plates.wash(inventory,load[selected],'clean',actorId)) return;
       charge();
       soundCue('rack');
       const next=load.findIndex(item=>!Plates.clean(item));
@@ -279,7 +280,9 @@ const DishScene = (() => {
     });
     dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());
 
-    function open(plates) {
+    function open(plates,actor) {
+      if(!Plates.canHandle(actor)) return;
+      actorId=actor;
       inventory=plates;
       load=Plates.at(inventory,'sink');
       if(!load.length) return;

@@ -40,6 +40,6 @@ Stock refreshes once per game day and persists within that day. Prices are provi
 | Vegetable salad | 45 | 2 portions |
 | Rice and tea | 10 | 2 portions |
 
-The Sell tab lists each eligible location separately. A batch uses two matching portions from one location. Ingredients reserved by the stove are removed from available stock at reservation time. Scheduled meal portions, emergency meals and store-bought meals are outside the sale catalog.
+The Sell tab lists each eligible location separately. New fish are listed individually with their weight and sale value. Legacy fish keep the values listed above. A batch uses two matching portions from one location. Ingredients reserved by the stove are removed from available stock at reservation time. Scheduled meal portions, emergency meals and store-bought meals are outside the sale catalog.
 
 See [food storage](FOOD_STORAGE_SYSTEM.md) and [pricing and balance](GAME_ECONOMY.md).

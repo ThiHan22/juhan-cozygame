@@ -443,6 +443,24 @@ const HouseArt = (() => {
     }
   }
 
+  function servingBowl(x,y,scale=1) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    bez('M-10 0 Q-7 10 0 10 Q7 10 10 0Z','#d69868','#765440',.95);
+    ellipse(0,0,10,4.3,'#f1d8a6','#765440',.9);
+    ellipse(0,.25,7.6,2.9,'#ba834c','#a26942',.65);
+    for(const [dx,dy,color] of [[-4,0,'#a6ad6e'],[0,1,'#e3b171'],[4,-1,'#bd7456']]) ellipse(dx,dy,1.55,1,color,null);
+    ctx.restore();
+  }
+
+  function surfaceMess(point,amount) {
+    for(let i=0;i<amount*4;i++) {
+      const x=point.x+(hash(81+i)-.5)*22,y=point.y+(hash(127+i)-.5)*9;
+      ellipse(x,y,i%3===0?2.2:1.1,i%3===0?1.3:.8,'#9876559c',null);
+    }
+  }
+
   function eachFurniture(o, state) {
     const {x,y,w,d} = o;
     const {done, carriedItems, plates} = state;
@@ -559,6 +577,7 @@ const HouseArt = (() => {
           box(x+.19,y+.18,.38,.42,2,red,28,1.6);
           box(x+.20,y+.20,.34,.36,2,sage,30,1.6);
         }
+        surfaceMess(middle(27),state.dirt?.['dust-radio']??0);
       },
       bin() {
         const q=middle(22);
@@ -618,6 +637,16 @@ const HouseArt = (() => {
         } else {
           for (const [dx,dy] of [[-6,-1],[3,2],[4,-4]]) ellipse(a.x+dx,a.y+dy,3.5,2.6,dx<0?'#b08a5d':'#b96f50','#8b5940',.7);
         }
+        if(state.kitchen?.ready?.place==='stove') {
+          const portion=p(x+w*.35,y+d*.75,32);
+          servingBowl(portion.x,portion.y,.7);
+        }
+        if(state.kitchen?.job) {
+          const steam=p(x+w*.66,y+d*.48,48);
+          const wave=Math.sin((state.ambientTime??0)*.004)*2;
+          bez(`M${steam.x} ${steam.y} q${wave} -5 0 -10 m5 7 q${-wave} -4 0 -8`,null,'#f3e8c9c0',1.4);
+        }
+        surfaceMess(middle(35),state.dirt?.['wipe-stove']??0);
       },
       dining() {
         tableBase(o,26);
@@ -631,9 +660,10 @@ const HouseArt = (() => {
           const place=placeAt(i);
           const clean=Plates.clean(item);
           dish(place.x,place.y,Plates.lookup(item).tint,!clean);
-          if(clean&&state.meal?.phase==='eat') ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
+          if(clean&&state.meal) ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
         }
         jar(q.x,q.y-10,.52,'#9da782');
+        surfaceMess(middle(26.2),state.dirt?.['wipe-dining']??0);
       },
       chair() {
         tableBase(o,13,teak);
@@ -646,12 +676,83 @@ const HouseArt = (() => {
       washstand() {
         tableBase(o,23,wood);
         const q=middle(24);
+        box(x+.08,y+d-.15,w-.16,.13,5,teak,27,2);
+        panel('x',x+.1,x+w-.1,32,72,'#a9825d','#785c47',y+d-.06,3);
+        panel('x',x+.22,x+w-.22,36,67,'#a8c2b2','#f5dfb0',y+d-.077,3);
+        line([p(x+.36,y+d-.091,58),p(x+.74,y+d-.091,64)],'#e8f0db',1.6);
+        line([p(x+.44,y+d-.093,54),p(x+.88,y+d-.093,61)],'#dce8d4',.9);
         ellipse(q.x,q.y,11,6,'#dae5d7','#688476',1.1);
         ellipse(q.x,q.y+.2,8,4,'#abcbc1','#799991',.82);
         ellipse(q.x+1,q.y+.6,1.4,1,'#6c8e80',null);
         const tap=p(x+.16,y+.46,25);
         bez(`M${tap.x} ${tap.y} v-5 q1-4 5-4 l2 1 v3`,null,'#657d76',1.45);
-        lamp(p(x+.44,y+.91,24),.73,state.lamps);
+        const cup=p(x+w-.29,y+.26,24);
+        bez(`M${cup.x-3} ${cup.y-6} l1 7 q3 2 5 0 l1-7Z`,'#ca9a80','#785649',.8);
+        ellipse(cup.x,cup.y-6,3.7,1.6,'#e2b29a','#785649',.7);
+        for(const [offset,color] of [[-1.4,'#c46755'],[1.1,'#658e89']]) {
+          trace([[cup.x+offset,cup.y-5],[cup.x+offset+.7,cup.y-14]],color,1.7);
+          ellipse(cup.x+offset+.6,cup.y-14,1.35,1.05,'#f0e5cc',null);
+        }
+        const paste=p(x+w-.42,y+.62,25);
+        bez(`M${paste.x-5} ${paste.y-1} l2-3 8 2 -1 3Z`,'#e6d8aa','#876649',.7);
+        line([{x:paste.x+4,y:paste.y},{x:paste.x+7,y:paste.y+1}],'#689584',2);
+      },
+      'bath-screen'() {
+        box(x,y,w,d,45,['#ddc194','#bc956d','#a57a59'],0,2);
+        const axis=w>d?'x':'y';
+        const start=axis==='x'?x:y;
+        const end=start+Math.max(w,d);
+        const layer=axis==='x'?y+d+.007:x+w+.008;
+        for(let offset=start+.13;offset<end-.08;offset+=.17) {
+          strokeAlong(axis,offset,offset,5,41,'#997959',.63,layer);
+        }
+        box(x-.02,y-.02,w+.04,d+.04,3,wood,44,2);
+      },
+      'privacy-door'() {
+        const closed=!!state.bathroom?.privacy;
+        if(closed) {
+          box(x,y,w,d,48,teak,0,2);
+          panel('x',x+.12,x+w-.11,7,43,'#bd9768','#74563e',y+d+.005,3);
+          for(let offset=.19;offset<w-.10;offset+=.18) strokeAlong('x',x+offset,x+offset,10,40,'#a7815a',.63,y+d+.012);
+          const q=p(x+w-.19,y+d+.01,23);
+          ellipse(q.x,q.y,2.4,2.2,'#e5bd7f','#76553d',.8);
+        } else {
+          box(x,y-.05,.12,d+.05,48,teak,0,2);
+          box(x+w-.11,y-.035,.12,d+.045,48,teak,0,2);
+          box(x-.028,y-.02,w+.05,d+.045,3,wood,45,2);
+        }
+      },
+      toilet() {
+        const q=middle(12);
+        box(x+.05,y+.04,w-.09,.25,23,['#f3e8cf','#e0d0b5','#bcb69b'],0,3);
+        const lid=p(x+w*.53,y+.14,24);
+        ellipse(lid.x+4,lid.y,1.6,1,'#b7a276',null);
+        bez(`M${q.x-12} ${q.y+1} q3 13 12 16 q8-1 10-15Z`,'#dbd2b7','#7d735e',1);
+        ellipse(q.x,q.y,13,7,'#f6efd9','#7d735e',1);
+        ellipse(q.x,q.y+.3,8,4,'#a8bbae','#7c9686',.75);
+      },
+      'bath-bucket'() {
+        const q=middle(10);
+        bez(`M${q.x-13} ${q.y} l3 14 q9 8 20 0 l3-14Z`,'#96a996','#635c49',1);
+        ellipse(q.x,q.y,13,6.4,'#c4cfb7','#635c49',1);
+        ellipse(q.x,q.y+.7,10,4.6,'#8bb9b2','#6c8a77',.8);
+        trace([[q.x-3,q.y-1],[q.x+13,q.y-12]],'#816247',2.1);
+        ellipse(q.x-4,q.y-.5,5.4,3,'#cfaf81','#816247',.75);
+        const soap=p(x+w+.11,y+.30,3);
+        ellipse(soap.x,soap.y,5.4,3.4,'#bd9474','#88664a',.76);
+        ellipse(soap.x,soap.y-1.4,3.7,2.1,'#ead8a6',null);
+      },
+      towels() {
+        const a=p(x,y,40),b=p(x,y+d,40);
+        line([a,b],'#7a5e47',2);
+        for(const [offset,color] of [[.12,'#b66f58'],[.45,'#7b9c91']]) {
+          panel('y',y+offset,y+offset+.23,17,40,color,'#775947',x-.014,2);
+          strokeAlong('y',y+offset+.02,y+offset+.20,21,20,'#e3c6a0',.75,x-.029);
+        }
+      },
+      hamper() {
+        const q=middle(8);
+        basket(q.x,q.y,.65,true);
       },
       wash() {
         const q=middle(30);
@@ -764,12 +865,52 @@ const HouseArt = (() => {
   }
 
   function carriedBasket(x,y,scale,item) {
-    basket(x,y,scale,item.kind==='laundry');
+    basket(x,y,scale,item.kind==='laundry'||item.full);
     if(item.kind!=='harvest') return;
     Object.keys(item.crops).forEach((crop,index)=>{
-      ellipse(x+(index-1)*6*scale,y-11*scale,3.6*scale,2.45*scale,Farm.crops[crop].color,ink,.65);
+      ellipse(x+(index-1)*6*scale,y-11*scale,3.6*scale,2.45*scale,Farm.catalog[crop].color,ink,.65);
     });
   }
+  function carriedProduce(item,x,y) {
+    const id=Object.keys(item.crops)[0];
+    crops.produce(x,y,id,true,1.25);
+    if(item.crops[id]>1) crops.produce(x-5,y+3,id,true,.92);
+  }
+
+  function looseItem(item,x,y) {
+    if(item.species) drawFish(x,y-4,item.species,.75);
+    else if(item.kind==='harvest') carriedProduce(item,x,y-5);
+    else if(item.kind==='goods') {
+      ctx.save();
+      ctx.translate(x,y);
+      bez('M-8 -2 L-7 -12 L-4 -15 L4 -15 L7 -12 L8 -2 Q0 2 -8 -2Z','#d6b483',ink,1);
+      trace([[-5,-11],[5,-11]],'#9f704f',1.2);
+      bez('M-3 -8 Q0 -5 3 -8',null,'#f1e0b9',1.1);
+      ctx.restore();
+    } else carriedBasket(x,y,.76,item);
+  }
+
+  function drawFish(x,y,id,scale=1) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    const fill=Fishing.fish[id].color;
+    const long=id==='snakehead';
+    bez(`M-15 0 Q-8 ${long?-6:-10} 5 -4 L11 -8 L10 0 L11 7 L5 4 Q-6 9 -15 0Z`,fill,'#735346',1.1);
+    bez('M-12 2 Q-4 6 5 2',null,'#f5e1c8',1);
+    bez('M-6 -4 Q-3 -1 -6 4 M-2 0 l4 -2',null,'#776050',.8);
+    ellipse(-10.2,-1.5,1.25,1.3,'#493d30',null);
+    if(id==='catfish') trace([[-12,1],[-18,4],[-20,3]],'#725541',.85);
+    if(id==='tilapia') for(const offset of [-2,1,4]) trace([[offset,-3],[offset+1,2]],'#6d8a7a',.8);
+    ctx.restore();
+  }
+
+  function fishIcon(canvas,id) {
+    ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawFish(canvas.width*.54,canvas.height*.51,id,canvas.width/34);
+  }
+
   function star(x,y,r,fill='#fff1bf',outline='#a98b58') {
     poly([[x,y-r],[x+r*.30,y-r*.29],[x+r,y],[x+r*.32,y+r*.28],[x,y+r],
       [x-r*.28,y+r*.30],[x-r,y],[x-r*.28,y-r*.28]],fill,outline,.65,1.1);
@@ -964,9 +1105,8 @@ const HouseArt = (() => {
       return;
     }
     if(o.type==='storage'){
-      const q=center(4);
       box(x+.14,y+.24,.84,.79,10,wood,0,2.5);
-      basket(q.x,q.y-12,1.25,true);
+      box(x+.20,y+.23,.77,.72,5,teak,10,1.7);
       return;
     }
     if(['fence-panel','broken-panel'].includes(o.type)){
@@ -1031,7 +1171,7 @@ const HouseArt = (() => {
       const action=state.washing.find(person=>person.action.item===item)?.action;
       const progress=action?Math.max(0,Math.min(1,(time-action.start)/item.ms)):0;
       ctx.save();
-      ctx.globalAlpha=1-progress;
+      ctx.globalAlpha=(1-progress)*(state.dirt?.[item.id]===1?.75:1);
       mess(item);
       ctx.restore();
       if(!action) continue;
@@ -1056,16 +1196,22 @@ const HouseArt = (() => {
     const at=p(person.x,person.y);
     const pond=WorldScenes.pond;
     const water=p(pond.x+pond.w*.53,pond.y+pond.d*.53);
-    const pulse=Math.sin(time*(cast.phase==='bite'?.022:.006));
+    const biting=cast.phase==='bite';
+    const pulse=Math.sin(time*(biting?.022:.006));
+    const tension=biting?2+cast.progress*.5:0;
     const bobberY=water.y+pulse*(cast.phase==='bite'?3:1);
     const direction=person.facing==='sw'||person.facing==='nw'?-1:1;
-    bez(`M${at.x+direction*20} ${at.y-50} Q${(at.x+water.x)/2} ${Math.min(at.y,water.y)-38} ${water.x} ${bobberY}`,
+    bez(`M${at.x+direction*20} ${at.y-50} Q${(at.x+water.x)/2} ${Math.min(at.y,water.y)-38-tension} ${water.x} ${bobberY}`,
       null,'#e9debf',1.2);
     ellipse(water.x,bobberY+2,9+Math.abs(pulse)*3.8,2.5,null,'#d9e6c68f',1);
     ellipse(water.x,bobberY-1,3.8,3,'#d78367','#845c49',.8);
     trace([[water.x-2,bobberY],[water.x+2,bobberY]],'#fbefd0',1.25);
     if(cast.phase==='bite') {
       const x=water.x+8+pulse*4;
+      for(const [dx,dy] of [[-6,10],[4,15],[9,6]]) ellipse(water.x+dx,bobberY-dy-Math.abs(pulse)*4,1.8,1.1,'#e1f1e5','#7a9f95',.6);
+      ellipse(water.x,bobberY-27,7,8,'#fbebbd','#8b664b',.85);
+      trace([[water.x,bobberY-31],[water.x,bobberY-27]],'#995e46',1.7);
+      ellipse(water.x,bobberY-24,1.05,1.05,'#995e46',null);
       bez(`M${x-7} ${water.y+5} q7 -5 11 0 l3 -3 v6 l-3 -3 q-5 3 -11 0Z`,'#648d8488',null);
     }
   }
@@ -1188,5 +1334,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,dynamic,carriedBasket,carriedPlates,plotPortrait,cropIcon,merchantCart};
+  return {makeBase,makeOutdoorBase,dynamic,carriedBasket,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
 })();

@@ -39,7 +39,7 @@
 - [x] Add title art, the opening cutscene, optional onboarding, settings and pause menu.
 - [x] Save three slots, migrate older versions, and handle backups and confirmed replacements.
 - [x] Advance time with configurable 10-, 20- and 30-minute days, period icons and lighting.
-- [x] Support independent sleep, automatic midnight, dawn cards and exactly-once overnight processing.
+- [x] Support independent naps, shared sleep, dawn cards and exactly-once overnight processing.
 
 ## Household routine milestone
 
@@ -99,12 +99,52 @@
 - [x] G. Verify the accelerated seven-day chapter, old-save migration, Day 7 deduction and late-payment recovery.
 - [ ] Finish a continuous Normal-speed browser playthrough and verify controls on physical touch devices.
 
+## Update 03 · Contextual actions
+
+- [x] Replace generic activity markers with tools and activity icons driven by the current object state.
+- [x] Share action checks, navigation and tool selection across markers, artwork and E.
+- [x] Add an optional Tools tray and contextual seed selection.
+- [x] Verify the indoor and outdoor flows against the sleep, plate and save regressions.
+
+## Updates 04 and 05 · Farm and pond
+
+- [x] Enforce shared and character-specific abilities in contextual actions and domain logic.
+- [x] Grow crops in active seconds with one watering, and persist harvested goods through storage and cooking.
+- [x] Verify repeatable casts, reeling, physical catches, exact fish sales and old saves.
+
+## Bathroom, bedtime and physical harvest
+
+- [x] Test reachable private bathroom activities and independent needs.
+- [x] Test shared toothbrushing, dinner attendance, manual sleep and uninterrupted late-night play.
+- [x] Test harvesting into hands, basket travel, storage transfers and exact cooking quantities.
+
 ## Planned
 
 - [ ] Playtest the narrow first-week spending buffer across different play styles.
-- [ ] Move remaining object actions into a generalized contextual registry.
 - [ ] Add hand-illustrated merchant and Lucky animation frames.
 - [ ] Add fuller seed shed storage and illustrated player animation.
 - [ ] Design and open the town in Chapter 2.
 
 Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTION.md), [game mechanics](docs/GAME_MECHANICS.md), [asset register](docs/ASSET_REGISTER.md) and [Chapter 1 story](docs/STORY_CHAPTER_01.md).
+
+## Phases 11–13 · Housekeeping, meals and plate roles
+
+- [x] Generate four default morning chores on existing objects. Preserve dirt, unfinished work and a fixed wardrobe across rollover.
+- [x] Cook a timed, persistent batch and bring it to the table for shared lunch or dinner.
+- [x] Enforce Juju’s plate permissions and recover plates from Thihan’s hands on older saves.
+- [x] Test seven mornings, fourteen shared meals and the four reusable plates across save/load.
+
+## Phases 14–16 · Physical items, equipment and storage
+
+- [x] Place and retrieve fish, produce, portable supplies and the shared basket using valid world positions.
+- [x] Give items to an available partner and use the exact gifted ingredient in an autonomous recipe.
+- [x] Separate basket ownership and contents from equipped tools and the carry pose.
+- [x] Use illustrated Main storage and refrigerator slots with physical retrieval and deposits.
+- [x] Test capacity, item conservation, overnight saves, legacy migration and the browser workflows.
+
+## Phases 17–20 · Living Together
+
+- [x] Authorize companion housekeeping, cooking and dishwashing with persistent progress.
+- [x] Expand Lucky’s autonomous garden behavior, care menu and feeding choices.
+- [x] Replace automatic midnight rollover with shared bedtime, late dinner and living-room relaxation.
+- [x] Exercise the three new systems in the browser and run a 30-night household regression. See [TEST_REPORT.md](TEST_REPORT.md).

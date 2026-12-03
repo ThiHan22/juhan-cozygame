@@ -53,8 +53,8 @@ kbd { display:inline-grid; place-items:center; font:750 10px/1 system-ui,sans-se
 .markers { position:absolute; inset:auto; z-index:2; pointer-events:none; }
 .marker {
   position:absolute; width:31px; height:31px; display:grid; place-items:center; padding:0;
-  transform:translate(-50%,-50%); pointer-events:auto;
-  border:1px solid #907154; border-radius:50%; background:#fff2d7; color:#8d543a;
+  transform:translate(calc(-50% + var(--marker-x,0px)),calc(-50% + var(--marker-y,0px))); pointer-events:auto;
+  cursor:pointer; border:1px solid #907154; border-radius:50%; background:#fff2d7; color:#8d543a;
   box-shadow:0 2px 3px #573d2c4d; transition:background .17s,color .17s,scale .17s;
 }
 .marker::after {
@@ -62,11 +62,20 @@ kbd { display:inline-grid; place-items:center; font:750 10px/1 system-ui,sans-se
   transform:rotate(45deg); background:inherit; border-bottom:1px solid #907154; border-right:1px solid #907154;
 }
 .marker svg { width:15px; height:15px; }
-.marker:hover,.marker:focus-visible,.marker.is-near { background:#f3cf90; color:#643f28; scale:1.11; z-index:2; }
+.marker:hover,.marker:focus-visible,.marker.is-near { scale:1.08; z-index:2; }
+.marker:hover,.marker:focus-visible { box-shadow:0 2px 5px #573d2c63,0 0 0 2px #fff9e6; z-index:4; }
+.marker:active { scale:.94; }
+.marker-tooltip {
+  display:none; position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
+  max-width:185px; width:max-content; padding:4px 7px; border:1px solid #a88866; border-radius:7px;
+  color:#654831; background:#fff5df; box-shadow:0 2px 5px #573d2c38;
+  pointer-events:none; font-size:11px; font-weight:750; line-height:1.25;
+}
+@media (hover:hover) { .marker:hover .marker-tooltip { display:block; } }
+.marker:focus-visible .marker-tooltip { display:block; }
 .marker.is-locked { background:#eee9d9; color:#726858; opacity:.82; }
 .marker.is-rest { width:27px; height:27px; background:#ebeedb; border-color:#819071; color:#56674d; }
 .marker.is-rest::after { border-color:#819071; }
-.marker.is-pickup { color:var(--leaf-dark); background:#eef0d7; }
 .marker.is-portal { color:#435d43; box-shadow:0 2px 5px #4d59375a; }
 .marker .marker-caption {
   position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); pointer-events:none;
@@ -75,10 +84,7 @@ kbd { display:inline-grid; place-items:center; font:750 10px/1 system-ui,sans-se
   font-size:9px; font-weight:750; line-height:1.22; text-align:center;
 }
 .marker.is-done { display:none; }
-.marker.is-plot { border-radius:45%; background:#f6e7c5; color:#746048; }
-.marker.is-plot[data-soil=dry] { background:#f1d6b4; color:#985e41; border-color:#a27a55; }
-.marker.is-plot[data-soil=damp] { background:#dfebd6; color:#547962; border-color:#7e9271; }
-.marker.is-plot[data-phase=harvestable] { background:#f3e7ae; color:#66824c; border-color:#7e985c; }
+
 .plot-number {
   position:absolute; right:-4px; top:-5px; display:grid; width:13px; height:13px;
   place-items:center; border:1px solid currentColor; border-radius:50%; background:#fff9e9;
@@ -194,7 +200,16 @@ kbd { display:inline-grid; place-items:center; font:750 10px/1 system-ui,sans-se
   position:absolute; left:50%; bottom:var(--bottom); transform:translateX(-50%);
   display:grid; justify-items:center; gap:6px; width:max-content; max-width:calc(100vw - var(--left) - var(--right));
 }
-.hotbar {
+.quick-actions { display:flex; gap:7px; }
+.quick-actions button {
+  display:inline-flex; align-items:center; gap:6px; min-height:39px; padding:5px 10px;
+  border-color:var(--hud-line); background:#fbf2dfe8; color:#674e37;
+  box-shadow:0 2px 7px #574c3329; font-size:12px;
+}
+.quick-actions button[aria-expanded=true] { background:#e6ecd3; }
+.quick-actions svg,#world-actions .pond-choices svg { width:17px; height:17px; flex:none; }
+#world-actions .pond-choices button { display:flex; align-items:center; justify-content:center; gap:5px; }
+.tools-tray {
   --slot:59px;
   display:flex; align-items:center; gap:9px; padding:6px; border-radius:16px; background:#fbefdbc9;
   border:1px solid var(--hud-line); box-shadow:0 4px 18px #44503128,inset 0 1px #fff8e5b3; backdrop-filter:blur(7px);
@@ -214,10 +229,8 @@ kbd { display:inline-grid; place-items:center; font:750 10px/1 system-ui,sans-se
   box-shadow:inset 0 -2px #c1cba9,0 1px 2px #6878502f;
 }
 .tool[aria-pressed=true]>svg { color:#4b6845; }
-.basket-button { width:48px; border-color:transparent; background:#f4e7cf92; }
-.basket-button::before { content:""; position:absolute; top:5px; bottom:5px; left:-6px; width:1px; background:#9e805349; }
 
-.garden-readout,.seed-picker {
+.garden-readout {
   display:flex; align-items:center; gap:7px; max-width:100%; padding:5px 9px; min-height:30px;
   border:1px solid var(--hud-line); border-radius:9px; background:#fbf3deea; color:#5c6e4d;
   box-shadow:0 2px 6px #5865471a; font-size:12px;
@@ -228,8 +241,6 @@ kbd { display:inline-grid; place-items:center; font:750 10px/1 system-ui,sans-se
 .garden-readout[data-soil=damp] .plot-readout-icon { background:#dceae0; color:#4d786b; }
 .garden-readout strong,.garden-readout div span { display:block; }
 .garden-readout div span { color:#706552; font-size:11px; }
-.seed-picker { color:#685746; font-weight:750; }
-.seed-picker select { border:1px solid #cdb994; border-radius:6px; padding:3px 5px; background:#fff8e8; font:inherit; color:#40382c; }
 
 .pond-hud {
   display:grid; gap:8px; width: min(286px, calc(100vw - 36px)); padding:10px 12px;
@@ -271,6 +282,22 @@ dialog {
   border-radius:20px; box-shadow:0 16px 55px #2830255b,inset 0 1px #fffbeb;
 }
 dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
+.travel-loading {
+  inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; border-radius:0;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+    max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at center,#fff5de,#e2e7cc 76%); box-shadow:none; text-align:center;
+}
+.travel-loading[open] { display:grid; place-items:center; }
+.travel-loading::backdrop { backdrop-filter:none; }
+.travel-caption h2 { margin:10px 0 5px; font-size:clamp(28px,5vw,44px); color:var(--leaf-dark); }
+.travel-caption p { margin:0; color:var(--muted); font-size:14px; }
+.travel-progress { width:112px; height:3px; margin:15px auto 0; border-radius:4px; background:#b8c69f; overflow:hidden; }
+:root[data-reduced-motion=false] .travel-loading[open] .travel-progress::before {
+  content:""; display:block; height:100%; background:var(--leaf); transform-origin:left;
+  animation:travel-progress 1s linear both;
+}
+@keyframes travel-progress { from { transform:scaleX(0); } }
 .modal {
   width:min(92vw,500px); max-height:calc(100dvh - 28px);
   overflow:auto; overscroll-behavior:contain; padding:clamp(15px,3vw,34px);
@@ -358,7 +385,7 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 @media (max-width:900px) {
   .player-hud { max-width:min(280px,calc(50vw - 182px)); }
   .player-portrait { --face-size:30px; }
-  .hotbar { --slot:53px; }
+  .tools-tray { --slot:53px; }
 }
 @media (min-width:780px) and (max-width:1000px) {
   .player-hud { bottom:calc(var(--bottom) + 66px); max-width:335px; }
@@ -366,14 +393,14 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 @media (max-width:779px) {
   .stage { --edge:14px; --top:max(14px,env(safe-area-inset-top)); --bottom:max(13px,env(safe-area-inset-bottom)); }
   .hud { --context-rise:0px; }
-  .hud:has(:is(.garden-readout,.seed-picker,.carry-button,.trash-readout):not([hidden])) { --context-rise:48px; }
-  .hud:has(:is(.garden-readout,.seed-picker,.carry-button,.trash-readout):not([hidden]) ~ :is(.garden-readout,.seed-picker,.carry-button,.trash-readout):not([hidden])) { --context-rise:90px; }
-  .hud:has(.garden-readout:not([hidden]) ~ .seed-picker:not([hidden]) ~ .carry-button:not([hidden])) { --context-rise:129px; }
+  .hud:has(:is(.garden-readout,.carry-button,.trash-readout):not([hidden])) { --context-rise:48px; }
+  .hud:has(:is(.garden-readout,.carry-button,.trash-readout):not([hidden]) ~ :is(.garden-readout,.carry-button,.trash-readout):not([hidden])) { --context-rise:90px; }
+  .hud:has(.tools-tray:not([hidden])) { --context-rise:58px; }
   .hud:has(.pond-hud:not([hidden])) { --context-rise:145px; }
   .player-hud { bottom:calc(var(--bottom) + 72px + var(--context-rise)); max-width:min(370px,calc(100vw - var(--left) - var(--right) - 82px)); }
   .player-context { padding:6px 8px; }
   .tasks-button { top:auto; bottom:calc(var(--bottom) + 75px + var(--context-rise)); transform:none; }
-  .garden-readout,.seed-picker { white-space:normal; }
+  .garden-readout { white-space:normal; }
 }
 @media (max-width:620px) {
   .hud-heading h1 { font-size:29px; margin-bottom:4px; }
@@ -392,11 +419,10 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
   #energy-value { min-width:26px; }
   .icon-button { width:38px; height:38px; border-radius:11px; }
   .icon-button svg { width:17px; height:17px; }
-  .hotbar { --slot:clamp(34px,calc((100vw - 67px) / 7),54px); padding:5px; gap:8px; }
+  .tools-tray { --slot:clamp(34px,calc((100vw - 67px) / 7),54px); padding:5px; gap:8px; }
   .tool { height:47px; font-size:8px; }
   .tool>svg { width:21px; height:21px; }
   .tool kbd { font-size:8px; }
-  .basket-button { width:41px; }
   .player-portrait { --face-size:27px; }
   .character-card { width:61px; font-size:9px; padding-inline:3px; }
   .character-activity { font-size:8.5px; }
@@ -406,9 +432,7 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
   .tasks-button { padding:5px 8px; min-height:42px; }
   .tasks-button svg { width:17px; height:17px; }
   .tasks-button strong { font-size:11px; }
-  .marker { width:24px; height:24px; }
-  .marker.is-rest { width:22px; height:22px; }
-  .stage[data-zone=garden] .marker.is-plot { width:21px; height:21px; }
+  .marker,.marker.is-rest { width:25px; height:25px; }
   .marker svg { width:13px; height:13px; }
   .plot-number { width:11px; height:11px; font-size:7px; }
 }
@@ -593,7 +617,6 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
   background:linear-gradient(#ebdbad 0 25%,#a5bb8d 25% 100%);
 }
 .rack-complete .drying-rack { box-shadow:0 0 24px #fff2ba; }
-.marker.tool-match { background:#e7ecd4; border-color:#889d74; color:#4c704c; }
 .marker.fish-bite { background:#f4d99f; box-shadow:0 0 0 5px #fff2ba78; color:#684a2d; }
 .trash-readout {
   color:#58634b; background:#fbf4dfef; border:1px solid var(--hud-line); box-shadow:var(--hud-shadow);
@@ -649,7 +672,7 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 .touch-camera .icon-button svg { width:17px; height:17px; }
 .stage[data-touch=true] .hud kbd { display:none; }
 .stage[data-touch=true] .marker { min-width:26px; min-height:26px; }
-.stage[data-touch=true] .hotbar-area:has(:is(.pond-hud,.seed-picker,.carry-button):not([hidden])) { z-index:2; }
+.stage[data-touch=true] .hotbar-area:has(:is(.pond-hud,.carry-button,.tools-tray):not([hidden])) { z-index:2; }
 .stage[data-touch=true] #world-actions .pond-choices button { min-height:44px; }
 #world-actions .pond-choices { flex-wrap:wrap; }
 #world-actions .pond-choices button { flex-basis:116px; }
@@ -693,14 +716,13 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
   .stage[data-touch=true] .player-context p { font-size:11px; }
   .stage[data-touch=true] #speaker { font-size:16px; }
   .stage[data-touch=true] .tasks-button { top:calc(var(--top) + 45px); bottom:auto; transform:none; min-height:41px; padding:4px 8px; }
-  .stage[data-touch=true] .hotbar {
+  .stage[data-touch=true] .tools-tray {
     --slot:clamp(38px,calc((100vw - var(--left) - var(--right) - 28px) / 7),53px);
     gap:4px; padding:4px;
   }
   .stage[data-touch=true] .tools { gap:2px; }
+  .stage[data-touch=true] .quick-actions button { min-height:42px; }
   .stage[data-touch=true] .tool { min-height:42px; height:auto; font-size:clamp(8px,1.5vw,10px); }
-  .stage[data-touch=true] .basket-button { width:var(--slot); }
-  .stage[data-touch=true] .basket-button::before { left:-3px; }
   .stage[data-touch=true] .pond-hud { max-width:100%; }
   .stage[data-touch=true] .pond-hud .pond-choices button { min-height:40px; }
   .stage[data-touch=true] .touch-camera {
@@ -746,7 +768,9 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 }
 
 /* Keep marker meanings stable across hover, nearby, and tool-match states. */
-[data-marker-category=activity] { --category-bg:#f8df9f; --category-ink:#6f5127; --category-line:#a78041; }
+[data-marker-category=activity] { --category-bg:#f9e8bf; --category-ink:#765739; --category-line:#a78661; }
+[data-marker-category=farm] { --category-bg:#e5ecd4; --category-ink:#586741; --category-line:#84946a; }
+[data-marker-category=water] { --category-bg:#e2eee9; --category-ink:#4d6564; --category-line:#809a92; }
 [data-marker-category=trash] { --category-bg:#f4c59e; --category-ink:#783f29; --category-line:#af7555; }
 [data-marker-category=rest] { --category-bg:#d8edf6; --category-ink:#355c72; --category-line:#769bab; }
 [data-marker-category=together] { --category-bg:#f7d7de; --category-ink:#8b4760; --category-line:#b87488; }
@@ -756,9 +780,6 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 }
 .marker[data-marker-category]:not([data-marker-category=storage],.is-locked)::after {
   border-color:var(--category-line);
-}
-.marker[data-marker-category=activity].tool-match,.marker[data-marker-category=trash].tool-match {
-  box-shadow:0 0 0 3px #7b995978,0 2px 3px #573d2c4d;
 }
 .stage[data-meal=eat] .markers { visibility:hidden; }
 .marker[data-marker-category]:focus-visible,.house-guide summary:focus-visible { outline:2px solid #485b3b; outline-offset:3px; }
@@ -829,3 +850,12 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 #speech-row p { margin:3px 0 0; }
 .speech-face { flex:0 0 26px; width:26px; height:26px; border-radius:50%; background:#eadcbc; }
 .speech-face img { display:block; width:100%; height:100%; object-fit:contain; }
+
+.reel-actions { display:flex; align-items:center; gap:9px; }
+.reel-actions button { min-height:42px; }
+#fishing-status.is-reeling { width:min(328px,100%); border-color:#a28f6c; }
+#fishing-status.is-reeling progress { height:11px; color:#5f9285; }
+#stop-fishing { border:0; background:none; color:#76654d; padding:5px; }
+.catch-details { display:flex; align-items:center; gap:8px; }
+.catch-details canvas,.stock-illustration { flex:none; }
+.stock-illustration { vertical-align:middle; margin-inline-end:5px; }

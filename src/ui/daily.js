@@ -38,21 +38,22 @@ const DailyTasks = (() => {
       }
     }
 
-    function update(zone,done,milestones,outdoors,day) {
+    function update(zone,done,milestones,outdoors,day,character) {
       const completed={house:done,garden:new Set([...milestones,...Repair.tasks.filter(task=>outdoors.repaired[task.repair]).map(task=>task.id)])};
       for(const {task,group,li,button,tool} of entries) {
         const finished=completed[group.id].has(task.id);
         li.hidden=task.day>day&&!finished;
         const locked=task.kind==='repair'?Repair.gate(outdoors,task.repair,day):task.id==='fold'&&!done.has('laundry')?'Wash the clothes first':'';
-        const state=finished?'done':locked?'locked':group.id===zone?'here':'away';
+        const plateRole=ContextActions.plateAction(task)&&!Plates.canHandle(character);
+        const state=finished?'done':plateRole?'role':locked?'locked':group.id===zone?'here':'away';
         if(button.dataset.state===state) continue;
         button.dataset.state=state;
         // Keep the just-completed row focusable until the player moves away.
-        button.setAttribute('aria-disabled',String(finished));
-        button.setAttribute('aria-label',`${task.label}, ${task.room}${finished?', complete':locked?`, ${locked}`:''}`);
+        button.setAttribute('aria-disabled',String(finished||plateRole));
+        button.setAttribute('aria-label',`${task.label}, ${task.room}${finished?', complete':plateRole?', Juju handles plates':locked?`, ${locked}`:''}`);
         button.querySelector('.checkbox').innerHTML=finished?icon('check'):'';
-        button.querySelector('.chore-symbol').innerHTML=finished?'':icon(locked?'lock':task.kind==='repair'?'hammer':task.tool??'sit');
-        button.title=finished?'Complete':locked|| (task.kind==='repair'?'Inspect repair requirements':
+        button.querySelector('.chore-symbol').innerHTML=finished||plateRole?'':icon(locked?'lock':task.kind==='repair'?'hammer':task.tool??'sit');
+        button.title=finished?'Complete':plateRole?'Switch to Juju to handle plates':locked|| (task.kind==='repair'?'Inspect repair requirements':
           group.id===zone?`Use ${(tool?.label??'a rest spot').toLowerCase()}`:`Go to the ${group.label.toLowerCase()}`);
       }
       for(const group of groups) {

@@ -29,10 +29,10 @@ const LuckyArt = (() => {
     const {activity='sit',facing='right'}=state;
     const sleeping=activity==='sleep';
     const bowed=activity==='eat'||activity==='drink';
-    const sitting=activity==='sit'||activity==='petted'||activity==='greet';
+    const sitting=activity==='sit'||activity==='watch'||activity==='petted'||activity==='greet';
     const moving=['walk','follow','run','play'].includes(activity);
     const worried=state.worried??(state.stage&&state.stage!=='adopted'&&!state.care?.pet);
-    const happy=activity==='petted'||activity==='play'||activity==='greet'||state.happiness>70;
+    const happy=activity==='petted'||activity==='play'||activity==='eat'||activity==='watch'||activity==='greet'||state.happiness>70;
     const step=time&&moving?Math.sin(time*(activity==='run'?.019:.012)):0;
     const wag=happy&&time?Math.sin(time*.02)*.34:.1;
     const pale=stray?'#b18869':'#fff0d8',shading=stray?'#a78267':'#e0ceaf',highlight=stray?'#c8a383':'#fff8e9';
@@ -61,7 +61,7 @@ const LuckyArt = (() => {
     if(!sitting) oval(ctx,-6+step*3,-1,3.2,2.25,highlight,ink);
     path(ctx,'M0-15Q5-13 12-15L13-12Q7-8 2-11Z',stray?'#72513f':worried?'#d9c9a9':'#a45f4b');
     if(!stray&&!worried) oval(ctx,8,-10.1,1.55,1.3,'#e6b873',ink);
-    ctx.translate(bowed?5:0,bowed?6:step*.48);
+    ctx.translate(bowed?5:0,bowed?6:activity==='watch'&&time?Math.sin(time*.005)*.7:step*.48);
     path(ctx,'M1-25Q-2-36 0-38Q5-36 8-30L11-31Q15-38 17-36L17-25Z',pale);
     path(ctx,'M2-34l3 6-2 1ZM15-33l-3 5 3 1Z',stray?'#956c5d':'#deb3a0',null);
     path(ctx,'M-1-25L1-27L0-29L6-29L7-32L10-30L13-31L14-28Q19-28 20-24L22-22L20-21L22-18L19-14L15-14L12-12L8-14L5-13L2-16L-1-16L1-19L-2-20Z',highlight);

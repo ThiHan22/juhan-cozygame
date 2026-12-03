@@ -33,7 +33,7 @@ const LuckyUI = (() => {
     household.render('lucky-story',welcome?'A little family':'A bark at the gate','Day 4',content);
   }
 
-  function menu(household,{state,person,stock,water,ready,run},last='') {
+  function menu(household,{state,food,water,ready,run},last='') {
     const adopted=state.stage==='adopted';
     const content=node('div','','lucky-panel');
     const profile=node('div','','lucky-profile');
@@ -53,6 +53,7 @@ const LuckyUI = (() => {
         details.append(row);
       }
       details.append(node('small',`${ready?'Doghouse':'Safe spot by the porch'} · Food bowl ${state.bowls.food?'full':'empty'} · Water bowl ${state.bowls.water?'full':'empty'}`));
+      if(state.stay) details.append(node('small','Staying here'));
       if(state.follow) details.append(node('small',`Following ${state.follow==='juju'?'Juju':'Thihan'} in the farmyard`));
     } else details.append(node('p','Offer food, water, and a gentle pet so he feels safe.'));
     profile.append(icon,details);
@@ -61,12 +62,19 @@ const LuckyUI = (() => {
     const add=(label,action,disabled,primary=false)=>actions.append(button(label,()=>run(action),{disabled,primary}));
     if(adopted) {
       add('Pet','pet',false,true);
-      add(`Feed · ${stock} ${stock===1?'serving':'servings'}`,'feed',stock<=0||state.bowls.food);
+      const picker=node('select');
+      picker.setAttribute('aria-label','Food for Lucky');
+      for(const item of food) picker.append(new Option(item.label,item.id));
+      const serving=node('div','','lucky-food');
+      if(food.length) serving.append(picker);
+      serving.append(button('Feed',()=>run('feed',picker.value),{disabled:!food.length||state.bowls.food||state.action?.kind==='eat'}));
+      actions.append(serving);
       add('Give water','water',!water||state.bowls.water);
-      add(state.follow===person.id?'Stop following':'Follow me','follow',false);
-      add('Go home','home',false);
+      add('Follow Me','follow',false);
+      add('Stay Here','stay',false);
+      add('Go Home','home',false);
       add('Play','play',false);
-      if(!stock) content.append(node('p','Uncle Ben sells dog food for 10 kyat.'));
+      if(!food.length) content.append(node('p','Fish and dog food can go in Lucky’s bowl.'));
       if(!water) content.append(node('p','Refill the watering can at the pond.'));
     } else {
       add(state.care.pet?'Comforted':'Pet','pet',state.care.pet);

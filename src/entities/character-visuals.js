@@ -101,11 +101,11 @@ const CharacterVisual = (() => {
   function resolve(person,now,{fishing=false,pose:previewPose,facing:previewFacing,mood:previewMood}={}) {
     const castElapsed=now-person.castAt;
     const cast=fishing&&castElapsed>=0&&castElapsed<450;
-    const carrying=!!(person.carried?.length||person.dampCarry||person.plateCarry?.length);
+    const carrying=!!(person.mealCarry||person.heldFish||person.basketCarry||person.carried?.length||person.dampCarry||person.plateCarry?.length);
     const gesture=!person.moving&&person.gesture?.until>now?person.gesture:null;
     const activity=person.action?.artPose??person.action?.pose??person.householdPose;
     const pose=previewPose??(person.sleeping?'sleep':person.rest?.item.pose??activity??
-      (fishing?(cast?'cast':'fish'):person.cover?.embrace?'embrace':
+      (fishing?(cast?'cast':now-person.reelAt<400?'reel':'fish'):person.cover?.embrace?'embrace':
         person.moving?(carrying?'carry':'walk'):gesture?.pose??(person.cover?.linked?'linked':carrying?'carry':'idle')));
     const facing=previewFacing??person.facing??'front';
     const animation=CharacterAssets.animation(person.id,pose,facing);

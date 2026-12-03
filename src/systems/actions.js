@@ -2,7 +2,28 @@
 
 const ContextActions = (() => {
   const roles={juju:'Juju',thithi:'Thihan'};
-  const houseCleaning=['broom','mop','cloth'];
+  const permissions={
+    clean:['juju'], plates:['juju'], laundry:['juju'], organize:['juju'], cook:['juju'],
+    till:['thithi'], plant:['thithi'], harvest:['thithi'], water:['juju','thithi'],
+    fish:['thithi'], repair:['thithi'], clear:['thithi'], woodcut:['thithi'],
+  };
+  const allowed=(actor,ability)=>!permissions[ability]||permissions[ability].includes(actor);
+  const toolAbilities={broom:'clean',mop:'clean',cloth:'clean',sponge:'plates',soap:'laundry',hoe:'till',seed:'plant',rod:'fish'};
+  const canEquip=(owner,tool)=>allowed(owner,toolAbilities[tool]);
+  const required=ability=>permissions[ability]?.length===1?permissions[ability][0]:null;
+  const hint=(ability,label)=>`Switch to ${roles[required(ability)]} to ${label.toLowerCase()}.`;
+  const plateAction=item=>item.id==='dishes'||['meal-dishes','clean-rack','plate-cupboard'].includes(item.kind);
+  function abilityFor(item,tool) {
+    if(item.pondAction==='fish') return 'fish';
+    if(item.kind==='repair') return 'repair';
+    if(item.kind==='debris'||item.kind==='seed-discovery') return 'clear';
+    if(plateAction(item)) return 'plates';
+    if(item.id==='cook'||item.kind==='bring-meal') return 'cook';
+    if(['laundry','fold'].includes(item.id)||['wardrobe','clothesline'].includes(item.kind)) return 'laundry';
+    if(item.category==='organize') return 'organize';
+    if(['broom','mop','cloth'].includes(tool)) return 'clean';
+    return null;
+  }
   const itemIcons={bedmake:'bed',cook:'pot',fold:'folded',pillows:'folded','collect-clean-plates':'plates'};
   const kindIcons={
     pickup:'basket',storage:'basket',chest:'chest',fridge:'chest',wardrobe:'folded','plate-cupboard':'chest',
@@ -15,13 +36,14 @@ const ContextActions = (() => {
 
   function forPlot(item,farm) {
     const plot=farm.plots[Farm.indexOf(item.id)];
+    if(!plot) return null;
     if(item.inspectPlot) return {id:'inspect-plot',icon:'inspect',label:'Inspect plot',tool:'inspect',category:'farm'};
     const step=Farm.plotAction(plot);
     const crop=plot.crop?Farm.catalog[plot.crop].name.toLowerCase():'';
     const labels={till:'Till the soil',plant:'Plant a seed',water:`Water ${crop}`,harvest:`Harvest ${crop}`};
     const icons={till:'hoe',plant:'seed',water:'water',harvest:'basket'};
     if(!step) return null;
-    return {id:step.id,icon:icons[step.id],label:labels[step.id],tool:step.tool,role:'thithi',
+    return {id:step.id,icon:icons[step.id],label:labels[step.id],tool:step.tool,ability:step.id,role:required(step.id),
       category:step.id==='water'?'water':'farm',pose:step.id,duration:620};
   }
 
@@ -33,22 +55,23 @@ const ContextActions = (() => {
     }
     const pondTool={water:'water',fish:'rod'}[item.pondAction];
     const tool=pondTool??item.tool??(item.kind==='debris'?'hands':null);
-    const role=item.kind==='seed-discovery'||item.pondAction==='fish'?'thithi':houseCleaning.includes(tool)?'juju':null;
+    const ability=abilityFor(item,tool);
+    const role=required(ability);
     const icon=itemIcons[item.id]??item.symbol??debrisIcons[item.type]??kindIcons[item.kind]??tool??item.pose??'hands';
     const category=item.category==='trash'||item.kind==='dispose'?'trash':
       item.kind==='rest'||item.kind==='night'?'rest':
       item.kind==='meal-table'?'together':
       ['chest','fridge','wardrobe','plate-cupboard','storage'].includes(item.kind)?'storage':
-      ['dishes','laundry'].includes(item.id)||item.kind==='pond'?'water':
+      ['dishes','laundry'].includes(item.id)||['pond','bathroom','drink','brushing'].includes(item.kind)?'water':
       ['debris','supplies','seed-discovery'].includes(item.kind)?'farm':'activity';
     const label={water:'Collect water',fish:'Go fishing'}[item.pondAction]??item.label;
-    return {...base,id:item.pondAction??item.id,icon,label,tool,role,category};
+    return {...base,id:item.pondAction??item.id,icon,label,tool,ability,role,category};
   }
 
   const owns=(tool,{tools,rod})=>tools.some(item=>item.id===tool)&&(tool!=='rod'||rod);
   function blocked(action,{person,tools,rod,farm}) {
     if(!action) return '';
-    if(action.role&&action.role!==person.id) return `Switch to ${roles[action.role]} to ${action.label.toLowerCase()}.`;
+    if(!allowed(person.id,action.ability)) return hint(action.ability,action.label);
     const {tool}=action;
     if(tool&&!owns(tool,{tools,rod})) {
       if(tool==='rod') return 'You need a fishing rod. Try looking inside the storage shed.';
@@ -60,5 +83,5 @@ const ContextActions = (() => {
     if(action.id==='water'&&action.position.kind==='plot'&&!farm.water) return 'The watering can is empty. Refill it at the pond.';
     return '';
   }
-  return {resolve,owns,blocked,stockedSeeds};
+  return {resolve,owns,blocked,stockedSeeds,allowed,canEquip,hint,plateAction};
 })();

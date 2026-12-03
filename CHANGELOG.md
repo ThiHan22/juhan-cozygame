@@ -1,5 +1,64 @@
 # Changelog
 
+## Area travel
+
+- Show the destination on a one-second loading screen when crossing a door or gate. Resume any queued task route on arrival.
+
+## Phases 17–20 · Living Together
+
+- Add authorized companion cleaning, dishwashing and recipe commands. Juju uses real routes, tools, materials, time and energy while Thihan stays playable.
+- Expand Lucky’s garden behavior, Follow and Stay commands, safe fishing observation and feeding from a selected item. Keep the original rescue and adoption.
+- End the household day through shared sleep from 10 PM after both characters eat dinner and brush. Midnight keeps gameplay, meals and the current household day open.
+- Give both characters living-room sofa seats and a short shared relaxation activity with modest happiness and energy recovery.
+- Save version 17 persists late-night time, individual after-dinner care, bed occupancy, companion work and pet commands. The full regression suite includes 30 consecutive shared nights.
+
+## Phases 14–16 · Physical items, equipment and storage
+
+- Put down and retrieve loose items, give them to the other character, or ask Juju to cook with the exact gift while Thihan stays active.
+- Separate basket ownership and contents from the equipped tool. The basket can be stowed, re-equipped, given to a partner or placed on the ground.
+- Replace the transfer screen with illustrated Main storage, refrigerator and basket slots. Retrieve single items, carry them and deposit them at the destination.
+- Save version 16 preserves earlier inventory and records floor items, basket equipment and gift cooking. Verified weighed fish retrieval, gifting and cooking, watering, casting and basket contents in the browser. Regression tests cover full containers, cancellation, overnight and old saves.
+
+## Phases 11–13 · Recurring housework, meals and plate handling
+
+- Refresh the bed and three rotating surfaces after each overnight. Cooking and eating add dirt to specific surfaces, while laundry reuses the household’s worn outfits.
+- Schedule lunch at noon and dinner at 6 PM. Replace preparation steps with timed recipes, a persistent Food Ready batch and a Bring action that invites Thihan to eat.
+- Give Juju exclusive plate handling. Move Thihan’s legacy held plates to the sink or rack with their existing identity and wash progress.
+- Verify seven consecutive mornings and fourteen lunch and dinner cycles in regression tests. Check Day 2 chores, lunch delivery from separate scenes, dinner after reload, and legacy plate storage in the browser.
+
+## Phase 08 · Physical harvest at home
+
+- Check free hands before picking a crop and save the plot, carried batch and energy change together.
+- Track the basket carrier across environments. Carry the basket home to transfer produce into shared storage, or hand it off to the nearby partner.
+- Verified five tomatoes moved from one plant into the refrigerator, and a salad consumed two tomatoes and one chilli for two portions.
+
+## Phases 05 and 06 · Bathroom and bedtime
+
+- Add the private toilet and bucket bath, sink and mirror, reusable personal objects and an on-demand Needs panel.
+- Add shared mirror toothbrushing with pointer strokes and independent progress through toothpaste, brushing, rinse and brush return.
+- Gate manual sleep on dinner plate locations and evening care. Midnight preserves unfinished bathroom progress and advances the day once.
+- Save version 14 adds personal needs, bathroom states and meal provenance for the four reusable plates.
+
+## Update 05 · Pond fishing and individual catches
+
+- Separate a missed cast from a real bite. Casts resolve in two to five seconds with 40%, 70%, then guaranteed odds. Reeling takes several inputs and has no expiry window.
+- Add Tilapia, Catfish, Snakehead and Rohu. Show weight, size and value, then preserve the exact fish in hands, storage, cooking or confirmed sales.
+- Preserve hooked fish and reel progress across switches, overnight and saves. Migrate legacy fish stock into individual items.
+
+## Update 04 · Character roles and active crop growth
+
+- Centralize roles. Juju handles household work, Thihan tends the farm, and both can water. Share storage, gathering at meals and rest.
+- Use one watering and 15–25 active seconds for the current crops. Exclude offline time and overnight skips.
+- Keep harvested crops in hand, require packing or storage, and consume reserved ingredients only when cooking finishes.
+- Save schema 12 migrates old crop timers, harvest mirrors and fish stocks without resetting the household.
+
+## Update 03 · Contextual action icons
+
+- Replaced generic activity markers with tool and activity icons, including farm markers that follow the current soil and crop state.
+- Click or tap an action, or press E when nearby, to approach and equip the required owned tool. Manual movement cancels the approach, and the action is checked again on arrival. Juju handles indoor tool cleaning. Thihan tends crops and casts at the pond.
+- Moved manual equipment into an optional Tools tray. Planting offers a seed choice only when several types are available. The sink, cooktop and laundry markers open their existing activities.
+- Browser checks covered sweeping, mopping, sink entry, farm state changes, role hints and empty-can feedback. Automated regressions cover save migration, reusable plates and consecutive midnight transitions.
+
 ## Phase 02 · Reusable plates
 
 - Replaced meal-created dishes with four persistent plates. Meals serve and dirty the same IDs. Dirty, partly washed and racked plates survive midnight and reload.

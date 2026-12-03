@@ -41,31 +41,21 @@ const HouseholdUI = (() => {
     }
     dialog.addEventListener('close',()=>{if(!dialog.open) owner=null;});
 
-    function schedule({state,bedtime,dishes,canWash,plateActions,cupboard,owned,sleep,minutes,skip,wash,washDishes,breakfast,mealStatus}) {
+    function schedule({state,laundry,bedtime,dishes,canWash,plateActions,cupboard,owned,minutes,skip,wash,washDishes,mealStatus}) {
       const content=node('div');
-      const {laundry,needsLaundry,needsDishes,requirements}=bedtime;
-      const bedtimeSection=node('section');
-      bedtimeSection.append(node('h3',requirements.length?'Before bed':'Ready for bed'));
-      if(requirements.length) {
-        const list=node('ul');
-        for(const requirement of requirements) list.append(node('li',requirement));
-        bedtimeSection.append(list);
-      } else bedtimeSection.append(button('Go to bed',sleep,{primary:true}));
-      content.append(bedtimeSection);
-      if(state.manualGather) content.append(node('p','Bring both characters to the dining table when the path is clear.','routine-note'));
+      content.append(button('Bedtime routine',bedtime,{primary:true}));
       const summary=node('div','','routine-summary');
       summary.append(node('p',`Merchant · ${state.merchant?'At the roadside bay':state.day<Economy.config.firstMarketDay?'Starts on Day 2':Economy.marketHours()}`),
-        node('p',`Laundry · ${laundry} to wash or hang · ${state.laundrySkips} skipped${needsLaundry?' · required':''}`),
-        node('p',`Plates · ${cupboard} of ${owned} in the cupboard · ${dishes.dirty} to wash · ${dishes.unstored} to put away${needsDishes?' · required before bed':''}`));
+        node('p',`Laundry · ${laundry} to wash or hang · ${state.laundrySkips} skipped`),
+        node('p',`Plates · ${cupboard} of ${owned} in the cupboard · ${dishes.dirty} to wash · ${dishes.unstored} to put away`));
       if(dishes.dirty) summary.append(node('p',`Dirty plates · ${Plates.describe(dishes)}`));
       if(dishes.unstored) summary.append(node('p',`Clean plates to put away · ${Plates.describeUnstored(dishes)}`));
       content.append(summary);
       const tasks=node('div','','routine-actions');
-      tasks.append(button('Wash Clothes',wash,{disabled:!laundry}),button('Wash Dishes',washDishes,{disabled:!canWash}));
+      tasks.append(button('Wash Clothes',wash,{disabled:!laundry}),button('Juju · wash dishes',washDishes,{disabled:!canWash}));
       for(const [label,action] of plateActions) tasks.append(button(label,action));
-      if(breakfast) tasks.append(button('Have Breakfast',breakfast));
-      if(laundry&&!state.postponed.includes('laundry')) tasks.append(button('Skip laundry today',()=>skip('laundry'),{disabled:needsLaundry}));
-      if(dishes.total&&!state.postponed.includes('dishes')) tasks.append(button('Postpone dishes',()=>skip('dishes'),{disabled:needsDishes}));
+      if(laundry&&!state.postponed.includes('laundry')) tasks.append(button('Skip laundry today',()=>skip('laundry')));
+      if(dishes.total&&!state.postponed.includes('dishes')) tasks.append(button('Postpone dishes',()=>skip('dishes')));
       content.append(tasks);
       const schedule=node('ol','','routine-timeline');
       for(const [id,minute,label] of DailyRoutine.config.schedule) {
@@ -202,139 +192,125 @@ const HouseholdUI = (() => {
       };
     }
 
-    function storage({kind,kitchen,context,transfer,resources,person}) {
-      const content=node('div');
-      const names=Kitchen.locations;
-      const rows=node('div','','food-categories');
-      const form=node('div','','food-controls');
-      function select(values,label) {
-        const picker=node('select');
-        picker.setAttribute('aria-label',label);
-        for(const [id,name] of values) {
-          const entry=node('option',name);
-          entry.value=id;
-          picker.append(entry);
-        }
-        return picker;
+    function storage({title,kicker,person,slots,held,basket,capacity,notice,icon}) {
+      const content=node('div','','physical-storage');
+      if(capacity) content.append(node('p',capacity,'stock-capacity'));
+      if(basket) {
+        const header=node('section','','stock-basket');
+        header.append(node('strong',basket.label));
+        for(const action of basket.actions) header.append(button(action.label,action.run,{disabled:action.disabled}));
+        content.append(header);
       }
-      const from=select(Object.entries(names),'Transfer from');
-      const to=select(Object.entries(names),'Transfer to');
-      from.value='basket';
-      to.value=kind;
-      const stock=select(Object.entries(Kitchen.items).map(([id,item])=>[id,item.name]),'Item to transfer');
-      const quantity=node('input');
-      quantity.setAttribute('aria-label','Transfer quantity');
-      Object.assign(quantity,{type:'number',min:1,max:Kitchen.config.maxStock,step:1,value:1});
-      const status=node('p');
+      const status=node('p',notice,'stock-message');
       status.setAttribute('role','status');
-      form.append(from,to,stock,quantity,button('Transfer',()=>{
-        const ok=transfer(from.value,to.value,stock.value,Number(quantity.value));
-        status.textContent=ok?'Item transferred.':'Choose an eligible destination and a quantity available at the source.';
-        if(ok) drawStock();
-      },{primary:true}));
-      function drawStock() {
-        rows.replaceChildren();
-        const header=node('div','','food-row');
-        header.append(node('strong','Item'),...['Basket','Storage','Fridge'].map(name=>node('span',name)));
-        rows.append(header);
-        const stocked=Object.entries(Kitchen.items).map(([id,item])=>({...item,
-          counts:Object.keys(names).map(place=>Kitchen.amount(kitchen,context,place,id))})).filter(item=>item.counts.some(Boolean));
-        for(const category of new Set(stocked.map(item=>item.category))) {
-          rows.append(node('h3',category));
-          for(const item of stocked.filter(entry=>entry.category===category)) {
-            const row=node('div','','food-row');
-            row.append(node('strong',item.name),...item.counts.map(count=>node('span',String(count))));
-            rows.append(row);
+      content.append(status);
+      function slot(item) {
+        const card=node('li','','stock-slot');
+        if(item.ingredient&&Object.hasOwn(Farm.catalog,item.ingredient)||item.species) {
+          const art=node('canvas','','stock-illustration');
+          art.width=54;
+          art.height=42;
+          art.setAttribute('aria-hidden','true');
+          if(item.species) HouseArt.fishIcon(art,item.species);
+          else HouseArt.cropIcon(art,item.ingredient);
+          card.append(art);
+        } else {
+          const picture=node('span','','stock-illustration stock-icon');
+          picture.setAttribute('aria-hidden','true');
+          picture.innerHTML=icon(item.symbol??'basket');
+          card.append(picture);
+        }
+        card.append(node('strong',item.label),node('small',item.detail));
+        if(item.take) {
+          const action=button('Take One',()=>item.take(1),{disabled:item.disabled});
+          action.setAttribute('aria-label',`Take one ${item.label}${item.species?' · '+item.detail:''}`);
+          card.append(action);
+        }
+        return card;
+      }
+      if(held.length) {
+        content.append(node('h3','In hand'));
+        const list=node('ul','','stock-grid');
+        for(const item of held) {
+          const card=slot(item);
+          for(const action of item.actions) card.append(button(action.label,action.run,{disabled:action.disabled,primary:action.primary}));
+          list.append(card);
+        }
+        content.append(list);
+      }
+      content.append(node('h3','Contents'));
+      if(slots.length) {
+        const list=node('ul','','stock-grid');
+        for(const item of slots) list.append(slot(item));
+        content.append(list);
+      } else content.append(node('p','Empty','stock-empty'));
+      render('storage',title,kicker,content,person);
+    }
+
+    function cooking({kitchen,context,person,start,bring,stored,cancel}) {
+      const content=node('div','','simple-cooking');
+      const controls=node('div','','routine-actions');
+      if(kitchen.ready||kitchen.job) {
+        const job=kitchen.job;
+        const stage=kitchen.ready?(kitchen.ready.place==='hand'?'Carrying':'Food Ready'):'Cooking';
+        const art=node('div','','cook-board');
+        art.dataset.phase=job?'3':'ready';
+        const stillLife=node('div','','cook-still-life');
+        stillLife.append(node('i','','cook-pot'));
+        art.append(stillLife);
+        content.append(art,node('h3',stage),node('p',Kitchen.mealName((kitchen.ready??job).recipe)));
+        if(job) {
+          const bar=node('progress');
+          bar.id='meal-progress';
+          bar.max=Kitchen.recipes[job.recipe].seconds;
+          bar.value=job.progress;
+          bar.setAttribute('aria-label','Cooking progress');
+          content.append(bar);
+          if(!job.prepaid) controls.append(button('Cancel cooking',cancel));
+        } else controls.append(button('Bring',bring,{primary:true,disabled:kitchen.ready.delivery}));
+        content.append(controls);
+        render('cook','Cook a meal','Kitchen',content,person);
+        return;
+      }
+      const list=node('div','','simple-recipes');
+      let selection=null;
+      let fishPicker=null;
+      const cook=button('Cook',()=>{if(selection) start(selection,fishPicker?.value||null);},{disabled:true,primary:true});
+      const hint=node('p','Choose a recipe. Each meal makes two portions.','routine-note');
+      const rows=[];
+      for(const [id,recipe] of Object.entries(Kitchen.recipes)) {
+        const available=Kitchen.canCook(kitchen,context,id);
+        const requirements=Object.entries(recipe.needs).map(([item,count])=>`${count} ${Kitchen.items[item].name.toLowerCase()}`).join(' · ');
+        const row=node('div','','simple-recipe');
+        const choice=button(recipe.name,()=>{
+          selection=id;
+          for(const option of rows) option.setAttribute('aria-pressed',String(option===choice));
+          cook.disabled=person.energy<Kitchen.config.energy;
+          hint.textContent=`${recipe.name} · ${recipe.seconds} seconds · ${Kitchen.config.energy} energy`;
+          const specimens=recipe.needs.fish?Kitchen.storedFish(context):[];
+          fishPicker?.remove();
+          fishPicker=null;
+          if(specimens.length) {
+            fishPicker=node('select');
+            fishPicker.setAttribute('aria-label','Fish for this recipe');
+            fishPicker.append(...specimens.map(item=>new Option(Fishing.describe(item),item.id)));
+            controls.prepend(fishPicker);
           }
-        }
+        },{disabled:!available});
+        choice.setAttribute('aria-pressed','false');
+        rows.push(choice);
+        row.append(choice,node('small',requirements));
+        list.append(row);
       }
-      drawStock();
-      content.append(form,status,rows);
-      if(kind==='pantry') content.append(node('p',`Shared repair supplies · Wood ${resources.wood} · Nails ${resources.nails} · Stone ${resources.stone}
-Reusable tools and laundry soap stay available.`));
-      render('storage',Kitchen.locations[kind],`Shared household · ${person.name} · Time paused`,content);
+      controls.append(cook);
+      if(Object.entries(kitchen.stock.fridge).some(([id,count])=>id.startsWith('meal-')&&count>=Kitchen.config.portions)) {
+        controls.append(button('Use prepared food from the fridge',stored));
+      }
+      content.append(list,hint,controls);
+      render('cook','Cook a meal','Kitchen',content,person);
     }
 
-    function cooking({kitchen,context,person,start,advance,help,pauseCooking}) {
-      const content=node('div');
-      const job=kitchen.job;
-      if(!job) {
-        content.append(node('p',`Each recipe makes two portions and costs ${Kitchen.config.energy} energy.`));
-        for(const [id,recipe] of Object.entries(Kitchen.recipes)) {
-          const row=node('div','','routine-actions');
-          const need=Object.entries(recipe.needs).map(([item,count])=>`${count} ${Kitchen.items[item].name.toLowerCase()}`).join(' · ');
-          row.append(button(recipe.name,()=>start(id),{primary:true,
-            disabled:!Kitchen.canCook(kitchen,context,id)||person.energy<Kitchen.config.energy}),node('small',need));
-          content.append(row);
-        }
-        render('cook','Cook a meal',`${person.name} · Time slowed`,content,person);
-        return;
-      }
-      const recipe=Kitchen.recipes[job.recipe];
-      if(job.worker!==person.id) {
-        content.append(node('p',`Your partner is making ${recipe.name.toLowerCase()}.`));
-        content.append(button(person.id==='thithi'?'Help Juju Cook':'Help Thihan Cook',()=>help('ingredients'),
-          {primary:true,disabled:!!job.helper||job.helped}));
-        content.append(button('Set the dining table',()=>help('table'),{disabled:!!job.helper||job.helped}));
-        content.append(node('p','Bring reserved ingredients from storage or set the table. Helping shortens preparation.'));
-        render('help','Cook together','Kitchen',content);
-        return;
-      }
-      const progress=node('progress');
-      progress.id='meal-progress';
-      progress.max=Kitchen.phases.length;
-      progress.value=job.step+(recipe.seconds[job.step]?job.progress/recipe.seconds[job.step]:0);
-      progress.setAttribute('aria-label','Meal preparation progress');
-      const caption=Kitchen.phases[job.step]??'Ready to serve';
-      const prep=job.step===1||job.step===2;
-      const board=node('div',prep?'Swipe across the board to work. Use the action button for keyboard play.':
-        job.step===3?'Let the pot simmer.':caption,'cook-board');
-      board.dataset.phase=String(job.step);
-      const stillLife=node('div','','cook-still-life');
-      stillLife.setAttribute('aria-hidden','true');
-      if(job.step===3||job.step>=5) stillLife.append(node('i','','cook-pot'));
-      else {
-        for(const ingredient of Object.keys(recipe.needs)) {
-          if(Object.hasOwn(Farm.catalog,ingredient)) {
-            const art=node('canvas');
-            art.width=art.height=54;
-            HouseArt.cropIcon(art,ingredient);
-            stillLife.append(art);
-          } else stillLife.append(node('i','','ingredient-bowl'));
-        }
-      }
-      board.prepend(stillLife);
-      const actions=node('div','','routine-actions');
-      const label=['Collect ingredients','Wash ingredients','Chop ingredients','Cooking…','Prepare two portions','Serve or store'][job.step];
-      actions.append(button(label,()=>advance(Infinity),{primary:true,disabled:job.step===3}),
-        button('Let my character finish automatically',pauseCooking));
-      content.append(node('p',caption,'routine-note'),progress,board,actions);
-      let pointer=null,last;
-      board.addEventListener('pointerdown',event=>{
-        if(!prep||event.button!==0||pointer!==null) return;
-        pointer=event.pointerId;
-        last=event;
-        board.setPointerCapture(pointer);
-        event.preventDefault();
-      });
-      board.addEventListener('pointermove',event=>{
-        if(!dialog.open||pointer!==event.pointerId) return;
-        const rect=board.getBoundingClientRect();
-        const distance=Math.hypot(event.clientX-last.clientX,event.clientY-last.clientY)/Math.max(1,rect.width);
-        last=event;
-        advance(distance*2.5);
-      });
-      for(const type of ['pointerup','pointercancel','lostpointercapture'])
-        board.addEventListener(type,event=>{if(event.pointerId===pointer) pointer=null;});
-      render('cook',recipe.name,`${person.name} · ${Math.floor(person.energy)}% energy · Time slowed`,content,person);
-      releaseDrag=()=>{
-        const captured=pointer;
-        pointer=null;
-        if(captured!==null&&board.hasPointerCapture(captured)) board.releasePointerCapture(captured);
-      };
-    }
-
-    return {dialog,close,render,schedule,plateCupboard,washLaundry,storage,cooking,owner:()=>owner,manual:()=>dialog.open&&['laundry','cook'].includes(dialog.dataset.mode)};
+    return {dialog,close,render,schedule,plateCupboard,washLaundry,storage,cooking,owner:()=>owner,manual:()=>dialog.open&&['laundry','cook','bathroom','brushing'].includes(dialog.dataset.mode)};
   }
   return {build,node,button};
 })();

@@ -32,7 +32,9 @@
 
 - Adjustable clock, 25% focused work, daily reminders, a manual bedtime checklist and recurring outfits.
 - Handwashing, outdoor drying, wardrobe storage and a reusable cupboard-to-table plate cycle.
-- Shared food storage, automatic and assisted cooking, household meals and the scheduled roadside cart.
+- Shared food storage, timed one-button recipes, lunch and dinner together, and the scheduled roadside cart.
+- Recurring morning dirt, worn-outfit reuse, and Juju’s exclusive plate handling with legacy save recovery.
+- Physical placement, gifts and autonomous gift recipes, stowable basket equipment, and illustrated chest and refrigerator slots.
 
 ## Implemented · Merchant and household economy
 
@@ -57,13 +59,35 @@
 - Nighttime closure, progress-based completion report, saved dialogues and Continue Life.
 - Optional couple activities, including shared seating with independent recovery.
 
+## Implemented · Contextual actions
+
+- State-driven chore and crop markers, automatic tool selection, and a compact Tools picker.
+- A shared path for world clicks, touch and E with navigation, role checks and missing-supply feedback.
+
+## Implemented · Farm and pond
+
+- Real-time crop growth, role-based work, physical harvests and shared storage transfers.
+- Guaranteed bite within three casts, size-based reeling, individual fish and weight-based checkout.
+
+## Implemented · Bathroom, bedtime and physical harvest
+
+- Private toilet and bucket bath, six independent needs, and a shared mirror mini-game.
+- Shared sleep from 10 PM uses dinner and subsequent toothbrush returns. Midnight leaves activities running.
+- Physical harvest and carrier-aware storage transfers reused by stored fish.
+
+## Implemented · Living Together
+
+- Companion commands let Juju clean, wash dishes and cook during Thihan’s activities.
+- Lucky can roam, stay, watch fishing safely and eat selected portions from household inventory.
+- Both characters can relax on the sofa and must occupy the bed before dawn. Late dinners and chores persist through save/load.
+
 ## Next
 
 - Add hand-illustrated animation frames and playtest pet care alongside rent and household routines.
 
 ## Later
 
-- Polish clothing, eating and handoff illustrations and add a reusable contextual action registry.
+- Polish clothing, eating and handoff illustrations.
 - Playtest Chapter 1 on Normal speed and tune the first-week spending buffer.
 
 - Expand pet interactions and routines.

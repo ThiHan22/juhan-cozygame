@@ -45,7 +45,7 @@ const MerchantNPC = (() => {
     const beside=time.phase==='arriving'?Math.min(1,(1-time.progress)*6):0;
     return {
       phase:time.phase,cart,person:{x:cart.x-.32+beside*.76,y:cart.y+.68-beside*1.13},
-      activity:moving?'push':minutes-(day-1)*1440>=Economy.config.warns?'prepare':'idle',
+      activity:moving?'push':GameTime.minuteOfDay(minutes)>=Economy.config.warns?'prepare':'idle',
       facing:time.phase==='arriving'?'left':time.phase==='leaving'?'right':'front',
       opacity:moving?Math.min(1,(time.phase==='leaving'?1-time.progress:time.progress)*5):1,
       step:moving?Math.sin(time.progress*54):0,

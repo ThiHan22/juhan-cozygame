@@ -21,7 +21,6 @@ const GameTime = (() => {
   const minuteOfDay=minutes=>Math.floor(minutes)%config.minutesPerDay;
   const title=number=>config.days[number-1]??'Life at Sweet Home';
   const midnight=day=>day*config.minutesPerDay;
-  const atMidnight=time=>time.minutes>=midnight(time.lastOvernight);
   const format=minutes=>{
     const time=minuteOfDay(minutes);
     const hours=Math.floor(time/60);
@@ -36,9 +35,15 @@ const GameTime = (() => {
     const raw=data.time;
     const minutes=Number.isFinite(raw?.minutes)?Math.max(0,Math.min(1440*100_000,raw.minutes)):config.firstMorning;
     const last=Number.isInteger(raw?.lastOvernight)?raw.lastOvernight:day(minutes);
-    return {minutes,lastOvernight:Math.max(1,Math.min(day(minutes),last))};
+    return {minutes,elapsed:Number.isFinite(raw?.elapsed)?Math.max(minutes,raw.elapsed):minutes,lastOvernight:Math.max(1,Math.min(day(minutes),last))};
   }
-  const initial=()=>({minutes:config.firstMorning,lastOvernight:1});
+  const initial=()=>({minutes:config.firstMorning,elapsed:config.firstMorning,lastOvernight:1});
+  function advance(time,seconds,speed,mode) {
+    const passed=gameMinutes(Math.max(0,seconds),speed,mode);
+    time.elapsed=(time.elapsed??time.minutes)+passed;
+    time.minutes+=passed;
+    return passed;
+  }
   function lightAt(minutes) {
     const time=minutes%config.minutesPerDay;
     const index=config.periods.findLastIndex(entry=>entry.start<=time);
@@ -56,8 +61,8 @@ const GameTime = (() => {
     const nextDay=completedDay+1;
     if(time.lastOvernight!==completedDay) return false;
     const morning=midnight(completedDay)+config.morning;
-    const skipped=Math.max(0,morning-time.minutes);
-    Farm.finishDay(farm,skipped);
+    time.elapsed=(time.elapsed??time.minutes)+Math.max(0,morning-time.minutes);
+    Farm.finishDay(farm);
     for(const person of people) {
       person.energy=CharacterEnergy.maximum;
       person.rest=null;
@@ -67,5 +72,5 @@ const GameTime = (() => {
     time.lastOvernight=nextDay;
     return true;
   }
-  return {config,clockMode,clockRate,gameMinutes,day,title,midnight,atMidnight,format,initial,restore,lightAt,overnight};
+  return {config,clockMode,clockRate,gameMinutes,day,title,minuteOfDay,midnight,advance,format,initial,restore,lightAt,overnight};
 })();

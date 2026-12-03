@@ -25,7 +25,7 @@ const Economy = (() => {
   };
   const sell={
     ...Object.fromEntries(Object.entries(Farm.crops).map(([id,crop])=>[id,{price:crop.price,units:1}])),
-    ...Object.fromEntries(Object.entries(Fishing.fish).map(([id,fish])=>[id,{price:fish.price,units:1}])),
+    ...Object.fromEntries(Object.entries(Fishing.fish).map(([id,fish])=>[id,{price:fish.price,units:1,individual:true}])),
     'meal-soup':{price:40,units:2},'meal-stew':{price:50,units:2},'meal-grilled':{price:45,units:2},
     'meal-spicy':{price:65,units:2},'meal-salad':{price:45,units:2},'meal-rice':{price:10,units:2},
   };
@@ -53,7 +53,7 @@ const Economy = (() => {
       const id=entry.id;
       if(entry.kind==='buy'&&!Object.hasOwn(buy,id)||entry.kind==='sell'&&!Object.hasOwn(sell,id)) continue;
       state.history.push({kind:entry.kind,day:entry.day,id:entry.kind==='rent'?'rent':id,
-        count:Math.min(9999,entry.count),total:entry.total,place:Object.hasOwn(Kitchen.locations,entry.place)?entry.place:null});
+        count:Math.min(9999,entry.count),total:entry.total,place:Object.hasOwn(Kitchen.locations,entry.place)||entry.place==='hands'?entry.place:null});
     }
     state.lifetimeIncome=Number.isSafeInteger(raw.lifetimeIncome)&&raw.lifetimeIncome>=0?raw.lifetimeIncome:
       state.history.filter(entry=>entry.kind==='sell').reduce((sum,entry)=>sum+entry.total,0);
@@ -71,8 +71,9 @@ const Economy = (() => {
   }
 
   function market(day,minutes) {
-    if(day<config.firstMarketDay) return null;
-    const time=minutes-(day-1)*GameTime.config.minutesPerDay;
+    const elapsed=minutes-(day-1)*GameTime.config.minutesPerDay;
+    if(day<config.firstMarketDay&&elapsed<GameTime.config.minutesPerDay) return null;
+    const time=GameTime.minuteOfDay(minutes);
     const {opens,closes,travel}=config;
     if(time>=opens-travel&&time<opens) return {phase:'arriving',progress:(time-opens+travel)/travel};
     if(time>=opens&&time<closes) return {phase:'open',progress:1};
@@ -86,17 +87,27 @@ const Economy = (() => {
         const owned=id==='hammer'&&context.hasHammer?.();
         return {id,place:'basket',price:item.price,available:owned?0:state.stock[id],units:1,owned};
       });
-    return Object.entries(sell).flatMap(([id,item])=>Object.keys(Kitchen.locations).map(place=>({
+    const individual=context.fishing.items.filter(item=>Object.hasOwn(Kitchen.locations,item.place)||
+      item.place==='hands'&&item.owner===context.owner&&!Kitchen.reservedGift(kitchen,item.id)).map(item=>({
+      id:item.species,place:item.place,price:item.value,available:1,units:1,specimen:item,
+    }));
+    const hand=context.owner&&context.carriedItems?CarryItems.held(context.carriedItems,context.owner):[];
+    const portable=hand.filter(item=>item.kind==='harvest'&&!Kitchen.reservedGift(kitchen,item.id)).flatMap(item=>
+      Object.entries(item.crops).filter(([id])=>Object.hasOwn(sell,id)).map(([id,count])=>({
+        id,place:'hands',price:sell[id].price,available:count,units:1,
+      })));
+    return [...individual,...portable,...Object.entries(sell).filter(([,item])=>!item.individual).flatMap(([id,item])=>Object.keys(Kitchen.locations).map(place=>({
       id,place,price:item.price,units:item.units,available:Math.floor(Kitchen.amount(kitchen,context,place,id)/item.units),
-    })).filter(offer=>offer.available>0));
+    })).filter(offer=>offer.available>0))];
   }
 
   function saleRisksMeal(kitchen,context,routine,offer,count) {
-    const needed=DailyRoutine.mealIds.filter(id=>DailyRoutine.config.meals[id].required&&
-      routine.meals[id].status!=='completed'&&routine.meals[id].portions<Kitchen.config.portions&&kitchen.job?.meal!==id).length;
+    const needed=DailyRoutine.mealIds.filter(id=>routine.meals[id].status!=='completed'&&routine.meals[id].portions<Kitchen.config.portions&&kitchen.job?.meal!==id).length;
     if(!needed) return false;
+    const ingredient=offer.specimen?'fish':offer.id;
+    if(offer.place&&!Kitchen.ingredientSource(offer.place,ingredient)) return false;
     const before=Kitchen.mealsFromStock(kitchen,context,needed);
-    return before>0&&Kitchen.mealsFromStock(kitchen,context,needed,{id:offer.id,count:count*offer.units})<before;
+    return before>0&&Kitchen.mealsFromStock(kitchen,context,needed,{id:ingredient,count:count*offer.units})<before;
   }
 
   function record(state,entry) {
@@ -108,14 +119,17 @@ const Economy = (() => {
   }
   const failure=message=>({ok:false,message});
 
-  function trade({economy,farm,kitchen,context,story,day,minutes},{kind,id,place,count}) {
+  function trade({economy,farm,kitchen,context,story,day,minutes},{kind,id,place,count,specimenId}) {
     if(market(day,minutes)?.phase!=='open'||economy.stockDay!==day) return failure('The cart is closed for today.');
     if(!Number.isSafeInteger(count)||count<1||count>9999) return failure('Choose a whole quantity of at least one.');
     if(kind!=='buy'&&kind!=='sell') return failure('Choose an item from the cart.');
     const table=kind==='buy'?buy:sell;
     if(!Object.hasOwn(table,id)) return failure('That item is unavailable for this trade.');
     const product=table[id];
-    const total=product.price*count;
+    const specimen=kind==='sell'&&product.individual?Fishing.find(context.fishing,specimenId):null;
+    if(kind==='sell'&&product.individual&&(!specimen||specimen.species!==id||specimen.place!==place||count!==1||
+      !(Object.hasOwn(Kitchen.locations,place)||place==='hands'&&specimen.owner===context.owner&&!Kitchen.reservedGift(kitchen,specimen.id)))) return failure('That fish is no longer available at that location.');
+    const total=specimen?.value??product.price*count;
     if(kind==='buy') {
       if(place!=='basket'||product.lucky&&!story.luckyAdopted) return failure('That item isn’t available to the household.');
       if(id==='hammer'&&context.hasHammer?.()) return failure('The household already has a hammer.');
@@ -126,7 +140,12 @@ const Economy = (() => {
       farm.money-=total;
     } else {
       if(farm.money+total>config.walletLimit) return failure('The household wallet is full.');
-      if(!Kitchen.withdraw(kitchen,context,place,id,count*product.units)) return failure('That quantity is no longer available at that location.');
+      const inHand=place==='hands'&&context.carriedItems&&context.owner&&!specimen?
+        CarryItems.held(context.carriedItems,context.owner).find(item=>item.crops?.[id]&&!Kitchen.reservedGift(kitchen,item.id)):null;
+      const moved=specimen?Fishing.move(context.fishing,specimen.id,place,'sold'):inHand?
+        CarryItems.consumeHarvest(context.carriedItems,inHand,{[id]:count*product.units}):
+        Kitchen.withdraw(kitchen,context,place,id,count*product.units);
+      if(!moved) return failure('That quantity is no longer available at that location.');
       farm.money+=total;
     }
     record(economy,{kind,id,place,count,total,day});

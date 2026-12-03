@@ -33,87 +33,6 @@ const GamePanels = (() => {
       element.textContent=text;
       return element;
     }
-    function itemList(heading,items,verb,action,empty) {
-      const section=document.createElement('section');
-      section.className='carry-list';
-      section.append(textElement(heading,'h3'));
-      for(const item of items) {
-        const row=document.createElement('div');
-        row.className='carry-row';
-        const name=CarryItems.label(item);
-        const details=document.createElement('div');
-        details.append(textElement(name,'strong'),textElement(CarryItems.description(item)||'Empty basket','small'));
-        row.append(details,button(`${verb} ${name.toLowerCase()}`,()=>action(item),true));
-        section.append(row);
-      }
-      if(!items.length) section.append(textElement(empty));
-      return section;
-    }
-    function inventory(state,materials,carried,laundryLocation,drop,fishing,trash,groceries,hammer) {
-      const contents=document.createElement('div');
-      contents.innerHTML='<div class="inventory-heading"><strong>Crop</strong><span>Seeds</span><span>Harvested</span></div>';
-      for(const [id,crop] of Farm.seedOptions(state)) {
-        const row=document.createElement('div');
-        row.className='inventory-row';
-        const art=document.createElement('canvas');
-        art.width=22;
-        art.height=22;
-        art.setAttribute('aria-hidden','true');
-        HouseArt.cropIcon(art,id);
-        const name=textElement(crop.name,'strong');
-        name.prepend(art);
-        row.append(name,textElement(state.seeds[id],'span'),textElement(state.harvest[id],'span'));
-        contents.append(row);
-      }
-      if(state.harvest.eggplant>0&&!state.seeds.eggplant) {
-        contents.append(textElement(`Eggplant from earlier saves · ${state.harvest.eggplant} harvested`));
-      }
-      if(fishing.rod||hammer) {
-        const gear=document.createElement('section');
-        gear.className='carry-list';
-        gear.append(textElement('Outdoor gear','h3'));
-        if(fishing.rod) gear.append(textElement('Old fishing rod · Use at the pond'));
-        if(hammer) gear.append(textElement('Hammer · Shared by both characters'));
-        contents.append(gear);
-      }
-      const catches=Object.entries(Fishing.fish).filter(([id])=>fishing.inventory[id]>0);
-      if(fishing.rod||catches.length) {
-        const fishSection=document.createElement('section');
-        fishSection.className='carry-list';
-        fishSection.append(textElement(`Fish · ${Fishing.total(fishing)} caught`,'h3'));
-        for(const [id,fish] of catches) fishSection.append(textElement(`${fish.name} ×${fishing.inventory[id]}`));
-        if(!catches.length) fishSection.append(textElement('No fish in the basket.'));
-        contents.append(fishSection);
-      }
-      const supplies=Object.entries(groceries).filter(([id,count])=>Kitchen.items[id]&&count>0);
-      if(supplies.length) {
-        const stock=document.createElement('section');
-        stock.className='carry-list';
-        stock.append(textElement('Groceries and supplies','h3'));
-        for(const [id,count] of supplies) stock.append(textElement(`${Kitchen.items[id].name} ×${count}`));
-        contents.append(stock);
-      }
-      if(trash) contents.append(textElement(`Carried rubbish · ${trash} / ${Housekeeping.capacity}`));
-      contents.append(textElement(`Watering can ${state.water} / 6 · ${state.money} kyat`));
-      contents.append(textElement(`Repair materials · Wood ${materials.wood} · Nails ${materials.nails} · Stone ${materials.stone}`));
-      if(laundryLocation) contents.append(textElement(laundryLocation));
-      contents.append(itemList('In your hands',carried,'Set down',drop,'Your hands are free.'));
-      const wasOpen=dialog.open;
-      open('inventory','Your basket','Inventory',contents);
-      if(wasOpen) focusItem(contents);
-    }
-    function storage(place,carried,stored,transfer,supplies) {
-      const contents=document.createElement('div');
-      contents.append(
-        itemList('In your hands',carried,'Store',item=>transfer(item,true),'Your hands are free.'),
-        itemList('In storage',stored,'Take',item=>transfer(item,false),'Nothing stored yet.')
-      );
-      const wasOpen=dialog.open;
-      if(supplies) contents.append(button('General supplies',supplies,true));
-      const inHouse=place==='chest';
-      open('storage',inHouse?'House storage':'Garden basket',inHouse?'Restroom & laundry':'Farmyard',contents);
-      if(wasOpen) focusItem(contents);
-    }
     function seedShed(state,materials,restocked,refill,rod,supplies,kit) {
       const contents=document.createElement('div');
       if(!kit.taken) {
@@ -142,7 +61,7 @@ const GamePanels = (() => {
       const actions=document.createElement('div');
       actions.className='panel-actions';
       actions.append(stock);
-      if(supplies) actions.append(button('General supplies',supplies));
+      if(supplies) actions.append(button('Food and supplies',supplies));
       if(kit.repair) actions.append(button('Inspect storage shed repair',kit.repair));
       contents.append(actions);
       const wasOpen=dialog.open;
@@ -173,9 +92,6 @@ const GamePanels = (() => {
       control.disabled=!!reason;
       if(condition!=='Repaired') contents.append(control);
       open('repair',site.name,'Farmyard repair',contents);
-    }
-    function focusItem(contents) {
-      (contents.querySelector('button')??dialog.querySelector('[data-close]')).focus({preventScroll:true});
     }
     function plot(index,state,blocked,apply) {
       const data=state.plots[index];
@@ -262,7 +178,7 @@ const GamePanels = (() => {
       open('exit','Return to Main Menu?','Sweet Home',contents);
       actions.lastChild.focus({preventScroll:true});
     }
-    return {dialog,inventory,storage,seedShed,repair,message,plot,pause,leave,close};
+    return {dialog,seedShed,repair,message,plot,pause,leave,close};
   }
   return {build};
 })();
