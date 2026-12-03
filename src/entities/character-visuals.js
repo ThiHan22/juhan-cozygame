@@ -17,7 +17,8 @@ const CharacterAssets = (() => {
     reel:['Reeling in',6,90,false],ingredients:['Collecting ingredients',8,90,true],
     prep:['Washing or chopping ingredients',8,100,true],cook:['Cooking / stirring',8,110,true],
     eat:['Eating together',8,125,true],talk:['Talking',1,1000,true],linked:['Holding hands',1,1000,true],
-    embrace:['Hugging',1,1000,true],celebrate:['Celebrating',8,95,false],
+    embrace:['Hugging',1,1000,true],
+    'give-gift':['Offering a gift',8,120,false],'receive-gift':['Receiving a gift',8,120,false],celebrate:['Celebrating',8,95,false],
   };
   const missing=[
     'Hand-illustrated walking cycles in each direction',
@@ -107,7 +108,7 @@ const CharacterVisual = (() => {
     const pose=previewPose??(person.sleeping?'sleep':person.rest?.item.pose??activity??
       (fishing?(cast?'cast':now-person.reelAt<400?'reel':'fish'):person.cover?.embrace?'embrace':
         person.moving?(carrying?'carry':'walk'):gesture?.pose??(person.cover?.linked?'linked':carrying?'carry':'idle')));
-    const facing=previewFacing??person.facing??'front';
+    const facing=previewFacing??person.action?.visualFacing??person.facing??'front';
     const animation=CharacterAssets.animation(person.id,pose,facing);
     const direction=CharacterAssets.facings[facing]??CharacterAssets.facings.front;
     const mood=pose==='sleep'||person.cover?.blink?'asleep':

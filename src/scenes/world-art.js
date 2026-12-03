@@ -5,13 +5,13 @@ const HouseArt = (() => {
   let p=House.project;
   const ink = '#614833';
   const softInk = '#856448';
-  const wood = ['#d0a16d', '#ad774c', '#966341'];
-  const teak = ['#bf895a', '#9f6844', '#85563e'];
+  const wood = ['#bc8552', '#94613d', '#764a33'];
+  const teak = ['#a96e46', '#805234', '#624030'];
   const cream = ['#f3e0b9', '#d8be95', '#b99870'];
   const sage = ['#adc09b', '#8a9f79', '#718460'];
   const red = ['#db947e', '#c47865', '#ab6353'];
   let ctx;
-  let cottageImage;
+  const buildingImages=new Map();
 
   function shade(y, color1, color2, height = 30) {
     const gradient = ctx.createLinearGradient(0, y, 0, y + height);
@@ -96,6 +96,10 @@ const HouseArt = (() => {
   function strokeAlong(axis, start, end, base, top, color, weight = 1, at = 0) {
     line([along(axis, start, base, at), along(axis, end, top, at)], color, weight);
   }
+
+  const interior=MyanmarInteriorArt.build({
+    p:(x,y,z)=>p(x,y,z),tile,shape,poly,line,trace,ellipse,bez,shade,along,panel,strokeAlong,context:()=>ctx,
+  });
 
   function bush(x, y, size, seed, flowers = false) {
     ctx.save();
@@ -182,85 +186,56 @@ const HouseArt = (() => {
   }
 
   function base() {
-    box(-.16, -.15, width + .32, depth + .30, 8, ['#ead5ad','#b9a179','#a28d6c'], -24, 5);
-    box(0, 0, width, depth, 16, ['#ead0a0','#aa754f','#906346'], -16, 4);
-    panel('x', .06, 13.94, -12, -9, '#c4905d', null, depth + .001);
-    panel('y', .06, 11.94, -12, -9, '#b17e54', null, width + .001);
-    for (let x = .6; x < width; x += .93) strokeAlong('x', x, x + .02, -15, -9, '#784e386b', 1, depth);
-    for (let y = .58; y < depth; y += .92) strokeAlong('y', y, y - .02, -15, -9, '#754d386b', 1, width);
-    box(4.30, depth - .03, 2.32, 1.05, 6, wood, -24, 3);
-    box(4.43, depth - .03, 2.06, .74, 7, wood, -18, 3);
-    box(4.55, depth - .06, 1.80, .48, 7, wood, -11, 3);
-  }
-
-  function planks(x, y, w, d, palette, seed) {
-    for (let row = 0; row < d * 2; row++) {
-      for (let col = 0; col < w + 1; col++) {
-        const left = Math.max(0, col - (row % 2 ? .46 : 0));
-        const end = Math.min(w, col + 1 - (row % 2 ? .46 : 0));
-        if (left >= end) continue;
-        const vy = y + row / 2;
-        const n = seed + row * 21 + col;
-        surface(x + left, vy, end - left, .5, 0, palette[Math.floor(hash(n) * palette.length)], '#a97d515e');
-        if (end - left > .4) {
-          const start = x + left + .11 + hash(n + 37) * .15;
-          const q = vy + .12 + hash(n + 7) * .22;
-          line([p(start,q), p(start+.09,q+.02), p(Math.min(x+end-.08,start+.31),q+.012)], '#9c6a422d', .65);
-          const nail = p(x + end - .08, vy + .36);
-          ellipse(nail.x,nail.y,.51,.40,'#9d704b65',null);
-        }
-      }
+    const pier=['#a39a80','#82765e','#726958'];
+    for(const [x,y] of [[.4,13.3],[3.97,13.3],[7.81,13.3],[11.17,13.3],[15.3,13.3],[15.3,9.25],[15.3,5.08],[15.3,.55]]) {
+      box(x-.08,y-.08,.55,.55,6,pier,-34,1.8);
+      box(x,y,.37,.37,24,teak,-28,1);
+      const join=p(x+.36,y+.35,-9),brace=p(x-.4,y+.35,-24);
+      line([brace,join],'#744e32',4);
+      line([{x:brace.x,y:brace.y-1},{x:join.x,y:join.y-1}],'#a57449',.8);
+    }
+    box(0,0,width,depth,11,teak,-11,2);
+    interior.texture('x',0,width,-10,-.7,'teak',depth+.004,.78);
+    interior.texture('y',0,depth,-10,-.7,'teak',width+.004,.64);
+    for(let step=0;step<5;step++) {
+      const rise=-(step+1)*5.25;
+      box(4.30+step*.03,depth+step*.22,2.32-step*.06,.24,3.8,wood,rise-2,1);
+    }
+    for(const x of [4.35,6.52]) {
+      box(x,depth+.02,.14,.16,20,teak,0,1);
+      box(x,depth+1.09,.14,.16,17,teak,-31,1);
+      line([p(x+.06,depth+.052,17),p(x+.06,depth+1.17,-15)],'#99613c',3.2);
+      line([p(x+.06,depth+.052,18),p(x+.06,depth+1.17,-14)],'#d6a36b',.8);
     }
   }
 
-  function tiled(x, y, w, d, palette, seed, floral = false) {
-    for (let row = 0; row < d; row++) {
-      for (let col = 0; col < w; col++) {
-        surface(x+col, y+row, 1, 1, 0, palette[Math.floor(hash(seed + row * w + col) * palette.length)], '#897b5e70');
-        if (floral) {
-          const q = p(x + col + .5, y + row + .5);
-          poly([[q.x,q.y-4],[q.x+5,q.y],[q.x,q.y+4],[q.x-5,q.y]], '#aeaf90', null, 1, 2);
-          ellipse(q.x,q.y,1.25,1,'#f6e4b6',null);
-        } else if ((row + col) % 2 === 0) {
-          const q = p(x + col + .5, y + row + .5);
-          ellipse(q.x,q.y,1.35,.74,'#a5aa8e8a',null);
-        }
+  function planks(room,tint,seed) {
+    const {x,y,w,d}=room;
+    interior.top(x,y,w,d,0,'teak');
+    surface(x,y,w,d,.022,tint,null);
+    for(let j=.43;j<d;j+=.43) {
+      line([p(x,y+j,.07),p(x+w,y+j,.07)],'#65432e75',.82);
+      for(let i=.7+hash(j+seed);i<w-.16;i+=1.48) {
+        line([p(x+i,y+j-.43,.08),p(x+i,y+j,.08)],'#4a3023ad',.74);
+        const n=p(x+i-.10,y+j-.07,.08);
+        ellipse(n.x,n.y,.64,.48,'#3d2b22ad',null);
       }
-    }
-  }
-
-  function rug(x, y, w, d, colors) {
-    surface(x+.07,y+.09,w,d,.1,'#754f3436',null,6);
-    surface(x,y,w,d,.25,colors[0],colors[2],6);
-    surface(x+.15,y+.15,w-.3,d-.3,.27,colors[1],colors[2],5);
-    surface(x+.27,y+.27,w-.54,d-.54,.32,colors[0],colors[2],4);
-    for (let j = .43; j < d - .35; j += .46) {
-      for (let i = .45; i < w - .35; i += .45) {
-        const q = p(x+i,y+j,.38);
-        poly([[q.x-3.7,q.y],[q.x,q.y-2.1],[q.x+3.7,q.y],[q.x,q.y+2.1]], colors[1], null);
-      }
-    }
-    for (let j = .11; j < d - .06; j += .17) {
-      line([p(x+w-.015,y+j,.35),p(x+w+.10,y+j,.35)], colors[2], .7);
-      line([p(x-.105,y+j,.35),p(x+.015,y+j,.35)], colors[2], .7);
     }
   }
 
   function floor() {
     const [living,bedroom,kitchen,laundry]=House.rooms;
-    planks(bedroom.x,bedroom.y,bedroom.w,bedroom.d,['#e6bb89','#ebc69a','#e9c297','#dfae7e','#f0cda0'],31);
-    planks(living.x,living.y,living.w,living.d,['#d5a372','#dfb17e','#e5b987','#e1b481','#deb07d'],73);
-    tiled(kitchen.x,kitchen.y,kitchen.w,kitchen.d,['#e5d0a7','#e8d8b5','#e6d2ad','#ddc69d','#efdfbe'],172,true);
-    tiled(laundry.x,laundry.y,laundry.w,laundry.d,['#c9d2bf','#d0d9c8','#d6dfcf','#becdbb','#dce0ca'],232);
+    planks(bedroom,'#d7a36942',31);
+    planks(living,'#ba835b35',73);
+    planks(kitchen,'#8050392c',172);
+    interior.concrete(laundry.x,laundry.y,laundry.w,laundry.d);
     for(const [x,y,w,d] of [[7.94,0,.12,depth],[0,6.95,width,.10]]) {
-      surface(x,y,w,d,.08,'#bc976b','#9c7757');
+      surface(x,y,w,d,.10,'#704f3c','#4f3728');
     }
-    shape(tile(0,0,width,depth,.15),null,ink,1.7,4);
-    rug(1.32,7.73,3.70,3.24,['#b97763','#ecd0a5','#935748']);
-    rug(2.31,3.58,1.69,1.62,['#b19b76','#e8cfa7','#8a745a']);
-    rug(13.93,1.99,.68,1.28,['#98a685','#e6dcc0','#758568']);
-    rug(4.92,depth-.89,1.34,.48,['#a48b67','#e6c697','#87704e']);
-    rug(13.62,12.33,1.08,1.02,['#93ac9c','#e1e7cb','#5b826e']);
+    shape(tile(0,0,width,depth,.15),null,ink,1.7,2);
+    interior.mat(1.32,7.73,3.70,3.24);
+    interior.mat(2.31,3.58,1.69,1.62,0,'#97533d');
+    interior.mat(4.92,depth-.89,1.34,.48,0,'#825339');
   }
 
   function sunOnFloor() {
@@ -270,62 +245,6 @@ const HouseArt = (() => {
       shape(patch,shade(q.y,'#fff3c782','#fff4cf18',46),null,1,3);
       for(const step of [.61,1.31]) line([p(x+step,y,.49),p(x+step,y+1.16,.49)],'#99755036',1.65);
       line([p(x,y+.60,.49),p(x+1.95,y+.60,.49)],'#9975502b',1.3);
-    }
-  }
-
-  function wall(axis, end, palette) {
-    const [paint, bottom, cap, panelColor] = palette;
-    panel(axis, 0,end,0,113,paint,ink);
-    panel(axis, 0,end,0,33,panelColor,softInk);
-    panel(axis, 0,end,0,7,bottom,ink);
-    panel(axis, 0,end,31,36,bottom,ink);
-    panel(axis, 0,end,109,113,cap,ink);
-    for (let u = .35; u < end - .05; u += .53) {
-      strokeAlong(axis,u,u+.006,8,31,'#a27b5560',.83);
-      if (Math.round(u / .53) % 2) strokeAlong(axis,u+.08,u+.093,11,25,'#ffe2b36f',.72);
-    }
-    for (let u = .38; u < end; u += .41) {
-      const v = hash(Math.round(u * 100));
-      if (v > .2) strokeAlong(axis,u,u+.13,49+v*49,49+v*49,'#9f795530',.75);
-    }
-    const top = [along(axis,0,113),along(axis,end,113)];
-    const at = axis === 'x' ? -.14 : -.16;
-    shape([top[0],top[1],along(axis,end,114,at),along(axis,0,114,at)],cap,ink,1);
-    if (axis === 'y') panel(axis,end-.045,end,0,113,cap,softInk);
-  }
-
-  function windowOn(axis, start, end, low, high, curtain = true) {
-    panel(axis,start-.075,end+.075,low-3,high+4,'#aa7950',ink,0,3);
-    panel(axis,start+.05,end-.05,low+3,high-2,'#cad7bb',ink,0,2);
-    for (const [startRatio, finishRatio, lineHeight] of [[0,1,12],[.23,.78,26],[.13,.54,33]]) {
-      strokeAlong(axis,start + (end-start)*startRatio,start + (end-start)*finishRatio,
-        low + lineHeight,low + lineHeight,'#e6e8c5',2.1);
-    }
-    const width = end - start;
-    for (let i = 1; i < 3; i++) {
-      const u = start + width * i / 3;
-      panel(axis,u-.021,u+.021,low+3,high-2,'#d6ab73','#876244',0);
-    }
-    panel(axis,start,end,low+20,low+22,'#d9b17c',softInk);
-    panel(axis,start-.095,end+.095,low-5,low,'#e0b682',ink,0,2);
-    if (!curtain) return;
-    const fold = (edge, sign) => {
-      const from = (u,z) => along(axis,edge + u*sign,z,.025);
-      const points = [
-        from(-.056,high+4),from(.50,high+4),from(.56,high-4),from(.44,high-16),
-        from(.32,low+26),from(.50,low+11),from(.42,low+9),from(.32,low+11),
-        from(.23,low+8),from(.10,low+10),from(.02,low+8),from(-.09,low+10),
-        from(.06,low+26),from(-.075,high-11),
-      ];
-      shape(points,'#f3dfb9','#a2815d',.9,3);
-      for (const i of [.03,.19,.36]) line([from(i,high),from(i+.04,high-13),from(.17+i*.21,low+26),from(i+.05,low+14)],'#c3a17b',.72);
-      line([from(.025,low+26),from(.32,low+25)],'#9d674e',1.7);
-    };
-    fold(start,1);
-    fold(end,-1);
-    strokeAlong(axis,start-.18,end+.18,high+5,high+5,'#78573d',2,.03);
-    for (const mark of [start-.18,end+.18]) {
-      const q = along(axis,mark,high+5,.035); ellipse(q.x,q.y,2.6,2.35,'#b68455',ink,.75);
     }
   }
 
@@ -341,20 +260,24 @@ const HouseArt = (() => {
   }
 
   function walls() {
-    wall('y',depth,['#e7ca9d','#b88757','#f0d6a8','#d8ae7c']);
-    wall('x',width,['#f5deb3','#c39661','#fff0c9','#e4bf8d']);
-    windowOn('x',1.42,4.32,48,92);
-    windowOn('y',1.17,3.52,47,90);
-    windowOn('y',7.56,10.15,48,94);
-    windowOn('x',10.08,12.26,53,92,false);
-    windowOn('y',12.71,13.66,55,88,false);
+    interior.wall('y',depth);
+    interior.wall('x',width);
+    interior.shutter('x',1.42,4.32,48,92);
+    interior.shutter('y',1.17,3.52,47,90);
+    interior.shutter('y',7.56,10.15,48,94);
+    interior.shutter('x',10.08,12.26,53,92);
+    interior.shutter('y',12.53,13.68,55,88);
     wallPicture('x',5.13,5.74,65,86,'#a4ab83');
     wallPicture('x',5.96,6.45,60,79,'#c98f78');
     wallPicture('y',4.62,5.29,65,88,'#9ba57a');
     wallPicture('y',6.38,7.03,54,78,'#ca9374');
 
     panel('x',8.56,9.56,74,78,'#b78859',ink);
-    panel('x',12.49,14.54,69,73,'#b78859',ink);
+    panel('x',12.49,14.54,69,73,'#865238',ink);
+    const carrier=p(13.84,.1,87);
+    interior.tiffin(carrier.x,carrier.y,.76);
+    const vase=p(.11,8.31,66);
+    interior.jasmine(vase.x,vase.y,.73);
     for(const [x,z,color] of [[8.75,84,'#afad86'],[9.22,83,'#c88662'],[12.83,82,'#d6a878'],[13.24,83,'#e1b483'],[13.73,80,'#9f9f7c'],[14.22,81,'#c68763']]) {
       const q = p(x,.014,z);
       jar(q.x,q.y, x < 10 ? .61 : .76, color);
@@ -393,7 +316,8 @@ const HouseArt = (() => {
     const {x,y,w,d} = o;
     for (const dx of [.09,w-.22]) for (const dy of [.10,d-.22]) box(x+dx,y+dy,.13,.13,h-3,colors,0,1.1);
     box(x+.03,y+.035,w-.06,d-.07,4,colors,h-7,2.5);
-    box(x,y,w,d,4,colors,h-4,4);
+    box(x,y,w,d,4,colors,h-4,3);
+    interior.top(x+.045,y+.05,w-.09,d-.10,h+.12,'teak',.85);
     for (const v of [.24,.49,.72]) line([p(x+.13,y+d*v,h+.13),p(x+w-.17,y+d*v,h+.13)],'#7c523e45',.8);
   }
 
@@ -472,20 +396,13 @@ const HouseArt = (() => {
         box(x+.06,y+.055,.21,d-.11,43,teak,0,5);
         panel('y',y+.19,y+d-.19,25,37,'#d8b37f','#a26e47',x+.27,5);
         box(x+.26,y+.11,w-.39,d-.2,9,cream,22,6);
-        box(x+1.21,y+.075,w-1.30,d-.14,6,red,26,6);
-        panel('x',x+1.24,x+w-.11,18,29,'#c67b66','#965d4c',y+d-.004,3);
-        panel('y',y+.16,y+d-.09,20,29,'#ae6658','#935746',x+w-.035,2);
-        box(x+1.17,y+.078,.30,d-.15,2,['#f0cdb1','#d6a183','#c98d74'],31,3);
-        for (let i = 1.72; i < w-.25; i += .48) {
-          for (let j = .35; j < d-.15; j += .48) {
-            const q=p(x+i,y+j,32.05);
-            ellipse(q.x,q.y,1.8,.95,'#f5c3a8',null);
-            trace([[q.x-3,q.y],[q.x+3,q.y]],'#eab092',.55);
-          }
-        }
-        for (let j = .27; j < d-.2; j += .21) {
-          const q = p(x+w-.04,y+j,22.4);
-          trace([[q.x-1,q.y-1],[q.x+1,q.y+1]],'#e3a68b',.7);
+        interior.mat(x+.30,y+.11,w-.37,d-.22,31,'#985243');
+        box(x+w-.94,y+.11,.80,d-.22,3,['#9d6160','#804851','#693849'],29,3);
+        interior.top(x+w-.90,y+.15,.72,d-.30,32.13,'longyi');
+        for(const dx of [.05,w-.17]) for(const dy of [.09,d-.22]) {
+          box(x+dx,y+dy,.13,.13,40,teak,0,1.6);
+          const post=p(x+dx+.065,y+dy+.065,40.6);
+          ellipse(post.x,post.y,3,2.4,'#bb8050','#66412e',.75);
         }
         if (!done.has('bedmake')) {
           const q=p(x+2.83,y+1.52,33);
@@ -495,6 +412,7 @@ const HouseArt = (() => {
         }
         for (const j of [.18,d-.18]) line([p(x+.15,y+j,33),p(x+.15,y+j,39)],'#f2cb97',1.3);
         const made=done.has('bedmake');
+        interior.net(o);
         for(const [j,offset,turn] of [[.24,0,0],[1.55,made?0:.30,made?0:-.14]]) {
           box(x+.38+offset,y+j+turn,.72,1.05,5,['#faf0d5','#e9d5b5','#d8b591'],31,7);
           line([p(x+.48+offset,y+j+.88+turn,36.12),p(x+.96+offset,y+j+.88+turn,36.12)],'#c7ac84',.8);
@@ -519,7 +437,11 @@ const HouseArt = (() => {
         for (const j of [.67,.88]) {
           const q=p(x+w+.01,y+j,31); ellipse(q.x,q.y,2.2,2.4,'#deb881',ink,.75);
         }
-        box(x+.05,y+.14,w-.17,.78,6,['#dfc499','#bf9b70','#af875f'],67,4);
+        interior.texture('x',x+.13,x+w-.13,27,59,'teak',y+d+.012,.76);
+        interior.texture('y',y+.25,y+d-.22,18,44,'teak',x+w+.012,.68);
+        const wicker=p(x+.44,y+.48,76);
+        basket(wicker.x,wicker.y,.74,false);
+        interior.top(x+.52,y+d-.48,.54,.39,67.2,'longyi');
       },
       divider() {
         box(x,y,w,d,19,['#e6c28d','#d7a977','#c28d5c'],0,2);
@@ -529,17 +451,16 @@ const HouseArt = (() => {
       sofa() {
         box(x,y,w,d,9,teak,1,4);
         box(x,y,w,d,9,wood,8,4);
-        box(x+.03,y+.11,.31,d-.20,39,teak,1,6);
-        panel('y',y+.22,y+d-.22,18,36,'#c5a479','#875c3e',x+.344,4);
-        for (let j=.30; j<d-.22; j+=.15) {
-          strokeAlong('y',y+j,y+j+.12,19,35,'#8d644b',.66,x+.347);
-          strokeAlong('y',y+j+.12,y+j,19,35,'#e8cba0',.63,x+.349);
+        box(x+.045,y+.11,.18,d-.20,4,teak,35,1.5);
+        for(let j=.22;j<d-.16;j+=.21){
+          box(x+.075,y+j,.12,.078,20,['#be8150','#8f5b39','#6c462f'],16,1.15);
         }
-        for (let j=.25;j<d-.19;j+=1.05) {
-          box(x+.35,y+j,w-.44,1.00,7, j>1.6 ? red : sage,16,7);
-          box(x+.35,y+j+.05,.28,.91,18,j>1.6 ? red : sage,21,7);
-          line([p(x+w-.10,y+j+.16,21),p(x+w-.10,y+j+.84,21)],'#f1d3a7a0',.85);
-        }
+        interior.top(x+.23,y+.11,w-.30,d-.22,17.2,'teak');
+        for(let j=.26;j<d-.22;j+=.20) line([p(x+.26,y+j,17.4),p(x+w-.11,y+j,17.4)],'#805535',.78);
+        box(x+.27,y+.33,w-.38,1.04,4,red,17,3);
+        interior.top(x+.31,y+.37,w-.46,.96,21.15,'longyi',.86);
+        box(x+.27,y+2.23,w-.38,1.03,4,red,17,3);
+        interior.top(x+.31,y+2.27,w-.46,.95,21.15,'longyi',.81);
         for (const j of [.0,d-.21]) {
           box(x,y+j,w,.22,5,wood,22,4);
           box(x+w-.20,y+j,.18,.20,25,teak,0,2.2);
@@ -553,9 +474,11 @@ const HouseArt = (() => {
       },
       table() {
         tableBase(o,21);
-        surface(x+.13,y+.18,w-.26,d-.36,21.1,'#ebd2a7','#aa835d',3);
+        interior.mat(x+.13,y+.18,w-.26,d-.36,21.06);
         const q=middle(22);
-        teaAt(q,.82);
+        teaAt({x:q.x-2,y:q.y-3},.67);
+        interior.jasmine(q.x+8,q.y+5,.74);
+        interior.tiffin(q.x-10,q.y-1,.66);
         if (!done.has('wipe')) {
           ellipse(q.x+12,q.y+5,6.2,2.9,'#b17b5e','#997046',.7,.23);
           ellipse(q.x+15,q.y+1,2,1,'#b17b5e',null);
@@ -592,11 +515,19 @@ const HouseArt = (() => {
         pot(q.x,q.y,1,o.color,true);
       },
       pantry() {
-        box(x,y,w,d,65,['#c7d7c1','#9aaa95','#8b9f8d'],0,5);
-        box(x-.015,y-.02,w+.04,d+.04,3,['#d9e0c8','#bcccb4','#92a997'],64,4);
+        box(x,y,w,d,65,teak,0,2);
+        box(x-.025,y-.025,w+.05,d+.05,4,wood,64,2);
+        interior.texture('x',x+.06,x+w-.04,5,62,'teak',y+d+.015,.86);
         const front=x+w+.005;
-        panel('y',y+.075,y+d-.075,35,61,'#cbd9c0','#809785',front,4);
-        panel('y',y+.075,y+d-.075,6,33,'#b9cdb7','#819889',front,4);
+        panel('y',y+.075,y+d-.075,35,61,'#776950','#543927',front,2);
+        panel('y',y+.075,y+d-.075,6,33,'#9da696','#745138',front,2);
+        for(const z of [37,50]) {
+          strokeAlong('y',y+.08,y+d-.08,z,z,'#bd8f59',1.5,front+.012);
+          const display=p(front+.012,y+d*.61,z+1);
+          interior.tiffin(display.x,display.y,.44);
+          const bowl=p(front+.010,y+d*.29,z+2);
+          ellipse(bowl.x,bowl.y,4.4,2.0,'#f1dec0','#8a735e',.6);
+        }
         for(const z of [47,20]) line([p(front,y+.26,z-4),p(front,y+.26,z+5)],'#695e48',2.2);
         const note=p(front,y+.71,49);
         bez(`M${note.x-5} ${note.y-1} l8 -4 v9 l-8 4Z`,'#f3ddb0','#ab8e62',.68);
@@ -622,14 +553,22 @@ const HouseArt = (() => {
       },
       stove() {
         cabinet(o,32);
-        surface(x+.16,y+.18,w-.32,d-.36,32.25,'#a79983','#6f6458',5);
+        surface(x+.16,y+.18,w-.32,d-.36,32.25,'#989185','#6f6458',3);
+        interior.top(x+.17,y+.19,w-.34,d-.38,32.30,'concrete',.80);
+        panel('x',x+.24,x+w-.27,7,27,'#8c8274','#625649',y+d+.021,1.4);
+        panel('x',x+.44,x+1.23,9,24,'#4e3930','#6e5c47',y+d+.027,2);
+        for(const dx of [.54,.68,.84,1.02]) {
+          const ember=p(x+dx,y+d+.032,11.8);
+          ellipse(ember.x,ember.y,2.55,1.5,'#ac7653',null);
+        }
         for (const dx of [.55,1.79]) {
           const q=p(x+dx,y+.65,32.4);
           ellipse(q.x,q.y,11,5,'#6e695d','#4f514a',.9);
           ellipse(q.x,q.y,7.8,3,'#9b876d','#514e43',.7);
         }
         const q=p(x+1.77,y+.63,32.53);
-        clayPot(q.x,q.y,1,done.has('cook'));
+        if(done.has('cook')) clayPot(q.x,q.y,1,true);
+        else interior.aluminum(q.x,q.y-5,11);
         const a=p(x+.58,y+.68,32.57);
         if (done.has('cook')) {
           ellipse(a.x,a.y-1,6,3.6,'#d59c57','#a87649',.7);
@@ -650,7 +589,7 @@ const HouseArt = (() => {
       },
       dining() {
         tableBase(o,26);
-        surface(x+.19,y+.46,w-.38,.56,26.22,'#cda183','#966951',3);
+        interior.top(x+.19,y+.46,w-.38,.56,26.22,'longyi',.85);
         const q=middle(26);
         const tablePlates=Plates.at(plates,'table');
         const settings=tablePlates.filter(Plates.clean);
@@ -674,7 +613,8 @@ const HouseArt = (() => {
         strokeAlong('y',y+.19,y+d-.19,30,30,'#ead1a0',.85,back+.075);
       },
       washstand() {
-        tableBase(o,23,wood);
+        box(x,y,w,d,23,['#bcb7a6','#9b9386','#81776b'],0,2);
+        interior.top(x+.035,y+.035,w-.07,d-.07,23.12,'concrete',.90);
         const q=middle(24);
         box(x+.08,y+d-.15,w-.16,.13,5,teak,27,2);
         panel('x',x+.1,x+w-.1,32,72,'#a9825d','#785c47',y+d-.06,3);
@@ -703,9 +643,9 @@ const HouseArt = (() => {
         const start=axis==='x'?x:y;
         const end=start+Math.max(w,d);
         const layer=axis==='x'?y+d+.007:x+w+.008;
-        for(let offset=start+.13;offset<end-.08;offset+=.17) {
-          strokeAlong(axis,offset,offset,5,41,'#997959',.63,layer);
-        }
+        interior.texture(axis,start,end,20,44,'bamboo',layer,.93);
+        interior.texture(axis,start,end,0,20,'concrete',layer,.90);
+        strokeAlong(axis,start,end,20,20,'#795b42',1.3,layer+.01);
         box(x-.02,y-.02,w+.04,d+.04,3,wood,44,2);
       },
       'privacy-door'() {
@@ -733,11 +673,11 @@ const HouseArt = (() => {
       },
       'bath-bucket'() {
         const q=middle(10);
-        bez(`M${q.x-13} ${q.y} l3 14 q9 8 20 0 l3-14Z`,'#96a996','#635c49',1);
-        ellipse(q.x,q.y,13,6.4,'#c4cfb7','#635c49',1);
+        bez(`M${q.x-13} ${q.y} l3 14 q9 8 20 0 l3-14Z`,shade(q.y,'#5199a5','#27697e',21),'#315c65',1);
+        ellipse(q.x,q.y,13,6.4,'#63afbd','#326b76',1);
         ellipse(q.x,q.y+.7,10,4.6,'#8bb9b2','#6c8a77',.8);
         trace([[q.x-3,q.y-1],[q.x+13,q.y-12]],'#816247',2.1);
-        ellipse(q.x-4,q.y-.5,5.4,3,'#cfaf81','#816247',.75);
+        ellipse(q.x-4,q.y-.5,5.4,3,'#cb8588','#96686b',.75);
         const soap=p(x+w+.11,y+.30,3);
         ellipse(soap.x,soap.y,5.4,3.4,'#bd9474','#88664a',.76);
         ellipse(soap.x,soap.y-1.4,3.7,2.1,'#ead8a6',null);
@@ -747,6 +687,7 @@ const HouseArt = (() => {
         line([a,b],'#7a5e47',2);
         for(const [offset,color] of [[.12,'#b66f58'],[.45,'#7b9c91']]) {
           panel('y',y+offset,y+offset+.23,17,40,color,'#775947',x-.014,2);
+          interior.texture('y',y+offset+.013,y+offset+.217,17,40,'longyi',x-.019,.56);
           strokeAlong('y',y+offset+.02,y+offset+.20,21,20,'#e3c6a0',.75,x-.029);
         }
       },
@@ -815,8 +756,9 @@ const HouseArt = (() => {
   }
 
   function dish(x,y,color,dirty) {
-    ellipse(x,y,9,4.6,color,ink,.75);
-    ellipse(x,y-.4,6.1,2.62,dirty?'#c7aa76':'#f4e2b9','#ac8a63',.58);
+    ellipse(x,y,9,4.6,color,'#a65e42',.8);
+    ellipse(x,y-.4,6.1,2.62,dirty?'#c7aa76':'#f9ead0','#ac8a63',.58);
+    interior.folkPlate(x,y-.1,9,4.6);
     if (dirty) {
       ellipse(x-2,y,.95,.66,'#977452',null);
       ellipse(x+2,y-1,1.2,.64,'#a28056',null);
@@ -825,10 +767,10 @@ const HouseArt = (() => {
 
   function cabinet(o,h) {
     const {x,y,w,d}=o;
-    box(x,y,w,d,h-5,sage,1,3);
+    box(x,y,w,d,h-5,teak,1,2);
     for(const i of [.10,w/2+.03]){
-      panel('x',x+i,x+i+w/2-.16,6,23,'#a3b48c','#657b5c',y+d+.008,3);
-      panel('x',x+i+.07,x+i+w/2-.23,8,19,'#9cae85','#879773',y+d+.013,3);
+      panel('x',x+i,x+i+w/2-.16,6,23,'#96613d','#64412d',y+d+.008,1.5);
+      interior.texture('x',x+i+.07,x+i+w/2-.23,8,19,'teak',y+d+.015,.93);
       const q=p(x+i+w/4-.07,y+d+.014,19);
       ellipse(q.x,q.y,2.2,1.38,'#e1bb83','#73634a',.67);
     }
@@ -849,8 +791,11 @@ const HouseArt = (() => {
   function basket(x,y,scale=1,full=true) {
     ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
     bez('M-14 -9 L-11 0 Q0 5 11 0 L14 -9Z','#c49b6b',ink,1.02);
-    for(let i=-10;i<=10;i+=4) trace([[i,-7],[i*.91,1]],'#916949',.68);
-    bez('M-13 -5 Q0 0 13 -5 M-12 -2 Q0 3 12 -2',null,'#ead1a0',.75);
+    for(let i=-10;i<=10;i+=3) {
+      trace([[i,-7],[i*.90,1]],'#835b39',.73);
+      trace([[i+.84,-6],[i*.91+.8,1]],'#e4bc76',.64);
+    }
+    bez('M-13 -6 Q0 -1 13 -6 M-12 -3 Q0 2 12 -3 M-11 -.4 Q0 4 11 -.4',null,'#e7c68a',.77);
     ellipse(0,-9,14,4.8,'#e0b783',ink,.85);
     ellipse(0,-9,11.7,3.08,'#997552',null);
     if(full){ cloth(-3,-10,'#e6ccb1',.66); cloth(4,-10,'#a8beb1',.53); }
@@ -880,6 +825,7 @@ const HouseArt = (() => {
   function looseItem(item,x,y) {
     if(item.species) drawFish(x,y-4,item.species,.75);
     else if(item.kind==='harvest') carriedProduce(item,x,y-5);
+    else if(item.kind==='goods'&&Object.hasOwn(PlantResources.items,item.stockId)) PlantResourceArt.draw(ctx,item.stockId,x,y-7,19);
     else if(item.kind==='goods') {
       ctx.save();
       ctx.translate(x,y);
@@ -993,28 +939,98 @@ const HouseArt = (() => {
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.lineJoin='round';
     ctx.lineCap='round';
-    if(zone==='garden') {
-      outdoors.gardenBase(map);
-      bakeCottage(scale);
-    } else outdoors.roadBase(map,WorldScenes.cartRoute);
+    if(zone==='garden') outdoors.gardenBase(map);
+    else outdoors.roadBase(map,WorldScenes.cartRoute);
+    // Blend the finite terrain canvas into the fullscreen field at camera limits.
+    ctx.save();
+    ctx.globalCompositeOperation='destination-out';
+    const {width,height}=map.view;
+    for(const [x,y,length,breadth,vertical,invert] of [
+      [0,0,width,56,true,false],[0,height-56,width,56,true,true],
+      [0,0,56,height,false,false],[width-56,0,56,height,false,true],
+    ]) {
+      const gradient=ctx.createLinearGradient(x,y,x+(vertical?0:length),y+(vertical?breadth:0));
+      gradient.addColorStop(invert?1:0,'#000');
+      gradient.addColorStop(invert?0:1,'#0000');
+      ctx.fillStyle=gradient;
+      ctx.fillRect(x,y,length,breadth);
+    }
+    ctx.restore();
+    for(const item of map.furniture.filter(object=>object.type==='cottage'||object.type==='village-house')) {
+      bakeBuilding(item,Math.min(2,scale*1.43));
+    }
   }
 
-  function bakeCottage(scale) {
-    const cottage=WorldScenes.cottage;
-    const {x,y,w,d}=cottage;
-    const left=Math.floor(p(x-1,y+d+1).x);
-    const top=Math.floor(p(x-1,y-1,172).y);
-    const width=Math.ceil(p(x+w+1,y-1).x-left);
-    const height=Math.ceil(p(x+w+1,y+d+1).y-top);
-    const canvas=document.createElement('canvas');
-    canvas.width=width*scale;
-    canvas.height=height*scale;
-    ctx=canvas.getContext('2d');
-    ctx.setTransform(scale,0,0,scale,-left*scale,-top*scale);
-    ctx.lineJoin='round';
-    ctx.lineCap='round';
-    outdoors.cottage(cottage);
-    cottageImage={canvas,left,top,width,height};
+  function bakeBuilding(item,scale) {
+    const {x,y,w,d}=item;
+    const left=Math.floor(p(x-1.2,y+d+1.4).x);
+    const top=Math.floor(p(x-1,y-1,205).y);
+    const width=Math.ceil(p(x+w+1.4,y-1.2).x-left);
+    const height=Math.ceil(p(x+w+1.25,y+d+1.5).y-top);
+    const pixelWidth=Math.ceil(width*scale), pixelHeight=Math.ceil(height*scale);
+    function render(lit) {
+      const canvas=document.createElement('canvas');
+      canvas.width=pixelWidth;
+      canvas.height=pixelHeight;
+      ctx=canvas.getContext('2d');
+      ctx.setTransform(scale,0,0,scale,-left*scale,-top*scale);
+      ctx.lineJoin='round';
+      ctx.lineCap='round';
+      const geometry=outdoors.house(item,lit);
+      return {canvas,geometry};
+    }
+
+    const {canvas}=render(false);
+    const {geometry:{glass,roofs}}=render(true);
+    function clipShapes(polygons) {
+      ctx.beginPath();
+      for(const [first,...rest] of polygons) {
+        ctx.moveTo(first.x,first.y);
+        for(const point of rest) ctx.lineTo(point.x,point.y);
+        ctx.closePath();
+      }
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.fillStyle=ctx.strokeStyle='#000';
+    ctx.globalCompositeOperation='destination-in';
+    clipShapes(glass);
+    ctx.globalCompositeOperation='destination-out';
+    // Use the actual roof projection to remove any fractional pixels at eaves.
+    // Fill each face separately because overlapping faces can have opposite winding.
+    ctx.lineWidth=3.2;
+    for(const roof of roofs) {
+      clipShapes([roof]);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const original=canvas.getContext('2d').getImageData(0,0,pixelWidth,pixelHeight);
+    const illuminated=ctx.getImageData(0,0,pixelWidth,pixelHeight);
+    const day=original.data, night=illuminated.data;
+    // Keep only visible lighting changes after every shutter, post and roof
+    // surface has been composited. No light polygon is drawn over the roof.
+    let lowX=pixelWidth, lowY=pixelHeight, highX=-1, highY=-1;
+    for(let index=0;index<night.length;index+=4) {
+      if(night[index+3]!==255||day[index+3]!==255||
+        (night[index]===day[index]&&night[index+1]===day[index+1]&&night[index+2]===day[index+2])) {
+        night[index+3]=0;
+        continue;
+      }
+      const x=(index/4)%pixelWidth, y=Math.floor(index/(4*pixelWidth));
+      lowX=Math.min(lowX,x);
+      highX=Math.max(highX,x);
+      lowY=Math.min(lowY,y);
+      highY=Math.max(highY,y);
+    }
+    let lighting=null;
+    if(highX>=0) {
+      const mask=document.createElement('canvas');
+      mask.width=highX-lowX+1;
+      mask.height=highY-lowY+1;
+      mask.getContext('2d').putImageData(illuminated,-lowX,-lowY,lowX,lowY,mask.width,mask.height);
+      lighting={canvas:mask,x:lowX,y:lowY};
+    }
+    buildingImages.set(item.id,{canvas,left,top,width,height,pixelWidth,pixelHeight,lighting});
   }
 
   function vignetteGarden(x,y,text) {
@@ -1109,37 +1125,7 @@ const HouseArt = (() => {
       box(x+.20,y+.23,.77,.72,5,teak,10,1.7);
       return;
     }
-    if(['fence-panel','broken-panel'].includes(o.type)){
-      const longX=o.longX;
-      const xx=longX?x:x+.015, yy=longX?y+.015:y;
-      for(const h of [10,19]) box(xx,yy,longX?w:.13,longX?.13:d,3,wood,h,1);
-      box(xx,yy,.13,.13,26,teak,0,2);
-      const q=p(xx+.063,yy+.069,25);
-      trace([[q.x-2,q.y+2],[q.x+1,q.y+4]],'#e2b783',.65);
-      if(o.index%4===2) {
-        const vine=p(xx,yy,11);
-        bez(`M${vine.x-2} ${vine.y+7} q8-12 2-21 q-4-3 2-7`,null,'#708654',1.55);
-        for(const [dx,dy] of [[-2,-15],[2,-10],[-4,-5]]) ellipse(vine.x+dx,vine.y+dy,2.6,1.15,'#9cab6b','#6f8454',.55,-.4);
-      }
-      return;
-    }
-    if(o.type==='flowers'){
-      surface(x,y,w,d,.4,'#a78b68','#8b7356',5);
-      for(let i=0;i<13;i++){
-        const q=p(x+.15+hash(i+81)*1.46,y+.15+hash(i+712)*1.12,1);
-        grass(q.x,q.y,1.5,'#66845b');
-        ellipse(q.x+2,q.y-6,3,2.5,['#dc9c7b','#e5c193','#f0d5a4'][i%3],'#a5795b',.6);
-      }
-      return;
-    }
-    const q=center();
-    ctx.save();
-    ellipse(q.x,q.y,31,9,'#6c7e483c',null);
-    bez(`M${q.x-5} ${q.y} Q${q.x+2} ${q.y-27} ${q.x-11} ${q.y-47} L${q.x-4} ${q.y-54} Q${q.x+12} ${q.y-23} ${q.x+4} ${q.y}Z`,
-      '#a78459','#77593d',1);
-    const sway=Math.sin(time*.0017+x)*1.5;
-    for(const [dx,dy,s] of [[-15,-45,1.04],[13,-50,.88],[0,-65,1.04]]) bush(q.x+dx+sway,q.y+dy,s,q.x+dx,true);
-    ctx.restore();
+
   }
 
   function segmentFences(item) {
@@ -1252,6 +1238,8 @@ const HouseArt = (() => {
       const drift=Math.sin(time*.002+i)*2.1;
       const color=Laundry.palette(outfit.owner,outfit.color);
       bez(`M${x-5} ${y} l10 3 l${drift+1} 19 q-6 1 -11 -3Z`,outfit.phase==='dry'?color.shirt:color.skirt,'#72553f',.8);
+      for(let j=3;j<18;j+=4) trace([[x-4+drift*j*.044,y+j],[x+5+drift*j*.048,y+j+2]],'#e4cea9a2',.64);
+      for(const offset of [-2,1,4]) trace([[x+offset,y+2],[x+offset+drift*.86,y+20]],'#77533e85',.60);
       trace([[x-3,y-3],[x-3,y+3]],'#c89353',2);
     }
   }
@@ -1266,45 +1254,56 @@ const HouseArt = (() => {
     for(const item of orders[zone](actors)) {
       if(item.draw) item.draw(ctx,p(item.x,item.y));
       else if(zone==='house') eachFurniture(item,state);
-      else if(item.type==='cottage') {
-        const {canvas,left,top,width,height}=cottageImage;
+      else if(buildingImages.has(item.id)) {
+        const {canvas,left,top,width,height,pixelWidth,pixelHeight,lighting}=buildingImages.get(item.id);
         ctx.drawImage(canvas,left,top,width,height);
-        if(windows>0) outdoors.cottage(item,windows);
+        if(windows>0&&lighting) {
+          const {canvas:mask,x,y}=lighting;
+          const horizontal=width/pixelWidth, vertical=height/pixelHeight;
+          ctx.save();
+          ctx.globalAlpha*=windows;
+          ctx.drawImage(mask,left+x*horizontal,top+y*vertical,mask.width*horizontal,mask.height*vertical);
+          ctx.restore();
+        }
       } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
-      else if(!outdoors.piece(item,state.outdoors,ambientTime)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
+      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
     }
     if(zone==='house'&&state.lamps) roomGlow();
     if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);
     if(zone==='garden') fishingLine(state,ambientTime);
     for(const effect of effects) {
+      if(time<effect.start) continue;
       const progress=(time-effect.start)/(effect.duration??790);
       const q=p(effect.x,effect.y,effect.z);
       ctx.save();
       if(effect.kind==='heart') {
+        q.x+=effect.dx??0;
         const y=q.y-20*progress;
         ctx.globalAlpha=Math.min(1,(1-progress)*2.4);
         bez(`M${q.x} ${y+6}C${q.x-17} ${y-2} ${q.x-8} ${y-15} ${q.x} ${y-7}C${q.x+8} ${y-15} ${q.x+17} ${y-2} ${q.x} ${y+6}Z`,'#db8d86','#966257',1);
         ctx.restore();
         continue;
       }
-      if(effect.crop) {
-        const label=`${Farm.catalog[effect.crop].name} +${effect.count}`;
-        const y=q.y-68-(ambientTime?progress*22:0);
+      if(effect.crop||effect.resource||effect.kind==='gift-reward') {
+        const label=effect.label??(effect.resource?`+${effect.count} ${PlantResources.items[effect.resource][effect.count===1?'name':'plural']}`:`${Farm.catalog[effect.crop].name} +${effect.count}`);
+        const gift=effect.kind==='gift-reward';
+        const y=q.y-(gift?0:68)-(ambientTime?progress*22:0);
         ctx.globalAlpha=Math.min(1,(1-progress)*3);
         ctx.font='700 13px system-ui, sans-serif';
-        const width=ctx.measureText(label).width+37;
+        const width=ctx.measureText(label).width+(gift?20:37);
         ctx.beginPath();
         ctx.roundRect(q.x-width/2,y-14,width,28,10);
-        ctx.fillStyle='#fff2d5';
+        ctx.fillStyle=gift?'#fff1dc':'#fff2d5';
         ctx.fill();
-        ctx.strokeStyle='#b98e53';
+        ctx.strokeStyle=gift?'#bc827c':'#b98e53';
         ctx.lineWidth=1;
         ctx.stroke();
-        crops.produce(q.x-width/2+15,y,effect.crop,true,1.1);
-        ctx.textAlign='left';
+        if(effect.resource) PlantResourceArt.draw(ctx,effect.resource,q.x-width/2+15,y,21);
+        else if(!gift) crops.produce(q.x-width/2+15,y,effect.crop,true,1.1);
+        ctx.textAlign=gift?'center':'left';
         ctx.textBaseline='middle';
         ctx.fillStyle='#674733';
-        ctx.fillText(label,q.x-width/2+28,y);
+        ctx.fillText(label,gift?q.x:q.x-width/2+28,y);
         ctx.restore();
         continue;
       }

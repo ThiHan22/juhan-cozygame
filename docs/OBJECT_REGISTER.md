@@ -8,8 +8,9 @@
 | Living room, kitchen and bedroom | Daybed, dining chair, bed | Rest, sit or nap. The save records furniture, remaining time and character energy. The bed also has a make-bed chore. |
 | House and farmyard | Main storage chest, garden shelf and shared harvest basket | Store and take individual items. The basket, loose produce and fish can be placed on the ground and picked up. |
 | House, farmyard, merchant road | Porch, house door and property gates | Change the active character's scene. Each character's location persists separately. |
-| Farmyard | Eight plots | Tend five vegetables. Soil, watering, growth and harvest persist. |
-| Farmyard | Pond, saved visit ID `refill` | Click the water or marker, or press E from shore. The two actions are Collect Water and Go Fishing. The shore stays walkable and the pond stays solid. Catches and active casts persist. |
+| Farmyard and merchant road | 22 mango, banana, coconut, padauk, bamboo and hibiscus plants | Collect the visible yield or pick up the following morning’s fallen pile. Each plant retains its map ID, resource state and harvest and expiration days. |
+| Farmyard | Ten plots in two rows | Tend five vegetables. Soil, watering, growth and harvest persist. |
+| Farmyard | Pond, saved visit ID `refill` | Click the water or marker, or press E from shore. The two actions are Collect Water and Go Fishing. The shore and deck approach stay walkable. The pond surface stays solid. Catches and active casts persist. |
 | Farmyard | Storage shed at the seed-shed marker | Thihan can take the free old fishing rod on Day 1. The rod persists in the outdoor Tools picker and basket. The shed also restocks discovered seeds. |
 | Farmyard | Weed patches, branches and loose stones | Clear weeds or collect wood and stone. Debris and resources persist. |
 | Farmyard | Damaged fence, storage shed and doghouse | Inspect requirements and start timed repairs with a shared hammer. The doghouse objective is added on Day 4. |

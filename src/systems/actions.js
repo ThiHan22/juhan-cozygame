@@ -63,7 +63,7 @@ const ContextActions = (() => {
       item.kind==='meal-table'?'together':
       ['chest','fridge','wardrobe','plate-cupboard','storage'].includes(item.kind)?'storage':
       ['dishes','laundry'].includes(item.id)||['pond','bathroom','drink','brushing'].includes(item.kind)?'water':
-      ['debris','supplies','seed-discovery'].includes(item.kind)?'farm':'activity';
+      ['debris','supplies','seed-discovery','plant-resource'].includes(item.kind)?'farm':'activity';
     const label={water:'Collect water',fish:'Go fishing'}[item.pondAction]??item.label;
     return {...base,id:item.pondAction??item.id,icon,label,tool,ability,role,category};
   }

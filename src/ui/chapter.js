@@ -145,6 +145,56 @@ const ChapterUI = (() => {
     household.render('chapter-couple',target.name,'A gift',content);
   }
 
+  function giftPicker(household,{target,offers,selection,points,notice,select,confirm,back}) {
+    const content=node('div','','gift-picker');
+    const status=node('p',notice,'chapter-message');
+    status.setAttribute('role','status');
+    const location=offer=>offer.place==='hand'?'In your hands':Kitchen.locations[offer.place];
+    const amount=id=>{
+      const reward=Relationships.rewards[id];
+      return `+${reward.happiness} happiness · +${reward.points} relationship points`;
+    };
+    const title=selection?'Confirm gift':`Give ${target.name} a gift`;
+    content.append(node('p',`Relationship points · ${points.toLocaleString()}`,'gift-points'));
+    if(selection) {
+      const name=PlantResources.items[selection.id].name;
+      const prompt=node('p',`Give ${target.name} one ${name.toLowerCase()} from ${location(selection).toLowerCase()}?`);
+      const actions=node('div','','chapter-actions');
+      const send=button('Confirm Gift',()=>{
+        const error=confirm(selection);
+        if(error) status.textContent=error;
+      },{primary:true});
+      actions.append(button('Back to gifts',back),send);
+      content.append(prompt,node('p',amount(selection.id),'gift-reward'),actions,status);
+    } else {
+      content.append(status);
+      if(offers.length) {
+        const list=node('ul','','stock-grid gift-grid');
+        for(const offer of offers) {
+          const {id,count}=offer;
+          const name=PlantResources.items[id].name;
+          const card=node('li','','stock-slot');
+          const action=button(`${name} · ×${count}`,()=>select(offer));
+          action.setAttribute('aria-label',`Choose ${name} from ${location(offer)}, ${count} available, ${amount(id)}`);
+          const art=node('canvas','','stock-illustration');
+          art.width=54;
+          art.height=42;
+          art.setAttribute('aria-hidden','true');
+          PlantResourceArt.icon(art,id);
+          action.prepend(art);
+          action.append(node('small',location(offer)),node('small',amount(id),'gift-reward'));
+          card.append(action);
+          list.append(card);
+        }
+        content.append(list);
+      }
+      content.append(button('Back to the world',household.close));
+    }
+    household.render('chapter-gift',title,'Together',content);
+    const focus=selection?content.querySelector('.chapter-actions button'):content.querySelector('button');
+    focus?.focus({preventScroll:true});
+  }
+
   function couple(household,{target,actions,act,switchTo}) {
     const content=node('div','','chapter-couple');
     const portrait=node('img');
@@ -162,5 +212,5 @@ const ChapterUI = (() => {
     household.render('chapter-couple',`Time with ${target.name}`,'Together',content);
   }
 
-  return {tick,dialogue,journal,landlord,receipt,complete,couple,gift};
+  return {tick,dialogue,journal,landlord,receipt,complete,couple,gift,giftPicker};
 })();

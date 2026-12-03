@@ -89,6 +89,8 @@ const PeopleArt = (() => {
       }
       case 'sit': return reach(10,-10,-10,-10);
       case 'celebrate': return reach(16,-31+sway*2,-16,-31-sway*2);
+      case 'give-gift': return reach(12+9*Math.sin(progress*Math.PI),-19-3*Math.sin(progress*Math.PI));
+      case 'receive-gift': return reach(10+10*Math.sin(progress*Math.PI),-17-5*Math.sin(progress*Math.PI));
       case 'linked': return reach(12,-17,-12,-17);
       case 'embrace': return reach(12,-23,-8,-23);
       default: return reach(11.4,-14.7,-11.4,-14.7);
@@ -174,8 +176,9 @@ const PeopleArt = (() => {
       ctx.save();
       ctx.translate(floorX,0);
       if(pose==='sweep') {
-        path(ctx,'M-2 -5 Q3 -7 5 -3 L10 2 Q4 7 -3 4Z','#d6ab62');
-        path(ctx,'M1 -1 L0 4 M4 -1 L5 4 M6 0 L8 3',null,'#9b6b3d',.71);
+        path(ctx,'M-2 -7 Q0 -9 2 -7 L11 4 Q2 9 -6 5Z','#d9ae58','#936638',.85);
+        path(ctx,'M-1 -5 L-5 5 M0 -5 L-2 6 M1 -5 L2 6 M2 -4 L6 6 M2 -4 L9 4',null,'#9b6b3d',.63);
+        path(ctx,'M-2 -6 Q0 -4 3 -6',null,'#a85442',1.25);
       } else {
         path(ctx,'M-2 -3 Q2 -7 6 -4 L10 3 Q9 6 6 4 Q4 7 2 4 Q0 6 -2 4 Q-5 6 -5 3Z','#bdcac1','#5c7d75');
         path(ctx,'M0 -2 L-1 4 M3 -2 L4 4 M5 -2 L8 4',null,'#789593',.71);
@@ -284,6 +287,9 @@ const PeopleArt = (() => {
       if(item.kind==='harvest') HouseArt.carriedProduce(item,near.x+2,near.y);
       else if(item.kind==='goods') HouseArt.looseItem(item,near.x+2,near.y+5);
       else HouseArt.carriedBasket(5-index*12,-10+index*2,.66,item);
+    }
+    if(person.action?.gift&&((pose==='give-gift'&&progress<.5)||(pose==='receive-gift'&&progress>=.5))) {
+      PlantResourceArt.draw(ctx,person.action.gift,near.x+2,near.y-3,17);
     }
     if(person.heldFish) HouseArt.drawFish(near.x+4,near.y-1,person.heldFish.species,
       person.heldFish.size==='Large'?.85:person.heldFish.size==='Medium'?.73:.60);

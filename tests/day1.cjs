@@ -15,12 +15,12 @@ function load(save=null,{rejectWrite=()=>false}={}) {
     Date:{now:()=>now++},
   });
   const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm','systems/actions','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/save','ui/world-targets'];
+    'systems/farm','systems/actions','systems/plant-resources','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
+  return vm.runInContext('({Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
 }
 
 test('contextual house actions use concrete icons and check character and tool availability',()=>{
@@ -90,7 +90,7 @@ test('Day 1 seeds mature with a single pour over configured active seconds',()=>
   const {Farm}=load();
   const rows=[['tomato',20,5],['potato',18,3],['carrot',16,3],['cucumber',22,4],['chili',15,6]];
   const farm=Farm.initial();
-  assert.equal(farm.plots.length,8);
+  assert.equal(farm.plots.length,10);
   assert(Farm.discover(farm));
   assert(!Farm.discover(farm));
   assert.equal(Farm.duration('eggplant'),25);
@@ -369,7 +369,7 @@ test('migration backs up the original slot and retains work without changing unr
   assert(LocalGame.write(0,snapshot));
   assert.equal(LocalGame.exportBeforePlates(0),backup);
   assert.equal(LocalGame.parseImport(backup).version,10);
-  assert.equal(LocalGame.read(0).version,17);
+  assert.equal(LocalGame.read(0).version,LocalGame.version);
 });
 
 test('seven consecutive morning checkpoints preserve pending household work',()=>{
@@ -683,6 +683,38 @@ test('visible porch, cottage door and gate artwork select the corresponding port
     const artwork=map.project(...point);
     assert.equal(WorldTargets.objectAt(artwork,map,portals)[0]?.id,id);
   }
+});
+
+test('the expanded homestead connects all ten original-index beds, the pond and open land',()=>{
+  const savedPlots=Array.from({length:8},(_,index)=>({
+    soil:'tilled',crop:index%2?'carrot':'tomato',growth:index+1,moisture:1,
+  }));
+  const {Farm,WorldScenes,LocalGame}=load({version:17,time:{minutes:480,lastOvernight:1},
+    farm:{plots:savedPlots,discovered:true,seeds:{tomato:2}}});
+  const slot=LocalGame.read(0);
+  assert.deepEqual(Array.from(slot.farm.plots.slice(0,8),plot=>plot.crop),savedPlots.map(plot=>plot.crop));
+  assert.deepEqual(Array.from(slot.farm.plots.slice(0,8),plot=>plot.growth),savedPlots.map(plot=>plot.growth));
+  assert(slot.farm.plots.slice(8).every(plot=>plot.soil==='untilled'&&!plot.crop));
+  assert.equal(Farm.beds.length,10);
+  const rows=new Set(Farm.beds.map(bed=>bed.y));
+  assert.deepEqual([...rows].map(y=>Farm.beds.filter(bed=>bed.y===y).length),[5,5]);
+  assert.deepEqual(Array.from(Farm.beds,bed=>bed.id),Array.from({length:10},(_,index)=>`bed-${index+1}`));
+
+  const {garden,road}=WorldScenes.maps;
+  const porch=WorldScenes.arrival('garden','porch');
+  for(const target of [...Farm.plots,WorldScenes.pondInteraction,...WorldScenes.portals.garden]) {
+    const route=garden.findPath(porch,garden.center(target),null,target);
+    assert(route, target.id);
+    assert(garden.canInteract(route.at(-1)??porch,target),target.id);
+  }
+  const water=garden.center(WorldScenes.pondInteraction);
+  assert(!garden.canStand(water.x,water.y));
+  assert(garden.canStand(7.05,17.78),'deck approach');
+  const emptyLand={x:33.75,y:26.26};
+  assert(garden.findPath(porch,emptyLand)?.length>0);
+  const farmGate=WorldScenes.arrival('road','farmGate');
+  const distantLane={x:27.73,y:7.59};
+  assert(road.findPath(farmGate,distantLane)?.length>0);
 });
 
 test('the four larger rooms keep reachable portals and recover blocked legacy positions',()=>{
@@ -2381,4 +2413,210 @@ test('sofa routes and bounded passive recovery work for two characters and survi
   assert.equal(loaded.people.juju.energy,49.8);
   assert.equal(loaded.people.thithi.needs.happiness,44);
   assert.equal(loaded.kitchen.cooked,0);
+});
+
+test('every resource plant has a reachable fresh action and a collectible ground pile',()=>{
+  const {WorldScenes,WorldTargets,PlantResources}=load();
+  assert.equal(Object.keys(PlantResources.species).length,6);
+  for(const [zone,sites] of Object.entries(WorldScenes.resourceSites)) {
+    const map=WorldScenes.maps[zone];
+    const start=zone==='road'?WorldScenes.arrival('road','farmGate'):WorldScenes.arrival('garden','porch');
+    assert(start,zone);
+    for(const site of Object.values(sites)) {
+      assert(site.fallen,site.id);
+      for(const item of [site.ready,site.fallen]) {
+        assert(map.objects.includes(item),item.id);
+        const route=map.findPath(start,map.center(item),null,item);
+        assert(route,item.id);
+        assert(map.canInteract(route.at(-1)??start,item),item.id);
+      }
+      const point=map.project(site.fallen.x,site.fallen.y,4);
+      assert.equal(WorldTargets.objectAt(point,map,[site.fallen])[0]?.id,site.fallen.id);
+    }
+  }
+});
+
+test('daily plant yields, shared capacity and atomic bamboo batches use existing storage',()=>{
+  const {Farm,Fishing,Kitchen,CarryItems,WorldScenes,PlantResources}=load();
+  const stock=Kitchen.initial();
+  const context={farm:Farm.initial(),fishing:Fishing.initial()};
+  const state=PlantResources.restore(null,WorldScenes.plants,1);
+  const expected={mango:{mango:3},banana:{banana:3},palm:{coconut:2},padauk:{'padauk-flower':3},
+    bamboo:{'bamboo-shoot':2,'bamboo-material':1},hibiscus:{'hibiscus-flower':2}};
+  for(const [species,contents] of Object.entries(expected)) {
+    const site=Object.values(WorldScenes.plants).find(entry=>entry.species===species);
+    assert.deepEqual({...site.contents},contents);
+    assert(PlantResources.collect(state,site,'ready',1,stock,context).ok);
+    assert.equal(state.entries[site.id].lastHarvestDay,1);
+    assert(!PlantResources.collect(state,site,'ready',1,stock,context).ok);
+    for(const [id,count] of Object.entries(contents)) {
+      assert.equal(Kitchen.amount(stock,context,'basket',id),count);
+      assert(Kitchen.transfer(stock,context,'basket','pantry',id,count));
+    }
+  }
+  const carry=CarryItems.restore({},new Set());
+  const mango=CarryItems.takeStock(carry,stock,context,'juju','pantry','mango');
+  assert(mango);
+  assert(CarryItems.store(carry,stock,context,'juju','fridge'));
+  assert.equal(Kitchen.amount(stock,context,'fridge','mango'),1);
+  assert.equal(Kitchen.amount(stock,context,'pantry','mango'),2);
+
+  PlantResources.morning(state,2);
+  const bamboo=WorldScenes.plants['back-bamboo'];
+  context.farm.harvest.chili=8;
+  assert(!PlantResources.collect(state,bamboo,'ready',2,stock,context).ok);
+  assert.equal(state.entries[bamboo.id].phase,'ready');
+  assert.equal(Kitchen.amount(stock,context,'basket','bamboo-shoot'),0);
+  assert.equal(Kitchen.amount(stock,context,'basket','bamboo-material'),0);
+  context.farm.harvest.chili=7;
+  assert(PlantResources.collect(state,bamboo,'ready',2,stock,context).ok);
+  assert.equal(Kitchen.produceUsed(stock,context,'basket'),10);
+});
+
+test('plant cycle follows seven household mornings and survives saved or missed collections',()=>{
+  const {GameTime,Farm,Fishing,Kitchen,WorldScenes,PlantResources,LocalGame}=load();
+  const farm=Farm.initial(),fishing=Fishing.initial(),kitchen=Kitchen.initial();
+  const context={farm,fishing};
+  const mango=WorldScenes.plants['pond-tree'], banana=WorldScenes.plants['porch-banana'];
+  const pa=WorldScenes.plants['shady-tree'];
+  const slot={version:17,time:{lastOvernight:1,minutes:360},done:[],farm,fishing,kitchen,
+    people:{juju:{x:6,y:8},thithi:{x:8,y:5}}};
+  assert(LocalGame.importSlot(0,slot));
+  let {plantResources:state,time}=LocalGame.read(0);
+  assert.equal(state.entries[mango.id].phase,'ready');
+  assert(PlantResources.collect(state,banana,'ready',1,kitchen,context).ok);
+  GameTime.advance(time,1000,'normal','normal');
+  assert(GameTime.day(time.minutes)>time.lastOvernight);
+  assert.equal(state.day,1);
+  const series=['fallen','expired','ready','fallen','expired','ready','fallen'];
+  for(const [index,phase] of series.entries()) {
+    const day=index+2;
+    assert(GameTime.overnight(time,farm,[],day-1));
+    PlantResources.morning(state,time.lastOvernight);
+    PlantResources.morning(state,time.lastOvernight);
+    assert.equal(state.day,day);
+    assert.equal(state.entries[mango.id].phase,phase);
+    if(day===2) {
+      assert.equal(state.entries[banana.id].phase,'ready');
+      assert(!PlantResources.collect(state,pa,'fallen',1,kitchen,context).ok);
+      assert(PlantResources.collect(state,pa,'fallen',2,kitchen,context).ok);
+      assert(!PlantResources.collect(state,pa,'fallen',2,kitchen,context).ok);
+    }
+    if(day===3) {
+      assert.equal(state.entries[pa.id].phase,'ready');
+      assert.equal(state.entries[mango.id].expiredDay,3);
+      assert(!PlantResources.collect(state,mango,'expired',day,kitchen,context).ok);
+    }
+    assert(LocalGame.write(0,{...slot,time,plantResources:state}));
+    const saved=LocalGame.read(0);
+    assert.deepEqual(saved.plantResources,state);
+    assert.equal(Kitchen.amount(saved.kitchen,context,'basket','banana'),3);
+    assert.equal(Kitchen.amount(saved.kitchen,context,'basket','padauk-flower'),3);
+    ({plantResources:state,time}=saved);
+  }
+  assert.equal(state.entries[mango.id].expiredDay,6);
+});
+
+test('all five gift rewards use one actual item and keep happiness within bounds',()=>{
+  const {Relationships,Kitchen,Farm,Fishing,CarryItems,PersonalNeeds}=load();
+  const expected={'padauk-flower':[15,10],'hibiscus-flower':[10,8],mango:[8,5],banana:[5,3],coconut:[5,3]};
+  assert.deepEqual(Object.keys(Relationships.rewards),Object.keys(expected));
+  for(const [id,[happiness,points]] of Object.entries(expected)) {
+    const kitchen=Kitchen.initial(),needs=PersonalNeeds.restore({happiness:50});
+    const context={farm:Farm.initial(),fishing:Fishing.initial(),carriedItems:CarryItems.restore({},new Set())};
+    const state=Relationships.restore(null,1);
+    assert(Kitchen.deposit(kitchen,context,'basket',id,2));
+    const [offer]=Relationships.offerings('thithi',kitchen,context,['basket']);
+    assert.deepEqual({...offer},{id,place:'basket',count:2});
+    const args={giver:'thithi',recipient:'juju',day:1,gift:{...offer,count:99},needs,kitchen,context,places:['basket']};
+    const result=Relationships.give(state,args);
+    assert.deepEqual({...result},{ok:true,happiness,points});
+    assert.equal(needs.happiness,50+happiness);
+    assert.equal(state.points,points);
+    assert.equal(Kitchen.amount(kitchen,context,'basket',id),1);
+    assert(!Relationships.give(state,args).ok);
+    assert.equal(Kitchen.amount(kitchen,context,'basket',id),1);
+  }
+});
+
+test('gift ownership and daily limits are per recipient, including across midnight and reload',()=>{
+  const {Relationships,LocalGame,Kitchen,Farm,Fishing,CarryItems,PersonalNeeds,GameTime}=load();
+  const farm=Farm.initial(),fishing=Fishing.initial(),kitchen=Kitchen.initial();
+  const carriedItems=CarryItems.restore({},new Set());
+  const context={farm,fishing,carriedItems};
+  const people={juju:{x:6,y:8,needs:PersonalNeeds.restore({happiness:97})},
+    thithi:{x:8,y:5,needs:PersonalNeeds.restore({happiness:60})}};
+  const time={minutes:1439,elapsed:1439,lastOvernight:1};
+  assert(LocalGame.importSlot(0,{version:18,farm,kitchen,people,done:[],time}));
+  let {relationship}=LocalGame.read(0);
+  assert.equal(relationship.points,0);
+  assert.equal(relationship.history.length,0);
+
+  assert(Kitchen.deposit(kitchen,context,'fridge','mango',2));
+  assert(Kitchen.deposit(kitchen,context,'pantry','hibiscus-flower',2));
+  assert(CarryItems.takeStock(carriedItems,kitchen,context,'thithi','fridge','mango',2));
+  const held=Relationships.offerings('thithi',kitchen,context,[])[0];
+  assert.equal(held.place,'hand');
+  assert.equal(held.count,2);
+  assert.equal(Relationships.offerings('juju',kitchen,context,[]).length,0);
+  const offer=(giver,recipient,gift,places)=>Relationships.give(relationship,{
+    giver,recipient,gift,day:time.lastOvernight,needs:people[recipient].needs,kitchen,context,places,
+  });
+  assert(!offer('juju','thithi',held,[]).ok);
+  const hibiscus={id:'hibiscus-flower',place:'pantry'};
+  assert(!offer('juju','thithi',hibiscus,[]).ok);
+  assert(!offer('juju','juju',hibiscus,['pantry']).ok);
+  assert.equal(offer('thithi','juju',held,[]).happiness,3);
+  assert.equal(people.juju.needs.happiness,100);
+  assert.equal(CarryItems.get(carriedItems,held.itemId).count,1);
+
+  GameTime.advance(time,1800,'normal','normal');
+  assert(GameTime.day(time.minutes)>time.lastOvernight);
+  assert(!offer('thithi','juju',held,[]).ok);
+  assert(offer('juju','thithi',hibiscus,['pantry']).ok);
+  assert.equal(relationship.points,13);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','hibiscus-flower'),1);
+  assert.equal(people.thithi.needs.happiness,70);
+  assert(LocalGame.write(0,{farm,kitchen,fishing,carriedItems,relationship,people,done:[],time}));
+  const loaded=LocalGame.read(0);
+  assert.deepEqual(loaded.relationship,relationship);
+  assert.equal(loaded.people.juju.needs.happiness,100);
+  assert.equal(loaded.people.thithi.needs.happiness,70);
+  assert.equal(CarryItems.get(loaded.carriedItems,held.itemId).count,1);
+  assert(Relationships.receivedToday(loaded.relationship,'juju',1));
+  assert(Relationships.receivedToday(loaded.relationship,'thithi',1));
+
+  relationship=loaded.relationship;
+  assert(GameTime.overnight(time,farm,[],1));
+  assert(offer('thithi','juju',held,[]).ok);
+  assert.equal(relationship.points,18);
+  assert.equal(CarryItems.get(carriedItems,held.itemId),undefined);
+  assert(!Relationships.receivedToday(relationship,'thithi',2));
+});
+
+test('invalid gift requests and rejected slot writes do not consume an item or award points',()=>{
+  let reject=false;
+  const {Relationships,LocalGame,Kitchen,Farm,Fishing,CarryItems,PersonalNeeds}=load(null,{rejectWrite:()=>reject});
+  const farm=Farm.initial(),fishing=Fishing.initial(),kitchen=Kitchen.initial();
+  const carriedItems=CarryItems.restore({},new Set());
+  const context={farm,fishing,carriedItems};
+  const people={juju:{x:6,y:8,needs:PersonalNeeds.restore({happiness:40})},thithi:{x:8,y:5}};
+  const relationship=Relationships.restore(null,1);
+  assert(Kitchen.deposit(kitchen,context,'basket','padauk-flower',2));
+  const args={giver:'thithi',recipient:'juju',day:1,needs:people.juju.needs,kitchen,context,places:['basket']};
+  assert(!Relationships.give(relationship,{...args,gift:{id:'coconut',place:'basket'}}).ok);
+  assert(!Relationships.give(relationship,{...args,gift:{id:'bamboo-material',place:'basket'}}).ok);
+  assert(!Relationships.give(relationship,{...args,day:-1,gift:{id:'padauk-flower',place:'basket'}}).ok);
+  const original={farm,fishing,kitchen,carriedItems,people,relationship,done:[],time:{minutes:500,lastOvernight:1}};
+  assert(LocalGame.write(0,original));
+  const copy=structuredClone(original);
+  const staged=Relationships.give(copy.relationship,{...args,needs:copy.people.juju.needs,kitchen:copy.kitchen,
+    context:{farm:copy.farm,fishing:copy.fishing,carriedItems:copy.carriedItems},gift:{id:'padauk-flower',place:'basket'}});
+  assert(staged.ok);
+  reject=true;
+  assert.equal(LocalGame.commit(0,copy,LocalGame.revision(0)),null);
+  const restored=LocalGame.read(0);
+  assert.equal(restored.relationship.points,0);
+  assert.equal(restored.people.juju.needs.happiness,40);
+  assert.equal(restored.kitchen.stock.basket['padauk-flower'],2);
 });

@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=17;
-  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,version];
+  const version=19;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -88,6 +88,8 @@ const LocalGame = (() => {
       fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
       chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
+      plantResources:PlantResources.restore(data.plantResources,WorldScenes.plants,time.lastOvernight),
+      relationship:Relationships.restore(data.relationship,time.lastOvernight),
       tutorial:Onboarding.restore(data.tutorial,data.version<5),
       story:{introSeen:data.version<5||data.story?.introSeen===true,
         rentPaid:data.story?.rentPaid===true,luckyAdopted:lucky.stage==='adopted',morning:integer(data.story?.morning,100_001,1),statsPartial:data.version<10||data.story?.statsPartial===true},

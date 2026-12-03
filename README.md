@@ -60,7 +60,7 @@ Juju and Thihan each remember their equipped tool in the house and garden. The a
 - **Eat together.** As Juju, pick a recipe at the stove and select **Cook**. When it says **Food Ready**, choose **Bring**. Juju carries it to the table and Thihan joins automatically when free. A shared meal uses two of the four reusable plates.
 - **Storage.** Open **Main storage** at the wooden chest in the laundry area. Select **Take One**, walk to the refrigerator with the item, and choose **Store in Refrigerator**. Either character can retrieve stored items.
 - **Sink.** As Juju, collect the used plates from the table and select the sponge marker at the sink. Apply soap, drag the sponge over each food mark until it fades, then use the tap and drying rack. The next dish is selected when you rack the current one. You can also focus the sponge and press Space to scrub. Each plate tracks its own progress and costs two energy to rack. Back in the kitchen, collect the clean plates from the rack and put them in the cupboard under the sink.
-- **Garden.** Thihan tills, plants and harvests. Either character can water. One watering starts a 15–25-second growth cycle. Hover or inspect for the countdown. Harvest puts produce in Thihan’s hands. Select **Put into basket**, then deposit the harvest at Main storage. Juju cooks with the stored ingredients. You can also select Juju and choose **Give to Juju**, then **Cook for Us** to have her prepare a suitable recipe.
+- **Garden.** Ten beds sit in two rows beside the house. Thihan tills, plants and harvests. Either character can water. One watering starts a 15–25-second growth cycle. Hover or inspect for the countdown. Harvest puts produce in Thihan’s hands. Select **Put into basket**, then deposit the harvest at Main storage. Juju cooks with the stored ingredients. You can also select Juju and choose **Give to Juju**, then **Cook for Us** to have her prepare a suitable recipe.
 - **Fishing.** As Thihan, take the free rod from the storage shed, then select the rod marker at the pond. At **Fish biting!**, repeatedly click **Reel in** or press **E** until the bar fills. Pack the fish, store it, give it to Juju for cooking, or sell it by weight at Uncle Ben’s cart. Either character can refill the watering can through the **Pond** menu.
 - **Repairs.** Select the weeds, branch or stone marker to clear it. Take the free hammer and nails inside the storage shed. Inspect the fence, shed or doghouse and select **Repair** to walk over and start work. The doghouse opens on Day 4 once the fence and weed patches are finished. Repairs continue while you play as the other character.
 - **Merchant road.** From Day 2, take the farmyard gate to the road between 11 AM and 5 PM. Tap Uncle Ben or the **Merchant cart** marker. Buy supplies or sell goods from the basket, storage or refrigerator. The shop pauses the clock. The farm gate takes you back.
@@ -80,7 +80,7 @@ At the wash tub, fill the basin, soak and soap an outfit, scrub the stains, then
 
 ## Implemented
 
-Two playable characters with independent rest, a four-room interactive house, a sink with four reusable plates, an eight-plot farmyard, five approved vegetables, pond fishing and the countryside road. Progress is saved locally.
+Two playable characters with independent rest, a four-room interactive house, a sink with four reusable plates, a ten-plot Myanmar farmyard, five approved vegetables, pond fishing and the countryside road. Progress is saved locally.
 
 ## Prototype limits
 

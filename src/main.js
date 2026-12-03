@@ -96,12 +96,11 @@
     KeyW: [0,-1], ArrowUp: [0,-1], KeyA: [-1,0], ArrowLeft: [-1,0],
     KeyS: [0,1], ArrowDown: [0,1], KeyD: [1,0], ArrowRight: [1,0],
   };
-  const backdropScale=2;
   const touchLayout=matchMedia('(any-pointer: coarse), (max-width: 1050px) and (max-height: 520px) and (orientation: landscape), (max-width: 1050px) and (orientation: portrait)');
   const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout);
   let people, active, done, carriedItems, effects, now, marker, currentNearby, currentRoom, currentHint;
-  let economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, landlordPresent;
-  let bedtime, companion, toolSet, farm, outdoors, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
+  let economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship, landlordPresent;
+  let bedtime, companion, toolSet, farm, outdoors, plantResources, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
   let bathroom,brushGather,paintBrushing,brushOpened;
   let hoverPlot=null,markerLayoutKey='',catchNotice=null;
   const selectedTool=()=>CarryItems.visibleBasket(carriedItems,active.id)?'basket':toolSet[active.id][active.zone];
@@ -127,6 +126,7 @@
 
   for(const [zone,backdrop] of Object.entries(backdrops)) {
     const {width,height}=maps[zone].view;
+    const backdropScale=zone==='house'?2:Math.min(1.5,3072/width);
     backdrop.width=Math.round(width*backdropScale);
     backdrop.height=Math.round(height*backdropScale);
     const ctx=backdrop.getContext('2d');
@@ -295,15 +295,15 @@
   });
   dom('wake-character').addEventListener('click',()=>wake(active));
 
-  function save(notify=false,changes={},charge=null,fresh=false) {
+  function save(notify=false,changes={}, {charge,needs:updatedNeeds}={},fresh=false) {
     if(activeSlot===null||!people||completingDay) return false;
     savedAt=now;
-    const revision=LocalGame.commit(activeSlot,{chapter:1,done:[...done],farm,outdoors,housekeeping,fishing,plates,economy,bathroom,
+    const revision=LocalGame.commit(activeSlot,{chapter:1,done:[...done],farm,outdoors,plantResources,relationship,housekeeping,fishing,plates,economy,bathroom,
       lucky,chapterProgress,merchant:MerchantNPC.visit(routine.day,timeState.minutes),
       time:{...timeState,period:GameTime.lightAt(timeState.minutes).id,speed:settings.speed},routine,laundryState:clothing,kitchen,tutorial,story,seed,toolSet,carriedItems,bedtime,companion,active:active.id,
       people:Object.fromEntries(people.map(({id,x,y,facing,zone,energy,needs,action,rest,sleeping})=>[id,{x,y,facing,zone,
         energy:charge?.person.id===id?CharacterEnergy.clamp(energy-charge.cost):energy,
-        needs:charge?.person.id===id?needsAfterWork(needs,charge.cost):needs,sleeping,
+        needs:updatedNeeds?.[id]??(charge?.person.id===id?needsAfterWork(needs,charge.cost):needs),sleeping,
         action:zone==='house'&&action?.item?{id:action.item.id,remaining:Math.max(0,action.end-now),companion:action.companion===true}:undefined,
         rest:rest?{id:rest.item.id,remaining:rest.remaining}:undefined}])),...changes},slotRevision,{fresh});
     const ok=revision!==null;
@@ -329,7 +329,7 @@
     front.game();
     reset(stored);
     remindRent();
-    save(!stored||stored.version<LocalGame.version,{},null,!stored);
+    save(!stored||stored.version<LocalGame.version,{},{},!stored);
     canvas.focus({preventScroll:true});
   }
 
@@ -442,6 +442,8 @@
     )]));
     timeState=stored?.time??GameTime.initial();
     routine=stored?.routine??DailyRoutine.initial(timeState.lastOvernight,timeState.minutes%1440);
+    plantResources=stored?.plantResources??PlantResources.restore(null,WorldScenes.plants,routine.day);
+    relationship=stored?.relationship??Relationships.restore(null,routine.day);
     economy=stored?.economy??Economy.initial(routine.day);
     clothing=stored?.laundryState??Laundry.restore(null,routine.day);
     kitchen=stored?.kitchen??Kitchen.initial();
@@ -674,6 +676,7 @@
   }
   function setupWorld() {
     viewport.setView(map().view);
+    if(map().view.bounds) viewport.follow(map().project(active.x,active.y,20));
     setRoomView();
     closeHouseGuide();
     toggleTools(false);
@@ -694,8 +697,8 @@
     stageHint.innerHTML=`${icon('pointer')}${touchLayout.matches?'Tap the ground to walk':'Click the ground to walk'}`;
     const descriptions={
       house:'Isometric house with a bedroom, living room, kitchen and laundry area',
-      garden:'Cottage and farmyard with eight crop beds, a pond and a seed shed',
-      road:'Countryside road with a merchant cart bay and the road to town',
+      garden:'Myanmar homestead with a raised wooden house, ten crop beds and a lotus pond',
+      road:'Myanmar village lane with neighboring houses and a merchant cart bay',
     };
     canvas.setAttribute('aria-label',descriptions[active.zone]);
     dom('markers').setAttribute('aria-label',`${names[active.zone]} interactions`);
@@ -816,6 +819,7 @@
   function isAvailable(item,person=active,action=contextAction(item)) {
     if(ContextActions.plateAction(item)&&!Plates.canHandle(person.id)) return false;
     if(item.kind==='plot') return !!action;
+    if(item.kind==='plant-resource') return plantResources.entries[item.plant].phase===item.mode;
     if(item===fishingTarget) return !fishBlockReason(person);
     if(item===luckyTarget) return Lucky.visible(lucky);
     if(item===landlordTarget) return landlordHere();
@@ -900,12 +904,23 @@
     layoutMarkers();
   }
   function layoutMarkers() {
+    for(const site of Object.values(WorldScenes.resourceSites[active.zone]??{})) {
+      for(const item of [site.ready,site.fallen]) {
+        if(!item) continue;
+        const button=markers.get(item.id);
+        const distant=map().distance(active,item)>2.7;
+        if(button.classList.contains('resource-distant')!==distant) {
+          button.classList.toggle('resource-distant',distant);
+          markerLayoutKey='';
+        }
+      }
+    }
     const scale=viewport.scale();
     const room=stage.dataset.focusRoom;
     const key=`${active.zone}:${room}:${scale}:${touchLayout.matches}`;
     if(key===markerLayoutKey) return;
     markerLayoutKey=key;
-    const buttons=[...markers.values()].filter(button=>!button.classList.contains('is-done')&&
+    const buttons=[...markers.values()].filter(button=>!button.classList.contains('is-done')&&!button.classList.contains('resource-distant')&&
       (!room||!button.dataset.room||button.dataset.room===room));
     const {width,height}=map().view;
     const points=buttons.map(button=>({
@@ -1232,6 +1247,15 @@
     ChapterStory.record(chapterProgress,'interact');
     const at=map(person).center(item);
     face(person,at.x-person.x,at.y-person.y);
+    if(item.kind==='plant-resource') {
+      if(!CarryItems.basketNearby(carriedItems,person,people)) {
+        speak(person,`${basketCarrierNotice()}. Bring the basket nearby first.`,'puzzled');
+        return;
+      }
+      person.action={item,pose:item.pose,start:now,end:now+item.ms,resourceDay:plantResources.day};
+      updateMarkers();
+      return;
+    }
     if(item.kind==='bathroom') {
       if(!Bathroom.begin(bathroom,person.id,item.visit)) return;
       House.setPrivacy(true);
@@ -1907,16 +1931,17 @@
   }
 
   function commitEconomy(apply,payer=null) {
-    const changes=structuredClone({economy,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress});
+    const changes=structuredClone({economy,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress,plantResources,relationship});
     const context=foodContext(changes);
     const result=apply({...changes,context,day:routine.day,minutes:timeState.minutes});
     if(!result.ok) return result;
     const charge=payer&&result.energy?{person:payer,cost:result.energy}:null;
-    if(!save(false,changes,charge)) {
+    if(!save(false,changes,{charge,needs:result.needs})) {
       return {ok:false,message:'The change could not be saved. If another tab is playing this slot, reload here first.'};
     }
-    ({economy,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress}=changes);
+    ({economy,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress,plantResources,relationship}=changes);
     if(charge) spendEnergy(payer,charge.cost);
+    if(result.needs) for(const person of people) if(result.needs[person.id]) person.needs=result.needs[person.id];
     refresh();
     return result;
   }
@@ -2533,19 +2558,91 @@
     save();
   }
 
+  const partnerAction=dom('partner-action');
+  partnerAction.addEventListener('click',()=>showCoupleMenu(pickOther()));
+
+  function nearPartner(person,target,reach=.94) {
+    return person.zone===target.zone&&map(person).canInteract(person,{x:target.x,y:target.y,reach});
+  }
+
+  function giftAccess(person) {
+    const places=[];
+    if(CarryItems.basketNearby(carriedItems,person,people)) places.push('basket');
+    if(person.zone==='house') {
+      if(House.canInteract(person,chest)) places.push('pantry');
+      if(House.canInteract(person,fridge)) places.push('fridge');
+    }
+    return places;
+  }
+
+  function canGiveGift(person,target) {
+    return person===active&&bedtime.day===null&&!brushGather&&bathroom.privacy?.owner!==person.id&&
+      !target.rest&&!target.moving&&nearPartner(person,target)&&canSpendTime(person,target)&&partnerAvailable(target);
+  }
+
+  function showGiftPicker(person,target,selection=null) {
+    if(!canGiveGift(person,target)) {
+      speak(person,`Let’s give ${target.name} a gift when we’re both free.`,'puzzled');
+      return;
+    }
+    const used=Relationships.receivedToday(relationship,target.id,routine.day);
+    const offers=used?[]:Relationships.offerings(person.id,kitchen,foodContext(),giftAccess(person));
+    ChapterUI.giftPicker(household,{
+      target,offers,selection,points:relationship.points,
+      notice:used?`${target.name} already received a gift today.`:
+        offers.length?'':'Bring flowers or fruit in your hands or in the nearby basket. You can also choose a gift beside its storage.',
+      select:offer=>showGiftPicker(person,target,offer),
+      confirm:offer=>giveRelationshipGift(person,target,offer),
+      back:()=>showGiftPicker(person,target),
+    });
+  }
+
+  function giveRelationshipGift(person,target,gift) {
+    if(!canGiveGift(person,target)) return `${target.name} is busy or too far away. Your gift is safe.`;
+    const places=giftAccess(person);
+    const result=commitEconomy(({relationship:bond,kitchen:food,context,day})=>{
+      const needs={...target.needs};
+      const outcome=Relationships.give(bond,{giver:person.id,recipient:target.id,day,gift,needs,kitchen:food,context,places});
+      return outcome.ok?{...outcome,needs:{[target.id]:needs}}:outcome;
+    });
+    if(!result.ok) return result.message;
+    household.close();
+    canvas.focus({preventScroll:true});
+    const direction=map(person).project(target.x,target.y).x-map(person).project(person.x,person.y).x;
+    for(const who of [person,target]) {
+      const other=who===person?target:person;
+      face(who,other.x-who.x,other.y-who.y);
+      const handing=who===person;
+      who.action={pose:handing?'give-gift':'receive-gift',start:now,end:now+1060,gift:gift.id,
+        visualFacing:(direction>=0)===handing?'right':'left'};
+    }
+    soundCue('gift');
+    for(const [dx,delay] of [[0,150],[-12,310],[12,470]]) {
+      effects.push({x:target.x,y:target.y,dx,z:60,start:now+delay,duration:1270,kind:'heart',zone:target.zone});
+    }
+    const gain=Math.round(result.happiness*10)/10;
+    const happiness=gain>0?`+${gain} happiness`:'Happiness at 100';
+    const reward=`${happiness} · +${result.points} relationship points`;
+    effects.push({x:target.x,y:target.y,z:85,start:now+490,duration:2240,label:reward,kind:'gift-reward',zone:target.zone});
+    const reaction=Relationships.reaction(gift.id);
+    speak(target,reaction,'happy');
+    speak(person,`${target.name}: “${reaction}” · ${reward}`,null,5300);
+  }
+
   function showCoupleMenu(target) {
     if(!target||overlayOpen()||routine.dining) return;
     stopWalk();
     const unavailable=!canSpendTime(active,target);
     const actions=[
-      ['talk','Talk',false],['hug','Hug',false],['hands','Hold hands',false],
+      ['talk','Talk',false],['gift','Give Gift',false],['hug','Hug',false],['hands','Hold hands',false],
       ['relax','Relax together',active.zone!=='house'],['sit','Sit together',active.zone!=='house'],
       ['eat','Eat together',active.zone!=='house'],['cook','Cook together',active.zone!=='house'],
     ];
     const gift=handItems(active)[0];
     const giftable=!!gift&&!Kitchen.reservedGift(kitchen,gift.id);
     const canReceive=partnerAvailable(target)&&!handOccupied(target);
-    if(giftable) actions.unshift([`give:${gift.id}`,`Give to ${target.name}`,!canReceive]);
+    if(giftable) actions.unshift([`give:${gift.id}`,gift.kind==='goods'&&Object.hasOwn(Relationships.rewards,gift.stockId)?
+      `Hand ${CarryItems.label(gift).toLowerCase()} to ${target.name}`:`Give to ${target.name}`,!canReceive]);
     if(carriedItems.basketOwner===active.id) actions.unshift([`give:${CarryItems.basketId}`,`Give basket to ${target.name}`,!canReceive]);
     const ingredient=target.id==='juju'?handItems(target).find(CarryItems.edible):null;
     if(ingredient&&!Kitchen.reservedGift(kitchen,ingredient.id)) actions.unshift([`recipe:${ingredient.id}`,'Cook for Us',!partnerAvailable(target)]);
@@ -2569,6 +2666,7 @@
       return;
     }
     const kind=item.command;
+    if(kind==='gift') {showGiftPicker(person,target);return;}
     if(kind.startsWith('give:')) {giveItem(person,target,kind.slice(5));return;}
     if(kind.startsWith('recipe:')) {
       const message=queueGiftCooking(target,kind.slice(7));
@@ -2705,13 +2803,15 @@
       label:CarryItems.label(item),detail:CarryItems.specimen(item)?`${(item.weight/100).toFixed(2)} kg · 1 fish`:
         item.kind==='laundry'?'Foldable laundry':`${CarryItems.units(item)} carried`,
       species:item.species,ingredient:item.kind==='harvest'?Object.keys(item.crops)[0]:null,
+      resource:item.kind==='goods'&&Object.hasOwn(PlantResources.items,item.stockId)?item.stockId:null,
       symbol:item.kind==='laundry'?'folded':'basket',take:takeItem,
     });
     const slots=Object.entries(Kitchen.items).filter(([id])=>id!=='fish'&&id!=='hammer'&&!Object.hasOwn(Fishing.fish,id))
       .map(([id,item])=>({id,item,count:Kitchen.locations[kind]?Kitchen.amount(kitchen,context,kind,id):0}))
       .filter(({count})=>count>0)
       .map(({id,item,count})=>({label:item.name,detail:`×${count}`,
-        ingredient:Object.hasOwn(Farm.catalog,id)?id:null,symbol:id.startsWith('seed-')?'seed':'chest',
+        ingredient:Object.hasOwn(Farm.catalog,id)?id:null,resource:Object.hasOwn(PlantResources.items,id)?id:null,
+        symbol:id.startsWith('seed-')?'seed':'chest',
         take:Kitchen.portable(id)?amount=>take(id,amount):null,disabled:handOccupied(person)||isBasket&&!nearBasket}));
     for(const item of Fishing.at(fishing,kind)) slots.push({...arrange(item,count=>take(item.id,count)),disabled:handOccupied(person)||isBasket&&!nearBasket});
     if(kind==='pantry'||kind==='garden-cache') for(const item of CarryItems.at(carriedItems,kind==='pantry'?'chest':kind))
@@ -2741,23 +2841,27 @@
     if(kind==='pantry'&&nearBasket&&Kitchen.produceUsed(kitchen,context,'basket')) basketActions.push({label:'Store basket harvest here',run:()=>{
       redraw(commitEconomy(({kitchen:food,context:ledger,fishing:fish,chapterProgress:chapter})=>{
         let moved=0;
-        for(const id of Object.keys(Farm.catalog)) {
+        let vegetablesStored=false;
+        for(const id of Kitchen.produceIds) {
           const amount=Kitchen.amount(food,ledger,'basket',id);
           const room=Math.max(0,Kitchen.config.produceCapacity.pantry-Kitchen.produceUsed(food,ledger,'pantry'));
-          const count=Math.min(amount,room);
-          if(count&&Kitchen.transfer(food,ledger,'basket','pantry',id,count)) moved+=count;
+          const stackRoom=Kitchen.capacity('pantry',id)-Kitchen.amount(food,ledger,'pantry',id);
+          const fit=Math.min(amount,room,stackRoom);
+          if(fit>0&&Kitchen.transfer(food,ledger,'basket','pantry',id,fit)) {
+            moved+=fit;
+            vegetablesStored||=Object.hasOwn(Farm.catalog,id);
+          }
         }
-        const produce=moved>0;
         for(const item of Fishing.at(fish,'basket')) if(Kitchen.moveFish(food,ledger,item.id,'basket','pantry')) moved++;
         if(!moved) return transferFailure('The basket is empty or the storage has no room.');
         ChapterStory.record(chapter,'storage');
-        if(produce) ChapterStory.record(chapter,'stockProduce');
+        if(vegetablesStored) ChapterStory.record(chapter,'stockProduce');
         return {ok:true,message:'Stored the harvest that fits. The rest stays in the basket.'};
       }));
     }});
     const used=Kitchen.locations[kind]?Kitchen.produceUsed(kitchen,context,kind):null;
     const limit=Kitchen.config.produceCapacity[kind];
-    const capacity=used===null?'':`${used} / ${limit} produce and fish${used>=limit?' · Full':''}`;
+    const capacity=used===null?'':`${used} / ${limit} harvested items and fish${used>=limit?' · Full':''}`;
     household.storage({title:divider,kicker:person.name,person,slots,held,capacity,notice,icon,
       basket:basketActions.length||isBasket?{label:basketCarrierNotice(),actions:basketActions}:null});
   }
@@ -2837,7 +2941,7 @@
       usePond(person,item.pondAction);
     } else if(item.kind==='seed-discovery') {
       if(person.id!=='thithi') speak(person,'Thihan can check the seed pouch.');
-      else if(Farm.discover(farm)) speak(person,'Eight seeds for our eight plots!','excited');
+      else if(Farm.discover(farm)) speak(person,'Eight seeds to start the new field!','excited');
     } else if(item.kind==='supplies') {
       openSeedShed();
     } else if(item.kind==='storage') {
@@ -2944,10 +3048,36 @@
     return result;
   }
 
+  function finishPlantCollection(person,item,day) {
+    if(!CarryItems.basketNearby(carriedItems,person,people)) {
+      speak(person,'Bring the basket nearby to collect these resources.','puzzled');
+      updateMarkers();
+      return;
+    }
+    const site=WorldScenes.plants[item.plant];
+    const result=commitEconomy(({plantResources:plants,kitchen:food,context,carriedItems:items})=>{
+      const outcome=PlantResources.collect(plants,site,item.mode,day,food,context);
+      if(outcome.ok&&!items.basketOwner&&CarryItems.equipBasket(items,person.id)) CarryItems.stowBasket(items,person.id);
+      return outcome;
+    });
+    if(!result.ok) {
+      speak(person,result.message,'puzzled',4500);
+      updateMarkers();
+      return;
+    }
+    soundCue('gather');
+    const summary=result.contents.map(([id,count],index)=>{
+      effects.push({x:person.x,y:person.y,z:10+index*32,start:now,duration:1660,zone:person.zone,resource:id,count});
+      return `${count} ${(count===1?PlantResources.items[id].name:PlantResources.items[id].plural).toLowerCase()}`;
+    });
+    speak(person,`Into the basket: ${summary.join(' and ')}.`,'happy',2800);
+  }
+
   function finishAction(person) {
-    const {item,targetId}=person.action;
+    const {item,targetId,resourceDay}=person.action;
     person.action=null;
-    if(item) completeHouse(person,item);
+    if(item?.kind==='plant-resource') finishPlantCollection(person,item,resourceDay);
+    else if(item) completeHouse(person,item);
     else if(targetId&&person.zone===active.zone) updateMarkers();
   }
 
@@ -3098,6 +3228,14 @@
   }
 
   function hint() {
+    const partner=pickOther();
+    const nearby=nearPartner(active,partner,1.4)&&canSpendTime(active,partner)&&bedtime.day===null;
+    if(partnerAction.hidden===nearby) partnerAction.hidden=!nearby;
+    if(nearby&&partnerAction.dataset.partner!==partner.id) {
+      partnerAction.dataset.partner=partner.id;
+      partnerAction.textContent=`With ${partner.name}`;
+      partnerAction.setAttribute('aria-label',`Interact with ${partner.name}`);
+    }
     const room=active.zone==='house'?House.roomAt(active)?.name??names.house:names[active.zone];
     if(room!==currentRoom) {
       currentRoom=room;
@@ -3163,6 +3301,16 @@
       return {id:person.id,...anchor,
         draw:(ctx,point)=>PeopleArt.draw(ctx,point,person,now,person===active,liveCast(person),{pose,seatHeight:anchor.seatHeight,tension})};
     });
+    for(const site of Object.values(WorldScenes.resourceSites[active.zone]??{})) {
+      const phase=plantResources.entries[site.id].phase;
+      if(site.fallen&&['fallen','expired'].includes(phase)) {
+        const {x,y}=site.fallen;
+        drawables.push({id:site.fallen.id,x,y,draw:(ctx,point)=>{
+          if(phase==='fallen') PlantResourceArt.fallen(ctx,point,site.species);
+          else PlantResourceArt.expired(ctx,point);
+        }});
+      }
+    }
     for(const item of CarryItems.onFloor(carriedItems,active.zone,fishing)) {
       drawables.push({id:item.id,x:item.x,y:item.y,draw:(_ctx,point)=>HouseArt.looseItem(item.kind==='basket'?{...item,full:people[0].basketFilled}:item,point.x,point.y)});
     }
@@ -3259,6 +3407,7 @@
     bedtime=Bedtime.initial();
     Laundry.tick(clothing,previousMinutes,timeState.minutes);
     routine=DailyRoutine.morning(routine,Laundry.dirty(clothing).length,dishBacklog().total);
+    PlantResources.morning(plantResources,routine.day);
     Economy.advanceDay(economy,routine.day);
     Lucky.clock(lucky,routine.day,previousMinutes,timeState.minutes);
     if(kitchen.job) kitchen.job.meal=null;
@@ -3643,7 +3792,7 @@
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
-    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,lamps:light.lamps,merchant:routine.merchant,bathroom},actors(),marker,
+    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,lamps:light.lamps,merchant:routine.merchant,bathroom},actors(),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,light.windows,animated?ambientTime:0);
     hint();
     const cast=liveCast(active)?fishing.attempt:null;

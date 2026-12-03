@@ -45,5 +45,10 @@ const PersonalNeeds = (() => {
     if(activity==='brush') values.oral=100;
     values.happiness=clamp(values.happiness+3);
   }
-  return {config,restore,advance,eat,drink,exert,freshen};
+  function rewardHappiness(values,amount) {
+    const before=values.happiness;
+    values.happiness=clamp(before+amount);
+    return values.happiness-before;
+  }
+  return {config,restore,advance,eat,drink,exert,freshen,rewardHappiness};
 })();

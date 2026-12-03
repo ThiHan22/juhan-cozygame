@@ -30,9 +30,11 @@ const Farm = (() => {
     state.discovered=true;
     return true;
   }
-  const beds = Array.from({ length: 8 }, (_, i) => ({
-    id: `bed-${i + 1}`, type: 'plot', x: 17.43 + (i % 2) * 3.12, y: 2.35 + Math.floor(i / 2) * 2.73,
-    w: 1.62, d: 1.52,
+  const field={x:18.05,y:3.62,rows:2,columns:5,columnStep:2.72,rowStep:3.05};
+  // The IDs and save indices stay stable when the field layout changes.
+  const beds=Array.from({length:field.rows*field.columns},(_,index)=>({
+    id:`bed-${index+1}`,type:'plot',x:field.x+(index%field.columns)*field.columnStep,
+    y:field.y+Math.floor(index/field.columns)*field.rowStep,w:1.62,d:1.52,
   }));
   const tools = [
     { id: 'hands', label: 'Hands', key: '1' },
@@ -138,5 +140,5 @@ const Farm = (() => {
     return {text,milestone,cost,yield:harvested};
   }
   const indexOf = id => beds.findIndex(bed => bed.id===id);
-  return {crops,catalog,moisturePerPour,starter,duration,restorePlot,seedOptions,discover,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
+  return {crops,catalog,moisturePerPour,starter,duration,restorePlot,seedOptions,discover,field,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
 })();

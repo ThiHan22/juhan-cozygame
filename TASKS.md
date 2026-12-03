@@ -1,5 +1,12 @@
 # Development tasks
 
+## Implemented · Daily plant gathering
+
+- [x] Register all existing resource-producing plants and reachable fallen pickup points.
+- [x] Save daily resource stages and gather a complete yield into the shared basket.
+- [x] Show attached, fallen and expired visuals, contextual collection and illustrated inventory slots.
+- [x] Test seven mornings, compatible saves, capacity, navigation and repeat pickup.
+
 ## Implemented in Chapter 1
 
 - [x] Connect the house, farmyard and merchant road with character-specific travel.
@@ -141,6 +148,12 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Separate basket ownership and contents from equipped tools and the carry pose.
 - [x] Use illustrated Main storage and refrigerator slots with physical retrieval and deposits.
 - [x] Test capacity, item conservation, overnight saves, legacy migration and the browser workflows.
+
+## Myanmar countryside art
+
+- [x] Expand the farmhouse yard and village lane, preserve their entrances, and route around new buildings and trees.
+- [x] Add ten accessible farm beds while keeping prior crops at their saved IDs.
+- [x] Implement the raised house, pond, vegetation atlas, four room treatments and matching HUD palette.
 
 ## Phases 17–20 · Living Together
 

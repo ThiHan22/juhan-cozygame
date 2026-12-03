@@ -15,6 +15,7 @@ const Kitchen = (() => {
   const starters={pantry:{rice:3,seasoning:2},fridge:{tomato:1,carrot:1,potato:1}};
   const mealIds=['lunch','dinner'];
   const items={
+    ...PlantResources.items,
     ...Object.fromEntries(Object.entries(Farm.catalog).map(([id,value])=>[id,{name:value.name,category:'Vegetables',fridge:true}])),
     ...Object.fromEntries(Object.entries(Fishing.fish).map(([id,value])=>[id,{name:value.name,category:'Fish',fridge:true}])),
     fish:{name:'Stored fish',category:'Fish',fridge:true},
@@ -38,7 +39,7 @@ const Kitchen = (() => {
     const state={stock:{basket:{},pantry:{},fridge:{}},job:null,ready:null,gift:null,serial:0,cooked:Number.isSafeInteger(raw.cooked)&&raw.cooked>=0?raw.cooked:0};
     for(const place of Object.keys(locations)) for(const id of Object.keys(items)) {
       if(place==='fridge'&&!items[id].fridge) continue;
-      const count=quantity(raw.stock[place]?.[id]);
+      const count=Math.min(quantity(raw.stock[place]?.[id]),items[id].stackLimit??config.maxStock);
       if(count) state.stock[place][id]=count;
     }
     const saved=raw.ready;
@@ -96,17 +97,18 @@ const Kitchen = (() => {
     const [bank,key]=counter(state,context,place,id);
     bank[key]=quantity(bank[key])+delta;
   }
-  const isProduce=id=>Object.hasOwn(Farm.catalog,id)||id==='fish'||Object.hasOwn(Fishing.fish,id);
+  const produceIds=Object.keys({...Farm.catalog,...PlantResources.items});
+  const isProduce=id=>produceIds.includes(id)||id==='fish'||Object.hasOwn(Fishing.fish,id);
   function produceUsed(state,context,place) {
     const reservedFish=state.job?.fishId&&state.job.reserved.some(entry=>entry.id==='fish'&&entry.place===place)?1:0;
-    return Object.keys(Farm.catalog).reduce((sum,id)=>sum+quantity(counter(state,context,place,id)[0][id]),
+    return produceIds.reduce((sum,id)=>sum+quantity(counter(state,context,place,id)[0][id]),
       Fishing.at(context.fishing,place).length+reservedFish);
   }
   const produceRoom=(state,context,place,count)=>produceUsed(state,context,place)+count<=config.produceCapacity[place];
   function moveFish(state,context,id,from,to) {
     return Object.hasOwn(locations,to)&&produceRoom(state,context,to,1)&&Fishing.move(context.fishing,id,from,to);
   }
-  const capacity=(place,id)=>place==='basket'&&id.startsWith('seed-')?99:config.maxStock;
+  const capacity=(place,id)=>items[id]?.stackLimit??(place==='basket'&&id.startsWith('seed-')?99:config.maxStock);
   const accepts=(place,id)=>Object.hasOwn(locations,place)&&Object.hasOwn(items,id)&&(place!=='fridge'||items[id].fridge);
   const portable=id=>Object.hasOwn(items,id)&&id!=='fish'&&!Object.hasOwn(Fishing.fish,id)&&id!=='hammer'&&!isMaterial(id);
   function canDeposit(state,context,place,id,count) {
@@ -312,5 +314,5 @@ const Kitchen = (() => {
     return true;
   }
 
-  return {config,recipes,locations,items,initial,restore,amount,capacity,canDeposit,portable,deposit,withdraw,transfer,produceUsed,produceRoom,moveFish,storedFish,ingredientSource:(place,id)=>sources(id).includes(place),canCook,mealsFromStock,giftRecipe,reservedGift,start,cancel,progress,finished,finish,fromFridge,recoverPortions,mealName,collect,serve,completeMeal};
+  return {config,recipes,locations,items,produceIds,initial,restore,amount,capacity,canDeposit,portable,deposit,withdraw,transfer,produceUsed,produceRoom,moveFish,storedFish,ingredientSource:(place,id)=>sources(id).includes(place),canCook,mealsFromStock,giftRecipe,reservedGift,start,cancel,progress,finished,finish,fromFridge,recoverPortions,mealName,collect,serve,completeMeal};
 })();

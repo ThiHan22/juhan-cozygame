@@ -22,7 +22,7 @@ Phones and tablets use taps directly on the full-screen world in either orientat
 
 ## House
 
-The living room, bedroom, kitchen and restroom/laundry area share a 16 × 14 isometric floor plan. Materials and low dividers distinguish the spaces while leaving the central passages open. Rooms & icons offers a camera view for each space and a whole-house overview. A selected room shows its own interaction markers. Furniture and other characters block movement. Interaction markers move the character to a reachable spot with a clear line to the target. Routes account for furniture and the other standing character. Draw order uses the objects’ footprints, with individual fence panels sorted independently and resting characters drawn on their furniture.
+The living room, bedroom, kitchen and restroom/laundry area share a 16 × 14 isometric floor plan. Teak planks, bamboo walls, woven mats, concrete and low dividers distinguish the rooms while leaving the central passages open. Rooms & icons offers a camera view for each space and a whole-house overview. A selected room shows its own interaction markers. Furniture and other characters block movement. Interaction markers move the character to a reachable spot with a clear line to the target. Routes account for furniture and the other standing character. Draw order uses the objects’ footprints, with individual fence panels sorted independently and resting characters drawn on their furniture.
 
 The Day 1 house tracks individual rubbish, dust, stains and misplaced objects. Outfits accumulate over time and meals reuse the household’s four plates. The wash tub, outdoor clothesline, wardrobe, refrigerator and dining table form a shared household loop. Carry rubbish by hand and empty it at the kitchen bin. Use the broom for dust, mop for stains and cloth for the table. Fixed objects change their art as work completes. The task drawer shows room and category progress. The daybed, dining chair and bed support independent 30-second recovery.
 
@@ -32,7 +32,7 @@ Juju opens the fullscreen wash scene. Juju collects plates, unloads them at the 
 
 ### Interior design brief
 
-Keep the hand-drawn teak, plaster, fabric, and tiled-floor palette. Show the relevant tool or activity on each marker. Use soft cream for cleaning, green for farm work, blue for water, terracotta for rubbish, chest icons for storage, and a pink heart for shared meals. Marker size stays consistent across zoom levels, with offsets between close markers. The restroom adds a private toilet and bucket-bathing stall, a washstand mirror, personal brushes, soap, towels and a hamper. Light the four indoor zones at 6 PM through 6 AM while the outdoor tint follows its own cycle. Keep the clothesline in the farmyard and the washing and folding stations inside. The dining table has two facing chairs and two place settings. The heart requests a meal through the household schedule and brings both characters to those chairs when two portions are available.
+Use the Myanmar master reference for woven bamboo, teak, galvanized zinc, packed earth, concrete and checked longyi. Show the relevant tool or activity on each marker. Use soft cream for cleaning, green for farm work, blue for water, terracotta for rubbish, chest icons for storage, and a pink heart for shared meals. Marker size stays consistent across zoom levels, with offsets between close markers. The restroom adds a private toilet and bucket-bathing stall, a washstand mirror, personal brushes, soap, towels and a hamper. Light the four indoor zones at 6 PM through 6 AM while the outdoor tint follows its own cycle. Keep the clothesline in the farmyard and the washing and folding stations inside. The dining table has two facing chairs and two place settings. The heart requests a meal through the household schedule and brings both characters to those chairs when two portions are available.
 
 ### Bathroom and personal needs
 
@@ -40,13 +40,30 @@ Both characters have independent energy, hunger, hygiene, bladder urgency, oral 
 
 ## Farmyard
 
-The eight beds grow tomato, potato, carrot, cucumber and chilli. Thihan finds eight starter seeds in the weeds. The plot marker progresses from hoe to seeds to watering can when the soil is dry. Damp growing crops have no action marker. A harvest basket appears when a crop is ready, and the seed marker returns after harvest. Planting opens a seed chooser when more than one type is in stock. One pour starts a 15–25-second active growth cycle for the supported crops. Hover or inspect for a countdown. Switching scenes and minigames leave growth running. Explicit Pause and offline time freeze it. One seed produces five tomatoes, three potatoes, three carrots, four cucumbers or six chillies. A floating illustrated gain shows the result. The seed shed can replenish discovered seeds. Older eggplant stock remains available.
+The raised wooden homestead opens into a 37 × 32 yard with bamboo fences, a lotus pond, tropical vegetation, two rows of farm plots and reserved ground for flowers, further fields and utility buildings. The 30 × 22 merchant scene extends into a dirt village lane with neighboring wooden houses. Both retain their connected gates and shared camera controls.
+
+Ten beds arranged in two rows of five grow tomato, potato, carrot, cucumber and chilli. Thihan finds eight starter seeds in the weeds. The plot marker progresses from hoe to seeds to watering can when the soil is dry. Damp growing crops have no action marker. A harvest basket appears when a crop is ready, and the seed marker returns after harvest. Planting opens a seed chooser when more than one type is in stock. One pour starts a 15–25-second active growth cycle for the supported crops. Hover or inspect for a countdown. Switching scenes and minigames leave growth running. Explicit Pause and offline time freeze it. One seed produces five tomatoes, three potatoes, three carrots, four cucumbers or six chillies. A floating illustrated gain shows the result. The seed shed can replenish discovered seeds. Older eggplant stock remains available.
 
 Harvested produce and individual fish can be carried, given to the other character, put down or stored. The shared basket follows its carrier, stows when a tool is equipped and holds ten produce units and fish combined. Main storage and the refrigerator each hold twenty. Their illustrated slots support taking individual items and carrying them to another location. Juju cooks with stored ingredients. A recipe reserves ingredients and consumes the exact quantities once after a short timer. The meal waits at the stove until Juju brings it to the table. Both characters eat together when available for lunch at noon or dinner at 6 PM. Juju moves and washes the four reusable plates.
 
 Thihan can collect the free rod on Day 1. A cast takes two to five seconds, and at most two completed casts can miss before a guaranteed bite. A size-based reeling interaction takes three, five, or seven inputs. Caught fish remain visible in his hands and retain their weight, identity, and price through packing, storage, cooking, and selling. The pond also lets both characters collect water. See [pond fishing](docs/FISHING_SYSTEM.md).
 
 The farmyard has three timed repairs for the fence, storage shed and doghouse. Thihan handles repairs with the shared hammer. Materials in the basket or general storage are reserved when work starts. Work continues through character switches, and the repaired state and in-progress work persist. The Day 4 doghouse objective requires both weed patches cleared and the fence repaired. On Day 4 at 3 PM the rescue waits for a safe moment, then introduces Lucky. Feeding, water and comfort build trust. Lucky can be adopted before his doghouse is ready and uses a porch spot until it is repaired. After adoption he wanders, plays, rests, sometimes approaches household members or watches Thihan fish from a safe spot. Both characters can pet him, play, ask him to follow, stay or go home, and serve a selected food portion from accessible inventory. His company leaves fishing odds and progress unchanged. See [pet care](docs/PET_SYSTEM.md). See [farmyard repairs](docs/REPAIR_SYSTEM.md).
+
+### Plant gathering
+
+Either character can approach a tree or bush and select its basket marker. The same action works on fallen resources the following morning. Collection uses the shared basket’s ten slots, including space already used by crops and fish. Bring the basket within reach if a companion has it or it was put down. One plant gives one full yield per household day.
+
+| Plant | Yield |
+| --- | --- |
+| Mango tree | 3 mangoes |
+| Banana plant | 3 bananas |
+| Coconut palm | 2 coconuts |
+| Padauk tree | 3 padauk flowers |
+| Bamboo | 2 bamboo shoots and 1 bamboo piece |
+| Hibiscus bush | 2 hibiscus flowers |
+
+Fresh resources missed on the first day fall the next morning, expire the morning after that and return one morning later. Collecting fresh or fallen resources brings back the full yield the next morning. The cycle uses the household day advanced by shared sleep. Transfer gathered stock to Main storage or individually refrigerate suitable food. Item metadata reserves prices and uses for future systems.
 
 ## Merchant road
 

@@ -206,12 +206,13 @@ const HouseholdUI = (() => {
       content.append(status);
       function slot(item) {
         const card=node('li','','stock-slot');
-        if(item.ingredient&&Object.hasOwn(Farm.catalog,item.ingredient)||item.species) {
+        if(item.resource||item.ingredient&&Object.hasOwn(Farm.catalog,item.ingredient)||item.species) {
           const art=node('canvas','','stock-illustration');
           art.width=54;
           art.height=42;
           art.setAttribute('aria-hidden','true');
-          if(item.species) HouseArt.fishIcon(art,item.species);
+          if(item.resource) PlantResourceArt.icon(art,item.resource);
+          else if(item.species) HouseArt.fishIcon(art,item.species);
           else HouseArt.cropIcon(art,item.ingredient);
           card.append(art);
         } else {

@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 17 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 18 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -13,6 +13,7 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Chapter, absolute game minutes, lighting period, the last processed day transition, last morning intro, opening completion and rent payment status.
 - Per-character scene, position, facing, energy, ongoing house work, sleeping flag, remaining rest timer and equipment. The active character and held items are saved.
 - Cleaning, rubbish disposition, carried and stored items, dish states and scrub progress, crops and remaining moisture, harvests, seeds, money, repair materials, outdoor discoveries and the current fishing cast.
+- Per-plant resource phase, last harvest and expiration days, along with the basket and storage quantities for gathered resources.
 - Tutorial completion and the skipped flag.
 - Scheduled events, queued notices, independent meal attendance, the cooking timer and reservation ledger, the ready or carried batch, household stock and refrigerator portions.
 - Wardrobe palettes, unique outfit IDs, wash and drying progress, skip counters and meal-generated dishes on the table, in a character’s hands, or at the sink.
@@ -36,6 +37,8 @@ Version 15 keeps dirt and the last processed morning, wardrobe outfit locations,
 Version 16 persists the shared basket’s carrier, ground location or stowed state, carried supplies, grounded fish, donated ingredients and requested meals. Older harvest items saved on the garden shelf or in the chest migrate to Main storage. Loose items and individual fish retain their identities.
 
 Version 17 records elapsed clock time, late-night household time, dinner completion, after-dinner toothbrush returns, requested bed occupancy, companion queues and partial progress, shared relaxation, and Lucky’s stay and feeding history. Loading a legacy midnight hold keeps the same day playable. Shared sleep writes the new 6:00 AM state with the completed transition ID during the night sequence. Plate stages and locations, laundry progress, reserved cooking ingredients and prepared meal portions carry forward.
+
+Version 18 initializes older saves with fresh plant resources on the current household day. A gathering checkpoint writes the resource phase, harvest date, shared basket and goods in the same slot revision. Walking and the short gathering animation are transient. Shared sleep advances the resource cycle and saves it with the new morning.
 
 ## Farming and fish migration
 

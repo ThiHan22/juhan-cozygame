@@ -29,3 +29,32 @@ Phases 17–20 cover companion assignments, Lucky, shared bedtime and the integr
 - `src/systems/companion.js`, `src/main.js`, `index.html` and `routine.css` add assigned household actions using existing tools, routes and checkpoints. Cancelling leaves actual unfinished work on its existing object.
 - `src/systems/lucky.js`, `src/ui/lucky.js` and `src/scenes/lucky-art.js` extend the original dog’s commands, feeding, movement and reactions. `src/systems/world.js` provides the two sofa and bed approach points.
 - `src/systems/save.js` and `src/ui/bathroom.js` support resumed late-night play, shared bedtime and version 17 persistence. Current design rules are recorded in `GAME_DESIGN.md`, `AGENTS.md`, `BUG_REPORT.md`, `CHANGELOG.md` and the corresponding gameplay documentation.
+
+## Myanmar countryside redesign
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Imported eight-plot save | Pass | An automated version 17 fixture preserved crop IDs, growth and watering, then added two empty beds. |
+| Expanded landscape navigation | Pass | Automated routes reached all ten beds, pond, both farmyard exits and open land. The main pond footprint remained blocked. The browser displayed both rows and Thihan tilled Plot 10. |
+| World and camera | Pass | Browser travel reached the farmyard, house and merchant lane through existing portals. Zoom changed the scene scale by 1.25× and reset restored the overview. |
+| Rooms and cleaning | Pass | Desktop browser opened all four room views. Juju swept the living-room dust and its contextual marker cleared. |
+| Fishing and saved catch | Pass | Thihan discovered the free rod, approached the pond, cast and reeled in a 0.55 kg catfish. The same fish appeared in his hands in the inventory after reloading. |
+| Responsive HUD | Pass | Browser viewports at 390 × 844 and 844 × 390 filled the available area and kept pause, tools and basket controls in bounds. |
+| Physical touch devices and production deployment | Not Verified | Checks ran against the local build. |
+
+The full suite passed **89 of 89** tests for this update. The tested browser paths produced no console errors.
+
+## Roof and stylized vegetation
+
+- Compared the main roof in the browser across six zoom levels from 0.8× to 2.3× and five pan positions. Both sunset and night were compared against daylight for each view. All 40,432 visible roof sample checks passed, with visible window pixels lighting separately.
+- Loaded the night farmyard through the game, inspected the close zoom, reset the camera and checked Plot 10 and the branch and stone markers. The browser reported no console errors during this check.
+- The replacement atlas is 1024 × 512 and about 267 KB. Its sprites share the existing world tint and use the original planting anchors and collision footprints.
+- The GLB source files were absent from the supplied attachments and workspace. The verified build uses original meshes based on the supplied vegetation reference.
+
+## Daily plant resources
+
+- All 22 producing plants have reachable fresh interactions and valid fallen pickup points. The navigation regression checks both farmyard and merchant road.
+- Seven consecutive household mornings verify that harvests return the next morning and missed resources fall, expire and return on schedule. Crossing midnight leaves the household-day cycle intact. Version 17 slot migration and version 18 reloads preserve the expected plant and stock states.
+- Every species yields the configured items. The bamboo batch fits exactly in three free basket slots and remains untouched with only two free. Tests also check duplicate collection, single-item retrieval and transfer to the refrigerator.
+- In the browser, Day 1 collection yielded three mangoes, removed the marker and retained the basket count after reload. Day 2 showed collectible fallen artwork and supported pickup directly on the ground. With eight basket slots occupied, the three-mango pickup was rejected and the pile remained available. Day 3 showed no mango collection action and Day 4 showed fresh mangoes again.
+- `node --test tests/*.cjs` passed **92 of 92** tests.

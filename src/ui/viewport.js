@@ -54,8 +54,9 @@ const GameViewport = (() => {
         return clamp(offset,middle-travel,middle+travel);
       }
       camera.scale=scale;
-      camera.x=bound(x,width,frame.x,frame.width);
-      camera.y=bound(y,height,frame.y,frame.height);
+      const limits=art.bounds??frame;
+      camera.x=bound(x,width,limits.x,limits.width);
+      camera.y=bound(y,height,limits.y,limits.height);
       positionMarkers();
     }
 
@@ -151,7 +152,7 @@ const GameViewport = (() => {
     }
 
     function follow(point) {
-      if(selectedFrame||!touch||zoom<=1||contacts.size||mouseDrag?.dragging) return;
+      if(selectedFrame||(!art.bounds&&(!touch||zoom<=1))||contacts.size||mouseDrag?.dragging) return;
       const {width,height,scale,x,y}=camera;
       const sx=x+point.x*scale, sy=y+point.y*scale;
       const dx=clamp(sx,width*.24,width*.76)-sx;

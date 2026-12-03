@@ -45,7 +45,11 @@ const HomeAudio = (() => {
     }
     function cue(kind) {
       if(!ready()) return;
-      const [from,to,length]={soap:[490,650,.12],scrub:[190,140,.085],water:[170,97,.30],rack:[780,530,.115],bark:[380,158,.16],bite:[690,310,.21],flush:[145,62,.62]}[kind];
+      if(kind==='gift') {
+        [523.25,659.25,880].forEach((note,index)=>runTone('effects',note,note,sound.currentTime+index*.082,.26,.045));
+        return;
+      }
+      const [from,to,length]={soap:[490,650,.12],scrub:[190,140,.085],water:[170,97,.30],rack:[780,530,.115],gather:[594,793,.19],bark:[380,158,.16],bite:[690,310,.21],flush:[145,62,.62]}[kind];
       runTone('effects',from,to,sound.currentTime,length,.036,['water','scrub','bark','flush'].includes(kind)?'triangle':'sine');
     }
     function tick(scene,period) {

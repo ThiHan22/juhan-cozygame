@@ -1,5 +1,24 @@
 # Changelog
 
+## Daily plant resources
+
+- Add renewable harvests to 22 trees and shrubs in the farmyard and merchant road.
+- Show fresh resources on their branches. Missed harvests fall on the next morning, expire on the third and return on the fourth. Harvested plants regrow the following morning.
+- Collect the full yield into the shared basket, with an illustrated pickup, a soft sound and a floating quantity. If the basket lacks room, leave the entire yield available.
+- Save each plant’s state and inventory together using version 18. Existing saves start with fresh resources on their current day.
+
+## Roof and vegetation polish
+
+- Clip exterior window lights to visible glass under the corrugated zinc roof and veranda awning.
+- Replace outdoor photographic cutouts with a compact atlas baked from original stylized leaf, branch and flower meshes.
+
+## Myanmar countryside redesign
+
+- Enlarge the farmyard and merchant lane with a raised Myanmar timber house, bamboo fences, tropical vegetation, a lotus pond and neighboring houses.
+- Arrange ten interactive beds in two rows of five. Existing saves retain their original eight beds and receive two empty slots.
+- Redraw the four rooms and household props with teak, woven bamboo, mats, longyi checks, concrete and aluminum cookware. Keep original character art, object IDs, controls and cleaning activity states.
+- Share cached material tiles, architectural components and a tropical sprite atlas across the existing Canvas scenes.
+
 ## Area travel
 
 - Show the destination on a one-second loading screen when crossing a door or gate. Resume any queued task route on arrival.

@@ -1,9 +1,15 @@
 # Roadmap
 
+## Implemented · Renewable plant harvests
+
+- Six plant species yield seven items across the farmyard and merchant road.
+- Fresh and fallen harvests use the shared basket. Uncollected resources expire for one morning before regrowing.
+- Item categories, stack limits, future prices and ingredient or crafting uses are in the resource catalog.
+
 ## Implemented · Chapter 1 foundation
 
 - Furnished house, shared chores, sink scene, rest, storage, two playable characters and a fullscreen world.
-- Farmyard with eight plots, cottage exterior, pond, shed, gate and repairable objects.
+- Expanded Myanmar farmyard with a raised timber house, ten plots, lotus pond, seed shed, gates and repairable objects.
 - Connected merchant road with a cart bay and the Chapter 2 barrier.
 - Independent character locations, local saves and clock-based world lighting.
 - Landscape phone HUD, touch controls, and a camera that pans and zooms on touchscreens, mice and trackpads.
@@ -80,6 +86,12 @@
 - Companion commands let Juju clean, wash dishes and cook during Thihan’s activities.
 - Lucky can roam, stay, watch fishing safely and eat selected portions from household inventory.
 - Both characters can relax on the sofa and must occupy the bed before dawn. Late dinners and chores persist through save/load.
+
+## Implemented · Myanmar village art
+
+- Reusable roof, veranda, bamboo fence, vegetation and furniture assets in the original Canvas renderer.
+- Dedicated material and prop treatments for all four playable rooms.
+- Larger navigable homestead and market lane with open land for future features.
 
 ## Next
 

@@ -1,6 +1,6 @@
 # Farming
 
-Thihan tills, plants and harvests. Either character can water. Thihan finds the eight starter seeds in the weeds, and the seed shed sells replenishments after discovery. The action marker follows the plot’s state and equips the correct tool on arrival.
+The farm has ten plots arranged in two rows of five. Existing saves retain the first eight plot identities, soil, crops and growth. Plots nine and ten start untilled. Thihan tills, plants and harvests. Either character can water. Thihan finds the eight starter seeds in the weeds, and the seed shed sells replenishments after discovery. The action marker follows the plot’s state and equips the correct tool on arrival.
 
 Water once to start a crop. Chilli takes 15 active seconds, carrot 16, potato 18, tomato 20, cucumber 22 and legacy eggplant 25. The art changes from seed to sprout, growing, fruiting and ripe. Hover or inspect for the remaining seconds. The crop keeps growing while you switch characters, play indoors or work in a mini-game. Explicit Pause freezes growth. Sleeping neither adds simulated hours nor clears a timer, and reloading resumes its saved progress.
 
