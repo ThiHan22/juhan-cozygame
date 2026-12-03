@@ -32,7 +32,7 @@ const Economy = (() => {
   const speakers=MerchantNPC.intro;
 
   const stock=()=>Object.fromEntries(Object.entries(buy).map(([id,item])=>[id,item.stock]));
-  const initial=day=>({stockDay:day,stock:stock(),history:[],totals:{day,income:0,expenses:0},introStep:0,greeted:[],rentReminded:false});
+  const initial=day=>({stockDay:day,stock:stock(),history:[],totals:{day,income:0,expenses:0},introStep:0,lifetimeIncome:0,greeted:[],rentReminded:false});
   const integer=(value,max)=>Number.isSafeInteger(value)?Math.max(0,Math.min(max,value)):0;
 
   function restore(raw,day,legacyIntro=false) {
@@ -55,6 +55,8 @@ const Economy = (() => {
       state.history.push({kind:entry.kind,day:entry.day,id:entry.kind==='rent'?'rent':id,
         count:Math.min(9999,entry.count),total:entry.total,place:Object.hasOwn(Kitchen.locations,entry.place)?entry.place:null});
     }
+    state.lifetimeIncome=Number.isSafeInteger(raw.lifetimeIncome)&&raw.lifetimeIncome>=0?raw.lifetimeIncome:
+      state.history.filter(entry=>entry.kind==='sell').reduce((sum,entry)=>sum+entry.total,0);
     state.introStep=legacyIntro&&raw.introStep===4?speakers.length:integer(raw.introStep,speakers.length);
     state.rentReminded=raw.rentReminded===true;
     return state;
@@ -100,6 +102,7 @@ const Economy = (() => {
   function record(state,entry) {
     const field=entry.kind==='sell'?'income':'expenses';
     state.totals[field]+=entry.total;
+    if(entry.kind==='sell') state.lifetimeIncome+=entry.total;
     state.history.push(entry);
     if(state.history.length>config.historyLimit) state.history.shift();
   }

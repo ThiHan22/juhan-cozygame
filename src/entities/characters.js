@@ -280,6 +280,7 @@ const PeopleArt = (() => {
     const carried=pose==='fold'?(person.carried??[]).filter(item=>item.kind!=='laundry'):person.carried??[];
     if(person.dampCarry) HouseArt.carriedBasket(4,-10,.66,{kind:'laundry'});
     carried.forEach((item,index)=>HouseArt.carriedBasket(5-index*12,-10+index*2,.66,item));
+    if(person.plateCarry?.length) HouseArt.carriedPlates(person.plateCarry,near.x,near.y+1);
     ctx.restore();
     return state;
   }

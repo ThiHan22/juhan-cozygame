@@ -1,0 +1,35 @@
+.household-scene:is([data-mode^=chapter-]) { width:min(615px,calc(100vw - 24px)); }
+.household-scene[data-mode=chapter-night] { width:min(740px,calc(100vw - 24px)); }
+.chapter-dialogue,.chapter-journal,.chapter-complete { display:grid; gap:8px; }
+.chapter-night { width:100%; height:auto; border-radius:12px; background:#303d53; }
+.chapter-quote { margin:0; display:flex; align-items:center; gap:12px; background:#efe2c2; border-radius:10px; padding:9px; }
+.chapter-quote img,.chapter-couple img { width:58px; border-radius:50%; background:#ead7aa; }
+.chapter-quote p,.chapter-journal p,.chapter-complete p,.chapter-landlord p { margin:4px 0; }
+.chapter-dialogue > button,.chapter-journal > button { justify-self:start; min-height:42px; }
+.chapter-message { margin:0; font-size:12px; color:#83563d; }
+.chapter-message:empty { display:none; }
+.chapter-days,.chapter-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.chapter-days button,.chapter-actions button { min-height:42px; }
+.chapter-days [aria-pressed=true] { background:#e5ecd1; border-color:#889e75; }
+.chapter-objectives { display:grid; gap:4px; padding:0; margin:0; list-style:none; }
+.chapter-objectives li,.chapter-report div { display:flex; justify-content:space-between; gap:12px; background:#f3e8cd; border-radius:7px; padding:6px 9px; }
+.chapter-objectives li[data-done=true],.chapter-objectives li[data-done=true] small { color:#455f3d; }
+.chapter-objectives small { flex:none; color:#745b41; }
+.chapter-landlord { display:grid; grid-template-columns:76px minmax(0,1fr); gap:7px; }
+.chapter-landlord canvas { width:74px; grid-row:span 2; }
+.chapter-landlord > p,.chapter-landlord .chapter-actions { grid-column:2; }
+.chapter-complete h3,.chapter-journal h3 { margin:3px 0; font-family:Georgia,serif; }
+.chapter-kicker { color:#76513e; font-weight:700; }
+.chapter-report { margin:0; display:grid; gap:4px; }
+.chapter-report dd { margin:0; text-align:right; font-weight:750; }
+.chapter-couple { display:grid; grid-template-columns:63px minmax(0,1fr); gap:8px; align-items:start; }
+.chapter-couple .chapter-message { grid-column:2; }
+@media (orientation:landscape) and (max-height:420px) {
+  .chapter-dialogue:has(.chapter-night) { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:start; }
+  .chapter-night { grid-row:span 3; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduced-motion=true]) .chapter-complete { animation:chapter-reveal .28s ease-out both; }
+  @keyframes chapter-reveal { from { opacity:0; } to { opacity:1; } }
+}

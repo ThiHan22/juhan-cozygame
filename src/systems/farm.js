@@ -49,7 +49,7 @@ const Farm = (() => {
     seeds:Object.fromEntries(Object.keys(catalog).map(id=>[id,0])),
     harvest:Object.fromEntries(Object.keys(catalog).map(id=>[id,0])),
     discovered:false,
-    milestones:[], water:6, money:0,
+    milestones:[], water:6, money:0, totalHarvested:0,
   });
   function stage(plot) {
     if (!plot.crop) return plot.soil;
@@ -60,6 +60,11 @@ const Farm = (() => {
     if (ratio >= .16) return 'sprout';
     return 'seed';
   }
+  const plotActions={untilled:{id:'till',tool:'hoe'},tilled:{id:'plant',tool:'seed'},
+    harvestable:{id:'harvest',tool:'hands'},dry:{id:'water',tool:'water'}};
+  function plotAction(plot) {
+    return plotActions[stage(plot)]??(plot.moisture>0?null:plotActions.dry);
+  }
   function describe(plot) {
     const phase=stage(plot);
     const crop=plot.crop?catalog[plot.crop]:null;
@@ -69,7 +74,7 @@ const Farm = (() => {
     const advice=ready?'Pick with Hands.':soil==='damp'?'Damp soil · crop is growing.':
       soil==='dry'?'Dry soil · water to resume growth.':phase==='untilled'?
         'Break up the soil with the hoe.':'Choose a seed to plant.';
-    const symbol=ready?'sparkle':soil==='dry'?'water':phase==='untilled'?'hoe':'seed';
+    const symbol=ready?'basket':soil==='dry'?'water':soil==='damp'?'inspect':phase==='untilled'?'hoe':'seed';
     return {phase,soil,title,advice,symbol,ready,percentage:crop?Math.min(100,Math.floor(plot.growth/duration(plot.crop)*100)):0};
   }
   function tick(state, minutes) {
@@ -92,16 +97,15 @@ const Farm = (() => {
   }
   function apply(state,index,tool,crop,energy=CharacterEnergy.maximum) {
     const plot=state.plots[index];
-    const phase=stage(plot);
-    const needed = phase==='untilled'?'hoe':phase==='tilled'?'seed':phase==='harvestable'?'hands':'water';
-    if (tool!==needed) return {text:{
+    const action=plotAction(plot);
+    if(!action) return {text:'The soil is still damp. This crop is growing.',error:false};
+    if (tool!==action.tool) return {text:{
       hoe:'This plot needs the hoe first.',seed:'Pick a seed to plant in the tilled soil.',
       hands:'This crop is ready. Harvest it with Hands.',water:plot.moisture?'It’s growing. Come back when the crop is ready.':'This crop needs water.',
-    }[needed],error:true};
+    }[action.tool],error:true};
     if(tool==='seed'&&!state.seeds[crop]) return {text:'This seed packet is empty. Refill it at the tool shed.',error:true};
-    if(tool==='water'&&plot.moisture>2) return {text:'This soil is still damp. The crop is growing.',error:false};
     if(tool==='water'&&!state.water) return {text:'The watering can is empty. Refill it at the pond.',error:true};
-    const milestone={hoe:'till',seed:'plant',water:'water',hands:'harvest'}[tool];
+    const milestone=action.id;
     const cost=CharacterEnergy.costs.farm[milestone];
     if(energy<cost) return {needsEnergy:true};
     let text;
@@ -121,6 +125,7 @@ const Farm = (() => {
       const entry=catalog[plot.crop];
       if(state.harvest[plot.crop]+entry.yield>9999) return {text:'Move some produce out of the basket before harvesting.',error:true};
       state.harvest[plot.crop]+=entry.yield;
+      state.totalHarvested+=entry.yield;
       state.plots[index]=empty('tilled');
       text=`${entry.yield} × ${entry.name} in the basket.`;
       harvested=entry.yield;
@@ -129,5 +134,5 @@ const Farm = (() => {
     return {text,milestone,cost,yield:harvested};
   }
   const indexOf = id => beds.findIndex(bed => bed.id===id);
-  return {crops,catalog,legacySeconds,moisturePerPour,starter,duration,seedOptions,discover,beds,tools,plots,chores,initial,stage,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
+  return {crops,catalog,legacySeconds,moisturePerPour,starter,duration,seedOptions,discover,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
 })();

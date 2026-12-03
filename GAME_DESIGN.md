@@ -14,17 +14,17 @@ Today’s tasks combines house chores and garden milestones. A row equips the ap
 
 ## Touch controls
 
-Phones and tablets use taps directly on the full-screen world in either orientation. Open ground routes the active character around obstacles and briefly shows the destination. Tappable props and entrances use the same navigation and action checks as their markers. Shared props can show a short action chooser. Tap a character or portrait to switch control. The camera supports drag and pinch, and the hotbar, day and time, and compact energy meters stay visible within safe areas. Tasks and the basket open on demand. Mini-game drags stay inside their close-ups. Desktop keyboard shortcuts still work. The touch HUD has no virtual joystick.
+Phones and tablets use taps directly on the full-screen world in either orientation. Open ground routes the active character around obstacles and briefly shows the destination. Tappable props and entrances use the same navigation and action checks as their markers. Shared props can show a short action chooser. Tap a portrait to switch control. Select the other character in the world for their interaction menu and Play as shortcut. The camera supports drag and pinch, and the hotbar, day and time, and compact energy meters stay visible within safe areas. Tasks and the basket open on demand. Mini-game drags stay inside their close-ups. Desktop keyboard shortcuts still work. The touch HUD has no virtual joystick.
 
 ## House
 
 The living room, bedroom, kitchen and restroom/laundry area share a 16 × 14 isometric floor plan. Materials and low dividers distinguish the spaces while leaving the central passages open. Rooms & icons offers a camera view for each space and a whole-house overview. A selected room shows its own interaction markers. Furniture and other characters block movement. Interaction markers move the character to a reachable spot with a clear line to the target. Routes account for furniture and the other standing character. Draw order uses the objects’ footprints, with individual fence panels sorted independently and resting characters drawn on their furniture.
 
-The Day 1 house tracks individual rubbish, dust, stains and misplaced objects. Recurring outfits and meal dishes accumulate afterward. The wash tub, outdoor clothesline, wardrobe, refrigerator and dining table form a shared household loop. Carry rubbish by hand and empty it at the kitchen bin. Use the broom for dust, mop for stains and cloth for the table. Fixed objects change their art as work completes. The task drawer shows room and category progress. The daybed, dining chair and bed support independent 30-second recovery.
+The Day 1 house tracks individual rubbish, dust, stains and misplaced objects. Outfits accumulate over time and meals reuse the household’s four plates. The wash tub, outdoor clothesline, wardrobe, refrigerator and dining table form a shared household loop. Carry rubbish by hand and empty it at the kitchen bin. Use the broom for dust, mop for stains and cloth for the table. Fixed objects change their art as work completes. The task drawer shows room and category progress. The daybed, dining chair and bed support independent 30-second recovery.
 
 ### Sink task view
 
-Either character can approach the sink and open the fullscreen wash scene. Three plates, two bowls and one cup each have saved stains and washing stages. Soap, scrub, rinse and rack each dish. Racking costs two energy. Continue returns to the kitchen after all six are clean. Recovery and ongoing chores continue for the other character while the sink is open.
+Either character can approach the sink and open the fullscreen wash scene. Four reusable plates move between the cupboard, table, hands, sink and rack. Soap, scrub, rinse and rack each dirty plate for two energy. Collect the clean plates and physically put them back in the cupboard before serving them again. Recovery and ongoing chores continue for the other character while the sink is open.
 
 ### Interior design brief
 
@@ -40,13 +40,19 @@ The farmyard has three timed repairs for the fence, storage shed and doghouse. E
 
 ## Merchant road
 
-The farmyard gate leads to Uncle Ben’s roadside cart. Uncle Ben and the cart travel into the bay from Day 2 and trade from 11 AM to 5 PM. The arrival, 4:30 PM reminder and departure use saved clock events. Lunch takes priority over the arrival notice. Either character can approach Uncle Ben, talk, buy seeds, groceries and supplies, or sell from shared stock. The illustrated counter displays checkout and prices. See [the shop](docs/SHOP_UI.md). Harvest and catch actions provide goods for sale. The shop pauses time. Select the wallet for the ledger and rent envelope. After Day 7, play continues while the household saves for any outstanding rent. See [the merchant](docs/MERCHANT_SYSTEM.md), [stock and prices](docs/SHOP_INVENTORY.md) and [rent](docs/RENT_SYSTEM.md).
+The farmyard gate leads to Uncle Ben’s roadside cart. Uncle Ben and the cart travel into the bay from Day 2 and trade from 11 AM to 5 PM. The arrival, 4:30 PM reminder and departure use saved clock events. Lunch takes priority over the arrival notice. Either character can approach Uncle Ben, talk, buy seeds, groceries and supplies, or sell from shared stock. The illustrated counter displays checkout and prices. See [the shop](docs/SHOP_UI.md). Harvest and catch actions provide goods for sale. The shop pauses time. Select the wallet for the ledger and rent balance. Mr. Oliver collects the payment by the farmyard porch. After Day 7, play continues while the household saves for any outstanding rent. See [the merchant](docs/MERCHANT_SYSTEM.md), [stock and prices](docs/SHOP_INVENTORY.md) and [rent](docs/RENT_SYSTEM.md).
 
 ## Time and storage
 
-The shared clock has Fast, Normal and Relaxed settings at 10, 20 and 30 real minutes per full day. Normal is the default. Focused manual work uses one-quarter speed and blocking interfaces pause both the clock and routine work. Day 1 starts at 8 AM. Other mornings start at 6 AM. A sun, sunrise, sunset or night icon follows the time, and the world lighting changes underneath the HUD. Either character can sleep independently. Required meals and accumulated chores can hold the clock at midnight. Once the household is ready, overnight restores energy, advances damp crops and hanging clothes, changes outfits, and refreshes the daily schedule and garden checklist. Mid-task state and completed housework carry over.
+The shared clock has Fast, Normal and Relaxed settings at 10, 20 and 30 real minutes per full day. Normal is the default. Focused manual work uses one-quarter speed and blocking interfaces pause both the clock and routine work. Day 1 starts at 8 AM. Other mornings start at 6 AM. A sun, sunrise, sunset or night icon follows the time, and the world lighting changes underneath the HUD. Either character can sleep independently. Required meals and accumulated chores gate manual sleep. Midnight starts overnight automatically. Overnight restores energy, advances damp crops and hanging clothes, changes outfits, and refreshes the daily schedule and garden checklist. Mid-task state and completed housework carry over.
 
 Three local slots store the full household state, including chores, crops, dishes, fishing, sleep, real-time rest, story, tutorial progress, daily cart stock and the finance ledger. Older saves migrate into Slot 1. Each slot supports validated local JSON backups. See [time and energy](docs/TIME_AND_ENERGY.md), [daily progression](docs/DAILY_PROGRESSION.md) and [save behavior](docs/SAVE_SYSTEM.md).
+
+## Chapter progression
+
+A New Beginning connects seven daily story cards and cumulative objectives to the existing world actions. **Chapter** opens the journal. Mr. Oliver visits from Day 7, 10 AM to 8 PM. After the one-time 700-kyat payment, the 7 PM cottage celebration leads to the saved chapter report and free play. See [story events](docs/STORY_EVENT_SYSTEM.md), [chapter progression](docs/CHAPTER_PROGRESSION.md) and [rent recovery](docs/RENT_SYSTEM.md).
+
+Select the other character or press **C** to talk, hug, hold hands and start optional shared activities. Characters approach on foot. Relaxing at the dining chairs uses individual recovery timers. See [relationship interactions](docs/RELATIONSHIP_INTERACTIONS.md).
 
 ## Chapter 1 reference
 

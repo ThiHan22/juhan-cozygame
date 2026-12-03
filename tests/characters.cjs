@@ -79,6 +79,7 @@ test('rest and sleep use furniture poses while a gesture never overrides ongoing
   const sleep=CharacterVisual.resolve({...person,sleeping:true},2000);
   assert.equal(sleep.pose,'sleep');
   assert.match(sleep.head,/sleep-face\.png$/);
+  assert.equal(CharacterVisual.resolve({...person,plateCarry:[{id:'plate-01'}]},2000).pose,'carry');
   const gesture={pose:'repair',start:1800,until:2400};
   assert.equal(CharacterVisual.resolve({...person,gesture},2000).pose,'repair');
   assert.equal(CharacterVisual.resolve({...person,gesture},2500).pose,'idle');

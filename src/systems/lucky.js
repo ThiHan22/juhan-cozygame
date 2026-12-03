@@ -17,14 +17,14 @@ const Lucky = (() => {
   };
   const rescue=[
     ['Lucky','Bark! Bark!','A little white terrier runs toward the farm gate. A larger stray is close behind.'],
-    ['Juju','Thihan! There’s a little puppy outside!','They hear the barking from the cottage.'],
-    ['Thihan','He’s scared. Something must have been chasing him.','Thihan steps between the two dogs. The stray backs away and trots down the road.'],
-    ['Juju','Come here, little one. You’re safe now.','Juju kneels by the gate and waits for the little dog to come closer.'],
+    ['Juju','Look at him. He’s so little and scared.','They hear the barking from the cottage.'],
+    ['Thihan','Don’t worry. You’re safe here.','Thihan steps between the two dogs. The stray backs away and trots down the road.'],
+    ['Juju','Come here, little one.','Juju kneels by the gate and waits for the little dog to come closer.'],
     ['Thihan','Maybe we should give him some food and water.','They set out a small rescue portion and a clean bowl of water.'],
   ];
   const welcome=[
-    ['Juju','Look! He’s already following us.'],
-    ['Thihan','You’re a lucky little guy.'],
+    ['Juju','Maybe he was looking for a home, just like us.'],
+    ['Thihan','Then let’s give him one. You’re a lucky little guy.'],
     ['Juju','Lucky! That’s perfect. Let’s call him Lucky.'],
     ['Thihan','Welcome to our little family, Lucky.'],
   ];

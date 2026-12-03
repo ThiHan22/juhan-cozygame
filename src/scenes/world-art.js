@@ -445,7 +445,7 @@ const HouseArt = (() => {
 
   function eachFurniture(o, state) {
     const {x,y,w,d} = o;
-    const {done, carriedItems, dishes} = state;
+    const {done, carriedItems, plates} = state;
     const middle = (z = 0) => p(x + w / 2, y + d / 2, z);
     const art = {
       bed() {
@@ -593,11 +593,11 @@ const HouseArt = (() => {
         bez(`M${tap.x} ${tap.y} v-9 q0-6 -5-4 q-4 2 -4 5`,null,'#657d76',2.35);
         trace([[tap.x+1,tap.y-2],[tap.x+4,tap.y-3]],'#526b62',1.3);
         const q=p(x+1.83,y+.69,32.55);
-        const remaining=dishes.filter(state=>state!=='clean').length;
-        const placed=dishes.length-remaining;
-        for(let i=0;i<remaining;i++) dish(q.x+(i%2)*5-3,q.y+4-i*2.8,['#cdc29a','#e0c8a0','#e7d5ae'][i%3],true);
-        for(let i=0;i<placed;i++) dish(q.x-12+(i%3)*5,q.y-8-Math.floor(i/3)*3.1,'#faf0cd',false);
-        if(!remaining) star(q.x+12,q.y-11,4,'#fff4d0','#a48662');
+        const dirty=Plates.at(plates,'sink');
+        const dry=Plates.at(plates,'rack');
+        for(const [i,item] of dirty.entries()) dish(q.x+5,q.y+4-i*2.8,Plates.lookup(item).tint,true);
+        trace([[q.x-21,q.y-5],[q.x-12,q.y-10],[q.x-3,q.y-6]],'#9b8061',1.2);
+        for(const [i,item] of dry.entries()) dish(q.x-12,q.y-5-i*2.8,Plates.lookup(item).tint,false);
         const sponge=p(x+.23,y+1.08,32.7);
         poly([[sponge.x-5,sponge.y],[sponge.x,sponge.y-3],[sponge.x+6,sponge.y-1],[sponge.x+1,sponge.y+2]],'#e5bf78','#a48050',.7,2);
       },
@@ -613,7 +613,6 @@ const HouseArt = (() => {
         clayPot(q.x,q.y,1,done.has('cook'));
         const a=p(x+.58,y+.68,32.57);
         if (done.has('cook')) {
-          dish(a.x,a.y+1,'#ecd8a9',false);
           ellipse(a.x,a.y-1,6,3.6,'#d59c57','#a87649',.7);
           for(const [dx,dy] of [[-3,-2],[1,0],[3,-2]]) ellipse(a.x+dx,a.y+dy,1.3,.83,'#8f9b64',null);
         } else {
@@ -624,13 +623,15 @@ const HouseArt = (() => {
         tableBase(o,26);
         surface(x+.19,y+.46,w-.38,.56,26.22,'#cda183','#966951',3);
         const q=middle(26);
-        const used=state.usedDishes?.table.length>0;
-        const eating=state.meal?.phase==='eat';
-        for(const dx of [.43,w-.43]) {
-          const place=p(x+dx,y+d*.53,26.25);
-          dish(place.x,place.y,'#f6ddb0',used&&!eating);
-          if(eating||state.readyMeal) ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
-          jar(place.x+8,place.y-8,.35,'#96a89a');
+        const tablePlates=Plates.at(plates,'table');
+        const settings=tablePlates.filter(Plates.clean);
+        const used=tablePlates.filter(item=>!Plates.clean(item));
+        const placeAt=i=>p(x+(i%2===0?.43:w-.43),y+d*(i<2?.53:.26),26.25);
+        for(const [i,item] of [...settings,...used].entries()) {
+          const place=placeAt(i);
+          const clean=Plates.clean(item);
+          dish(place.x,place.y,Plates.lookup(item).tint,!clean);
+          if(clean&&state.meal?.phase==='eat') ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
         }
         jar(q.x,q.y-10,.52,'#9da782');
       },
@@ -754,6 +755,12 @@ const HouseArt = (() => {
     if(full){ cloth(-3,-10,'#e6ccb1',.66); cloth(4,-10,'#a8beb1',.53); }
     bez('M-9 -11 Q-5 -20 0 -20 Q6 -20 10 -11',null,'#875e42',1.33);
     ctx.restore();
+  }
+
+  function carriedPlates(items,x,y) {
+    for(const [i,item] of items.entries()) {
+      dish(x,y-i*2.5,Plates.lookup(item).tint,!Plates.clean(item));
+    }
   }
 
   function carriedBasket(x,y,scale,item) {
@@ -1127,6 +1134,13 @@ const HouseArt = (() => {
       const progress=(time-effect.start)/(effect.duration??790);
       const q=p(effect.x,effect.y,effect.z);
       ctx.save();
+      if(effect.kind==='heart') {
+        const y=q.y-20*progress;
+        ctx.globalAlpha=Math.min(1,(1-progress)*2.4);
+        bez(`M${q.x} ${y+6}C${q.x-17} ${y-2} ${q.x-8} ${y-15} ${q.x} ${y-7}C${q.x+8} ${y-15} ${q.x+17} ${y-2} ${q.x} ${y+6}Z`,'#db8d86','#966257',1);
+        ctx.restore();
+        continue;
+      }
       if(effect.crop) {
         const label=`${Farm.catalog[effect.crop].name} +${effect.count}`;
         const y=q.y-68-(ambientTime?progress*22:0);
@@ -1174,5 +1188,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,dynamic,carriedBasket,plotPortrait,cropIcon,merchantCart};
+  return {makeBase,makeOutdoorBase,dynamic,carriedBasket,carriedPlates,plotPortrait,cropIcon,merchantCart};
 })();

@@ -31,8 +31,10 @@ const Laundry = (() => {
       state.outfits[owner]=(day-1)%palettes[owner].length;
     }
     state.changedDay=day;
-    state.basin=false;
-    state.soap=false;
+    if(!state.items.some(item=>item.location==='basin')) {
+      state.basin=false;
+      state.soap=false;
+    }
     return true;
   }
 
@@ -84,8 +86,8 @@ const Laundry = (() => {
     return damp.length;
   }
 
-  function hang(state,owner,energy,overflow=false) {
-    const space=overflow?Infinity:Math.max(0,config.lineCapacity-line(state).length);
+  function hang(state,owner,energy) {
+    const space=Math.max(0,config.lineCapacity-line(state).length);
     const items=held(state,owner).filter(item=>item.phase==='squeezed').slice(0,Math.min(space,Math.floor(energy/config.hang)));
     for(const item of items) { item.phase='hung'; item.location='line'; }
     return {count:items.length,cost:items.length*config.hang};

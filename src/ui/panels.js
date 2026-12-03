@@ -177,7 +177,7 @@ const GamePanels = (() => {
     function focusItem(contents) {
       (contents.querySelector('button')??dialog.querySelector('[data-close]')).focus({preventScroll:true});
     }
-    function plot(index,state,apply) {
+    function plot(index,state,blocked,apply) {
       const data=state.plots[index];
       const status=Farm.describe(data);
       const {phase}=status;
@@ -186,7 +186,7 @@ const GamePanels = (() => {
       const stat=textElement(status.title,'strong');
       const actions=document.createElement('div');
       actions.className='panel-actions';
-      const live=textElement(status.advice);
+      const live=textElement(blocked||status.advice);
       live.id='plot-instruction';
       live.setAttribute('aria-live','polite');
       const portrait=document.createElement('canvas');
@@ -213,25 +213,18 @@ const GamePanels = (() => {
         });
         contents.append(bar,phases);
       }
-      if(phase==='tilled') for(const [id,crop] of Farm.seedOptions(state)) {
-        actions.append(button(`Plant ${crop.name} (${state.seeds[id]})`,()=>apply('seed',id),true));
-      } else {
-        const tool=phase==='untilled'?'hoe':phase==='harvestable'?'hands':'water';
-        const name=phase==='untilled'?'Till with hoe':phase==='harvestable'?'Harvest by hand':'Water with can';
-        actions.append(button(name,()=>apply(tool),true));
+      const action=Farm.plotAction(data);
+      if(!blocked&&action?.id==='plant') {
+        for(const [id,crop] of ContextActions.stockedSeeds(state)) {
+          actions.append(button(`Plant ${crop.name} (${state.seeds[id]})`,()=>apply(id),true));
+        }
+      } else if(!blocked&&action) {
+        const labels={till:'Till the soil',harvest:'Harvest crop',water:'Water crop'};
+        actions.append(button(labels[action.id],()=>apply(),true));
       }
       contents.append(actions);
       open('plot',`Plot ${index+1}`,'Farmyard',contents);
       if(restoreAction) actions.querySelector('button')?.focus({preventScroll:true});
-    }
-    function sink(remaining,start) {
-      const contents=document.createElement('div');
-      contents.append(textElement(`${remaining} ${remaining===1?'dish':'dishes'} left. Each dish costs ${CharacterEnergy.costs.house.dishes} energy when placed on the rack.`));
-      const actions=document.createElement('div');
-      actions.className='panel-actions';
-      actions.append(button('Wash Dishes',start,true));
-      contents.append(actions);
-      open('sink','Kitchen sink','Kitchen',contents);
     }
     function pause({touch,save,load,settings,exit}) {
       const contents=document.createElement('div');
@@ -240,10 +233,10 @@ const GamePanels = (() => {
       const controls=document.createElement('dl');
       controls.className='pause-controls';
       const touchControls=[['Tap ground','Walk'],['Tap an object, marker or doorway','Approach and interact'],
-        ['Tap a character or portrait','Switch character'],['Hotbar','Equip a tool'],['Pinch / + and −','Zoom the camera'],
+        ['Tap a portrait','Switch character'],['Tap the other character','Open relationship actions'],['Tools','Optional manual selection'],['Pinch / + and −','Zoom the camera'],
         ['Drag the scenery','Pan the camera'],['Tasks / Basket','Open chores or inventory']];
-      for(const [key,action] of (touch?touchControls:[['WASD / Arrows','Walk'],['E','Interact'],['Q','Switch character'],
-        ['1–6','Equip a tool'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open basket'],['Esc','Pause or close overlay']])) {
+      for(const [key,action] of (touch?touchControls:[['WASD / Arrows','Walk'],['E','Use nearby action'],['Q','Switch character'],['C','Open relationship actions'],
+        ['T / 1–6','Open tools or equip manually'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open basket'],['Esc','Pause or close overlay']])) {
         controls.append(textElement(key,'dt'),textElement(action,'dd'));
       }
       contents.append(controls);
@@ -269,7 +262,7 @@ const GamePanels = (() => {
       open('exit','Return to Main Menu?','Sweet Home',contents);
       actions.lastChild.focus({preventScroll:true});
     }
-    return {dialog,inventory,storage,seedShed,repair,message,plot,sink,pause,leave,close};
+    return {dialog,inventory,storage,seedShed,repair,message,plot,pause,leave,close};
   }
   return {build};
 })();

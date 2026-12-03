@@ -3,11 +3,10 @@
 const MerchantNPC = (() => {
   const name='Uncle Ben';
   const intro=[
-    [name,'Hello there! Are you the new couple living in this little house?'],
-    ['Thihan','Yes, we just moved here.'],
-    [name,'Welcome to our town! I come along this road every day.'],
-    ['Juju','That’s wonderful. We’ve started growing some vegetables.'],
-    [name,'Bring me anything you grow or cook. I’d be happy to buy it.'],
+    [name,'Hello! You must be the new couple living here.'],
+    ['Thihan','Yes, we’re trying to make this place our home.'],
+    [name,'If you grow vegetables or make homemade food, I’d be happy to buy them.'],
+    ['Juju','That sounds wonderful!'],
   ];
   const greetings=[
     'Good morning! What can I get for you?',

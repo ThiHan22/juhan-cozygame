@@ -29,13 +29,13 @@ const Kitchen = (() => {
     wood:{name:'Wood',category:'Repair materials'},stone:{name:'Stone',category:'Repair materials'},
     nails:{name:'Nails',category:'Repair materials'},hammer:{name:'Hammer',category:'Outdoor gear'},
   };
-  const initial=()=>({stock:{basket:{},pantry:{...starters.pantry},fridge:{...starters.fridge}},job:null});
+  const initial=()=>({stock:{basket:{},pantry:{...starters.pantry},fridge:{...starters.fridge}},job:null,cooked:0});
   const isMaterial=id=>['wood','stone','nails'].includes(id);
   const quantity=value=>Number.isSafeInteger(value)?Math.max(0,Math.min(config.maxStock,value)):0;
 
   function restore(raw) {
     if(!raw?.stock) return initial();
-    const state={stock:{basket:{},pantry:{},fridge:{}},job:null};
+    const state={stock:{basket:{},pantry:{},fridge:{}},job:null,cooked:Number.isSafeInteger(raw.cooked)&&raw.cooked>=0?raw.cooked:0};
     for(const place of Object.keys(locations)) for(const id of Object.keys(items)) {
       if(place==='fridge'&&!items[id].fridge) continue;
       const count=quantity(raw.stock[place]?.[id]);
@@ -183,6 +183,7 @@ const Kitchen = (() => {
       fridge[id]=Math.min(config.maxStock,(fridge[id]??0)+config.portions);
     }
     state.job=null;
+    state.cooked++;
     return job;
   }
   function fromFridge(state,routine,id) {

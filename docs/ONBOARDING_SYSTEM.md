@@ -6,4 +6,4 @@ The ordered guidance checks character selection, successful movement, reaching a
 
 Touch guidance introduces ground taps, direct object or marker taps, and switching through either an avatar or its portrait. Desktop guidance also describes WASD, arrows, E and Q.
 
-Slots store completed IDs and the skip flag. Existing saves from before onboarding keep their progress and skip tutorial prompts. The Objectives and Tasks drawer shows the rent goal and current money. The wallet opens the rent envelope from Day 7. The Chapter 1 ending remains future story work.
+Slots store completed IDs and the skip flag. Existing saves from before onboarding keep their progress and skip tutorial prompts. The Objectives and Tasks drawer shows the rent goal and current money. The wallet shows the shortfall and links to Mr. Oliver during his Day 7 porch visit. The Chapter journal tracks the first week and offers the celebration after rent is paid.

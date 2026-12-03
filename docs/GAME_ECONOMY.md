@@ -1,6 +1,6 @@
 # Game economy
 
-Juju and Thihan share a wallet. New households start with 500 kyat and owe 700 kyat on Day 7. Harvesting and catching fish give goods. Selling them at Uncle Ben’s cart credits kyat. The wallet shows daily sales, spending, recent transactions and the rent envelope.
+Juju and Thihan share a wallet. New households start with 500 kyat and owe 700 kyat on Day 7. Harvesting and catching fish give goods. Selling them at Uncle Ben’s cart credits kyat. The wallet shows daily sales, spending, recent transactions and the rent shortfall. Mr. Oliver collects rent at the farmyard porch.
 
 The shop checks time, funds, stock, quantity and destination capacity before buying. Sales check current quantities at the selected location. Cooking reserves ingredients when the job starts. Sales that reduce the household’s ability to cover its pending meals show a warning. The game saves each trade, its inventory changes and its ledger entry together. Stock and daily figures refresh at dawn.
 

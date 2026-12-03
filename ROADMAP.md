@@ -19,19 +19,19 @@
 ## Implemented · Day 1 activities
 
 - Persistent rubbish pickup and disposal, sweeping, mopping, furniture organization, and room cleanliness.
-- Fullscreen washing with six dishes and energy charged on the rack.
+- Fullscreen washing with four reusable plates and energy charged on the rack.
 - Five approved crops, eight free starter seeds, and pond fishing with saved casts.
 
 ## Implemented · Sweet Home beta
 
 - Animated title, opening story, optional Day 1 guidance, shared settings and pause menu.
 - Three local saves with versioned migration, autosave and JSON backups.
-- Ten-minute day clock, sunrise to night lighting, independent sleep and overnight processing.
+- Configurable 10-, 20- and 30-minute days, sunrise to night lighting, independent sleep and overnight processing.
 
 ## Implemented · Daily household routine
 
-- Adjustable clock, 25% focused work, daily reminders, mandatory grace and recurring outfits.
-- Handwashing, outdoor drying, wardrobe storage and recurring sink dishes.
+- Adjustable clock, 25% focused work, daily reminders, a manual bedtime checklist and recurring outfits.
+- Handwashing, outdoor drying, wardrobe storage and a reusable cupboard-to-table plate cycle.
 - Shared food storage, automatic and assisted cooking, household meals and the scheduled roadside cart.
 
 ## Implemented · Merchant and household economy
@@ -51,6 +51,12 @@
 - Distinct merchant and cart actors, a contextual greeting, and an illustrated shared shop.
 - Day 4 rescue, one-time adoption, autonomous farmyard routines, bowls, following and a porch fallback.
 
+## Implemented · A New Beginning
+
+- Seven daily story cards, a chapter journal, recurring landlord visits and late-payment recovery.
+- Nighttime closure, progress-based completion report, saved dialogues and Continue Life.
+- Optional couple activities, including shared seating with independent recovery.
+
 ## Next
 
 - Add hand-illustrated animation frames and playtest pet care alongside rent and household routines.
@@ -58,7 +64,7 @@
 ## Later
 
 - Polish clothing, eating and handoff illustrations and add a reusable contextual action registry.
-- Finish the Chapter 1 ending and tune first-week rent and grocery prices through playtesting.
+- Playtest Chapter 1 on Normal speed and tune the first-week spending buffer.
 
 - Expand pet interactions and routines.
 - Shed storage expansion and more illustrated animation.

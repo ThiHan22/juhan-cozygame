@@ -4,7 +4,7 @@ The current game uses data-defined House chores, rest stations and farm plots, p
 
 ## Touch and HUD
 
-Tap open ground to route the active character and briefly mark the accepted destination. Tap visible furniture, a marker, a door, or a gate to request its contextual action using the same reach and obstacle checks. When multiple actions share a prop, choose one from the small panel above the hotbar. Tap an avatar or portrait to switch control. The HUD has no virtual joystick. Tools, Tasks, and Basket use separate controls and never send a ground tap.
+Tap open ground to route the active character and briefly mark the accepted destination. Tap visible furniture, a marker, a door, or a gate to request its contextual action using the same reach and obstacle checks. When multiple actions share a prop, choose one from the small panel above the hotbar. Tap a portrait to switch control. Tap the other avatar to open their relationship menu and Play as shortcut. The HUD has no virtual joystick. Tools, Tasks, and Basket use separate controls and never send a ground tap.
 
 `src/ui/world-targets.js` resolves art-space hits against projected footprints and the same actor anchors used for drawing. The camera in `src/ui/viewport.js` suppresses the tap after a drag or pinch. The UI keeps controls inside safe areas in landscape and portrait. Dish, clothing and cooking gestures stay in their own close-ups.
 

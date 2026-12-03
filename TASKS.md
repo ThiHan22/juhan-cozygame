@@ -38,7 +38,7 @@
 
 - [x] Add title art, the opening cutscene, optional onboarding, settings and pause menu.
 - [x] Save three slots, migrate older versions, and handle backups and confirmed replacements.
-- [x] Advance time at 2.4 game minutes per second and display period icons and lighting.
+- [x] Advance time with configurable 10-, 20- and 30-minute days, period icons and lighting.
 - [x] Support independent sleep, automatic midnight, dawn cards and exactly-once overnight processing.
 
 ## Household routine milestone
@@ -48,7 +48,7 @@
 - [x] C. Transfer household stock between general storage, basket and refrigerator.
 - [x] D. Reserve recipes once and support manual, automatic and assisted preparation.
 - [x] E. Resolve required shared meals through the existing world routes.
-- [x] F. Add meal dishes to the original wash stages and preserve the backlog.
+- [x] F. Preserve the dirty and clean plate backlog across the meal, sink, rack and cupboard.
 - [x] G. Verify saves, bedtime holds, routine rollover and the existing world controls.
 
 ## Implemented · House views and shared dining
@@ -88,9 +88,20 @@
 - [x] Add the Day 4 rescue, interactive care and one-time adoption.
 - [x] Add Lucky’s daily care, following, pathfinding, naps and persistent states.
 
+## Chapter 1 story milestone
+
+- [x] A. Audit the current story, gameplay, saves and economy.
+- [x] B. Define dated story events, dialogue and tracked objectives.
+- [x] C. Connect the move-in story, planting, Uncle Ben and first business goals.
+- [x] D. Connect Lucky’s existing rescue, harvest goals and the Day 6 rent reminder.
+- [x] E. Add Mr. Oliver, one-time rent collection, celebration and a saved chapter report.
+- [x] F. Add contextual couple interactions, coordinated poses and shared-seat recovery.
+- [x] G. Verify the accelerated seven-day chapter, old-save migration, Day 7 deduction and late-payment recovery.
+- [ ] Finish a continuous Normal-speed browser playthrough and verify controls on physical touch devices.
+
 ## Planned
 
-- [ ] Add the Chapter 1 ending and tune the first-week economy.
+- [ ] Playtest the narrow first-week spending buffer across different play styles.
 - [ ] Move remaining object actions into a generalized contextual registry.
 - [ ] Add hand-illustrated merchant and Lucky animation frames.
 - [ ] Add fuller seed shed storage and illustrated player animation.

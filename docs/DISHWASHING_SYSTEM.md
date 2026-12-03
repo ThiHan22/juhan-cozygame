@@ -1,38 +1,24 @@
-# Dishwashing
+# Reusable plates and dishwashing
 
-Use the sink marker or kitchen task, walk to the counter and choose **Wash Dishes**. Either character can start if there are dishes to rack and they have at least two energy. The fullscreen close-up has a wooden worktop, sage basin, faucet, sponge, ceramic dishes and drying rack. The header shows the owner, energy, pause and total clean.
+A new household has four clean plates in the cupboard under the sink. **Open plate cupboard** lists Plate 01 through Plate 04, their current condition and their location. Their persistent IDs are `plate-01` through `plate-04`. Meals, dawn and reloads reuse those records for the life of the save. Purchasing additional plates is future work.
 
-## Day 1 dishes
+## From meal to cupboard
 
-| Stable ID | Dish | Shape |
-| --- | --- | --- |
-| soup-plate | Soup plate | Plate |
-| rice-bowl | Rice bowl | Bowl |
-| tea-plate | Tea plate | Plate |
-| dinner-plate | Dinner plate | Plate |
-| broth-bowl | Broth bowl | Bowl |
-| tea-cup | Tea cup | Cup |
+1. A shared meal needs two clean plates in the cupboard. While Juju and Thihan eat, those plates sit at the table. When both finish, the same plates become dirty.
+2. Select **Collect used plates** at the dining table. The active character carries them to the sink. At the sink, choose **Wash Dishes**.
+3. Apply soap, drag the sponge over each mark, rinse under the tap and place the plate on the drying rack. Keyboard players can focus the sponge and press Space. Racking costs two energy per plate, and the rack displays the plates currently on it.
+4. Return to the kitchen. Select **Collect clean plates** at the rack and **Put clean plates away** at the cupboard. The same character carries them between those locations. A plate can be served again once it is back in the cupboard.
 
-The catalog and stain positions live in `src/scenes/dishes.js`. The style sheet and layered markup draw the ceramic shapes, marks, bubbles and water locally. Original Web Audio cues follow the game sound setting.
+The sink works with the same saved per-mark scrub values, sound cues and pointer handling. The other character can continue resting while the sink slows the shared clock. Interrupting the rinse animation leaves the plate scrubbed until the tap is used again.
 
-## Wash a dish
+## Bedtime and overnight
 
-1. Select a dish to work on one at a time.
-2. Apply soap.
-3. Drag the sponge through each mark to fade it. Movement over a mark counts toward abrasion. A stationary click adds zero progress. Keyboard players can focus the sponge and use Space.
-4. Turn on the faucet. The water runs briefly and removes the suds.
-5. Place the rinsed dish on the drying rack. The game deducts two energy from the washing character and selects the next available item.
+Daily Routine lists dirty plates at the table, sink or with either character. It also lists clean plates on the rack or with either character. Once the two unfinished days are used, the manual bedtime checklist requires washing and putting away the remaining plates. A later meal can dirty the same plates again.
 
-All six dishes cost 12 energy in total. Partial or aborted work stays available. A second character can resume it after the current player uses Back. The other character keeps working or resting independently. The pause button freezes recovery and the active rinse. The last dish triggers “All dishes are clean!” and a brief completion effect. Continue returns to the kitchen, whose counter now shows clean dishes. The chore updates the checklist and overall cleanliness.
+Midnight still advances automatically. Dirty, partly washed, racked and carried plates retain their locations and stages. If a setting is interrupted before food is eaten, its still-clean plates return to the cupboard and the prepared portions carry forward.
 
-## Save and acceptance checks
+## Saved games
 
-The save records each dish by stable catalog ID, with dirty, soaped, scrubbed, rinsed and racked states. Per-mark values represent partly scrubbed dishes. The selected dish survives reopening. A rinse in progress restores as scrubbed and can be restarted. Energy and the rack update in the same save. Saves from the earlier three-dish sink preserve unfinished plates and progress. An already completed legacy sink stays complete.
+Version 11 consolidates older dishes into four plate records. Migration keeps the selected sink plate and unfinished wash stages first, then fills remaining slots with distinct dirty plates or clean cupboard stock. Legacy clean items were already counted as finished, so they contribute to historical wash totals. The exact old records remain in the original slot backup. Use **Load Game → Export original** to download that copy.
 
-Verified pointer movement, stationary input, racking, energy exhaustion, both characters washing, pause, recovery during the sink, exit, reload and all six dishes completing the house chore.
-
-## Recurring dishes
-
-Each shared meal creates two bowls and two cups with stable IDs tied to meal and day. Select **Collect used dishes** at the dining table, then bring them to the sink using the character who collected them. The same six original tutorial dishes remain at the start. Additional dishes use the same stages, saved scrub marks and single energy charge at the rack. The sink clock runs at one-quarter speed while the other character can continue resting.
-
-After two consecutive days of unfinished dishes, the third day requires the full backlog. The 10 PM reminder can be postponed while the skip allowance remains. Dirty dishes stay on the table, with their current carrier, or in the sink until washed. Overnight does not clear or create dishes.
+Automated regression tests cover sixteen meals over eight days, repeated stock moves, mid-meal reload, saving at dawn with dirty and racked plates, manual bedtime and migration. Browser checks verified a scheduled meal, mouse scrubbing, the rack across a reload, carrying clean plates to the cupboard, Day 4 manual sleep, and the original-save export control.

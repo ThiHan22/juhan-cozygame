@@ -4,11 +4,11 @@
 
 WASD or arrows move, ground clicks route around obstacles, and E uses the nearest reachable interaction. Clicking a marker walks the active character to its target and interacts. Q and the portraits select Juju or Thihan. Both characters retain their world locations, energy, equipment and carried items. Timed house actions continue for the character who started them while the player switches or travels with the other character. An in-progress timed house action saves its remaining duration. The sink view saves each dish and scrub mark separately.
 
-On phones and tablets, tap the floor, a prop, an entrance or an avatar to walk, interact, travel or switch. The selected character routes around obstacles. The HUD uses compact portrait meters and drawers for Tasks and Basket. Drag and pinch move the camera. Close-up chores handle their own swipe gestures.
+On phones and tablets, tap the floor, a prop, an entrance or the other avatar to walk, interact, travel or open the relationship menu. Tap a portrait to switch control. The selected character routes around obstacles. The HUD uses compact portrait meters and drawers for Tasks and Basket. Drag and pinch move the camera. Close-up chores handle their own swipe gestures.
 
 ## Work
 
-Day 1 cleaning uses object-specific states for rubbish, dust, stains and organization. Dispose of rubbish at the kitchen bin. Use the cleaning cloth to wipe the table. The fullscreen sink has six dishes with independent wash state and a two-energy cost per completed dish.
+Day 1 cleaning uses object-specific states for rubbish, dust, stains and organization. Dispose of rubbish at the kitchen bin. Use the cleaning cloth to wipe the table. Meals use four reusable plates with independent wash stages. At the fullscreen sink, racking a plate costs two energy. Carry it from the rack to the cupboard for reuse.
 
 The eight farm plots support tomato, potato, carrot, cucumber and chilli, with legacy eggplant retained for older saves. Plots grow over two or three watered game days. The pond supplies water and an in-world fishing activity after rod discovery. Harvests add produce and a prototype bonus. Fish go into household inventory.
 

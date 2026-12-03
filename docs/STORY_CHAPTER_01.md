@@ -1,36 +1,19 @@
-# Chapter 1 · A New Beginning
+# Chapter 1 — A New Beginning
 
-Sweet Home opens with the couple’s wedding, countryside journey, first look at the rented cottage, and decision to make it beautiful together. See [the opening scenes](OPENING_CUTSCENE.md).
+Juju and Thihan married a month ago. They move into an old rented cottage and neglected farmyard with 500 kyat. Their first shared goal is to pay 700 kyat by Day 7 and make the place feel like home.
 
-Juju and Thihan begin by looking after their home. Inside they can collect rubbish, empty the bin, wash six dishes, prepare a meal and rest. The porch opens onto a farmyard where they can grow their first crops and make the property welcoming again.
+| Day | Title | Story and journal objectives |
+| --- | --- | --- |
+| 1 | Our New Home | Arrive, learn movement and interaction, clean the move-in mess, explore the farmyard, clear weeds, find seeds and the rod, rest and spend the first night. |
+| 2 | Planting Hope | Till, plant, draw water, water seedlings, start handwashing and meet Uncle Ben at his roadside cart. |
+| 3 | Our First Business | Cook, sell a product, store goods, keep planting and share meals. Existing skip counters determine when dishes and laundry become mandatory. |
+| 4 | A Lucky Encounter | Inspect and repair the doghouse. At 3 PM Lucky’s rescue becomes available. Offer food, water and comfort, then lead him to shelter and adopt him. The porch is safe while the doghouse is unfinished. |
+| 5 | Growing Together | Harvest when ripe, put away produce, cook, sell surplus, look after Lucky and save toward rent. |
+| 6 | Almost There | React to the real wallet balance. The journal shows funds, shortfall and the Day 7 deadline. |
+| 7 | A Dream Worth Building | Meet Mr. Oliver on the farmyard porch, pay the rent and watch the evening celebration. |
 
-## Playable beats
+The opening conversation asks, “So this is our new home?” Thihan answers that they can make it beautiful together, and Juju says they’ll be happy as long as they’re together. The daily conversation can be replayed from the journal while pending. Completed journal checkmarks reflect actions taken earlier in the week. The daily sequence does not delay crop growth, harvest, fishing, cleaning or repairs.
 
-1. Explore the cottage and learn the house routines.
-2. Step outside, pull weeds, gather branches and stones, and tend the plots. Thihan discovers eight seeds while clearing weeds and can find an old rod inside the shed.
-3. Get a free hammer and two nails from the storage shed. Collect wood, mend the fence and repair the shed as supplies allow. The doghouse objective opens on Day 4 after the fence and the two weed patches.
-4. Collect water or fish at the pond.
-5. From Day 2, take the property gate to the road and meet Uncle Ben between 11 AM and 5 PM. Talk, buy supplies or sell produce, fish and spare homemade batches.
-6. At 3 PM on Day 4 the couple hears a frightened terrier. After the stray retreats, feed him, give him water and offer a gentle pet. Lead him to a safe spot, then name and adopt him.
-7. On Day 7, check the wallet for the rent reminder. Pay from the envelope when the household has 700 kyat. Keep earning if rent is still outstanding.
-8. The town marker says the road opens in Chapter 2. Return through the same gate to keep exploring.
+Uncle Ben’s first trading conversation starts during opening hours on Day 2 or later. Lucky’s 3 PM rescue is persistent and begins when manual work and shared meals are clear. Adopting Lucky gives the evening celebration its full family scene. Households can still finish the rent story and adopt Lucky afterward.
 
-These beats are available in open play. The doghouse repair has the progression requirement above. Either character can do the work.
-
-## Morning titles
-
-| Day | Title |
-| --- | --- |
-| 1 | Our New Home |
-| 2 | Planting Hope |
-| 3 | Our First Business |
-| 4 | A Lucky Encounter |
-| 5 | The First Harvest |
-| 6 | One More Day |
-| 7 | The Beginning of Something Bigger |
-
-Day 1 begins at 8 AM. Later days are introduced at 6 AM after the night transition. The roadside merchant introduces himself on the first trading visit. The Day 7 reminder leads to the [rent envelope](RENT_SYSTEM.md). The Day 4 rescue waits while a manual activity or shared meal is open. A repaired doghouse provides a permanent resting spot. Lucky can use the porch until it is ready. See [Lucky’s rescue and care](PET_SYSTEM.md).
-
-## Future beats
-
-The Chapter 1 ending scene follows the rent milestone in a future update. The characters travel into town when Chapter 2 opens.
+The Day 7 lease event, late recovery, completed chapter report and Continue Life flow are documented in [rent](RENT_SYSTEM.md) and [chapter progression](CHAPTER_PROGRESSION.md).

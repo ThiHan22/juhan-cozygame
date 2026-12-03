@@ -1,5 +1,26 @@
 # Changelog
 
+## Phase 02 · Reusable plates
+
+- Replaced meal-created dishes with four persistent plates. Meals serve and dirty the same IDs. Dirty, partly washed and racked plates survive midnight and reload.
+- Added rack pickup and a physical return to the kitchen cupboard. The manual bedtime checklist tracks both washing and storage, and midnight still advances automatically.
+- Save version 11 migrates duplicated old dishes and retains an exportable original slot. Verified mouse scrubbing, a live meal, rack reload, Day 4 progression and eight days of reuse in regression tests.
+
+## Phase 01 · Bedtime and midnight progression
+
+- Fixed the Day 3 sleep block by counting dirty dishes across the sink, table and both characters. Daily Routine shows remaining requirements and routes to the dishes.
+- Kept the meal and required-chore checks for manual sleep. Midnight closes active play, fades to black, and saves one 6:00 AM wake-up with both characters restored. Old midnight holds recover on load.
+- Preserved partial washing, laundry, reserved recipes, prepared portions, pending fishing and household progress across dawn.
+- Verified manual sleep, an interrupted sink session and seven consecutive dawn saves in the browser.
+
+## A New Beginning
+
+- Added seven daily story cards, cumulative objectives and a Chapter journal. Existing meal, shop, chore and Lucky systems feed the story.
+- Added Mr. Oliver at the farmyard porch, a one-time rent receipt, grace with late recovery, an illustrated nighttime ending and a saved statistics screen.
+- Added contextual couple conversations, coordinated poses, shared seating and play with Lucky.
+- Save version 10 persists the chapter events, dialogue line, completion report and new cumulative activity counts. Older slots keep their progress.
+- Added a seven-day automated gameplay scenario, a late-payment path and reload checks. Browser coverage includes funded and shortfall landlord visits, ending line persistence, the saved report and shared recovery.
+
 ## Uncle Ben and Lucky
 
 - Added Uncle Ben’s separate merchant actor, the town cart route and a shop with Buy, Sell, Talk and Leave.

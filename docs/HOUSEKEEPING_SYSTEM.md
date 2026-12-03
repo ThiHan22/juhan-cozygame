@@ -1,6 +1,6 @@
 # Housekeeping
 
-Day 1 starts with three pieces of rubbish, two dust patches, two floor stains, a dirty table, misplaced books, an unmade bed and daybed pillows to arrange. The kitchen dishes have their own sink activity. Laundry and cooking now use dedicated household views. The original six dirty dishes remain the opening chore.
+Day 1 starts with three pieces of rubbish, two dust patches, two floor stains, a dirty table, misplaced books, an unmade bed and daybed pillows to arrange. The kitchen dishes have their own sink activity. Laundry and cooking now use dedicated household views. Meals dirty the four reusable plates. The dish chore is complete when all washing and cupboard returns are done.
 
 ## Tools and actions
 

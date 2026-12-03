@@ -263,7 +263,7 @@ const GameViewport = (() => {
       const rect=stage.getBoundingClientRect();
       return {x:(clientX-rect.left-camera.x)/camera.scale,y:(clientY-rect.top-camera.y)/camera.scale};
     }
-    return {startFrame,toArt,reset,setView,zoomBy,follow,frameRoom};
+    return {startFrame,toArt,reset,setView,zoomBy,follow,frameRoom,scale:()=>camera?.scale??1};
   }
 
   return {fit,attach};

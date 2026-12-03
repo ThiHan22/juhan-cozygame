@@ -13,51 +13,57 @@
   <link rel="preload" as="image" href="assets/characters/thihan/idle/head-front.png">
   <link rel="preload" as="image" href="assets/characters/thihan/idle/head-back.png">
   <link rel="stylesheet" href="styles.css?v=character-beta4">
-  <link rel="stylesheet" href="sweet-home.css?v=touch-beta1">
+  <link rel="stylesheet" href="sweet-home.css?v=bedtime1">
   <link rel="stylesheet" href="routine.css?v=market1">
   <link rel="stylesheet" href="market.css?v=lucky1">
   <link rel="stylesheet" href="lucky.css?v=lucky1">
-  <script defer src="src/systems/time.js?v=house-beta2"></script>
-  <script defer src="src/systems/laundry.js?v=household-beta1"></script>
+  <link rel="stylesheet" href="chapter.css?v=chapter1">
+  <script defer src="src/systems/time.js?v=bedtime1"></script>
+  <script defer src="src/systems/laundry.js?v=bedtime1"></script>
   <script defer src="src/systems/options.js?v=household-beta1"></script>
   <script defer src="src/systems/audio.js?v=lucky1"></script>
   <script defer src="src/systems/energy.js?v=repair1"></script>
-  <script defer src="src/systems/world.js?v=character-beta4"></script>
+  <script defer src="src/systems/world.js?v=chapter1"></script>
   <script defer src="src/systems/housekeeping.js?v=house-beta2"></script>
   <script defer src="src/systems/fishing.js?v=household-beta1"></script>
-  <script defer src="src/systems/farm.js?v=repair1"></script>
-  <script defer src="src/systems/kitchen.js?v=repair1"></script>
+  <script defer src="src/systems/farm.js?v=chapter1"></script>
+  <script defer src="src/systems/actions.js?v=context3"></script>
+  <script defer src="src/systems/kitchen.js?v=chapter1"></script>
   <script defer src="src/systems/repair.js?v=lucky1"></script>
-  <script defer src="src/systems/merchant.js?v=lucky1"></script>
-  <script defer src="src/systems/economy.js?v=lucky1"></script>
-  <script defer src="src/systems/routine.js?v=market2"></script>
+  <script defer src="src/systems/merchant.js?v=chapter1"></script>
+  <script defer src="src/systems/economy.js?v=chapter1"></script>
+  <script defer src="src/systems/plates.js?v=plates1"></script>
+  <script defer src="src/systems/routine.js?v=plates1"></script>
   <script defer src="src/systems/onboarding.js?v=market2"></script>
   <script defer src="src/systems/scenes.js?v=lucky1"></script>
   <script defer src="src/systems/outdoors.js?v=repair1"></script>
   <script defer src="src/systems/carry.js?v=household-beta1"></script>
   <script defer src="src/systems/lucky.js?v=lucky1"></script>
-  <script defer src="src/systems/save.js?v=lucky1"></script>
+  <script defer src="src/systems/chapter.js?v=plates1"></script>
+  <script defer src="src/systems/save.js?v=plates1"></script>
   <script defer src="src/scenes/depth.js?v=day1-6"></script>
   <script defer src="src/scenes/outdoor-art.js?v=pond-fix1"></script>
   <script defer src="src/scenes/crop-art.js?v=day1-6"></script>
-  <script defer src="src/scenes/world-art.js?v=repair1"></script>
-  <script defer src="src/entities/character-visuals.js?v=repair1"></script>
-  <script defer src="src/entities/characters.js?v=character-beta4"></script>
-  <script defer src="src/scenes/dishes.js?v=household-beta1"></script>
+  <script defer src="src/scenes/world-art.js?v=plates1"></script>
+  <script defer src="src/entities/character-visuals.js?v=plates1"></script>
+  <script defer src="src/entities/characters.js?v=plates1"></script>
+  <script defer src="src/scenes/dishes.js?v=plates1"></script>
   <script defer src="src/scenes/lucky-art.js?v=lucky1"></script>
   <script defer src="src/scenes/merchant-art.js?v=lucky1"></script>
   <script defer src="src/ui/viewport.js?v=house-beta2"></script>
   <script defer src="src/ui/daily.js?v=repair1"></script>
-  <script defer src="src/ui/panels.js?v=repair1"></script>
+  <script defer src="src/ui/panels.js?v=chapter1"></script>
   <script defer src="src/ui/character-hud.js?v=household-beta1"></script>
   <script defer src="src/ui/pond.js?v=household-beta1"></script>
   <script defer src="src/ui/world-targets.js?v=character-beta4"></script>
   <script defer src="src/scenes/cover.js?v=character-beta4"></script>
-  <script defer src="src/ui/entry.js?v=household-beta1"></script>
-  <script defer src="src/ui/household.js?v=repair1"></script>
-  <script defer src="src/ui/market.js?v=lucky1"></script>
+  <script defer src="src/ui/entry.js?v=plates1"></script>
+  <script defer src="src/ui/household.js?v=plates1"></script>
+  <script defer src="src/ui/market.js?v=chapter1"></script>
+  <script defer src="src/scenes/chapter-art.js?v=chapter1"></script>
+  <script defer src="src/ui/chapter.js?v=chapter1"></script>
   <script defer src="src/ui/lucky.js?v=lucky1"></script>
-  <script defer src="src/main.js?v=lucky1"></script>
+  <script defer src="src/main.js?v=plates1"></script>
 </head>
 <body>
   <main id="home-screen" class="home-screen" aria-label="Sweet Home">
@@ -108,6 +114,7 @@
           <span id="time-period" class="weather"><span class="sun-mark" aria-hidden="true"></span><span id="period-label">Daytime</span></span>
         </div>
         <div class="routine-shortcuts">
+          <button id="chapter-button" class="header-button" type="button" aria-haspopup="dialog">Chapter</button>
           <button id="routine-button" class="header-button" type="button" aria-haspopup="dialog">Daily Routine</button>
           <span id="clock-mode"></span>
         </div>
@@ -200,10 +207,6 @@
           <span class="plot-readout-icon" aria-hidden="true"></span>
           <div><strong id="plot-summary"></strong><span id="plot-advice"></span></div>
         </div>
-        <div id="seed-picker" class="seed-picker" hidden>
-          <label for="seed-type">Crop seed</label>
-          <select id="seed-type"></select>
-        </div>
         <section id="world-actions" class="pond-hud hud-control" aria-labelledby="world-actions-title" hidden>
           <header><strong id="world-actions-title">Choose an action</strong><button id="close-world-actions" type="button" aria-label="Close actions">×</button></header>
           <div id="world-action-buttons" class="pond-choices"></div>
@@ -224,9 +227,12 @@
         <button id="wake-character" class="carry-button" type="button" hidden>Wake up</button>
         <span id="trash-readout" class="trash-readout" hidden></span>
         <button id="drop-item" class="carry-button hud-control" type="button" hidden><span id="drop-symbol" aria-hidden="true"></span><span id="drop-label">Set down</span><kbd aria-hidden="true">G</kbd></button>
-        <div class="hotbar">
-          <div class="tools" id="tools" aria-label="Equipped tools"></div>
-          <button id="inventory-button" class="tool basket-button hud-control" type="button" aria-label="Open inventory (I)" aria-haspopup="dialog"></button>
+        <div id="tools-tray" class="tools-tray hud-control" hidden>
+          <div class="tools" id="tools" aria-label="Manual tool selection"></div>
+        </div>
+        <div class="quick-actions">
+          <button id="tools-toggle" class="hud-control header-button" type="button" aria-controls="tools-tray" aria-expanded="false"></button>
+          <button id="inventory-button" class="hud-control header-button" type="button" aria-label="Open inventory (I)" aria-haspopup="dialog"></button>
         </div>
       </section>
     </div>
@@ -254,7 +260,7 @@
     <header class="sink-header">
       <button type="button" class="header-button" data-close aria-label="Return to the house">‹ Back</button>
       <div class="sink-heading"><h2 id="dish-title">Wash Dishes</h2>
-        <div class="dish-progress"><progress id="dish-total" max="6" value="0" aria-label="Dishes on the rack"></progress><output id="dish-count">0 / 6 clean</output></div><small class="sink-time-note">Time slowed</small>
+        <div class="dish-progress"><progress id="dish-total" max="4" value="0" aria-label="Plates currently on the rack"></progress><output id="dish-count">0 on the rack</output></div><small class="sink-time-note">Time slowed</small>
       </div>
       <div class="sink-player">
         <img id="dish-owner-portrait" src="assets/characters/juju/emotions/neutral.png" alt="">

@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | House rooms | Dust, stains, paper, bottle, wrappers, table, bed, pillows, books | Complete the matching chore. Each object has a stable ID and saved state. |
 | Kitchen | Trash bin | Dispose of rubbish carried by the active character. Each item remains disposed. |
-| Kitchen and laundry | Sink, stove, wash tub, folding table | Wash dishes, cook, wash clothing and fold it. Six dish IDs, scrub progress and the laundry basket persist. |
+| Kitchen and laundry | Sink, stove, wash tub, folding table | Wash dishes, cook, wash clothing and fold it. Four plate IDs, their wash stages and locations, and the laundry basket persist. |
 | Living room, kitchen and bedroom | Daybed, dining chair, bed | Rest, sit or nap. The save records furniture, remaining time and character energy. The bed also has a make-bed chore. |
 | House and farmyard | Laundry chest and harvest basket | Store or take carried items. Item placement and ownership persist. |
 | House, farmyard, merchant road | Porch, house door and property gates | Change the active character's scene. Each character's location persists separately. |
@@ -26,5 +26,6 @@ See [the asset register](ASSET_REGISTER.md) for artwork and visual states, and [
 | Refrigerator | Transfer ingredients and prepared portions. |
 | House chest and storage shed | Open shared general supplies. |
 | Stove | Start a recipe, take over an existing plan, or help the cook. |
-| Dining table | Start optional breakfast or pick up used dishes. |
+| Dining table | Serve meals on two clean plates or collect used plates. |
+| Drying rack and plate cupboard | Collect washed plates from the rack and carry them to storage under the sink. |
 | Roadside cart | Trades from 11 AM until 5 PM starting on Day 2. |

@@ -217,6 +217,10 @@ const House = (() => {
     juju:{id:'seat-juju',target:'dining-stool'},
     thithi:{id:'seat-thithi',target:'dining-chair-east'},
   };
+  const sharedRests={
+    juju:{...rests.find(item=>item.id==='chair'),id:'share-juju',seat:[.55,.55]},
+    thithi:{id:'share-thithi',target:diningSeats.thithi.target,pose:'sit',seat:[.55,.55]},
+  };
   function roomFrame(room) {
     const low=project(room.x,room.y,room.x===0||room.y===0?114:18).y;
     const high=project(room.x+room.w,room.y+room.d).y+16;
@@ -227,5 +231,5 @@ const House = (() => {
     return rooms.find(room=>point.x>=room.x&&point.x<room.x+room.w&&
       point.y>=room.y&&point.y<room.y+room.d);
   }
-  return {view,width,depth,rooms,roomFrame,roomAt,cookStand,diningSeats,furniture,chores,rests,tools,project,unproject,...navigation};
+  return {view,width,depth,rooms,roomFrame,roomAt,cookStand,diningSeats,sharedRests,furniture,chores,rests,tools,project,unproject,...navigation};
 })();

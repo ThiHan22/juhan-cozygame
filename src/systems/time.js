@@ -4,7 +4,7 @@ const GameTime = (() => {
   const config={
     minutesPerDay:1440,speeds:{fast:600,normal:1200,relaxed:1800},manualRate:.25,firstMorning:480,morning:360,lampsAt:1080,overnightMs:4200,
     days:['Our New Home','Planting Hope','Our First Business','A Lucky Encounter',
-      'The First Harvest','One More Day','The Beginning of Something Bigger'],
+      'Growing Together','Almost There','A Dream Worth Building'],
     periods:[
       {id:'night',name:'Night',start:0,tint:[56,64,112,.29],windows:1},
       {id:'sunrise',name:'Sunrise',start:300,tint:[244,171,103,.18],windows:.25},
@@ -13,14 +13,15 @@ const GameTime = (() => {
       {id:'night',name:'Night',start:1140,tint:[56,64,112,.29],windows:1},
     ],
   };
-  const clockMode=({blocked=false,manual=false,grace=false}={})=>blocked?'paused':grace?'grace':manual?'slow':'normal';
-  const clockRate=(speed='normal',mode='normal')=>['paused','grace'].includes(mode)?0:
+  const clockMode=({blocked=false,manual=false}={})=>blocked?'paused':manual?'slow':'normal';
+  const clockRate=(speed='normal',mode='normal')=>mode==='paused'?0:
     config.minutesPerDay/(config.speeds[speed]??config.speeds.normal)*(mode==='slow'?config.manualRate:1);
   const gameMinutes=(seconds,speed,mode)=>seconds*clockRate(speed,mode);
   const day=minutes=>1+Math.floor(minutes/config.minutesPerDay);
   const minuteOfDay=minutes=>Math.floor(minutes)%config.minutesPerDay;
   const title=number=>config.days[number-1]??'Life at Sweet Home';
-  const nextMidnight=minutes=>day(minutes)*config.minutesPerDay;
+  const midnight=day=>day*config.minutesPerDay;
+  const atMidnight=time=>time.minutes>=midnight(time.lastOvernight);
   const format=minutes=>{
     const time=minuteOfDay(minutes);
     const hours=Math.floor(time/60);
@@ -53,8 +54,8 @@ const GameTime = (() => {
   }
   function overnight(time,farm,people,completedDay) {
     const nextDay=completedDay+1;
-    if(nextDay<=time.lastOvernight) return false;
-    const morning=completedDay*config.minutesPerDay+config.morning;
+    if(time.lastOvernight!==completedDay) return false;
+    const morning=midnight(completedDay)+config.morning;
     const skipped=Math.max(0,morning-time.minutes);
     Farm.finishDay(farm,skipped);
     for(const person of people) {
@@ -66,5 +67,5 @@ const GameTime = (() => {
     time.lastOvernight=nextDay;
     return true;
   }
-  return {config,clockMode,clockRate,gameMinutes,day,title,nextMidnight,format,initial,restore,lightAt,overnight};
+  return {config,clockMode,clockRate,gameMinutes,day,title,midnight,atMidnight,format,initial,restore,lightAt,overnight};
 })();

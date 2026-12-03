@@ -19,8 +19,13 @@ const HouseholdUI = (() => {
   function build() {
     const dialog=el('household-scene');
     const body=el('household-body');
-    const close=()=>dialog.close();
+    let releaseDrag=null;
+    const close=()=>{
+      releaseDrag?.();
+      dialog.close();
+    };
     el('close-household').addEventListener('click',close);
+    dialog.addEventListener('cancel',()=>releaseDrag?.());
     let owner=null;
 
     function render(mode,title,kicker,content,person=null) {
@@ -29,28 +34,38 @@ const HouseholdUI = (() => {
       dialog.dataset.mode=mode;
       el('household-title').textContent=title;
       el('household-kicker').textContent=kicker;
+      releaseDrag?.();
+      releaseDrag=null;
       body.replaceChildren(content);
       if(fresh) dialog.showModal();
     }
     dialog.addEventListener('close',()=>{if(!dialog.open) owner=null;});
 
-    function schedule({state,clothes,minutes,dirtyDishes,skip,wash,washDishes,breakfast,mealStatus}) {
+    function schedule({state,bedtime,dishes,canWash,plateActions,cupboard,owned,sleep,minutes,skip,wash,washDishes,breakfast,mealStatus}) {
       const content=node('div');
-      const laundry=Laundry.dirty(clothes).length;
-      const laundryRequired=laundry>0&&state.laundrySkips>=DailyRoutine.config.skipLaundry;
-      const dishesRequired=dirtyDishes>0&&state.dishSkips>=DailyRoutine.config.skipDishes;
-      if(state.grace) content.append(node('p','Almost time for bed. Let’s finish a few things before tomorrow.','routine-note'));
+      const {laundry,needsLaundry,needsDishes,requirements}=bedtime;
+      const bedtimeSection=node('section');
+      bedtimeSection.append(node('h3',requirements.length?'Before bed':'Ready for bed'));
+      if(requirements.length) {
+        const list=node('ul');
+        for(const requirement of requirements) list.append(node('li',requirement));
+        bedtimeSection.append(list);
+      } else bedtimeSection.append(button('Go to bed',sleep,{primary:true}));
+      content.append(bedtimeSection);
       if(state.manualGather) content.append(node('p','Bring both characters to the dining table when the path is clear.','routine-note'));
       const summary=node('div','','routine-summary');
       summary.append(node('p',`Merchant · ${state.merchant?'At the roadside bay':state.day<Economy.config.firstMarketDay?'Starts on Day 2':Economy.marketHours()}`),
-        node('p',`Laundry · ${laundry} to wash or hang · ${state.laundrySkips} skipped${laundryRequired?' · required':''}`),
-        node('p',`Dishes · ${dirtyDishes} to wash · ${state.dishSkips} skipped${dishesRequired?' · required':''}`));
+        node('p',`Laundry · ${laundry} to wash or hang · ${state.laundrySkips} skipped${needsLaundry?' · required':''}`),
+        node('p',`Plates · ${cupboard} of ${owned} in the cupboard · ${dishes.dirty} to wash · ${dishes.unstored} to put away${needsDishes?' · required before bed':''}`));
+      if(dishes.dirty) summary.append(node('p',`Dirty plates · ${Plates.describe(dishes)}`));
+      if(dishes.unstored) summary.append(node('p',`Clean plates to put away · ${Plates.describeUnstored(dishes)}`));
       content.append(summary);
       const tasks=node('div','','routine-actions');
-      tasks.append(button('Wash Clothes',wash,{disabled:!laundry}),button('Wash Dishes',washDishes,{disabled:!dirtyDishes}));
+      tasks.append(button('Wash Clothes',wash,{disabled:!laundry}),button('Wash Dishes',washDishes,{disabled:!canWash}));
+      for(const [label,action] of plateActions) tasks.append(button(label,action));
       if(breakfast) tasks.append(button('Have Breakfast',breakfast));
-      if(laundry&&!state.postponed.includes('laundry')) tasks.append(button('Skip laundry today',()=>skip('laundry'),{disabled:laundryRequired}));
-      if(dirtyDishes&&!state.postponed.includes('dishes')) tasks.append(button('Postpone dishes',()=>skip('dishes'),{disabled:dishesRequired}));
+      if(laundry&&!state.postponed.includes('laundry')) tasks.append(button('Skip laundry today',()=>skip('laundry'),{disabled:needsLaundry}));
+      if(dishes.total&&!state.postponed.includes('dishes')) tasks.append(button('Postpone dishes',()=>skip('dishes'),{disabled:needsDishes}));
       content.append(tasks);
       const schedule=node('ol','','routine-timeline');
       for(const [id,minute,label] of DailyRoutine.config.schedule) {
@@ -63,6 +78,18 @@ const HouseholdUI = (() => {
       }
       content.append(schedule);
       render('routine','Daily Routine',`Day ${state.day} · ${GameTime.format(minutes)}`,content);
+    }
+    function plateCupboard(plates) {
+      const content=node('div');
+      const descriptions={cupboard:'In the cupboard',table:'On the dining table',sink:'At the sink',rack:'On the drying rack',
+        'hand:juju':'With Juju','hand:thithi':'With Thihan'};
+      content.append(node('p',`${Plates.at(plates,'cupboard').length} of ${plates.items.length} plates in the cupboard.`));
+      const list=node('ul');
+      for(const plate of plates.items) {
+        list.append(node('li',`${Plates.lookup(plate).name} · ${plate.stage.charAt(0).toUpperCase()}${plate.stage.slice(1)} · ${descriptions[plate.location]}`));
+      }
+      content.append(list);
+      render('plates','Plate cupboard','Kitchen',content);
     }
     function washLaundry({state,person,act,onScrub,save,exit},selected) {
       const content=node('div','','laundry-view');
@@ -150,7 +177,7 @@ const HouseholdUI = (() => {
         event.preventDefault();
       });
       garment.addEventListener('pointermove',event=>{
-        if(event.pointerId!==pointer) return;
+        if(!dialog.open||event.pointerId!==pointer) return;
         const bounds=garment.getBoundingClientRect();
         const point=sample=>({x:(sample.clientX-bounds.left)/bounds.width,y:(sample.clientY-bounds.top)/bounds.height});
         const changed=DishScene.scrubStroke(item.marks,point(last),point(event));
@@ -168,6 +195,11 @@ const HouseholdUI = (() => {
         }
       });
       render('laundry','Handwash clothes',`${person.name} · ${Math.floor(person.energy)}% energy · Time slowed`,content,person);
+      releaseDrag=()=>{
+        const captured=pointer;
+        pointer=null;
+        if(captured!==null&&garment.hasPointerCapture(captured)) garment.releasePointerCapture(captured);
+      };
     }
 
     function storage({kind,kitchen,context,transfer,resources,person}) {
@@ -286,7 +318,7 @@ Reusable tools and laundry soap stay available.`));
         event.preventDefault();
       });
       board.addEventListener('pointermove',event=>{
-        if(pointer!==event.pointerId) return;
+        if(!dialog.open||pointer!==event.pointerId) return;
         const rect=board.getBoundingClientRect();
         const distance=Math.hypot(event.clientX-last.clientX,event.clientY-last.clientY)/Math.max(1,rect.width);
         last=event;
@@ -295,9 +327,14 @@ Reusable tools and laundry soap stay available.`));
       for(const type of ['pointerup','pointercancel','lostpointercapture'])
         board.addEventListener(type,event=>{if(event.pointerId===pointer) pointer=null;});
       render('cook',recipe.name,`${person.name} · ${Math.floor(person.energy)}% energy · Time slowed`,content,person);
+      releaseDrag=()=>{
+        const captured=pointer;
+        pointer=null;
+        if(captured!==null&&board.hasPointerCapture(captured)) board.releasePointerCapture(captured);
+      };
     }
 
-    return {dialog,close,render,schedule,washLaundry,storage,cooking,owner:()=>owner,manual:()=>dialog.open&&['laundry','cook'].includes(dialog.dataset.mode)};
+    return {dialog,close,render,schedule,plateCupboard,washLaundry,storage,cooking,owner:()=>owner,manual:()=>dialog.open&&['laundry','cook'].includes(dialog.dataset.mode)};
   }
   return {build,node,button};
 })();

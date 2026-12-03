@@ -4,8 +4,8 @@ const HomeEntry = (() => {
   const story=[
     {title:'One Month Ago',view:'wedding',line:'Every beautiful story begins somewhere. Ours began with a promise.'},
     {title:'A Fresh Start',view:'travel',line:'With our little savings and big dreams, we decided to start a new life.'},
-    {title:'Our New Home',view:'arrival',line:"Juju: “It looks a little messy…”\nThihan: “We'll make it beautiful together.”"},
-    {title:'A Little House, A Big Dream',view:'dream',line:"It may not be perfect, but it's ours to make beautiful."},
+    {title:'Our New Home',view:'arrival',line:"Juju: “So this is our new home?”\nThihan: “It needs a little work, but we'll make it beautiful together.”"},
+    {title:'A Little House, A Big Dream',view:'dream',line:"As long as we're together, I think we'll be happy here."},
     {title:'A New Beginning',view:'dream',line:'Day 1 — Our New Home'},
   ];
 
@@ -74,13 +74,13 @@ const HomeEntry = (() => {
       dialog.close();
       startStory(()=>onStart(index));
     }
-    function backup(index) {
-      const data=LocalGame.exportSlot(index);
+    function backup(index,beforePlates=false) {
+      const data=beforePlates?LocalGame.exportBeforePlates(index):LocalGame.exportSlot(index);
       if(!data) { message.textContent='This save is unavailable.';return; }
       const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
       const link=document.createElement('a');
       link.href=url;
-      link.download=`sweet-home-slot-${index+1}.json`;
+      link.download=`sweet-home-slot-${index+1}${beforePlates?'-before-plates':''}.json`;
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       message.textContent='Save backup downloaded.';
@@ -98,7 +98,7 @@ const HomeEntry = (() => {
         section.className='save-slot';
         const desc=text('div','');
         desc.append(text('h3',`Save Slot ${index+1}`));
-        desc.append(text('p',valid?`Chapter 1 · Day ${entry.day} · ${entry.time} · ${entry.money} kyat`:
+        desc.append(text('p',valid?`Chapter 1${entry.chapterComplete?' complete':''} · Day ${entry.day} · ${entry.time} · ${entry.money} kyat`:
           occupied?'Unreadable save':'Empty'));
         if(valid) desc.append(text('small',entry.savedAt?new Date(entry.savedAt).toLocaleString():'Save time unavailable'));
         const actions=text('div','');
@@ -123,6 +123,8 @@ const HomeEntry = (() => {
               confirm('Load a save?', 'Loading will leave the current session. Save first to keep your latest activity.',
                 'Load save',load,back):load(),{primary:true,aria:`Load Slot ${index+1}`}),
               button('Export',()=>backup(index),{aria:`Export Slot ${index+1}`}));
+            if(entry.plateBackup) actions.append(button('Export original',()=>backup(index,true),
+              {aria:`Export original Slot ${index+1} before plate migration`}));
           }
           const remove=()=>{
             if(LocalGame.remove(index)) {
@@ -265,6 +267,7 @@ const HomeEntry = (() => {
       nightAt=performance.now();
       finish=callback;
       stamp=null;
+      root.dataset.phase='fade';
       show('overnight');
       tick(nightAt,0);
     }
@@ -279,6 +282,7 @@ const HomeEntry = (() => {
       } else if(screen==='overnight') {
         const elapsed=(time-nightAt)/GameTime.config.overnightMs;
         if(elapsed>=1) { finishStory();return; }
+        if(elapsed<.065) return;
         const phase=elapsed<.29?'done':elapsed<.55?'rest':'morning';
         view=phase==='morning'?'morning':'night';
         if(stamp!==phase) {

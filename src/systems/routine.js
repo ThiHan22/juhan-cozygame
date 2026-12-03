@@ -26,9 +26,9 @@ const DailyRoutine = (() => {
       const plan=config.meals[id];
       const status=id==='breakfast'&&at>plan.at?'completed':at>=plan.at?(plan.required?'required':'available'):
         at>=plan.prep?'queued':'upcoming';
-      return [id,{status,recipe:null,portions:0,attendance:[],servedDishes:id==='breakfast'&&at>plan.at}];
+      return [id,{status,recipe:null,portions:0,attendance:[]}];
     }));
-    return {day,fired,meals,dining:null,requestedMeal:null,manualGather:false,grace:false,merchant:Economy.market(day,(day-1)*1440+at)?.phase==='open',laundrySkips:0,dishSkips:0,postponed:[],notices:[]};
+    return {day,fired,meals,dining:null,requestedMeal:null,manualGather:false,merchant:Economy.market(day,(day-1)*1440+at)?.phase==='open',laundrySkips:0,dishSkips:0,postponed:[],notices:[]};
   }
 
   function restore(raw,time,legacyMarket=false) {
@@ -38,12 +38,11 @@ const DailyRoutine = (() => {
     if(raw?.day!==day) return state;
     state.fired=config.schedule.filter(([id,minute])=>legacyMarket&&Object.hasOwn(Economy.marketNotices,id)?
       minute<=at:raw.fired?.includes?.(id)).map(([id])=>id);
-    state.grace=raw.grace===true&&at>=1440;
     if(mealIds.includes(raw.dining?.id)&&['gather','eat'].includes(raw.dining.phase)) {
       state.dining={id:raw.dining.id,phase:raw.dining.phase,
         remaining:Math.max(0,Math.min(4,Number(raw.dining.remaining)||0))};
     }
-    state.merchant=!state.grace&&Economy.market(day,time.minutes)?.phase==='open';
+    state.merchant=Economy.market(day,time.minutes)?.phase==='open';
     state.postponed=['laundry','dishes'].filter(id=>raw.postponed?.includes?.(id));
     state.manualGather=raw.manualGather===true;
     const noticeIds=['laundry','dishes','prepLunch','prepDinner','lunch','dinner','breakfast',
@@ -57,8 +56,7 @@ const DailyRoutine = (() => {
       if(!statuses.includes(old?.status)) continue;
       state.meals[id]={status:old.status,recipe:typeof old.recipe==='string'?old.recipe:null,
         portions:Number.isInteger(old.portions)?Math.max(0,Math.min(2,old.portions)):0,
-        attendance:['juju','thithi'].filter(who=>old.attendance?.includes?.(who)),
-        servedDishes:old.servedDishes===true};
+        attendance:['juju','thithi'].filter(who=>old.attendance?.includes?.(who))};
     }
     if(state.dining&&(state.meals[state.dining.id].portions<2||state.meals[state.dining.id].status==='completed')) state.dining=null;
     if(mealIds.includes(raw.requestedMeal)&&state.meals[raw.requestedMeal].status!=='completed') state.requestedMeal=raw.requestedMeal;
@@ -83,7 +81,6 @@ const DailyRoutine = (() => {
   }
 
   function cross(state,minutes) {
-    if(state.grace) return [];
     const at=minutes-(state.day-1)*1440;
     const fired=[];
     for(const [id,minute] of config.schedule) {
@@ -105,20 +102,38 @@ const DailyRoutine = (() => {
     return fired;
   }
 
-  function unresolved(state,dirty,dishes) {
-    const reasons=mealIds.filter(id=>config.meals[id].required&&state.meals[id].status!=='completed')
-      .map(id=>`${id[0].toUpperCase()}${id.slice(1)} together`);
-    if(dirty&&state.laundrySkips>=config.skipLaundry) reasons.push('Wash and hang the laundry');
-    if(dishes&&state.dishSkips>=config.skipDishes) reasons.push('Wash the dishes');
-    return reasons;
+  function bedtime(state,clothes,dishes,minutes) {
+    const outfits=Laundry.dirty(clothes);
+    const needsLaundry=outfits.length>0&&state.laundrySkips>=config.skipLaundry;
+    const needsDishes=dishes.total>0&&state.dishSkips>=config.skipDishes;
+    const requirements=mealIds.filter(id=>config.meals[id].required&&state.meals[id].status!=='completed').map(id=>{
+      const at=config.meals[id].at;
+      const time=minutes-(state.day-1)*GameTime.config.minutesPerDay;
+      return `Share ${id}${time<at?` at ${GameTime.format(at)}`:''}.`;
+    });
+    if(needsLaundry) {
+      const hanging=outfits.filter(item=>item.phase==='squeezed').length;
+      const washing=outfits.length-hanging;
+      if(washing) requirements.push(`Wash and hang ${washing} ${washing===1?'outfit':'outfits'}.`);
+      if(hanging) requirements.push(`Hang ${hanging} damp ${hanging===1?'outfit':'outfits'}.`);
+    }
+    if(needsDishes&&dishes.dirty) requirements.push(`Wash ${Plates.label(dishes.dirty)} (${Plates.describe(dishes)}).`);
+    if(needsDishes&&dishes.unstored) requirements.push(`Put away ${Plates.label(dishes.unstored)} (${Plates.describeUnstored(dishes)}).`);
+    return {laundry:outfits.length,needsLaundry,needsDishes,requirements};
   }
 
   function morning(state,unfinishedLaundry,unfinishedDishes) {
     const next=initial(state.day+1);
     next.laundrySkips=unfinishedLaundry?Math.min(config.skipLaundry,state.laundrySkips+1):0;
     next.dishSkips=unfinishedDishes?Math.min(config.skipDishes,state.dishSkips+1):0;
+    for(const id of mealIds) {
+      const {recipe,portions,status}=state.meals[id];
+      if(status!=='completed'&&portions>0&&(recipe==='market'||Object.hasOwn(Kitchen.recipes,recipe))) {
+        Object.assign(next.meals[id],{recipe,portions});
+      }
+    }
     return next;
   }
 
-  return {readyMeal,requestMeal,config,mealIds,events,initial,restore,cross,unresolved,morning};
+  return {readyMeal,requestMeal,config,mealIds,events,initial,restore,cross,bedtime,morning};
 })();

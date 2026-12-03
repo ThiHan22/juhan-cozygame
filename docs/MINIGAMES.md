@@ -2,7 +2,7 @@
 
 | Activity | Playable location | Input |
 | --- | --- | --- |
-| Dishwashing | Fullscreen sink with six dishes | Select, apply soap, scrub with pointer or Space, rinse and rack |
+| Dishwashing | Fullscreen sink with reusable plates | Select, soap, scrub with pointer or Space, rinse, rack and return plates to the cupboard |
 | Laundry | Fullscreen basin and washboard | Fill, select, soak, soap, drag to scrub, rinse and squeeze |
 | Cooking | Fullscreen prep board and pot | Choose a recipe, prep with pointer or action buttons, simmer and serve |
 | Fishing | Existing farmyard pond | Cast from the shore and reel with E or click when the bobber moves |

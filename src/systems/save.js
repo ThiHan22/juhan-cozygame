@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=9;
-  const supported=[1,2,3,4,5,6,7,8,version];
+  const version=11;
+  const supported=[1,2,3,4,5,6,7,8,9,10,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -14,6 +14,7 @@ const LocalGame = (() => {
     if(!object(data)||!supported.includes(data.version)) return null;
     const farm=Farm.initial();
     farm.money=integer(data.farm?.money,Economy.config.walletLimit);
+    farm.totalHarvested=integer(data.farm?.totalHarvested,Number.MAX_SAFE_INTEGER);
     farm.water=integer(data.farm?.water,6,6);
     const milestones=Array.isArray(data.farm?.milestones)?data.farm.milestones:[];
     farm.milestones=Farm.chores.map(item=>item.id).filter(id=>milestones.includes(id));
@@ -22,6 +23,7 @@ const LocalGame = (() => {
       farm.seeds[crop]=integer(data.farm?.seeds?.[crop],99);
       farm.harvest[crop]=integer(data.farm?.harvest?.[crop],9999);
     }
+    if(data.version<10) farm.totalHarvested=Object.values(farm.harvest).reduce((total,count)=>total+count,0);
     farm.plots=farm.plots.map((plot,index)=>{
       const stored=data.farm?.plots?.[index];
       if (stored?.soil!=='tilled') return plot;
@@ -34,35 +36,25 @@ const LocalGame = (() => {
     });
     const tasks=Array.isArray(data.done)?data.done:[];
     const done=Housekeeping.work.map(item=>item.id).filter(id=>tasks.includes(id));
-    const dishIds=DishScene.dishes.map(item=>item.id);
-    if(data.version>=6&&Array.isArray(data.dishIds))
-      dishIds.push(...new Set(data.dishIds.filter(DishScene.isMealDish)));
-    const indices=dishIds.map((id,i)=>Array.isArray(data.dishIds)?data.dishIds.indexOf(id):i);
-    const dishes=indices.map(i=>DishScene.stages.includes(data.dishes?.[i])?data.dishes[i]:'dirty');
-    const marks=indices.map(i=>data.dishScrub?.[i]);
-    if(data.version<6&&done.includes('dishes')) dishes.fill('clean');
     const time=GameTime.restore(data,data.version);
+    const chapterProgress=ChapterStory.restore(data.chapterProgress,time.lastOvernight,data.story?.rentPaid===true,data.version<10);
+    const plates=data.version<11?Plates.migrate(data):Plates.restore(data.plates);
+    const routine=DailyRoutine.restore(data.routine,time,data.version<8);
+    if(routine.dining?.phase==='eat'&&Plates.setting(plates).length!==Kitchen.config.portions) routine.dining.phase='gather';
+    if(routine.dining?.phase!=='eat') Plates.returnSetting(plates);
+    const kitchen=Kitchen.restore(data.kitchen);
+    if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
     const lucky=Lucky.restore(data.lucky,!data.lucky&&data.story?.luckyAdopted===true);
-    return { lucky,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes),version:data.version, farm, outdoors:OutdoorProgress.restore(data.outdoors), legacyGarden:data.version===1, done, dishIds, usedDishes:restoreUsedDishes(data.usedDishes,dishIds), housekeeping:data.housekeeping, fishing:Fishing.restore(data.fishing), dishes, dishScrub:DishScene.readProgress(marks,dishes), dishSelection:dishIds.includes(data.dishSelection)?data.dishSelection:null, people:data.people, active:data.active, laundry:data.laundry, carriedItems:data.carriedItems,
-      chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine:DailyRoutine.restore(data.routine,time,data.version<8),laundryState:Laundry.restore(data.laundryState,time.lastOvernight), kitchen:Kitchen.restore(data.kitchen),
+    return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes),version:data.version,farm,
+      outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,done,plates,housekeeping:data.housekeeping,
+      fishing:Fishing.restore(data.fishing),people:data.people,active:data.active,laundry:data.laundry,carriedItems:data.carriedItems,
+      chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine,
+      laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
       tutorial:Onboarding.restore(data.tutorial,data.version<5),
       story:{introSeen:data.version<5||data.story?.introSeen===true,
-        rentPaid:data.story?.rentPaid===true,luckyAdopted:lucky.stage==='adopted',morning:integer(data.story?.morning,100_001,1)},
+        rentPaid:data.story?.rentPaid===true,luckyAdopted:lucky.stage==='adopted',morning:integer(data.story?.morning,100_001,1),statsPartial:data.version<10||data.story?.statsPartial===true},
       seed:data.seed, toolSet:data.toolSet };
   }
-  function restoreUsedDishes(raw,existing) {
-    const reserved=new Set(existing);
-    const hold=values=>{
-      if(!Array.isArray(values)) return [];
-      return values.filter(id=>{
-        if(!DishScene.isMealDish(id)||reserved.has(id)) return false;
-        reserved.add(id);
-        return true;
-      });
-    };
-    return {table:hold(raw?.table),juju:hold(raw?.juju),thithi:hold(raw?.thithi)};
-  }
-
   function valid(data) {
     return object(data)&&supported.includes(data.version)&&object(data.farm)&&object(data.people)&&
       object(data.people.juju)&&object(data.people.thithi)&&Array.isArray(data.done)&&
@@ -98,8 +90,8 @@ const LocalGame = (() => {
       const decoded=valid(entry?.data)?decode(entry.data):null;
       if(!decoded) return {index,occupied:!!entry,valid:false};
       const minutes=decoded.time.minutes;
-      return {index,occupied:true,valid:true,day:GameTime.day(minutes),time:GameTime.format(minutes),
-        money:decoded.farm.money,savedAt:Number.isFinite(entry.savedAt)?entry.savedAt:0};
+      return {index,occupied:true,valid:true,day:decoded.time.lastOvernight,time:GameTime.format(minutes),
+        money:decoded.farm.money,plateBackup:valid(entry.plateBackup?.data),chapterComplete:decoded.chapterProgress.complete,savedAt:Number.isFinite(entry.savedAt)?entry.savedAt:0};
     });
   }
   function read(index) {
@@ -109,12 +101,17 @@ const LocalGame = (() => {
   let sequence=0;
   const nextRevision=()=>`${Date.now()}-${++sequence}-${Math.random().toString(36).slice(2)}`;
   const revision=index=>validSlot(index)?loadStorage()[index]?.revision??null:null;
-  function commit(index,data,expected) {
+  function commit(index,data,expected,{fresh=false}={}) {
     if(!validSlot(index)) return null;
     const slots=loadStorage();
-    if(expected!==undefined&&(slots[index]?.revision??null)!==expected) return null;
+    const previous=slots[index];
+    if(expected!==undefined&&(previous?.revision??null)!==expected) return null;
     const token=nextRevision();
-    slots[index]={savedAt:Date.now(),revision:token,data:{...data,version,dishIds:data.dishIds??DishScene.dishes.map(item=>item.id)}};
+    const record={savedAt:Date.now(),revision:token,data:{...data,version}};
+    if(!fresh&&valid(previous?.data)&&previous.data.version<11) {
+      record.plateBackup={data:previous.data,savedAt:previous.savedAt,revision:previous.revision};
+    } else if(!fresh&&valid(previous?.plateBackup?.data)) record.plateBackup=previous.plateBackup;
+    slots[index]=record;
     return persist(slots)?token:null;
   }
   const write=(index,data)=>!!commit(index,data);
@@ -129,7 +126,13 @@ const LocalGame = (() => {
   }
   function exportSlot(index) {
     const entry=validSlot(index)?loadStorage()[index]:null;
-    return valid(entry?.data)?JSON.stringify({game:'Sweet Home',format:1,...entry},null,2):null;
+    return pack(entry);
+  }
+  function exportBeforePlates(index) {
+    return pack(validSlot(index)?loadStorage()[index]?.plateBackup:null);
+  }
+  function pack(entry) {
+    return valid(entry?.data)?JSON.stringify({game:'Sweet Home',format:1,savedAt:entry.savedAt,data:entry.data},null,2):null;
   }
   function parseImport(raw) {
     try {
@@ -145,5 +148,5 @@ const LocalGame = (() => {
     slots[index]={data,savedAt:Date.now(),revision:nextRevision()};
     return persist(slots);
   }
-  return {version,list,read,write,revision,commit,decode,latest,remove,exportSlot,parseImport,importSlot};
+  return {version,list,read,write,revision,commit,decode,latest,remove,exportSlot,exportBeforePlates,parseImport,importSlot};
 })();

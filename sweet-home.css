@@ -150,3 +150,7 @@
   content:""; position:absolute; left:calc(50% - 5px); top:-15px;
   border:5px solid transparent; border-top-color:#9e603c; pointer-events:none;
 }
+
+.home-screen[data-screen=overnight] { background:#000; animation:overnight-blackout .24s ease-out both; }
+.home-screen[data-screen=overnight][data-phase=fade] > * { visibility:hidden; }
+@keyframes overnight-blackout { from { opacity:0; } to { opacity:1; } }

@@ -220,12 +220,8 @@ const MarketUI = (() => {
       progress.setAttribute('aria-label','Rent savings');
       envelope.append(progress,node('p',`${kyat(remaining)} still needed.`));
       if(day>=rentDay) {
-        if(remaining) envelope.append(node('p','Keep growing, fishing or cooking. Sell at the market and return to the envelope when you’re ready.'));
-        envelope.append(button(`Pay ${kyat(rent)} rent`,()=>{
-          const result=model.pay();
-          if(result.ok) finances(household,model,result.message);
-          else status.textContent=result.message;
-        },{primary:true,disabled:remaining>0}));
+        envelope.append(node('p',model.visitText));
+        if(model.visit) envelope.append(button('Visit Mr. Oliver',model.visit,{primary:true}));
       }
     }
     const ledger=node('ol','','finance-ledger');

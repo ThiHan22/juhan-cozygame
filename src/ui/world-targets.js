@@ -45,5 +45,17 @@ const WorldTargets = (() => {
     }).filter(entry=>entry.hit).sort((a,b)=>b.depth-a.depth)[0]?.id;
   }
 
-  return {objectAt,characterAt};
+  function spaceMarkers(points,gap) {
+    const placed=[];
+    const offsets=[[0,0],[0,-1],[-1,0],[1,0],[0,1],[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8],
+      [0,-2],[-1.6,-1],[1.6,-1],[-1.6,1],[1.6,1],[0,2]];
+    return points.map(point=>{
+      const options=offsets.map(([x,y])=>({x:point.x+x*gap,y:point.y+y*gap}));
+      const position=options.find(candidate=>placed.every(other=>Math.hypot(candidate.x-other.x,candidate.y-other.y)>=gap-.01))??point;
+      placed.push(position);
+      return {x:position.x-point.x,y:position.y-point.y};
+    });
+  }
+
+  return {objectAt,characterAt,spaceMarkers};
 })();
