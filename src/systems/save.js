@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=28;
-  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,version];
+  const version=29;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -72,7 +72,7 @@ const LocalGame = (() => {
     const carriedItems=CarryItems.restore({...data,legacyGarden:data.version===1},new Set(done),garden);
     if(data.version<12) {
       CarryItems.reconcileLegacy(carriedItems,farm);
-      for(const place of Object.keys(Kitchen.locations)) for(const id of Object.keys(Fishing.legacy)) {
+      for(const place of ['basket','pantry','fridge']) for(const id of Object.keys(Fishing.legacy)) {
         Fishing.addLegacy(fishing,id,place,kitchen.stock[place][id]??0);
         delete kitchen.stock[place][id];
       }
@@ -88,7 +88,7 @@ const LocalGame = (() => {
       if(job.giftId&&!heldByJuju(job.giftId)) Kitchen.cancel(kitchen,{fishing},'juju',job.id);
     }
     for(const item of Fishing.at(fishing,'cooking')) {
-      if(!Kitchen.jobs(kitchen).some(job=>job.fishId===item.id)) Fishing.move(fishing,item.id,'cooking','fridge');
+      if(!Kitchen.jobs(kitchen).some(job=>job.fishId===item.id)) Fishing.move(fishing,item.id,'cooking',kitchen.bags?'pantry':'fridge');
     }
     if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
     const upgrades=Upgrades.restore(data.upgrades,economy,fishing);

@@ -1,7 +1,7 @@
 'use strict';
 
 const Upgrades = (() => {
-  const categories=['Characters','Farming Tools','Machines','Livestock','Home & Storage'];
+  const categories=['Characters','Farming Tools','Machines','Livestock','Home & Storage','Inventory & Storage'];
   const config={limit:2,seconds:{2:20,3:40,4:60}};
   const catalog={};
   const define=(id,category,name,stat,values,prices,details={})=>{
@@ -28,7 +28,10 @@ const Upgrades = (() => {
   }
   define('coop-size','Livestock','Chicken Coop · Capacity','Chickens',[3,6,9,12],[3500,7000,14000],{art:'chickenCoop',requires:'chickenCoop'});
   define('egg-speed','Livestock','Egg Production','Time per egg',[60,50,40,30],[2500,5000,10000],{art:'egg',requires:'chickenCoop',unit:'s'});
-  define('storage','Home & Storage','Storage Capacity','Pantry & refrigerator',[100,150,200,300],[3000,6000,12000],{icon:'chest',unit:'%'});
+  for(const [owner,name] of [['juju','Juju'],['thithi','Thihan']]) {
+    define(`${owner}-bag`,'Inventory & Storage',`${name}’s Shoulder Bag`,'Item capacity',[30,50,80,120],[800,2000,5000],{inventoryArt:'bag'});
+  }
+  define('storage','Inventory & Storage','Main Storage','Item capacity',[100,150,250,400],[3000,6000,12000],{inventoryArt:'storage'});
   define('kitchen-slots','Home & Storage','Kitchen Slots','Parallel dishes',[1,2,3],[4000,8000],{art:'steamed'});
   define('washer','Home & Storage','Washing Machine','',[],[],{icon:'soap',future:true});
   define('appliances','Home & Storage','Kitchen Appliances','',[],[],{icon:'pot',future:true});

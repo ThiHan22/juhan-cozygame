@@ -70,7 +70,7 @@ const ContextActions = (() => {
   }
 
   const owns=(tool,{tools,rod,hammer})=>tools.some(item=>item.id===tool)&&(tool!=='rod'||rod)&&(tool!=='hammer'||hammer);
-  function blocked(action,{person,tools,rod,hammer,farm}) {
+  function blocked(action,{person,tools,rod,hammer,farm,hasSeeds=()=>stockedSeeds(farm).length>0}) {
     if(!action) return '';
     if(!allowed(person.id,action.ability)) return hint(action.ability,action.label);
     const {tool}=action;
@@ -81,7 +81,7 @@ const ContextActions = (() => {
         hoe:'a hoe',seed:'seeds',water:'a watering can'}[tool]??'the right tool';
       return `You need ${name} for this action.`;
     }
-    if(action.id==='plant'&&!stockedSeeds(farm).length) return 'You’re out of seeds. Look for the seed pouch or visit the storage shed.';
+    if(action.id==='plant'&&!hasSeeds()) return 'You’re out of seeds. Look for the seed pouch or visit the storage shed.';
     if(action.id==='water'&&action.position.kind==='plot'&&!farm.water) return 'The watering can is empty. Refill it at the pond.';
     return '';
   }

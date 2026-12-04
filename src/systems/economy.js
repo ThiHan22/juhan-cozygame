@@ -126,13 +126,15 @@ const Economy = (() => {
     return null;
   }
 
+  const tradePlaces=context=>context.bags?Kitchen.connectedSources(context):['basket','pantry','fridge'];
+
   function offers(state,kitchen,context,lucky,kind) {
     if(kind==='buy') return Object.entries(buy).filter(([,item])=>(!item.lucky||lucky)&&(!item.requires||installed(state,item.requires)))
       .map(([id,item])=>{
         const owned=id==='hammer'&&context.hasHammer?.();
-        return {id,place:'basket',price:item.price,available:owned?0:state.stock[id],units:1,owned};
+        return {id,place:Kitchen.destination(context),price:item.price,available:owned?0:state.stock[id],units:1,owned};
       });
-    const individual=context.fishing.items.filter(item=>Object.hasOwn(Kitchen.locations,item.place)||
+    const individual=context.fishing.items.filter(item=>tradePlaces(context).includes(item.place)||
       item.place==='hands'&&item.owner===context.owner&&!Kitchen.reservedGift(kitchen,item.id)).map(item=>({
       id:item.species,place:item.place,price:item.value,available:1,units:1,specimen:item,
     }));
@@ -141,7 +143,7 @@ const Economy = (() => {
       Object.entries(item.crops).filter(([id])=>Object.hasOwn(sell,id)).map(([id,count])=>({
         id,place:'hands',price:sell[id].price,available:count,units:1,
       })));
-    return [...individual,...portable,...Object.entries(sell).filter(([,item])=>!item.individual).flatMap(([id,item])=>Object.keys(Kitchen.locations).map(place=>({
+    return [...individual,...portable,...Object.entries(sell).filter(([,item])=>!item.individual).flatMap(([id,item])=>tradePlaces(context).map(place=>({
       id,place,price:item.price,units:item.units,available:Math.floor(Kitchen.amount(kitchen,context,place,id)/item.units),
     })).filter(offer=>offer.available>0))];
   }
@@ -257,14 +259,15 @@ const Economy = (() => {
     const product=table[id];
     const specimen=kind==='sell'&&product.individual?Fishing.find(context.fishing,specimenId):null;
     if(kind==='sell'&&product.individual&&(!specimen||specimen.species!==id||specimen.place!==place||count!==1||
-      !(Object.hasOwn(Kitchen.locations,place)||place==='hands'&&specimen.owner===context.owner&&!Kitchen.reservedGift(kitchen,specimen.id)))) return failure('That fish is no longer available at that location.');
+      !(tradePlaces(context).includes(place)||place==='hands'&&specimen.owner===context.owner&&!Kitchen.reservedGift(kitchen,specimen.id)))) return failure('That fish is no longer available at that location.');
+    if(kind==='sell'&&place!=='hands'&&!tradePlaces(context).includes(place)) return failure('That item is unavailable at this location.');
     const total=specimen?.value??product.price*count;
     if(kind==='buy') {
-      if(place!=='basket'||product.lucky&&!story.luckyAdopted||product.requires&&!installed(economy,product.requires)) return failure('That item isn’t available to the household.');
+      if(place!==Kitchen.destination(context)||product.lucky&&!story.luckyAdopted||product.requires&&!installed(economy,product.requires)) return failure('That item isn’t available to the household.');
       if(id==='hammer'&&context.hasHammer?.()) return failure('The household already has a hammer.');
       if(economy.stock[id]<count) return failure('I don’t have that many left today.');
       if(farm.money<total) return failure('You don’t have enough coins for that quantity.');
-      if(!Kitchen.deposit(kitchen,context,place,id,count)) return failure('There isn’t enough room in your basket.');
+      if(!Kitchen.deposit(kitchen,context,place,id,count)) return failure(context.bags?BagInventory.full:'There isn’t enough room in your basket.');
       economy.stock[id]-=count;
       farm.money-=total;
     } else {
@@ -278,7 +281,7 @@ const Economy = (() => {
       farm.money+=total;
     }
     record(economy,{kind,id,place,count,total,day});
-    return {ok:true,total,message:kind==='buy'?`Thank you! Your purchase is in the basket. Paid ${total} coins.`:
+    return {ok:true,total,message:kind==='buy'?`Thank you! ${context.bags?'Your purchase is in your bag.':'Your purchase is in the basket.'} Paid ${total} coins.`:
       `Thank you! I’ve added ${total} coins to your household wallet.`};
   }
 

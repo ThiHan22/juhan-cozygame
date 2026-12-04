@@ -30,7 +30,9 @@ const GameViewport = (() => {
     let cursor;
     let touch;
     const contacts=new Map();
-    let gesture=false;
+    let gesture=null;
+    let touchFrame=null;
+    let blockTouchClick=false;
     let mouseDrag;
     let suppressClick;
     function local(pointer) {
@@ -66,7 +68,10 @@ const GameViewport = (() => {
 
     function clearPointers() {
       contacts.clear();
-      gesture=false;
+      if(touchFrame!==null) cancelAnimationFrame(touchFrame);
+      touchFrame=null;
+      gesture=null;
+      blockTouchClick=false;
       mouseDrag=null;
       suppressClick=null;
       setPanning(false);
@@ -161,15 +166,38 @@ const GameViewport = (() => {
     }
 
     const overWorld=event=>event.target===canvas||markers.contains(event.target);
-    const measure=([a,b])=>b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)}:a;
+    const measure=([a,b])=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)});
+    function updateTouchGesture() {
+      touchFrame=null;
+      if(!gesture||contacts.size!==2) return;
+      const next=measure([...contacts.values()]);
+      const prior=gesture.position;
+      const dx=next.x-prior.x,dy=next.y-prior.y;
+      if(!gesture.mode) {
+        const drift=Math.hypot(dx,dy);
+        const stretch=Math.abs(next.distance-prior.distance);
+        if(stretch>=Math.max(9,prior.distance*.065)&&stretch>drift*1.35) gesture.mode='zoom';
+        else if(drift>=8&&drift>stretch*.75) gesture.mode='pan';
+        else return;
+        setPanning(true);
+      }
+      if(gesture.mode==='pan') placeCamera(camera.scale,camera.x+dx,camera.y+dy);
+      else if(prior.distance>10) transform(zoom*next.distance/prior.distance,prior,next);
+      gesture.position=next;
+    }
 
     stage.addEventListener('pointerdown',event=>{
       if(!overWorld(event)||event.button!==0) return;
       const point=local(event);
       suppressClick=null;
       if(event.pointerType==='touch') {
+        if(!contacts.size) blockTouchClick=false;
         contacts.set(event.pointerId,{...point,start:point});
-        if(contacts.size>1) gesture=true;
+        if(contacts.size===2) {
+          gesture={mode:null,position:measure([...contacts.values()])};
+          blockTouchClick=true;
+        }
+        if(contacts.size>2) gesture=null;
       } else {
         mouseDrag={id:event.pointerId,start:point,last:point,dragging:false};
       }
@@ -192,14 +220,10 @@ const GameViewport = (() => {
       }
       const contact=contacts.get(event.pointerId);
       if(!contact) return;
-      const before=measure([...contacts.values()]);
       const point=local(event);
-      if(Math.hypot(point.x-contact.start.x,point.y-contact.start.y)>8) gesture=true;
+      if(Math.hypot(point.x-contact.start.x,point.y-contact.start.y)>8) blockTouchClick=true;
       contacts.set(event.pointerId,{...point,start:contact.start});
-      if(!gesture) return;
-      const after=measure([...contacts.values()]);
-      const ratio=before.distance>10?after.distance/before.distance:1;
-      transform(zoom*ratio,before,after);
+      if(gesture&&contacts.size===2&&touchFrame===null) touchFrame=requestAnimationFrame(updateTouchGesture);
     });
     function endPointer(event) {
       if(mouseDrag?.id===event.pointerId) {
@@ -209,16 +233,23 @@ const GameViewport = (() => {
         }
         mouseDrag=null;
       }
-      if(contacts.delete(event.pointerId)&&gesture) {
-        suppressClick={x:event.clientX,y:event.clientY,until:performance.now()+500};
-        if(!contacts.size) gesture=false;
+      if(contacts.has(event.pointerId)) {
+        if(touchFrame!==null) {
+          cancelAnimationFrame(touchFrame);
+          if(event.type!=='pointercancel') updateTouchGesture();
+          else touchFrame=null;
+        }
+        contacts.delete(event.pointerId);
+        gesture=null;
+        setPanning(false);
+        if(blockTouchClick) suppressClick={touch:true,until:performance.now()+500};
       }
     }
     for(const type of ['pointerup','pointercancel','lostpointercapture']) window.addEventListener(type,endPointer);
     stage.addEventListener('click',event=>{
       if(!suppressClick||!event.detail||!overWorld(event)) return;
-      const {x,y,until}=suppressClick;
-      if(performance.now()>until||Math.hypot(event.clientX-x,event.clientY-y)>30) return;
+      const {x,y,until,touch}=suppressClick;
+      if(performance.now()>until||!touch&&Math.hypot(event.clientX-x,event.clientY-y)>30) return;
       event.preventDefault();
       event.stopPropagation();
     },true);

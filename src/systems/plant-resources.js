@@ -79,12 +79,11 @@ const PlantResources = (() => {
       return {ok:false,message:'The resources are no longer here.'};
     const contents=Object.entries(site.contents);
     const count=contents.reduce((sum,[,quantity])=>sum+quantity,0);
-    if(!Kitchen.produceRoom(kitchen,context,'basket',count)||
-      !contents.every(([id,quantity])=>Kitchen.canDeposit(kitchen,context,'basket',id,quantity))) {
-      return {ok:false,message:`The basket needs room for ${count} items. Make some space and try again.`};
+    const destination=Kitchen.destination(context);
+    if(!Kitchen.fitsBatch(kitchen,context,destination,contents)) {
+      return {ok:false,message:context.bags?BagInventory.full:`The basket needs room for ${count} items. Make some space and try again.`};
     }
-    // All entries are regular basket stock and shared capacity has been checked for the whole yield.
-    for(const [id,quantity] of contents) Kitchen.deposit(kitchen,context,'basket',id,quantity);
+    for(const [id,quantity] of contents) Kitchen.deposit(kitchen,context,destination,id,quantity);
     Object.assign(record,{phase:'harvested',lastHarvestDay:day});
     return {ok:true,contents};
   }

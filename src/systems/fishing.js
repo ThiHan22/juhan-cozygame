@@ -17,12 +17,13 @@ const Fishing = (() => {
   const sizeClicks={Small:3,Medium:5,Large:7};
   const duration={min:2,max:5};
   const legacyBiteChance=[.40,.70,1];
-  const places=['hands','basket','pantry','fridge','floor','cooking','sold','consumed'];
+  const places=['hands','basket','pantry','fridge','floor','cooking','sold','consumed','juju','thithi','pending'];
   const initial=()=>({rod:false,items:[],serial:0,totalCaught:0,xp:0,misses:0,attempt:null});
   const total=state=>state.totalCaught;
   const find=(state,id)=>state.items.find(item=>item.id===id);
   const at=(state,place)=>state.items.filter(item=>item.place===place);
   const held=(state,owner)=>at(state,'hands').find(item=>item.owner===owner);
+  const pending=(state,owner)=>at(state,'pending').find(item=>item.owner===owner);
   const describe=item=>`${item.name} · ${(item.weight/100).toFixed(2)} kg`;
   const color=item=>fish[item.species].color;
 
@@ -86,12 +87,12 @@ const Fishing = (() => {
   }
 
   const effort=cast=>sizeClicks[cast.hooked.size];
-  function reel(state,owner,day,minutes) {
+  function reel(state,owner,day,minutes,destination='hands') {
     const cast=state.attempt;
     if(!ContextActions.allowed(owner,'fish')||cast?.owner!==owner||cast.suspended||cast.phase!=='bite'||held(state,owner)) return null;
     cast.progress++;
     if(cast.progress<effort(cast)) return {progress:cast.progress};
-    const item=add(state,cast.hooked,'hands',owner,day,minutes);
+    const item=add(state,cast.hooked,destination,['hands','pending'].includes(destination)?owner:null,day,minutes);
     state.attempt=null;
     state.totalCaught++;
     state.xp+=effort(cast);
@@ -125,7 +126,7 @@ const Fishing = (() => {
         const place=item.place==='floor'&&!point?'pantry':item.place==='hands'&&!validHand?'basket':item.place;
         ids.add(item.id);
         state.serial=Math.max(state.serial,Number(item.id.slice(5)));
-        state.items.push({id:item.id,...specimen,place,owner:place==='hands'||place==='floor'?item.owner:null,
+        state.items.push({id:item.id,...specimen,place,owner:['hands','floor','pending'].includes(place)?item.owner:null,
           ...(point?{zone:item.zone,x:point.x,y:point.y}:{}),
           day:integer(item.day)||null,minutes:Number.isFinite(item.minutes)?Math.max(0,item.minutes):null});
       }
@@ -151,5 +152,5 @@ const Fishing = (() => {
     return state;
   }
 
-  return {fish,species,legacy,duration,initial,start,tick,reel,suspend,restore,total,addLegacy,at,held,find,move,describe,color,effort};
+  return {fish,species,legacy,duration,initial,start,tick,reel,suspend,restore,total,addLegacy,at,held,pending,find,move,describe,color,effort};
 })();

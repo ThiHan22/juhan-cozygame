@@ -40,7 +40,8 @@
   <script defer src="src/systems/plant-resources.js?v=farm25"></script>
   <script defer src="src/systems/production.js?v=upgrade24"></script>
   <script defer src="src/systems/upgrades.js?v=upgrade24"></script>
-  <script defer src="src/systems/kitchen.js?v=upgrade24"></script>
+  <script defer src="src/systems/bag-inventory.js?v=inventory25"></script>
+  <script defer src="src/systems/kitchen.js?v=inventory25"></script>
   <script defer src="src/systems/repair.js?v=lucky21"></script>
   <script defer src="src/systems/merchant.js?v=farm25"></script>
   <script defer src="src/systems/economy.js?v=farm25"></script>
@@ -131,6 +132,7 @@
     </section>
   </main>
   <main id="stage" class="stage" aria-label="Sweet Home game" hidden>
+    <div id="scenic-background" aria-hidden="true"></div>
     <canvas tabindex="0" id="house" width="900" height="554" aria-label="Isometric house with a bedroom, living room, kitchen and laundry area"></canvas>
     <div id="world-light" aria-hidden="true"></div>
     <canvas id="scene-fade" aria-hidden="true"></canvas>
@@ -254,7 +256,7 @@
       <output id="save-notice" class="save-notice" role="status" hidden></output>
       <p id="market-notice" role="status" aria-atomic="true" hidden></p>
 
-      <section class="hotbar-area" aria-label="Tools and basket">
+      <section class="hotbar-area" aria-label="Tools and inventory">
         <section id="farm-edit-controls" class="farm-edit-controls hud-control" aria-label="Edit Farm" hidden>
           <div class="farm-edit-heading">
             <label for="farm-edit-object">Object</label>
@@ -296,7 +298,6 @@
           <header><strong>Great catch!</strong><button id="dismiss-catch" type="button" aria-label="Dismiss catch">×</button></header>
           <div class="catch-details"><canvas width="66" height="45" aria-hidden="true"></canvas><p></p></div>
         </section>
-        <button id="pack-item" class="carry-button hud-control" type="button" hidden>Put into basket</button>
         <button id="bring-shared-meal" class="carry-button hud-control" type="button" hidden>Bring our meal</button>
         <aside id="companion-reminder" class="companion-reminder hud-control" aria-label="Household reminder" hidden>
           <span>A few household chores are waiting.</span>

@@ -21,9 +21,8 @@ const Repair = (() => {
     return '';
   }
 
-  function inspect(state,id,person) {
+  function inspect(state,id,person,stock=OutdoorProgress.materials(state)) {
     const site=facilities[id];
-    const stock=OutdoorProgress.materials(state);
     const job=state.repairs[id];
     const condition=state.repaired[id]?'Repaired':job?'Repair in progress':'Damaged';
     const reason=state.repaired[id]?'This repair is complete.':
@@ -34,12 +33,19 @@ const Repair = (() => {
     return {site,stock,job,condition,reason};
   }
 
-  function start(state,pantry,id,person) {
+  function start(state,pantry,id,person,inventory=null) {
     if(!ContextActions.allowed(person.id,'repair')) return {ok:false,message:ContextActions.hint('repair','repair this structure')};
-    const {site,reason}=inspect(state,id,person);
+    const sources=inventory&&Kitchen.connectedSources(inventory.context);
+    const stock=inventory&&Object.fromEntries(Object.keys(facilities[id].materials).map(material=>[material,
+      Kitchen.recipeStock(inventory.kitchen,inventory.context,material)]));
+    const {site,reason}=inspect(state,id,person,stock||undefined);
     if(reason) return {ok:false,message:reason};
     if(jobFor(state,person.id)) return {ok:false,message:'Finish the current repair first.'};
-    OutdoorProgress.reserveMaterials(state,pantry,site.materials);
+    if(inventory) {
+      const {kitchen,context}=inventory;
+      const entries=Production.allocate(site.materials,()=>sources,(place,material)=>Kitchen.amount(kitchen,context,place,material));
+      for(const entry of entries) Kitchen.withdraw(kitchen,context,entry.place,entry.id,entry.count);
+    } else OutdoorProgress.reserveMaterials(state,pantry,site.materials);
     state.repairs[id]={owner:person.id,duration:site.seconds,remaining:site.seconds,reserved:{...site.materials}};
     return {ok:true,energy:site.energy};
   }

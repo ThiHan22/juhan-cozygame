@@ -150,7 +150,7 @@ const Farm = (() => {
   function finishDay(state) {
     state.milestones.length=0;
   }
-  function apply(state,index,tool,crop,energy=CharacterEnergy.maximum,owner,reduction=0) {
+  function apply(state,index,tool,crop,energy=CharacterEnergy.maximum,owner,reduction=0,seeds=null) {
     const dynamic=typeof index==='string'&&!!state.terrain;
     const plot=plotAt(state,index);
     if(!plot||!dynamic&&(index<0||index>=state.plotCount)) return {text:'Clear the obstacle or choose an open farm tile.',error:true};
@@ -161,7 +161,7 @@ const Farm = (() => {
       hoe:'This plot needs the hoe first.',seed:'Pick a seed to plant in the tilled soil.',
       hands:'This crop is ready. Harvest it with Hands.',water:plot.moisture?'It’s growing. Come back when the crop is ready.':'This crop needs water.',
     }[action.tool],error:true};
-    if(tool==='seed'&&(!Object.hasOwn(catalog,crop)||!state.seeds[crop])) return {text:'This seed packet is empty. Refill it at the tool shed.',error:true};
+    if(tool==='seed'&&(!Object.hasOwn(catalog,crop)||!(seeds?seeds.amount(crop):state.seeds[crop]))) return {text:'This seed packet is empty. Refill it at the tool shed.',error:true};
     if(tool==='seed'&&dynamic&&!canPlant(state,crop)) {
       return {text:`You have ${capacity(crop)} ${catalog[crop].name.toLowerCase()} tiles planted. Harvest one or choose another seed.`,error:true};
     }
@@ -176,7 +176,8 @@ const Farm = (() => {
       plot.soil='tilled';
       text='The soil is loose and ready for seeds.';
     } else if(tool==='seed') {
-      state.seeds[crop]--;
+      if(seeds) seeds.spend(crop);
+      else state.seeds[crop]--;
       plot.crop=crop;
       delete plot.harvested;
       text=`${catalog[crop].name} seeds planted. Give them a drink to start growing.`;

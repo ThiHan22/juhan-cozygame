@@ -1,8 +1,9 @@
 .stage:is([data-zone=garden],[data-zone=road]) {
   background:linear-gradient(177deg,#8a9d64,#a1ae6d 75%,#91a85f);
 }
-.stage:is([data-zone=garden],[data-zone=road])::before {
-  content:"";
+#scenic-background { display:none; }
+.stage:is([data-zone=garden],[data-zone=road]) #scenic-background {
+  display:block;
   position:absolute;
   inset:0 0 auto;
   height:max(49vh,328px);

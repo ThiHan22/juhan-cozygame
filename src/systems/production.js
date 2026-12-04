@@ -67,7 +67,7 @@ const Production = (() => {
     const slots=hen?[key]:Array.from({length:slotLimit(upgrades,key)},(_,i)=>stationKey(key,i+1));
     const open=slots.find(slot=>!state.jobs[slot]);
     if(!open) return failure(hen?'Collect the current egg first.':'All slots are busy. Collect a completed batch first.');
-    const entries=allocate(spec.needs,Kitchen.connectedSources,(place,item)=>Kitchen.amount(kitchen,context,place,item));
+    const entries=allocate(spec.needs,()=>Kitchen.connectedSources(context),(place,item)=>Kitchen.amount(kitchen,context,place,item));
     if(!entries) return failure('The shared ingredients are short.');
     for(const entry of entries) Kitchen.withdraw(kitchen,context,entry.place,entry.id,entry.count);
     const total=Upgrades.machineSeconds(upgrades,spec);
@@ -110,8 +110,9 @@ const Production = (() => {
     const job=state.jobs[key];
     if(!job||job.remaining>0) return failure('The batch is still processing.');
     const entries=Object.entries(job.outputs);
-    if(!Kitchen.fitsBatch(kitchen,context,'pantry',entries)) return failure('Main storage is full. Your products are ready to collect later.');
-    for(const [id,count] of entries) Kitchen.deposit(kitchen,context,'pantry',id,count);
+    const destination=context.bags?Kitchen.destination(context):'pantry';
+    if(!Kitchen.fitsBatch(kitchen,context,destination,entries)) return failure(`${BagInventory.noRoom(destination)} Your products will be here when you’re ready.`);
+    for(const [id,count] of entries) Kitchen.deposit(kitchen,context,destination,id,count);
     delete state.jobs[key];
     return {ok:true,message:`Stored ${entries.map(([id,count])=>`${count} × ${Kitchen.items[id].name}`).join(' and ')}.`};
   }

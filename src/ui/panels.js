@@ -61,7 +61,7 @@ const GamePanels = (() => {
       const actions=document.createElement('div');
       actions.className='panel-actions';
       actions.append(stock);
-      if(supplies) actions.append(button('Food and supplies',supplies));
+      if(supplies) actions.append(button('Open Main Storage',supplies));
       if(kit.repair) actions.append(button('Inspect storage shed repair',kit.repair));
       contents.append(actions);
       const wasOpen=dialog.open;
