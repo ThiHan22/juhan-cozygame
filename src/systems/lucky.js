@@ -2,25 +2,40 @@
 
 const Lucky = (() => {
   const config={
-    rescueDay:4,rescueMinute:900,reminderMinute:480,night:1140,morning:360,
-    hungerDrain:.043,happinessDrain:.008,feedGain:48,petGain:14,playGain:18,needsFood:65,
+    night:1260,morning:360,
+    hungerDrain:.02,feedGain:48,hearts:5,pointsPerHeart:20,joyfulHearts:3,
     followDistance:1.48,walkSpeed:2.2,runSpeed:3.6,watchRadius:10,watchCooldown:40,exerciseFatigue:.045,playFatigue:.36,napRecovery:.48,
+  };
+  const careActions={
+    pet:{pose:'petted',seconds:3,cooldown:45,friendship:5,happiness:14},
+    feed:{pose:'eat',seconds:5,cooldown:90,friendship:8,happiness:9},
+    play:{pose:'play',seconds:10,cooldown:60,friendship:12,happiness:18},
   };
   const spots={
     gate:{x:12.7,y:20.24},porch:{x:8.92,y:15.42},doghouse:{x:10.61,y:16.92},
   };
   const wander=[{x:12.25,y:17.51},{x:8.84,y:17.12},{x:14.07,y:18.6},{x:10.84,y:19.01}];
   const stages=['waiting','queued','rescue','care','leading','welcome','adopted'];
+  const mood=state=>{
+    if(state.stage!=='adopted') return 'Wary';
+    if(state.activity==='sleep') return 'Sleepy';
+    if(state.activity==='play') return 'Playful';
+    if(state.happiness>=70) return 'Happy';
+    return 'Content';
+  };
   const activities={
     idle:'Idle',walk:'Walking',run:'Running',follow:'Following',sit:'Sitting',eat:'Eating',
     drink:'Drinking',play:'Playing',sleep:'Sleeping',greet:'Greeting',petted:'Being petted',bark:'Barking',watch:'Watching the bobber',
   };
   const rescue=[
-    ['Lucky','Bark! Bark!','A little white terrier runs toward the farm gate. A larger stray is close behind.'],
-    ['Juju','Look at him. He’s so little and scared.','They hear the barking from the cottage.'],
-    ['Thihan','Don’t worry. You’re safe here.','Thihan steps between the two dogs. The stray backs away and trots down the road.'],
-    ['Juju','Come here, little one.','Juju kneels by the gate and waits for the little dog to come closer.'],
-    ['Thihan','Maybe we should give him some food and water.','They set out a small rescue portion and a clean bowl of water.'],
+    ['Juju',"Thihan! There's a little puppy outside!",'Barking outside wakes the quiet farmyard.'],
+    ['Lucky','Bark! Bark!','A frightened white terrier runs toward the farm. A larger dog follows.'],
+    ['Thihan',"Don't worry, little guy. You're safe now.",'Thihan steps between them. The larger dog turns and trots away.'],
+    ['Juju','Come here, little one.','Juju kneels beside the puppy and waits for him to come closer.'],
+    ['Juju','Here’s a little food and some fresh water.','The puppy eats and drinks beside them.'],
+    ['Juju',"Can we keep him?"],
+    ['Thihan',"Of course. He's part of our family now."],
+    ['Juju',"Let's call him Lucky!"],
   ];
   const welcome=[
     ['Juju','Maybe he was looking for a home, just like us.'],
@@ -32,36 +47,51 @@ const Lucky = (() => {
   const bound=value=>Math.max(0,Math.min(100,value));
   const owner=id=>id==='juju'||id==='thithi';
   const initial=()=>({
-    stage:'waiting',rescueMorning:null,line:0,...spots.gate,facing:'left',activity:'sit',hunger:42,happiness:30,
+    stage:'waiting',balanceDay:null,rescueMorning:null,rescueCompleted:false,line:0,...spots.gate,facing:'left',activity:'sit',hunger:42,happiness:30,
     care:{food:false,water:false,pet:false},bowls:{food:false,water:false},action:null,follow:null,
-    homeOrder:false,stay:false,restLoad:0,reminderDay:0,reminderPending:false,watchCooldown:0,
+    homeOrder:false,stay:false,restLoad:0,watchCooldown:0,friendship:0,cooldowns:{},
     feedHistory:{servings:0,last:null},
   });
   const visible=state=>['rescue','care','leading','welcome','adopted'].includes(state.stage);
   const home=ready=>ready?spots.doghouse:spots.porch;
-  const range=p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=.65&&p.x<=24.55&&p.y>=.75&&p.y<=21.23;
+  const insideDoghouse=(state,ready)=>ready&&state.activity==='sleep'&&distance(state,spots.doghouse)<.3;
+  const friendshipMax=()=>config.hearts*config.pointsPerHeart;
+  const friendshipLevel=state=>Math.min(config.hearts,Math.floor((state.friendship??0)/config.pointsPerHeart));
+  const range=p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=.65&&p.x<=map().width-.65&&p.y>=.75&&p.y<=map().depth-.75;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const map=()=>WorldScenes.maps.garden;
   const navigable=p=>range(p)&&map().canStand(p.x,p.y);
 
-  function restore(raw,legacyAdopted=false) {
+  function restore(raw,legacyAdopted=false,version=25) {
     const state=initial();
     if(!raw) {
-      if(legacyAdopted) Object.assign(state,spots.porch,{stage:'adopted',hunger:75,happiness:75});
+      if(legacyAdopted) Object.assign(state,spots.porch,{stage:'adopted',rescueCompleted:true,hunger:75,happiness:75});
       return state;
     }
     if(stages.includes(raw.stage)) state.stage=raw.stage;
     if(Number.isSafeInteger(raw.rescueMorning)&&raw.rescueMorning>0) state.rescueMorning=raw.rescueMorning;
-    if(legacyAdopted&&state.stage!=='adopted') state.stage='adopted';
+    if(legacyAdopted||raw.rescueCompleted===true) state.stage='adopted';
+    state.rescueCompleted=state.stage==='adopted';
+    if(Number.isSafeInteger(raw.balanceDay)&&raw.balanceDay>=0) state.balanceDay=raw.balanceDay;
+    else if(state.rescueMorning!==null) state.balanceDay=state.rescueMorning-1;
+    if(state.rescueMorning===null&&state.balanceDay!==null) state.rescueMorning=state.balanceDay+1;
+    if(Number.isFinite(raw.friendship)) state.friendship=Math.max(0,Math.min(friendshipMax(),raw.friendship));
+    for(const [command,spec] of Object.entries(careActions)) {
+      const remaining=raw.cooldowns?.[command];
+      if(Number.isFinite(remaining)&&remaining>0) state.cooldowns[command]=Math.min(remaining,spec.cooldown);
+    }
     const fallback=['leading','welcome','adopted'].includes(state.stage)?spots.porch:spots.gate;
     Object.assign(state,navigable(raw)?{x:raw.x,y:raw.y}:fallback);
-    if(['left','right','front','back'].includes(raw.facing)) state.facing=raw.facing;
+    if(['left','right','front','back','se','sw','ne','nw'].includes(raw.facing)) state.facing=raw.facing;
     if(Object.hasOwn(activities,raw.activity)) state.activity=raw.activity;
     for(const id of ['hunger','happiness']) if(Number.isFinite(raw[id])) state[id]=bound(raw[id]);
     for(const id of Object.keys(state.care)) state.care[id]=raw.care?.[id]===true;
     for(const id of Object.keys(state.bowls)) state.bowls[id]=raw.bowls?.[id]===true;
     const lines=state.stage==='rescue'?rescue:state.stage==='welcome'?welcome:null;
-    if(lines&&Number.isSafeInteger(raw.line)) state.line=Math.max(0,Math.min(lines.length-1,raw.line));
+    if(lines&&Number.isSafeInteger(raw.line)) {
+      const step=state.stage==='rescue'&&version<25?([1,1,2,3,4][raw.line]??0):raw.line;
+      state.line=Math.max(0,Math.min(lines.length-1,step));
+    }
     if(owner(raw.follow)&&state.stage==='adopted') state.follow=raw.follow;
     state.homeOrder=raw.homeOrder===true;
     state.stay=raw.stay===true&&!state.follow&&!state.homeOrder;
@@ -69,17 +99,22 @@ const Lucky = (() => {
     if(Number.isSafeInteger(raw.feedHistory?.servings)) state.feedHistory.servings=Math.max(0,raw.feedHistory.servings);
     if(typeof raw.feedHistory?.last==='string') state.feedHistory.last=raw.feedHistory.last.slice(0,64);
     if(Number.isFinite(raw.restLoad)) state.restLoad=Math.max(0,Math.min(1,raw.restLoad));
-    if(Number.isSafeInteger(raw.reminderDay)) state.reminderDay=Math.max(0,raw.reminderDay);
-    state.reminderPending=state.stage==='adopted'&&raw.reminderPending===true;
-    const {kind,remaining}=raw.action??{};
-    if(['eat','drink','play','petted','greet'].includes(kind)&&Number.isFinite(remaining)&&remaining>0) {
-      state.action={kind,remaining:Math.min(5,remaining)};
+    const {kind,remaining,command,actor,duration}=raw.action??{};
+    if(Number.isFinite(remaining)&&remaining>0) {
+      const spec=Object.hasOwn(careActions,command)?careActions[command]:null;
+      if(spec&&state.stage==='adopted'&&kind===spec.pose) {
+        const total=Number.isFinite(duration)&&duration>0?Math.min(120,duration):spec.seconds;
+        state.action={kind,remaining:Math.min(total,remaining),duration:total,command,actor:owner(actor)?actor:null};
+      } else if(['eat','drink','play','petted','greet'].includes(kind)) {
+        state.action={kind,remaining:Math.min(5,remaining)};
+      }
     }
     return state;
   }
 
   function scheduleRescue(state,day,balance) {
-    if(state.stage!=='waiting'||state.rescueMorning!==null||balance<Economy.config.luckyBalance) return false;
+    if(state.stage!=='waiting'||state.balanceDay!==null||state.rescueMorning!==null||balance<Economy.config.luckyBalance) return false;
+    state.balanceDay=day;
     state.rescueMorning=day+1;
     return true;
   }
@@ -89,39 +124,13 @@ const Lucky = (() => {
       state.stage='queued';
       return true;
     }
-    if(state.stage!=='adopted'||state.reminderDay===day) return false;
-    state.reminderDay=day;
+    if(!state.homeOrder) return false;
     state.homeOrder=false;
-    state.reminderPending=state.hunger<config.needsFood;
     return true;
   }
 
   function advanceNeeds(state,minutes) {
-    if(state.stage!=='adopted') return;
-    state.hunger=bound(state.hunger-minutes*config.hungerDrain);
-    if(state.hunger<40) state.happiness=bound(state.happiness-minutes*config.happinessDrain);
-  }
-
-  function clock(state,day,prior,minutes) {
-    const threshold=(config.rescueDay-1)*1440+config.rescueMinute;
-    if(state.stage==='waiting'&&minutes>=threshold) {
-      state.stage='queued';
-      return true;
-    }
-    if(state.stage!=='adopted') return false;
-    const passed=Math.max(0,minutes-prior);
-    state.hunger=bound(state.hunger-passed*config.hungerDrain);
-    if(state.hunger<40) state.happiness=bound(state.happiness-passed*config.happinessDrain);
-    const dawn=(day-1)*1440+config.morning;
-    if(prior<dawn&&minutes>=dawn) {
-      state.homeOrder=false;
-      state.reminderPending=false;
-    }
-    const reminder=(day-1)*1440+config.reminderMinute;
-    if(day<=state.reminderDay||prior>=reminder||minutes<reminder) return false;
-    state.reminderDay=day;
-    if(state.hunger<config.needsFood) state.reminderPending=true;
-    return true;
+    if(state.stage==='adopted') state.hunger=bound(state.hunger-minutes*config.hungerDrain);
   }
 
   function startRescue(state) {
@@ -131,21 +140,20 @@ const Lucky = (() => {
     return true;
   }
 
-  function nextLine(state) {
-    if(state.stage==='rescue') {
-      if(++state.line===rescue.length) {
-        Object.assign(state,spots.gate,{stage:'care',line:0,activity:'sit'});
-      }
-      return true;
-    }
-    if(state.stage!=='welcome') return false;
-    if(++state.line===welcome.length) {
-      state.stage='adopted';
-      state.line=0;
-      state.hunger=Math.max(state.hunger,80);
-      state.happiness=Math.max(state.happiness,72);
-      playAction(state,'greet',1.25);
-    }
+  function adopt(state,ready) {
+    if(!['rescue','care','leading','welcome'].includes(state.stage)) return false;
+    const bed=home(ready);
+    Object.assign(state,bed,{stage:'adopted',rescueCompleted:true,line:0,hunger:Math.max(state.hunger,80),
+      happiness:Math.max(state.happiness,72),care:{food:true,water:true,pet:true}});
+    playAction(state,'greet',1.25);
+    return true;
+  }
+
+  function nextLine(state,ready=false) {
+    const lines=state.stage==='rescue'?rescue:state.stage==='welcome'?welcome:null;
+    if(!lines) return false;
+    if(state.line+1>=lines.length) return adopt(state,ready);
+    state.line++;
     return true;
   }
 
@@ -153,6 +161,21 @@ const Lucky = (() => {
     state.action={kind,remaining};
     state.activity=kind;
   };
+  const careProblem=(state,command)=>{
+    if(state.action?.command) return 'Lucky is already enjoying an activity.';
+    if(state.cooldowns[command]>0) return `Try again in ${Math.ceil(state.cooldowns[command])}s.`;
+    if(command==='feed'&&(state.bowls.food||state.action?.kind==='eat')) return 'Lucky already has a serving.';
+    return '';
+  };
+  function finishCare(state,command) {
+    const spec=careActions[command];
+    state.friendship=Math.min(friendshipMax(),state.friendship+spec.friendship);
+    state.happiness=bound(state.happiness+spec.happiness);
+    state.cooldowns[command]=spec.cooldown;
+    if(command==='feed') state.hunger=bound(state.hunger+config.feedGain);
+    if(command==='play') state.restLoad=Math.min(1,state.restLoad+config.playFatigue);
+  }
+
   const careDone=state=>Object.values(state.care).every(Boolean);
   function interact(state,command,{person,food,water}={}) {
     if(state.stage==='care') {
@@ -169,16 +192,18 @@ const Lucky = (() => {
       return {pet:'He’s starting to trust us.',feed:'Lucky eats the little rescue portion.',water:'Lucky laps up the fresh water.'}[command];
     }
     if(state.stage!=='adopted') return '';
-    if(command==='pet') {
-      state.happiness=bound(state.happiness+config.petGain);
-      playAction(state,'petted');
-      return 'Lucky gives a little tail wag.';
-    }
-    if(command==='play') {
-      state.happiness=bound(state.happiness+config.playGain);
-      state.restLoad=Math.min(1,state.restLoad+config.playFatigue);
-      playAction(state,'play',2.1);
-      return 'Lucky bounces happily.';
+    if(Object.hasOwn(careActions,command)) {
+      if(careProblem(state,command)) return '';
+      const spec=careActions[command];
+      if(command==='feed') {
+        const serving=food?.();
+        if(!serving) return '';
+        state.feedHistory.servings++;
+        if(typeof serving==='string') state.feedHistory.last=serving.slice(0,64);
+      }
+      state.action={kind:spec.pose,duration:spec.seconds,remaining:spec.seconds,command,actor:owner(person)?person:null};
+      state.activity=spec.pose;
+      return {pet:'Lucky leans in for a pet.',feed:'Lucky tucks into his serving.',play:'Lucky is ready to play!'}[command];
     }
     if(command==='follow'&&owner(person)) {
       state.follow=person;
@@ -199,14 +224,6 @@ const Lucky = (() => {
       state.homeOrder=true;
       return 'Lucky is heading to his resting spot.';
     }
-    if(command==='feed'&&!state.bowls.food&&state.action?.kind!=='eat') {
-      const serving=food?.();
-      if(!serving) return '';
-      state.bowls.food=true;
-      state.feedHistory.servings++;
-      if(typeof serving==='string') state.feedHistory.last=serving.slice(0,64);
-      return 'One serving is ready in Lucky’s food bowl.';
-    }
     if(command==='water'&&!state.bowls.water&&water?.()) {
       state.bowls.water=true;
       return 'Lucky’s water bowl is full.';
@@ -215,6 +232,7 @@ const Lucky = (() => {
   }
 
   const navigation=()=>({points:[],aim:null,cooldown:0,wander:0,wait:3,watching:false});
+  const facing=(dx,dy)=>dx+dy<0?(dx-dy<0?'nw':'ne'):(dx-dy<0?'sw':'se');
   function approachGoal(state,goal,nav,dt,speed) {
     if(distance(state,goal)<.25) return 'arrived';
     nav.cooldown-=dt;
@@ -236,9 +254,11 @@ const Lucky = (() => {
       return 'blocked';
     }
     Object.assign(state,next);
-    if(len>.01) state.facing=dx-dy<0?'left':'right';
+    if(len>.01) state.facing=facing(dx,dy);
     if(ratio===1) nav.points.shift();
-    return distance(state,goal)<.25||!nav.points.length?'arrived':'moving';
+    if(distance(state,goal)<.25) return 'arrived';
+    if(!nav.points.length) nav.aim=null;
+    return 'moving';
   }
 
   function followerGoal(state,person) {
@@ -255,10 +275,15 @@ const Lucky = (() => {
 
   function tick(state,nav,{dt,seconds,minute,ready,people,held,fishing=null}) {
     if(!visible(state)) return false;
+    for(const command of Object.keys(state.cooldowns)) {
+      state.cooldowns[command]-=seconds;
+      if(state.cooldowns[command]<=0) delete state.cooldowns[command];
+    }
     if(state.action) {
       state.activity=state.action.kind;
       state.action.remaining-=seconds;
       if(state.action.remaining>0) return false;
+      if(state.action.command) finishCare(state,state.action.command);
       state.action=null;
       state.activity='sit';
       return true;
@@ -323,7 +348,7 @@ const Lucky = (() => {
       nav.watching=true;
       const moved=goal&&approachGoal(state,goal,nav,dt,config.runSpeed)==='moving';
       state.activity=moved?'walk':'watch';
-      if(!moved) state.facing=fishing.x-state.x-(fishing.y-state.y)<0?'left':'right';
+      if(!moved) state.facing=facing(fishing.x-state.x,fishing.y-state.y);
       return before!=='watch'&&state.activity==='watch';
     }
     if(nav.watching) {
@@ -367,5 +392,5 @@ const Lucky = (() => {
     return false;
   }
 
-  return {config,spots,activities,rescue,welcome,initial,restore,visible,home,clock,scheduleRescue,worldMorning,advanceNeeds,startRescue,nextLine,careDone,interact,navigation,tick};
+  return {config,careActions,spots,activities,mood,rescue,welcome,initial,restore,visible,home,insideDoghouse,scheduleRescue,worldMorning,advanceNeeds,startRescue,nextLine,adopt,friendshipMax,friendshipLevel,careProblem,careDone,interact,navigation,tick};
 })();

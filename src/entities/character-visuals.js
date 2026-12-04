@@ -93,7 +93,7 @@ const Feelings = (() => {
     const reaction=reactions.get(person.id);
     if(reaction?.until>now) return reaction.name;
     if(reaction) reactions.delete(person.id);
-    return CharacterEnergy.low(person.energy)?'tired':'neutral';
+    return CharacterEnergy.low(person.energy,CharacterEnergy.maxFor(person))?'tired':'neutral';
   }
   return {express,get,normalize,portrait:CharacterAssets.portrait,clear:()=>reactions.clear()};
 })();

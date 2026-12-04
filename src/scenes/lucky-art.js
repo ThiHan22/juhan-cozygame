@@ -16,85 +16,115 @@ const LuckyArt = (() => {
     if(outline) {ctx.strokeStyle=outline;ctx.lineWidth=.86;ctx.stroke();}
   }
 
+  const atlases=Object.fromEntries(Object.entries(PetSpriteManifest.atlases).map(([name,meta])=>{
+    const image=new Image();
+    image.decoding='async';
+    image.src=`${meta.file}?v=lucky-assets1`;
+    return [name,{...meta,image}];
+  }));
+  const portraitReady=()=>{
+    const image=atlases.lucky.image;
+    return image.complete&&image.naturalWidth>0;
+  };
+
+  function sprite(ctx,atlas,index,x=0,y=0,flip=false,zoom=1) {
+    const {image,columns,cell:[w,h],anchor:[ax,ay],scale}=atlases[atlas];
+    if(!image.complete||!image.naturalWidth) return;
+    const size=scale*zoom;
+    ctx.save();
+    ctx.translate(x,y);
+    if(flip) ctx.scale(-1,1);
+    ctx.drawImage(image,index%columns*w,Math.floor(index/columns)*h,w,h,-ax*size,-ay*size,w*size,h*size);
+    ctx.restore();
+  }
+
+  function frame(clip,time) {
+    const index=Math.floor(Math.max(0,time)*(clip.fps??1)/1000);
+    return clip.frames[index%clip.frames.length];
+  }
+
   function bowl(ctx,point,kind,filled) {
-    ctx.save();ctx.translate(point.x,point.y);
-    path(ctx,'M-7 -4L7 -4L5.5 0Q0 2-5.5 0Z',kind==='water'?'#7d9c94':'#c7865d');
-    oval(ctx,0,-4,7,2.9,'#efdbb4',ink);
-    if(filled&&kind==='water') oval(ctx,0,-3.7,5.2,1.8,'#8dbab7');
-    if(filled&&kind==='food') for(const [x,y] of [[-3,-4],[0,-5],[3,-3]]) oval(ctx,x,y,1.3,1,'#9c6245');
-    ctx.restore();
+    sprite(ctx,'accessories',PetSpriteManifest.accessories[filled?kind:'empty'],point.x,point.y);
   }
 
-  function dog(ctx,point,state,time=0,stray=false) {
-    const {activity='sit',facing='right'}=state;
-    const sleeping=activity==='sleep';
-    const bowed=activity==='eat'||activity==='drink';
-    const sitting=activity==='sit'||activity==='watch'||activity==='petted'||activity==='greet';
-    const moving=['walk','follow','run','play'].includes(activity);
-    const worried=state.worried??(state.stage&&state.stage!=='adopted'&&!state.care?.pet);
-    const happy=activity==='petted'||activity==='play'||activity==='eat'||activity==='watch'||activity==='greet'||state.happiness>70;
-    const step=time&&moving?Math.sin(time*(activity==='run'?.019:.012)):0;
-    const wag=happy&&time?Math.sin(time*.02)*.34:.1;
-    const pale=stray?'#b18869':'#fff0d8',shading=stray?'#a78267':'#e0ceaf',highlight=stray?'#c8a383':'#fff8e9';
-    ctx.save();ctx.translate(point.x,point.y);
-    ctx.lineCap=ctx.lineJoin='round';
-    oval(ctx,0,0,15,4,'#59453035');
-    if(facing==='left') ctx.scale(-1,1);
-    if(sleeping) {
-      ellipseSleep(ctx,pale,highlight,shading,time);
+  function doghouse(ctx,point,repaired,state,time) {
+    ctx.save();
+    ctx.translate(point.x,point.y);
+    oval(ctx,16,1,43,10,'#50412c28');
+    sprite(ctx,'doghouse',PetSpriteManifest.doghouse[repaired?'repaired':'damaged'],11,8);
+    if(state&&Lucky.insideDoghouse(state,repaired)) {
+      ctx.save();
+      ctx.translate(11,8);
+      ctx.beginPath();
+      ctx.moveTo(-22,-8);
+      ctx.lineTo(-22,-25);
+      ctx.quadraticCurveTo(-11,-42,1,-22);
+      ctx.lineTo(1,-5);
+      ctx.closePath();
+      ctx.clip();
+      ctx.translate(-11,-8);
+      ctx.scale(.56,.56);
+      dog(ctx,{x:0,y:0},{...state,facing:'left'},time);
       ctx.restore();
-      return;
     }
-    ctx.translate(0,activity==='play'&&time?-Math.abs(step)*5:moving?-Math.abs(step)*1.2:0);
-    ctx.save();ctx.translate(-10,-10);ctx.rotate(wag);
-    path(ctx,'M1 3Q-5 5-8-1l-3-3 3 1-2-4 4 2Q-1-5 3 1Z',pale);
-    ctx.restore();
-    if(sitting) {
-      path(ctx,'M-13-3Q-15-14-5-16Q6-16 8-7L4-1Q-4 2-13-3Z',shading);
-      oval(ctx,-7,-2,5,2.5,highlight,ink);
-    } else {
-      oval(ctx,-8-step*3,-1,3,2.25,shading,ink);
-      oval(ctx,7+step*3,-1,3,2.25,shading,ink);
-    }
-    path(ctx,'M-12-10Q-11-17-4-18Q2-20 11-15L11-7Q5-3-5-5Q-10-5-12-10Z',pale);
-    oval(ctx,sitting?6:8-step*2,-1,3.3,2.35,highlight,ink);
-    if(!sitting) oval(ctx,-6+step*3,-1,3.2,2.25,highlight,ink);
-    path(ctx,'M0-15Q5-13 12-15L13-12Q7-8 2-11Z',stray?'#72513f':worried?'#d9c9a9':'#a45f4b');
-    if(!stray&&!worried) oval(ctx,8,-10.1,1.55,1.3,'#e6b873',ink);
-    ctx.translate(bowed?5:0,bowed?6:activity==='watch'&&time?Math.sin(time*.005)*.7:step*.48);
-    path(ctx,'M1-25Q-2-36 0-38Q5-36 8-30L11-31Q15-38 17-36L17-25Z',pale);
-    path(ctx,'M2-34l3 6-2 1ZM15-33l-3 5 3 1Z',stray?'#956c5d':'#deb3a0',null);
-    path(ctx,'M-1-25L1-27L0-29L6-29L7-32L10-30L13-31L14-28Q19-28 20-24L22-22L20-21L22-18L19-14L15-14L12-12L8-14L5-13L2-16L-1-16L1-19L-2-20Z',highlight);
-    path(ctx,'M4-26q2-1 3-1M1-22l3-1M3-18l2 1M15-27l3 2',null,shading,1.1);
-    oval(ctx,8.2,-23,1.3,1.65,'#362926');
-    oval(ctx,14.1,-23.4,1.16,1.55,'#362926');
-    oval(ctx,15.5,-19.55,2.6,1.75,'#372b29');
-    path(ctx,worried?'M7-26l2-1m6 1 1 1M12-16q2-1 4 0':'M13-16q1.5 1.7 3.1-.1',null,ink,.72);
-    if(activity==='bark'||activity==='greet') oval(ctx,14,-15.4,1.4,1,'#bd7665');
-    if(activity==='petted') path(ctx,'M2-39Q-3-43 0-44Q2-45 3-42Q5-45 7-43Q8-40 2-39Z','#d38972',null);
     ctx.restore();
   }
 
-  function ellipseSleep(ctx,pale,highlight,shading,time) {
-    oval(ctx,-3,-6,13,6.5,pale,ink);
-    oval(ctx,4,-3,8,2.7,shading,ink);
-    path(ctx,'M6-8L4-17L10-14L15-18L17-9Q21-5 15-3H6Q2-5 6-8Z',highlight);
-    path(ctx,'M9-8q2-2 4 0',null,ink);
-    oval(ctx,17,-6,1.6,1,'#3b2d29');
-    if(time) {
-      ctx.font='bold 7px system-ui';ctx.fillStyle='#735d55';
-      ctx.fillText('z',18,-21-(Math.sin(time*.003)+1)*2);
-      ctx.fillText('z',23,-26-(Math.sin(time*.003)+1)*2);
+  function luckyPose(state,joyful) {
+    if(state.activity==='sleep') return 'sleep';
+    if(state.activity==='eat'||state.activity==='drink') return state.activity;
+    if(state.activity==='bark') return 'bark';
+    const wary=state.worried??(state.stage&&state.stage!=='adopted'&&!state.care?.pet);
+    if(wary&&!['walk','follow','run'].includes(state.activity)) return 'wary';
+    if(['walk','run','follow'].includes(state.activity)) {
+      if(['ne','nw','back'].includes(state.facing)) return 'walkBack';
+      return state.activity==='run'?'run':'walkFront';
     }
+    if(state.activity==='play') return 'play';
+    if(state.activity==='petted'||state.activity==='greet') return joyful?'happy':'sit';
+    return state.activity==='idle'?'idle':'sit';
+  }
+
+  function dog(ctx,point,state,time=0) {
+    const joyful=Lucky.friendshipLevel(state)>=Lucky.config.joyfulHearts;
+    const pose=luckyPose(state,joyful);
+    const clip=PetSpriteManifest.lucky[pose];
+    const left=['left','sw','nw'].includes(state.facing);
+    const flip=(clip.facing==='left')!==left;
+    const breath=time?Math.sin(time*.004):0;
+    const lift=pose==='play'&&time?-Math.abs(Math.sin(time*.009))*(joyful?6:3):0;
+    ctx.save();
+    ctx.translate(point.x,point.y);
+    oval(ctx,0,0,pose==='sleep'?20:16,4,'#59453035');
+    if(pose==='drink') bowl(ctx,{x:left?-12:12,y:4},'water',true);
+    if(pose==='play'&&state.action?.command==='play') {
+      const bounce=time?Math.abs(Math.sin(time*.008))*(-5):0;
+      sprite(ctx,'accessories',PetSpriteManifest.accessories.ball,left?-24:24,3+bounce);
+    }
+    const movement=pose==='sleep'?breath*.45:pose==='eat'||pose==='drink'?breath*.55:lift;
+    const strideTime=pose==='walkBack'&&state.activity==='run'?time*11/7:time;
+    sprite(ctx,'lucky',frame(clip,strideTime),0,movement,flip);
+    ctx.restore();
+  }
+
+  function stray(ctx,point,pose,facing,time) {
+    const clip=PetSpriteManifest.stray[pose];
+    oval(ctx,point.x,point.y,23,5,'#59453035');
+    sprite(ctx,'stray',frame(clip,time),point.x,point.y,clip.facing!==facing);
   }
 
   function portrait(canvas,state) {
     const ctx=canvas.getContext('2d');
-    ctx.scale(canvas.width/110,canvas.height/94);
+    ctx.setTransform(canvas.width/110,0,0,canvas.height/94,0,0);
+    ctx.clearRect(0,0,110,94);
     oval(ctx,55,47,44,43,'#eeddb2');
-    ctx.translate(48,77);
-    ctx.scale(1.7,1.7);
-    dog(ctx,{x:0,y:0},{...state,facing:'right'});
+    ctx.save();
+    ctx.translate(54,80);
+    ctx.scale(1.34,1.34);
+    const joyful=Lucky.friendshipLevel(state)>=Lucky.config.joyfulHearts;
+    dog(ctx,{x:0,y:0},{...state,facing:'right',activity:joyful?'greet':'sit',
+      worried:state.stage!=='adopted'});
+    ctx.restore();
   }
 
   function story(canvas,index,time,welcome=false) {
@@ -116,32 +146,55 @@ const LuckyArt = (() => {
       path(ctx,`M${x} ${y}l6-6 6 5v59l-12 3Z`,'#c2996e','#78583e',1.85);
     }
     const t=time||0;
-    const pupX=welcome?252:index===0?192+(t?Math.sin(t*.004)*17:0):index<=2?232:261;
-    if(!welcome&&index<3) {
-      ctx.save();
-      ctx.translate(index===2?420+(t?Math.sin(t*.004)*12:0):357,t?173+Math.sin(t*.012)*1.2:173);
-      ctx.scale(1.65,1.55);
-      dog(ctx,{x:0,y:0},{activity:'run',facing:index===2?'right':'left'},t,true);
-      ctx.restore();
+    const part=Math.min(1,t/1250);
+    if(index===0&&!welcome) {
+      path(ctx,'M0 134V56L55 34L116 53V132Z','#a87c53',ink,1.8);
+      path(ctx,'M0 60L56 24L123 52L115 64L55 40L0 74Z','#8b8c79',ink,2);
+      path(ctx,'M16 103h24v28H16zm44-25h29v24H60z','#69563a',ink,1.2);
+      for(const x of [64,74,84]) path(ctx,`M${x} 79v22`,null,'#ca9f70',2);
+      path(ctx,'M9 136h106l-14 8H0z','#c29a70',ink);
     }
-    if(welcome||index>0) {
-      const profiles=PeopleArt.profiles;
-      for(const [i,person] of profiles.entries()) {
-        const point=i===0?{x:172,y:177}:{x:welcome?333:index===2?303:119,y:173};
+    const pupX=welcome?252:index===1?344-(t?part:1)*109:index===2?223:254;
+    if(!welcome&&[1,2].includes(index)) {
+      const retreat=Math.max(0,t-950);
+      const pose=index===1?(part<1||!t?'run':'stand'):!t||t<310?'stand':t<620?'bark':t<950?'turn':'away';
+      const x=index===1?452-(t?part:1)*91:360+retreat*.14;
+      if(x<534) stray(ctx,{x,y:179},pose,pose==='away'||pose==='turn'?'right':'left',pose==='turn'?t-620:t);
+    }
+    if(welcome||index!==1) {
+      for(const [i,person] of PeopleArt.profiles.entries()) {
+        const protecting=index===2&&!welcome&&i===1;
+        const point=i===0?{x:index===0?140:index===3?202:172,y:177}:
+          {x:index===0?225:protecting?278+(t?part:1)*25:329,y:174};
         ctx.save();
         ctx.translate(point.x,point.y);
         ctx.scale(1.65,1.65);
-        PeopleArt.draw(ctx,{x:0,y:0},{...person,energy:95,facing:i===0?'se':'sw',still:!t,stride:t/95,
-          moving:!welcome&&index===2&&person.id==='thithi',carried:[]},t,false,false,
+        PeopleArt.draw(ctx,{x:0,y:0},{...person,energy:95,facing:i===0?'se':protecting?'ne':'sw',still:!t,stride:t/95,
+          moving:protecting&&part<1,carried:[]},t,false,false,
           {pose:index===3&&i===0&&!welcome?'sit':undefined});
         ctx.restore();
       }
     }
-    ctx.save();ctx.translate(pupX,184);ctx.scale(1.32,1.32);
-    dog(ctx,{x:0,y:0},{facing:index<3?'left':'right',activity:welcome?'greet':index===0?'bark':'sit',worried:!welcome&&index<4},t);
-    ctx.restore();
-    if(welcome||index===4) {bowl(ctx,{x:278,y:196},'food',!welcome);bowl(ctx,{x:298,y:197},'water',true);}
+    if(welcome||index>0) {
+      ctx.save();
+      ctx.translate(pupX,184);
+      ctx.scale(1.32,1.32);
+      const activity=welcome||index>4?'greet':index===1?(part<1||!t?'run':'sit'):index===2?'idle':index===3?'petted':index===4?(t%2600>1350?'drink':'eat'):'sit';
+      dog(ctx,{x:0,y:0},{facing:index===1?'left':'right',activity,worried:!welcome&&index<3},t);
+      ctx.restore();
+    }
+    if(index===0&&!welcome) {
+      ctx.font='bold 16px system-ui';
+      ctx.fillStyle='#755241';
+      ctx.globalAlpha=t?.53+.47*Math.sin(t*.006)**2:1;
+      ctx.fillText('Bark! Bark!',298,101);
+      ctx.globalAlpha=1;
+    }
+    if(welcome||index>4) {
+      bowl(ctx,{x:280,y:192},'food',false);
+      bowl(ctx,{x:299,y:196},'water',true);
+    }
   }
 
-  return {dog,bowl,portrait,story};
+  return {dog,doghouse,bowl,portrait,portraitReady,story};
 })();

@@ -68,7 +68,7 @@ const Companion = (() => {
   }
 
   function relax(person,seconds) {
-    person.energy=CharacterEnergy.clamp(person.energy+seconds*config.relaxEnergy);
+    person.energy=CharacterEnergy.clampFor(person,person.energy+seconds*config.relaxEnergy);
     person.needs.happiness=Math.min(100,person.needs.happiness+seconds*config.relaxHappiness);
   }
 

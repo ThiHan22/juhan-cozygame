@@ -18,14 +18,15 @@ const QuickHousekeeping = (() => {
   });
   const catalog=new Map([...Object.values(stations),...surfaces].map(item=>[item.id,item]));
   const task=id=>catalog.get(id)??null;
-  const seconds=item=>Math.min(config.maxSeconds,config.seconds[item.kind]);
+  const seconds=(item,reduction=0)=>Upgrades.duration(Math.min(config.maxSeconds,config.seconds[item.kind]),reduction);
   const tasks=()=>catalog.values();
   const reserved=(state,group)=>Object.values(state.jobs).some(job=>task(job.task)?.group===group);
 
-  function assign(state,owner,id,{washAfter=false}={}) {
+  function assign(state,owner,id,{washAfter=false,reduction=0}={}) {
     const item=task(id);
     if(!item||!people.includes(owner)||state.jobs[owner]||reserved(state,item.group)) return null;
-    return state.jobs[owner]={task:id,remaining:seconds(item),items:null,paused:false,washAfter:id===stations.collect.id&&washAfter};
+    const total=seconds(item,reduction);
+    return state.jobs[owner]={task:id,total,remaining:total,items:null,paused:false,washAfter:id===stations.collect.id&&washAfter};
   }
 
   function restore(raw,day,version=Infinity) {
@@ -37,6 +38,10 @@ const QuickHousekeeping = (() => {
       const record=raw?.jobs?.[owner];
       const job=assign(state,owner,record?.task,{washAfter:record?.washAfter===true});
       if(!job) continue;
+      if(Number.isFinite(record.total)&&record.total>=1&&record.total<=config.maxSeconds) {
+        job.total=record.total;
+        job.remaining=record.total;
+      }
       if(Array.isArray(record.items)) {
         job.items=[...new Set(record.items.filter(id=>typeof id==='string'&&id.length<=60))].slice(0,24);
         if(Number.isFinite(record.remaining)) {
@@ -105,7 +110,7 @@ const QuickHousekeeping = (() => {
     return job.remaining<=1e-8;
   }
 
-  function finish(state,owner,world,day,energy) {
+  function finish(state,owner,world,day,energy,reduction=0) {
     const job=state.jobs[owner];
     if(!job||job.paused||job.remaining>1e-8) return null;
     const item=task(job.task);
@@ -131,7 +136,7 @@ const QuickHousekeeping = (() => {
     const washAfter=job.washAfter;
     delete state.jobs[owner];
     worked(state,day);
-    if(washAfter) assign(state,owner,stations.laundry.id);
+    if(washAfter) assign(state,owner,stations.laundry.id,{reduction});
     return {charge,kind:item.kind,count:entries.length};
   }
 

@@ -237,34 +237,9 @@ const OutdoorArt = (() => {
       panel('x',x,x+o.w-.19,63,67,'#d5a778',ink,o.y+.07,2);
     }
 
-    function doghouse(o,repaired) {
-      const {x,y,w,d}=o;
-      const front=y+d;
-      box(x-.10,y-.07,w+.20,d+.15,3,teak,0,2);
-      box(x,y,w,d,25,repaired?wood:['#b69673','#a88462','#947052'],3,2);
-      for(let u=x+.19;u<x+w;u+=.23) strokeAlong('x',u,u,5,25,'#785a43a8',.88,front+.03);
-      const door=p(x+w*.53,front+.02,3);
-      bez(`M${door.x-9} ${door.y-4} l0 -9 q2 -12 10 -8 q8 4 10 15 l0 10Z`,'#57463b','#6f5039',.94);
-      const peak=p(x+w/2,front+.15,42);
-      const left=p(x-.14,front+.18,27);
-      const right=p(x+w+.14,front+.18,27);
-      const ridge=p(x+w/2,y-.15,43);
-      shape([left,peak,right],repaired?'#d8aa77':'#b99a76',ink,1.2,1.8);
-      shape([p(x-.14,y-.13,25),ridge,peak,left],repaired?'#b68a68':'#8d7157',ink,1.15,2.4);
-      shape([ridge,p(x+w+.14,y-.13,27),right,peak],repaired?'#c59572':'#b39777',ink,1.12,2.1);
-      line([ridge,peak],'#e1b494',1.9);
-      for(let u=.21;u<w-.15;u+=.21) {
-        const h=28+13*(1-Math.abs(u-w/2)/(w/2));
-        line([p(x+u,y-.10,h),p(x+u,front+.10,h)],'#8a625182',.83);
-      }
-      if(repaired) {
-        const s=p(x+.83,front+.12,26);
-        ellipse(s.x,s.y,10,3.85,'#eed2a0','#805b43',.83);
-        label(s.x,s.y+.45,'LUCKY');
-      } else {
-        trace([[right.x-5,right.y-4],[right.x-13,right.y-12],[right.x-11,right.y-18]],'#76553f',1.8);
-        box(x+w-.42,front+.04,.51,.18,2,['#baa17b','#a1815e','#8a6c51'],-.4,1.1);
-      }
+    function doghouse(repaired,lucky,time) {
+      const feet=p(Lucky.spots.doghouse.x,Lucky.spots.doghouse.y);
+      LuckyArt.doghouse(context(),feet,repaired,lucky,time);
     }
 
     function signpost(o) {
@@ -320,9 +295,21 @@ const OutdoorArt = (() => {
       panel('x',x+.07,x+w-.07,22,30,'#c69b6e',ink,y+.07,1.5);
     }
 
-    function piece(o,state,time,resources) {
+    function machines(o,production) {
+      if(!o.blocks()) return;
+      const {x,y,w,d,equipment}=o;
+      const point=p(x+w*.52,y+d*.75);
+      const working=production&&Production.atStation(production,equipment).some(([,job])=>job.remaining>0);
+      const art=working&&equipment==='riceMill'?'millWorking':working&&equipment==='oilPress'?'pressWorking':equipment;
+      const largest=equipment==='chickenCoop'?123:equipment==='riceGrinder'?74:96;
+      ellipse(point.x,point.y,largest*.37,largest*.09,'#44361d35');
+      ProductionArt.draw(context(),art,point.x,point.y,largest,largest);
+    }
+
+    function piece(o,state,time,resources,lucky,production) {
       switch(o.type) {
         case 'pond': pond(o,time); return true;
+        case 'production': machines(o,production); return true;
         case 'steps': village.stairs(o); return true;
         case 'tropical': tropical(o,time,resources?.entries[o.id]?.phase??'ready'); return true;
         case 'landscape-plant': tropical(o,time,'wild'); return true;
@@ -337,7 +324,7 @@ const OutdoorArt = (() => {
           return true;
         }
         case 'gate-arch': gate(o); return true;
-        case 'doghouse': doghouse(o,state.repaired.doghouse); return true;
+        case 'doghouse': doghouse(state.repaired.doghouse,lucky,time); return true;
         case 'sign': signpost(o); return true;
         case 'road-bench': bench(o); return true;
         case 'broken-panel':

@@ -1,10 +1,10 @@
 # Farm expansion
 
-The three fields offer 90 candidate cells for initial farm layout and future crop capacity upgrades. The initial five-crop capacity is 40 active plantings. The layout reserves three non-farmable blocks. Existing paths connect their approaches to the house and gate.
+The three fields offer 90 candidate cells for initial farm layout and future crop capacity upgrades. The initial five-crop capacity is 40 active plantings. The layout reserves three non-farmable blocks. Delivered rice and oil machines occupy fixed workyard slots, and the Chicken Coop occupies the stock meadow. Connecting paths remain accessible. Existing paths connect their approaches to the house and gate.
 
 | Reserve | World footprint | Future use |
 | --- | --- | --- |
-| Workyard | 7.7 × 6.4 | Rice Mill, Oil Press, Flour Mill and Bakery Oven |
+| Workyard | 7.7 × 6.4 | Rice Mill, Bean and Oil Machine, Rice Flour Grinder and Noodle Press |
 | Stock meadow | 7.2 × 5.55 | Chicken Coop and Cow Barn |
 | Warehouse lot | 8.5 × 5.5 | Storage buildings, wholesale collection and service access |
 

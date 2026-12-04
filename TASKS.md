@@ -17,6 +17,38 @@
 The sections below record historical development. V2 requirements and current status are defined in the roadmap.
 
 
+## Implemented · V2.2 and V2.3 production and catalog
+
+- [x] A. Paddy cultivation, Rice Mill and reusable machine batches.
+- [x] B. Purchased coop and chickens, paid feed and persistent eggs.
+- [x] C. Peanut, chickpea and sesame crops with the Bean and Oil Machine.
+- [x] D. Paid Rice Flour Grinder and Noodle Press, connected fish and storage.
+- [x] E. Illustrated Myanmar kitchen, Quick Start, drag or tap preparation and Mohinga.
+- [x] F. Economy simulation, legacy ownership regression and browser checks.
+- [x] Uncle Ben’s visual catalog, new prices and prerequisite-aware goals.
+- [ ] Real-session economy playtesting and later wholesale or restaurant designs.
+
+## Implemented · V2.1 Lucky art integration
+
+- [x] Archive the three supplied PNG sheets and pack transparent, anchored pet and prop sprites.
+- [x] Use the pet atlases in the farmyard, rescue, accessories and responsive profile.
+- [x] Use a single contextual action to start an eligible doghouse repair.
+
+## Implemented · V2.1 Lucky rescue and friendship
+
+- [x] Start the one-time rescue the morning after the saved balance milestone.
+- [x] Add animated and skippable rescue, care and adoption scenes.
+- [x] Add timed care, five hearts, pose rewards and saved cooldowns.
+- [x] Show the doghouse repair timer and Lucky sleeping inside the completed shelter.
+
+## Implemented · V2.1 economy and equipment
+
+- [x] Configure the seven equipment prices and keep the live crop economy.
+- [x] Add optional savings goals, bulk merchant sales and a Day 1 Machine Shop catalog.
+- [x] Save paid Rice Mill orders and install a single mill the following morning.
+- [x] Preserve current wallets, older orders, and Lucky’s 1,000-coin rescue milestone.
+- [ ] Playtest the first Rice Mill over complete sessions. Implement paddy and processing in a later milestone.
+
 ## Implemented · Gameplay timing and progress
 
 - [x] Apply the revised quick chore and crop durations with compatible save migration.
@@ -164,7 +196,7 @@ The sections below record historical development. V2 requirements and current st
 ## Planned
 
 - [ ] Playtest the narrow first-week spending buffer across different play styles.
-- [ ] Add hand-illustrated merchant and Lucky animation frames.
+- [ ] Add hand-illustrated merchant animation frames.
 - [ ] Add fuller seed shed storage and illustrated player animation.
 - [ ] Design and open the town in Chapter 2.
 

@@ -91,7 +91,7 @@ const GameTime = (() => {
     else time.elapsed=(time.elapsed??time.minutes)+Math.max(0,morning-time.minutes);
     Farm.finishDay(farm);
     for(const person of people) {
-      person.energy=CharacterEnergy.maximum;
+      person.energy=CharacterEnergy.maxFor(person);
       person.rest=null;
       person.sleeping=false;
     }

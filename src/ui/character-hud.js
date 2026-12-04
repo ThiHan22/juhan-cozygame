@@ -11,11 +11,14 @@ const CharacterHUD = (() => {
     }]));
     const setText=(element,text)=>{if(element.textContent!==text) element.textContent=text;};
 
-    function updateMeter(meter,value,energy) {
+    function updateMeter(meter,value,person) {
+      const energy=person.energy;
+      const max=CharacterEnergy.maxFor(person);
+      if(meter.max!==max) meter.max=max;
       if(meter.value!==energy) meter.value=energy;
-      const tone=CharacterEnergy.tone(energy);
+      const tone=CharacterEnergy.tone(energy,max);
       if(meter.dataset.tone!==tone) meter.dataset.tone=tone;
-      setText(value,`${CharacterEnergy.percent(energy)}%`);
+      setText(value,`${CharacterEnergy.percent(energy,max)}%`);
     }
 
     function activity(person,washOwner,cast) {
@@ -40,7 +43,7 @@ const CharacterHUD = (() => {
     function update(people,active,washOwner,now,cast) {
       for(const person of people) {
         const {meter,value,status,quick}=cards[person.id];
-        updateMeter(meter,value,person.energy);
+        updateMeter(meter,value,person);
         setText(status,activity(person,washOwner,cast));
         const work=person.workProgress;
         quick.hidden=!work;
@@ -52,14 +55,14 @@ const CharacterHUD = (() => {
           if(quick.getAttribute('aria-label')!==label) quick.setAttribute('aria-label',label);
         }
       }
-      updateMeter(activeMeter,activeValue,active.energy);
+      updateMeter(activeMeter,activeValue,active);
       const label=`${active.name}’s active energy`;
       if(activeMeter.getAttribute('aria-label')!==label) activeMeter.setAttribute('aria-label',label);
       const text=people.filter(person=>person.energyNotice?.until>now).map(person=>person.energyNotice.text).join(' ');
       setText(notices,text);
       if(washOwner) {
         setText(dom('dish-owner-name'),washOwner.name);
-        setText(dom('dish-energy'),`${CharacterEnergy.percent(washOwner.energy)}% energy`);
+        setText(dom('dish-energy'),`${CharacterEnergy.percent(washOwner.energy,CharacterEnergy.maxFor(washOwner))}% energy`);
         setText(dom('dish-notices'),text);
         const image=dom('dish-owner-portrait');
         const source=Feelings.portrait(washOwner.id,Feelings.get(washOwner,now));

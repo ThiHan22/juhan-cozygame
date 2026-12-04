@@ -1,6 +1,6 @@
 # Sweet Home
 
-**Start small. Grow together.** Version 2.0
+**Start small. Grow together.** Version 2.3
 
 A small browser life sim set in a hand-drawn, Myanmar-inspired house, farmyard and countryside road.
 
@@ -38,7 +38,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## A day at Sweet Home
 
-The couple own their house and start on Day 1 with 500 coins. Grow and gather products, visit the afternoon cart, and work toward future equipment. Click **Start Afternoon**, **Start Evening**, **Finish Evening**, or **Sleep until Morning** when ready. Tasks, meals and brushing are optional. Doors and gates do not change time. The town approach is open from Day 1 and the town square and shops are planned for Phase 3.
+The couple own their house and start on Day 1 with 500 coins. Grow and gather products, visit the afternoon cart, and use **Household finances → Equipment catalog** to set a savings goal. Buy equipment from Uncle Ben’s Afternoon cart. The 10,000-coin Rice Mill arrives at the workyard the next morning and unlocks paddy farming. Click **Start Afternoon**, **Start Evening**, **Finish Evening**, or **Sleep until Morning** when ready. Tasks, meals and brushing are optional. Doors and gates do not change time. The town approach is open from Day 1 and the town square and its other shops are planned for Phase 3.
 
 Juju and Thihan can clear and farm across three fields. Use **Build farmland** to choose a tile, clear any obstacle, till, plant, water and harvest the ripe crop. Each of the five initial crops can occupy eight tiles at once. Thihan can discover the free rod at the shed, and Juju handles the existing manual sink, washing and cooking activities. Version 21 migrates previously cultivated plots and keeps the original save available to export.
 

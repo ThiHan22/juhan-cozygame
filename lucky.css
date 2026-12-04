@@ -7,17 +7,17 @@
 .lucky-story { display:block; width:100%; height:auto; border:1px solid #9b845e; border-radius:12px; }
 .lucky-caption,.lucky-message,.lucky-panel p { margin:0; font-size:13px; }
 .lucky-message:empty { display:none; }
-.lucky-dialogue>.action-button { justify-self:start; min-height:44px; }
+.lucky-story-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.lucky-story-actions button { min-height:44px; }
 .lucky-profile { display:grid; grid-template-columns:93px minmax(0,1fr); gap:8px; align-items:center; }
 .lucky-profile canvas { width:90px; height:auto; }
-.lucky-profile label {
-  display:grid; grid-template-columns:minmax(88px,1fr) minmax(35px,1fr) auto;
-  gap:5px; align-items:center; font-size:12px;
-}
-.lucky-profile meter { width:100%; }
+.lucky-hearts { display:flex; gap:6px; margin-top:3px; color:#a64f5a; font-size:20px; }
+.lucky-profile progress { accent-color:#b66967; width:min(100%,200px); height:7px; display:block; margin:5px 0; }
 .lucky-profile small { display:block; margin-top:4px; color:#61533b; }
 .lucky-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .lucky-actions button { min-height:44px; }
+.lucky-food { grid-column:1/-1; display:flex; align-items:center; gap:8px; }
+.lucky-food select { min-height:42px; min-width:0; max-width:80%; }
 @media (max-width:400px) {
   .lucky-profile { grid-template-columns:66px minmax(0,1fr); }
   .lucky-profile canvas { width:63px; }
@@ -29,3 +29,8 @@
   .lucky-story { grid-row:span 4; }
   .lucky-caption { font-size:11px; }
 }
+.lucky-profile .lucky-breed { display:block; }
+.lucky-profile .lucky-mood,.lucky-profile .lucky-activity { display:inline-block; margin-right:8px; }
+.lucky-profile .lucky-mood { color:#526445; font-weight:700; }
+.lucky-food { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.lucky-food select { flex:1 1 11rem; min-width:0; max-width:100%; height:44px; }

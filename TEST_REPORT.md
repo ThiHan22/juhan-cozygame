@@ -131,3 +131,57 @@ No physical phone or tablet was used in this run.
 | Responsive UI | Chrome touch emulation passed at 390 × 844 and 1024 × 600. The activity ring stayed visible, and tapping the tool meter refilled the can. |
 
 Browser testing covered the playable merchant road. The town map remains a separate planned milestone. Phone and tablet checks used emulation.
+
+## Sweet Home V2.1 economy and equipment
+
+`node --test tests/*.cjs` passed **111 of 111** tests. Economy coverage checks all seven configurable prices, the balance required to place an order, rejected future-equipment purchases, single deductions and deliveries, all five existing crop margins, and version 23 migration with a previously paid 1,200-coin order. The migration test retains inventory, energy, Lucky’s rescue day and the original paid amount.
+
+| Local Chromium check | Result |
+| --- | --- |
+| Fresh Day 1 | Started at 500 coins, previewed unavailable equipment, set a free Rice Mill goal and walked to the Machine Shop. Ordering was disabled with insufficient funds. |
+| Bulk trading | From an isolated afternoon save, sold eight tomatoes for 120 coins with Sell All and bought two seeds for 20 coins. The inventory, wallet and goal updated immediately. |
+| Order and reload | Opening confirmation left the balance unchanged. Confirming charged 5,000 coins once, recorded the expense and retained Lucky’s milestone. Reload kept the pending Day 2 delivery and offered no repeat purchase. |
+| Delivery and inspection | Shared sleep advanced to Day 2. The delivery notice appeared once. Reload kept the installed machine and the player could open inspection from the mill’s workyard marker. |
+| Responsive controls | Setting, inspecting and removing a savings goal worked with touch emulation at 390 × 844 and 1024 × 600. |
+
+Six-plot simulations used the live farm, inventory and transaction rules. Mixed crops reached 5,000 coins in approximately 85 minutes, tomatoes in 72 minutes and potatoes with carrots in 108 minutes under the stated batch cadences. These are modeled sessions. The browser checks exercised the transaction and delivery flow using isolated saves. See [earnings assumptions](docs/GAME_ECONOMY.md).
+
+## Sweet Home V2.1 Lucky rescue and friendship
+
+`node --test tests/*.cjs` passed **113 of 113** tests. The suite covers balance latching, rescue checkpoints and legacy adoption stages, exact fish identity and timed feeding, friendship caps, cooldowns across character switches, dry-ground following and fishing companionship, and rest inside the repaired doghouse. Exercise and skipped care leave Lucky safe.
+
+| Local Chromium check | Result |
+| --- | --- |
+| Eligibility and rescue | A cart sale raised the wallet from 970 to 1,015 coins. Spending down to 975 preserved eligibility, and normal shared sleep triggered the rescue on Day 2. The animation changed frame to frame. A reload resumed the saved line and adoption completed once. |
+| Skip and phone touch | Skipped the rescue on a 390 × 844 emulated phone. Reload retained the adoption and left the story closed. |
+| Timed care and friendship | Juju started a 3-second pet while control switched to Thihan. A 5-second feed consumed one serving, paused with the game and resumed from a saved timer. A 10-second play filled the first friendship heart. Follow and Stay saved correctly. |
+| Shelter | The unrepaired house left the porch available. The doghouse displayed its circular timer during the 15-second repair and a completed model afterward. At Night, Lucky entered the sleeping state at the repaired shelter. |
+
+The playtest used isolated browser saves for the afternoon market, bed positions and repair supplies. Phone testing used touch emulation.
+
+## Sweet Home V2.1 Lucky asset integration
+
+Verified the three archived PNGs match the supplied files byte for byte. The four RGBA atlases contain 31 non-empty frames, including the derived drinking pose. Every frame has a transparent border inside its cell. Composited the atlases on a colored backing to inspect retained fur, cropped edges, foot alignment and clean separation between cells.
+
+| Local Chromium check | Result |
+| --- | --- |
+| Desktop art and rescue | Loaded all four atlases. Saw Lucky and the larger brown dog animate in the Day 2 story. Reload resumed the protected scene, and adoption completed once after the wallet dropped below 1,000 coins. |
+| Pet interactions | Pet, Feed and Play ran for their configured durations. Switching and a paused reload preserved the active feed and its single food deduction. The first heart filled, and Follow and Stay saved. |
+| Farmyard repair | One tap as Thihan started the eligible 15-second job at the doghouse. The circular indicator appeared, the repaired sprite replaced the damaged one, and Lucky rested in the repaired doorway at night. |
+| Phone and tablet | At 390 × 844 and 1024 × 600, the profile fit the viewport and showed the supplied portrait, breed, mood, current activity and three hearts in the fixture. Tapping Pet worked in both sizes. Skipping the rescue on the phone saved adoption. |
+
+All 113 automated tests passed. Touch devices were tested with browser emulation.
+
+## Sweet Home V2.2 and V2.3 production and shop
+
+`node --test tests/*.cjs` passed **119 of 119** tests. Milestone checks covered paddy and the real crop workflow, rice batches, poultry prerequisites and capacity, one paid feed serving per egg, both oil press outputs, paid flour and noodle upgrades, Mohinga reservations, cooked rice and legacy receipts. All five installed stations have reachable interaction positions. The four archived source sheets match the attachments byte for byte. All 65 packed sprites have transparent and opaque pixels.
+
+| Chromium workflow | Result |
+| --- | --- |
+| Day 1 shop and pricing | Viewed seven illustrated catalog entries, set a free locked goal, verified the coop prerequisite, and placed a 10,000-coin order at Uncle Ben’s cart. The Rice Mill installed after normal shared sleep. |
+| Milling and background activities | Dragged and tapped shared Paddy ingredients, verified that preparation retained stock, then started the batch and paid three Paddy. Pause held time still. Processing resumed after switching to the other character indoors. Reload preserved the batch, and one click collected Rice and Broken Rice. |
+| Poultry and oil pressing | Ordered two chickens in separate transactions and advanced to morning. Fed an individual chicken, checked the 60-second job and collected its egg. The Bean and Oil Machine displayed three recipes and deposited both peanut press products once. |
+| Myanmar kitchen | Opened Mohinga in the home kitchen and reserved noodles, an identified fish and chickpea flour from three containers. Cancelling returned the inputs. Automated checks completed Mohinga and prepared Fried Rice with stored cooked rice and pressed oil. |
+| Touch and layouts | Verified the illustrated shop and recipe cards on Chromium desktop, an emulated 390 × 844 phone and 1024 × 600 tablet. Mouse drag, emulated touch drag and tap-to-add advanced preparation. |
+
+The browser tests used isolated saves with purchased equipment, reserved positions and ingredients. Some production jobs were reloaded near completion to verify live completion and collection. Simulations of six-plot strategies project 150–228 minutes to the revised Rice Mill price. A full-length human session is a separate pacing check.

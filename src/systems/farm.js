@@ -11,7 +11,13 @@ const Farm = (() => {
     cucumber:{seconds:50,name:'Cucumber',days:3,seedPrice:8,yield:4,price:12,color:'#7c9c67',seed:'#e8ddac',leaf:'#77995f'},
     chili:{seconds:60,name:'Chilli',days:3,seedPrice:8,yield:6,price:8,color:'#c85e42',seed:'#e1b777',leaf:'#759059'},
   };
-  const catalog={...crops,eggplant:{seconds:25,name:'Eggplant',days:3,yield:1,price:12,color:'#84617d',seed:'#c39e72',leaf:'#809269'}};
+  const special={
+    peanut:{seconds:55,name:'Peanut',days:3,seedPrice:12,yield:5,price:12,color:'#ca8f60',seed:'#9c584a',leaf:'#739752',requires:'oilPress'},
+    chickpea:{seconds:50,name:'Chickpea',days:3,seedPrice:12,yield:5,price:12,color:'#c7ac72',seed:'#d5b372',leaf:'#779057',requires:'oilPress'},
+    sesame:{seconds:60,name:'Sesame',days:3,seedPrice:14,yield:6,price:11,color:'#e1cf91',seed:'#e8d495',leaf:'#7c925c',requires:'oilPress'},
+    paddy:{seconds:60,name:'Paddy',days:3,seedPrice:12,yield:6,price:10,color:'#c6a45e',seed:'#bf9b60',leaf:'#809454',requires:'riceMill'},
+  };
+  const catalog={...crops,...special,eggplant:{seconds:25,name:'Eggplant',days:3,yield:1,price:12,color:'#84617d',seed:'#c39e72',leaf:'#809269'}};
   const legacySeconds={chili:22,tomato:27,eggplant:32};
   const previousSeconds={potato:18,carrot:16,tomato:20,cucumber:22,chili:15,eggplant:25};
   const starter={tomato:2,potato:2,carrot:2,cucumber:1,chili:1};
@@ -22,7 +28,7 @@ const Farm = (() => {
     const crop=Object.hasOwn(catalog,stored.crop)?stored.crop:null;
     if(!crop) return empty('tilled');
     const old=version<4?legacySeconds[crop]??savedDayDuration(crop):version<12?savedDayDuration(crop):
-      version<23?previousSeconds[crop]:duration(crop);
+      version<23?(previousSeconds[crop]??duration(crop)):duration(crop);
     const progress=Number.isFinite(stored.growth)?Math.max(0,Math.min(old,stored.growth)):0;
     const total=duration(crop);
     const growth=old===total?progress:progress*total/old;
@@ -71,13 +77,14 @@ const Farm = (() => {
     milestones:[], water:watering.capacity, money:0, totalHarvested:0,
   });
   function waterStatus(state) {
-    const {capacity,lowAt}=watering;
+    const {lowAt}=watering;
+    const capacity=state.waterCapacity??watering.capacity;
     const remaining=state.water;
     return {remaining,capacity,fraction:remaining/capacity,low:remaining<=lowAt,full:remaining>=capacity};
   }
-  function refillWater(state) {
-    if(waterStatus(state).full) return false;
-    state.water=watering.capacity;
+  function refillWater(state,limit=waterStatus(state).capacity) {
+    if(state.water>=limit) return false;
+    state.water=limit;
     return true;
   }
   function restoreField(raw,plots) {
@@ -143,7 +150,7 @@ const Farm = (() => {
   function finishDay(state) {
     state.milestones.length=0;
   }
-  function apply(state,index,tool,crop,energy=CharacterEnergy.maximum,owner) {
+  function apply(state,index,tool,crop,energy=CharacterEnergy.maximum,owner,reduction=0) {
     const dynamic=typeof index==='string'&&!!state.terrain;
     const plot=plotAt(state,index);
     if(!plot||!dynamic&&(index<0||index>=state.plotCount)) return {text:'Clear the obstacle or choose an open farm tile.',error:true};
@@ -160,7 +167,7 @@ const Farm = (() => {
     }
     if(tool==='water'&&!state.water) return {text:'The watering can is empty. Refill it at the pond.',error:true};
     const milestone=action.id;
-    const cost=CharacterEnergy.costs.farm[milestone];
+    const cost=CharacterEnergy.farmCost(CharacterEnergy.costs.farm[milestone],reduction);
     if(energy<cost) return {needsEnergy:true};
     let text;
     let harvested=0;
@@ -189,5 +196,5 @@ const Farm = (() => {
     return {text,milestone,cost,yield:harvested};
   }
   const indexOf = id => beds.findIndex(bed => bed.id===id);
-  return {watering,waterStatus,refillWater,startingPlots,restoreField,setField:useTerrain,convertTerrain,plotAt,entries,target,name,capacity,canPlant,planted,crops,catalog,moisturePerPour,starter,duration,restorePlot,seedOptions,discover,field,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
+  return {watering,waterStatus,refillWater,startingPlots,restoreField,setField:useTerrain,convertTerrain,plotAt,entries,target,name,capacity,canPlant,planted,crops,special,catalog,moisturePerPour,starter,duration,restorePlot,seedOptions,discover,field,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
 })();

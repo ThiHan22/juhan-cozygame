@@ -2,7 +2,7 @@
 
 const FarmTerrain = (() => {
   const step=1.5;
-  const limits={potato:8,carrot:8,tomato:8,cucumber:8,chili:8};
+  const limits={potato:8,carrot:8,tomato:8,cucumber:8,chili:8,paddy:8,peanut:8,chickpea:8,sesame:8};
   const obstacles={
     weeds:{name:'Weeds',tool:'sickle',icon:'sickle',energy:3,ms:840,material:'grass',count:1},
     grass:{name:'Tall grass',tool:'sickle',icon:'sickle',energy:3,ms:720,material:'grass',count:2},
@@ -91,15 +91,16 @@ const FarmTerrain = (() => {
     return terrain;
   }
 
-  function clear(terrain,id,tool,energy,deposit) {
+  function clear(terrain,id,tool,energy,deposit,reduction=0) {
     const cell=cells[id];
     if(!cell?.obstacle||terrain[id]?.cleared) return {ok:false,message:'This tile is already clear.'};
     const obstacle=obstacles[cell.cover];
     if(tool!==obstacle.tool) return {ok:false,message:'Equip the right tool for this obstacle.'};
-    if(energy<obstacle.energy) return {ok:false,message:'Rest before clearing this tile.'};
+    const cost=CharacterEnergy.farmCost(obstacle.energy,reduction);
+    if(energy<cost) return {ok:false,message:'Rest before clearing this tile.'};
     if(!deposit(obstacle.material,obstacle.count)) return {ok:false,message:'Make space in the basket first.'};
     terrain[id]={cleared:true};
-    return {ok:true,energy:obstacle.energy,material:obstacle.material,count:obstacle.count};
+    return {ok:true,energy:cost,material:obstacle.material,count:obstacle.count};
   }
 
   function till(terrain,id,plot) {

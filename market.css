@@ -137,3 +137,115 @@
   .market-counter .market-greeting p { font-size:10px; }
   .market-order { flex-basis:auto !important; }
 }
+
+.household-scene[data-mode=equipment-shop] { width:min(700px,calc(100vw - 24px)); }
+.equipment-shop,.equipment-detail { display:grid; gap:8px; }
+.equipment-shop :is(p,h3) { margin:0; }
+.equipment-wallet { color:#56674b; font-weight:750; }
+.equipment-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.equipment-option {
+  display:flex; align-items:center; gap:7px; min-height:44px; padding:5px 7px;
+  text-align:left; background:#fff3da; border:1px solid #c9af80; border-radius:8px;
+}
+.equipment-option[aria-pressed=true] { border-color:#8c9e72; background:#e7ead1; }
+.equipment-option strong,.equipment-option small { display:block; }
+.equipment-option strong { font-size:12px; }
+.equipment-option small,.savings-card small { color:#6c634b; font-size:11px; }
+.equipment-option .market-price,.savings-card-title small { margin-left:auto; }
+.equipment-icon {
+  display:inline-grid; flex:none; place-items:center; width:29px; height:29px;
+  border-radius:7px; background:#eadcb6; color:#637550;
+}
+.equipment-detail,.savings-card {
+  display:grid; gap:7px; padding:9px 11px; background:#f5ead1; border-radius:9px;
+}
+.equipment-detail p,.savings-card p,.market-goal { font-size:12px; }
+.equipment-confirm { color:#6a553a; font-weight:750; }
+.savings-card-title { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.savings-card .header-button { justify-self:start; }
+.market-goal { margin:3px 0; color:#5b6847; font-weight:650; }
+.market-gain { color:#537549; animation:wallet-gain .55s ease both; }
+@keyframes wallet-gain { 0%,100% { transform:translateY(0); } 35% { transform:translateY(-3px); } }
+
+#savings-hud { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:3px 5px; min-height:36px; text-align:left; }
+.savings-hud-icon svg { width:15px; height:15px; color:#728154; }
+.savings-hud-label { white-space:nowrap; }
+.savings-hud-track {
+  grid-column:1/-1; height:4px; width:100%; overflow:hidden;
+  border-radius:6px; background:#e7d9b7;
+}
+.savings-hud-track span {
+  display:block; height:100%; transform:scaleX(var(--goal-progress,0)); transform-origin:left;
+  transition:transform .35s ease; background:#839864;
+}
+@media (orientation:portrait) and (max-width:620px) {
+  #savings-hud { position:absolute; top:calc(var(--top) + 84px); right:calc(var(--right) + 77px); font-size:10px; }
+  .equipment-list { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .market-gain { animation:none; }
+  .savings-hud-track span { transition:none; }
+}
+
+/* Illustrated catalog and connected recipe panels */
+.equipment-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:9px; }
+.equipment-option { display:grid; grid-template-columns:1fr auto; text-align:left; gap:5px; align-items:start; }
+.equipment-option canvas { grid-column:1/-1; display:block; width:100%; height:102px; background:#f7edcf; border-radius:7px; }
+.equipment-option .equipment-icon { grid-column:1/-1; height:72px; width:100%; }
+.equipment-option .market-price { white-space:nowrap; }
+.equipment-detail .recipe-illustration { width:130px; height:96px; }
+.recipe-book,.recipe-details,.production-panel { display:grid; gap:9px; }
+.recipe-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:6px; }
+.recipe-card { display:grid; text-align:left; align-content:start; gap:3px; min-height:104px; padding:6px; }
+.recipe-card[aria-pressed=true],.recipe-modes [aria-pressed=true] { background:#e4e9ca; border-color:#869460; }
+.recipe-card canvas { width:100%; height:57px; }
+.recipe-card small { line-height:1.22; }
+.recipe-modes,.recipe-outputs { display:flex; flex-wrap:wrap; gap:6px; }
+.recipe-outputs span { background:#e9ebd3; padding:4px 8px; border-radius:6px; font-size:12px; }
+.recipe-details { background:#f7ecd3; padding:10px; border-radius:10px; }
+.recipe-preview { display:flex; align-items:center; gap:10px; }
+.recipe-preview canvas { width:120px; height:80px; }
+.recipe-preview h3,.recipe-preview p { margin:0; }
+.recipe-ingredients { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:6px; }
+.recipe-ingredient { display:grid; place-items:start; align-content:start; gap:3px; padding:6px; border-radius:8px; background:#e9edcf; text-align:left; }
+button.recipe-ingredient { touch-action:none; }
+.recipe-ingredient[data-stock=missing] { background:#f1dfc1; }
+.recipe-ingredient canvas { width:72px; height:53px; justify-self:center; }
+.recipe-ingredient small,.recipe-status { font-size:12px; color:#655139; }
+.recipe-drop { border:1px dashed #9c8d63; background:#fff7e4; padding:14px 8px; text-align:center; border-radius:8px; }
+.recipe-drop.is-active { background:#dce6b8; border-color:#7d9456; }
+.production-panel progress { width:100%; accent-color:#829450; }
+.production-hen { display:grid; align-items:center; grid-template-columns:64px 1fr auto; gap:8px; padding:8px; background:#f4e9cc; border-radius:8px; }
+.production-hen canvas { width:62px; height:56px; }
+.household-scene[data-mode=production] { width:min(720px,calc(100vw - 22px)); }
+@media (max-width:450px) {
+  .equipment-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .equipment-option { grid-template-columns:1fr; }
+  .equipment-option .market-price { margin-left:0; }
+  .equipment-option canvas { height:76px; }
+  .recipe-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .recipe-card { font-size:11px; }
+  .recipe-ingredients { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.equipment-coin { display:inline-grid; width:16px; height:16px; color:#94673a; margin-right:2px; vertical-align:middle; }
+.equipment-coin svg { width:100%; height:100%; }
+.savings-card-title canvas { width:68px; height:52px; }
+.cook-board>.recipe-illustration { display:block; height:150px; width:100%; }
+.equipment-option progress { width:100%; height:5px; accent-color:#8b9d63; }
+.household-scene[open]:is([data-mode=equipment-shop],[data-mode=production],[data-mode=cook]) {
+  display:flex; flex-direction:column; overflow:hidden;
+  max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+}
+.household-scene:is([data-mode=equipment-shop],[data-mode=production],[data-mode=cook]) > .modal-heading {
+  flex:none;
+}
+.household-scene:is([data-mode=equipment-shop],[data-mode=production],[data-mode=cook]) > #household-body {
+  min-height:0; overflow-y:auto; padding-inline-end:3px;
+}
+.recipe-card,.recipe-ingredient {
+  border:1px solid #ccb17a; border-radius:9px; font-family:inherit; color:inherit;
+}
+.recipe-card { background:#fff7e3; }
+.recipe-card:focus-visible,.recipe-ingredient:focus-visible { outline:2px solid #83985e; outline-offset:1px; }
+.ingredient-stock-mark { color:#54733b; display:inline-block; margin-right:4px; }
+.recipe-ingredient[data-stock=missing] .ingredient-stock-mark { color:#965419; }

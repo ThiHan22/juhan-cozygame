@@ -599,7 +599,10 @@ const HouseArt = (() => {
           const place=placeAt(i);
           const clean=Plates.clean(item);
           dish(place.x,place.y,Plates.lookup(item).tint,!clean);
-          if(clean&&state.meal) ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
+          if(clean&&state.meal) {
+            if(!state.mealRecipe||!ProductionArt.draw(ctx,state.mealRecipe,place.x,place.y+3,18,13))
+              ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
+          }
         }
         jar(q.x,q.y-10,.52,'#9da782');
         surfaceMess(middle(26.2),state.dirt?.['wipe-dining']??0);
@@ -1041,7 +1044,7 @@ const HouseArt = (() => {
     ctx.fillText(text,x,y);
   }
 
-  const crops=CropArt.build({ellipse,trace,bez});
+  const crops=CropArt.build({ellipse,trace,bez,context:()=>ctx});
   function cropIcon(canvas,id) {
     ctx=canvas.getContext('2d');
     ctx.lineJoin='round';
@@ -1317,7 +1320,7 @@ const HouseArt = (() => {
           ctx.restore();
         }
       } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
-      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
+      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
     }
     if(zone==='house'&&state.lamps) roomGlow();
     if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);

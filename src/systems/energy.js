@@ -11,42 +11,49 @@ const CharacterEnergy = (() => {
     fish:5,
   };
   const clamp=(energy,fallback=maximum)=>Number.isFinite(energy)?Math.max(0,Math.min(maximum,energy)):fallback;
-  const low=energy=>energy<=lowThreshold;
-  const tone=energy=>energy===0?'empty':low(energy)?'low':'normal';
-  const percent=energy=>Math.floor(energy);
+  const maxFor=person=>person?.maxEnergy??maximum;
+  const clampFor=(person,energy)=>Number.isFinite(energy)?Math.max(0,Math.min(maxFor(person),energy)):maxFor(person);
+  const percent=(energy,max=maximum)=>Math.floor(energy*100/max);
+  const low=(energy,max=maximum)=>energy*100<=lowThreshold*max;
+  const tone=(energy,max=maximum)=>energy===0?'empty':low(energy,max)?'low':'normal';
+  const farmCost=(cost,reduction=0)=>Math.max(1,cost*(1-reduction));
   const canSpend=(person,cost)=>person.energy>=cost;
 
   function spend(person,cost) {
     const prior=person.energy;
-    person.energy=clamp(prior-cost);
+    person.energy=clampFor(person,prior-cost);
     if(person.energy===0&&prior>0) return 'empty';
-    if(low(person.energy)&&!low(prior)) return 'low';
+    if(low(person.energy,maxFor(person))&&!low(prior,maxFor(person))) return 'low';
     return null;
   }
 
-  function startRest(item,energy) {
-    return {item,remaining:energy<maximum?recoverySeconds:0};
+  function startRest(item,energy,person) {
+    const target=maxFor(person);
+    const remaining=energy<target?person?.recoverySeconds??recoverySeconds:0;
+    return target===maximum?{item,remaining}:{item,remaining,target};
   }
 
-  function restoreRest(item,energy,record) {
+  function restoreRest(item,energy,record,person) {
     if(!item||!Number.isFinite(record?.remaining)||record.remaining<0) return null;
-    if(energy===maximum) return startRest(item,energy);
+    const target=Number.isFinite(record.target)?Math.max(maximum,Math.min(maxFor(person),record.target)):maximum;
+    if(energy>=target) return {item,remaining:0,...(target===maximum?{}:{target})};
     if(record.remaining===0) return null;
-    return {item,remaining:Math.min(recoverySeconds,record.remaining)};
+    return {item,remaining:Math.min(recoverySeconds,record.remaining),...(target===maximum?{}:{target})};
   }
 
   function tickRest(person,seconds) {
     const rest=person.rest;
     if(!rest?.remaining||seconds<=0) return false;
+    const target=rest.target??maximum;
     if(seconds>=rest.remaining-.000001) {
       rest.remaining=0;
-      person.energy=maximum;
+      person.energy=Math.max(person.energy,target);
       return true;
     }
-    person.energy=clamp(person.energy+(maximum-person.energy)*seconds/rest.remaining);
+    person.energy=clampFor(person,person.energy+Math.max(0,target-person.energy)*seconds/rest.remaining);
     rest.remaining-=seconds;
     return false;
   }
 
-  return {maximum,recoverySeconds,costs,clamp,low,tone,percent,canSpend,spend,startRest,restoreRest,tickRest};
+  return {maximum,recoverySeconds,costs,clamp,clampFor,maxFor,farmCost,low,tone,percent,canSpend,spend,startRest,restoreRest,tickRest};
 })();

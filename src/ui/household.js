@@ -206,7 +206,8 @@ const HouseholdUI = (() => {
       content.append(status);
       function slot(item) {
         const card=node('li','','stock-slot');
-        if(item.resource||item.ingredient&&Object.hasOwn(Farm.catalog,item.ingredient)||item.species) {
+        if(item.art) card.append(ProductionArt.picture(item.art,'stock-illustration'));
+        else if(item.resource||item.ingredient&&Object.hasOwn(Farm.catalog,item.ingredient)||item.species) {
           const art=node('canvas','','stock-illustration');
           art.width=54;
           art.height=42;
@@ -248,7 +249,7 @@ const HouseholdUI = (() => {
       render('storage',title,kicker,content,person);
     }
 
-    function cooking({kitchen,context,person,start,bring,stored,cancel}) {
+    function cooking({kitchen,context,person,start,bring,stored,cancel,storeRice,hints}) {
       const content=node('div','','simple-cooking');
       const controls=node('div','','routine-actions');
       if(kitchen.ready||kitchen.job) {
@@ -258,56 +259,38 @@ const HouseholdUI = (() => {
         art.dataset.phase=job?'3':'ready';
         const stillLife=node('div','','cook-still-life');
         stillLife.append(node('i','','cook-pot'));
-        art.append(stillLife);
+        art.append(ProductionArt.has((kitchen.ready??job).recipe)?ProductionArt.picture((kitchen.ready??job).recipe):stillLife);
         content.append(art,node('h3',stage),node('p',Kitchen.mealName((kitchen.ready??job).recipe)));
         if(job) {
           const bar=node('progress');
           bar.id='meal-progress';
-          bar.max=Kitchen.recipes[job.recipe].seconds;
+          bar.max=Kitchen.jobDuration(job);
           bar.value=job.progress;
           bar.setAttribute('aria-label','Cooking progress');
           content.append(bar);
           if(!job.prepaid) controls.append(button('Cancel cooking',cancel));
-        } else controls.append(button('Bring',bring,{primary:true,disabled:kitchen.ready.delivery}));
+        } else {
+          controls.append(button('Bring',bring,{primary:true,disabled:kitchen.ready.delivery}));
+          if(kitchen.ready.recipe==='steamed'&&kitchen.ready.place==='stove') {
+            const status=node('p','','recipe-status');
+            status.setAttribute('role','status');
+            controls.append(button('Store cooked rice',()=>{status.textContent=storeRice()??'';}),status);
+          }
+        }
         content.append(controls);
         render('cook','Cook a meal','Kitchen',content,person);
         return;
       }
-      const list=node('div','','simple-recipes');
-      let selection=null;
-      let fishPicker=null;
-      const cook=button('Cook',()=>{if(selection) start(selection,fishPicker?.value||null);},{disabled:true,primary:true});
-      const hint=node('p','Choose a recipe. Each meal makes two portions.','routine-note');
-      const rows=[];
-      for(const [id,recipe] of Object.entries(Kitchen.recipes)) {
-        const available=Kitchen.canCook(kitchen,context,id);
-        const requirements=Object.entries(recipe.needs).map(([item,count])=>`${count} ${Kitchen.items[item].name.toLowerCase()}`).join(' · ');
-        const row=node('div','','simple-recipe');
-        const choice=button(recipe.name,()=>{
-          selection=id;
-          for(const option of rows) option.setAttribute('aria-pressed',String(option===choice));
-          cook.disabled=person.energy<Kitchen.config.energy;
-          hint.textContent=`${recipe.name} · ${recipe.seconds} seconds · ${Kitchen.config.energy} energy`;
-          const specimens=recipe.needs.fish?Kitchen.storedFish(context):[];
-          fishPicker?.remove();
-          fishPicker=null;
-          if(specimens.length) {
-            fishPicker=node('select');
-            fishPicker.setAttribute('aria-label','Fish for this recipe');
-            fishPicker.append(...specimens.map(item=>new Option(Fishing.describe(item),item.id)));
-            controls.prepend(fishPicker);
-          }
-        },{disabled:!available});
-        choice.setAttribute('aria-pressed','false');
-        rows.push(choice);
-        row.append(choice,node('small',requirements));
-        list.append(row);
-      }
-      controls.append(cook);
+      const book=ProductionUI.recipeBook({
+        recipes:Object.entries(Production.meals),
+        stock:id=>Kitchen.recipeStock(kitchen,context,id),run:start,label:'Cook',hints,
+        blocked:person.energy<Kitchen.config.energy?'Rest to recover enough energy.':'',
+        specimens:()=>Kitchen.storedFish(context),
+      });
       if(Object.entries(kitchen.stock.fridge).some(([id,count])=>id.startsWith('meal-')&&count>=Kitchen.config.portions)) {
         controls.append(button('Use prepared food from the fridge',stored));
       }
-      content.append(list,hint,controls);
+      content.append(book,controls);
       render('cook','Cook a meal','Kitchen',content,person);
     }
 

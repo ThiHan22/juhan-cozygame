@@ -49,8 +49,21 @@ const WorldScenes = (() => {
     {id:'pond-stones',type:'stones',x:6.68,y:20.44,material:'stone',count:2,label:'Collect smooth stones'},
     {id:'fence-stones',type:'stones',x:20.70,y:19.73,material:'stone',count:1,label:'Collect fence stones'},
   ];
+  let equipmentState=null;
+  const setEquipment=state=>{equipmentState=state;};
+  function station(equipment,id,x,y,w,d) {
+    return {...prop(id,'production',x,y,w,d),equipment,blocks:()=>Economy.installed(equipmentState,equipment)};
+  }
+  const stations={
+    riceMill:station('riceMill','rice-mill',39.4,17.25,1.75,1.25),
+    riceGrinder:station('riceGrinder','rice-grinder',42.1,16.5,1.45,1.25),
+    noodlePress:station('noodlePress','noodle-press',42.9,19.3,1.4,1.3),
+    oilPress:station('oilPress','oil-press',38.2,19.75,1.65,1.4),
+    chickenCoop:station('chickenCoop','chicken-coop',39.45,23.0,2.2,1.8),
+  };
+  const riceMill=stations.riceMill;
   const gardenFurniture=[
-    cottage,pond,...Farm.beds,
+    cottage,pond,...Object.values(stations),...Farm.beds,
     {...prop('pond-deck','fishing-deck',6.09,17.40,1.12,.71),blocks:()=>false},
     prop('porch-water-jar','water-jar',4.94,14.09,.56,.53),
     prop('yard-wash-jar','water-jar',17.97,16.33,.58,.55),
@@ -176,6 +189,8 @@ const WorldScenes = (() => {
       {id:'supplies',target:'tool-rack',label:'Open the seed shed',bubble:63,kind:'supplies'},
       {id:'basket-storage',target:'storage',label:'Open the garden shelf',bubble:48,kind:'storage'},
       ...debris.map(item=>({...item,bubble:24,kind:'debris'})),
+      ...Object.values(stations).map(({id,equipment})=>({id:`installed-${id}`,kind:'production',
+        label:`Use ${Economy.equipment[equipment].name}`,target:id,equipment,bubble:68,symbol:equipment==='chickenCoop'?'egg':'mill'})),
       {id:'farm-market',...farmCart,label:'Farm gate trading pullout',bubble:58,kind:'merchant',symbol:'cart'},
       ...Repair.tasks,
     ],
@@ -234,5 +249,5 @@ const WorldScenes = (() => {
     }
     return inside;
   }
-  return {maps,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,roadGate,cartRoute,farmCart,debris};
+  return {maps,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,roadGate,cartRoute,farmCart,debris,stations,riceMill,setEquipment};
 })();

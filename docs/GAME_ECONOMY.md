@@ -1,23 +1,31 @@
-# V2 economy
+# V2.3 economy
 
-## Phase 1
+The household starts with 500 coins. Uncle Ben’s cart opens in the Afternoon from Day 1. The equipment catalog is also available for inspection through Household Finances. Reaching 1,000 coins records Lucky’s rescue for the next morning. The milestone persists after spending.
 
-New households start with 500 coins. The wallet and transaction ledger persist, including historical payments present in imported saves. Uncle Ben buys and sells through the existing cart during the Afternoon phase, from Day 1. The cart restocks once per household morning. Confirm advancing out of Afternoon before it closes. A 1,000-coin wallet first schedules Lucky for the next morning.
+## Uncle Ben’s equipment
 
-## Provisional prices and playtest targets
+| Equipment | Price | Purchase requirement |
+| --- | ---: | --- |
+| Rice Mill | 10,000 coins | Affordable on Day 1 |
+| Chicken Coop | 5,000 coins | Installed Rice Mill |
+| Chicken | 1,000 coins each | Installed coop and a free space |
+| Bean and Oil Machine | 10,000 coins | Sufficient funds |
+| Storage Upgrade | 3,000 coins | Preview |
+| Rice Flour Grinder | 4,500 coins | Installed Rice Mill |
+| Noodle Press | 6,500 coins | Installed Rice Flour Grinder |
 
-| Item | Coins |
-| --- | ---: |
-| Rice Mill | 1,200 |
-| Chicken Coop | 300 |
-| Chicken | 150 |
-| Oil Press | 2,500 |
-| Storage Upgrade | 1,500 |
-| Flour Mill | 4,000 |
-| Bakery Oven | 6,000 |
+All cards are visible initially. They identify ownership, pending delivery, affordability and missing prerequisites. Selecting equipment as a goal is free. An unpurchased goal uses the current price. Old paid receipts keep the amount already charged. Deliveries arrive the following morning. Coop capacity counts paid pending birds as well as those already on the farm.
 
-The economy configuration owns these values. Intended test pacing is early trade and exploration in the first 30 minutes, Lucky around 30–60, Rice Mill around 60–90, chickens around 90–120 and oil and wholesale around 120–180 minutes. These are provisional playtest goals.
+## Pacing model
 
-## Planned
+The five existing crops keep their seed prices, selling prices, yields and 30–60-second growth times. The new equipment prices are configurable in `src/systems/economy.js`.
 
-Optional saving goals report price, available money and remaining amount. Selecting one is free and does not reserve cash. Early sales favor the farm-side cart, later wholesale orders, then delivery contracts and owned businesses. See [business progression](BUSINESS_PROGRESSION.md).
+| Six-plot strategy | Net batch | Time to 1,000 | Time to 10,000 |
+| --- | ---: | ---: | ---: |
+| Three potatoes and three carrots | 168 coins | 12 min | 228 min |
+| Mixed planting | 266 coins | 10 min | 180 min |
+| Six tomatoes | 390 coins | 12 min | 150 min |
+
+The simulation assumes a four-, five- or six-minute batch per household day, respectively, including movement, seed replacement, watering, harvest and trading. At the previously reported gain of 1,500 coins in 30 minutes, the current Rice Mill would take about 190 minutes from the starting balance. These are modeled estimates. Actual earnings depend on the player’s route and crop mix.
+
+See [production](PRODUCTION_SYSTEM.md), [the shop](SHOP_UI.md) and [crop data](CROP_DATABASE.md).

@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 23 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 26 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -22,12 +22,13 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Wardrobe palettes, unique outfit IDs, wash and drying progress, skip counters and meal-generated dishes on the table, in a character’s hands, or at the sink.
 - Shared hammer ownership, free starter kit, wood and nail inventory, completed repairs, reserved materials and the remaining real seconds for each repair.
 - Market event flags, pending notices, stock and last restock day, daily income and expenses, recent transactions, merchant introduction progress and the rent reminder. Trading hours and crop yields are read from current game configuration on load. The existing story field records completed rent.
+- Equipment order records with original payment, order day, due morning, installation day and delivery notice. The optional savings goal is part of the household economy.
 - The merchant’s clock-derived activity and position, introduction and nearby greetings. Earlier completed four-line introductions remain completed.
-- Lucky’s rescue state and dialogue line, adoption, position, following choice, activity, hunger, happiness, both bowls and feeding reminders. Earlier saves can trigger the rescue after Day 4.
+- Lucky’s first 1,000-coin achievement, due morning, saved rescue line and completion, adoption, position, activity and follow target. Friendship, care cooldowns, bowls, feeding history and timed care progress are saved.
 - Chapter event states, dialogue position, earned objective checkmarks, landlord visit and payment day, once-daily couple dialogue, timed shared activities, cumulative harvest and recipe counts, income and the saved final report.
 - The game-speed preference is shared across slots and the snapshot records the last played speed.
 
-The active slot auto-saves after about 30 seconds without another checkpoint during gameplay. Work completion, farming changes, cast results, new days, manual Save Game, and Save and Exit also checkpoint. Page hide attempts a final write. Each committed save replaces the whole slot snapshot in one write. Market purchases, sales and rent check the saved revision and update the wallet, ledger, inventory and story as one snapshot. The open shop and unfinished quantity selection are transient. Rest, fishing and work resume from saved time. The clock stays still while the page is closed. Transient walking paths, the open display state of dialogs and rinse animations are transient. Pending chapter dialogues resume on the saved line.
+The active slot auto-saves after about 30 seconds without another checkpoint during gameplay. Work completion, farming changes, cast results, new days, manual Save Game, and Save and Exit also checkpoint. Page hide attempts a final write. Each committed save replaces the whole slot snapshot in one write. Market trades and equipment orders check the saved revision and update the wallet, ledger, inventory, equipment and story as applicable in one snapshot. The open shop and unfinished quantity selection are transient. Rest, fishing and work resume from saved time. The clock stays still while the page is closed. Transient walking paths, the open display state of dialogs and rinse animations are transient. Pending chapter dialogues resume on the saved line.
 
 ## Migration
 
@@ -54,6 +55,12 @@ The first successful write after field migration keeps the original slot as **Ex
 Version 22 adds quick housekeeping. Earlier slots retain their existing dish, wardrobe, cleaning and companion records and start with an empty Quick Housekeeping panel. Current quick jobs save their assignee and task, the IDs at the station once work starts, elapsed work through remaining seconds, and any pause or laundry follow-up. Loading revalidates each assignment against the existing inventory and routes the assignee back to the work position. Completion commits inventory, dirt, assignment and energy together. Bedtime temporarily suspends quick work while both characters reach bed.
 
 Version 23 preserves each saved crop’s fraction of maturity when converting the older growth durations. Ripe crops stay ripe, unwatered seeds remain dormant and watering cans keep their saved use count. The new capacity is ten. Active Quick Housekeeping jobs keep their fraction of work remaining under the shorter durations, including paused jobs. Current saves store their exact remaining work. A pond refill resumes from its saved time at the shore and writes the full can only when the refill completes.
+
+Version 24 adds the equipment ledger and optional savings goal. Older saves keep the current balance, stock, crop and household progress. Existing paid orders keep their paid prices and due dates. A due order installs once at dawn, or on load if the saved day already reached its due morning. Installations and delivery notices are checkpointed so reloading cannot duplicate an order or charge it again. Lucky’s earned balance milestone stays recorded.
+
+Version 25 preserves a pending rescue, an active legacy care or naming scene, and an existing adoption. A previously paid serving standing in the food bowl still belongs to Lucky. Earlier saves keep their pet position and needs and begin friendship at zero unless the save already records points. New care timers save their duration, remaining seconds and assignee. Starting a timed feed writes the selected serving deduction and timer together. Existing in-progress doghouse repairs retain their original duration.
+
+Version 26 persists active production recipes, original charged inputs through the existing stock checkpoint, stored output quantities, remaining real-time seconds, paid chicken identities and pending deliveries. Current prices apply to new orders and unpurchased goals. Existing owners and pending orders retain their original receipt and charge. The older cooking IDs, Lucky state, inventory and daily progression carry forward.
 
 ## Farming and fish migration
 

@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=23;
-  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,version];
+  const version=27;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -15,7 +15,7 @@ const LocalGame = (() => {
     const farm=Farm.initial();
     farm.money=integer(data.farm?.money,Economy.config.walletLimit);
     farm.totalHarvested=integer(data.farm?.totalHarvested,Number.MAX_SAFE_INTEGER);
-    farm.water=integer(data.farm?.water,Farm.watering.capacity,farm.water);
+
     const milestones=Array.isArray(data.farm?.milestones)?data.farm.milestones:[];
     farm.milestones=Farm.chores.map(item=>item.id).filter(id=>milestones.includes(id));
     farm.discovered=data.farm?.discovered===true;
@@ -88,11 +88,16 @@ const LocalGame = (() => {
       if(kitchen.job?.fishId!==item.id) Fishing.move(fishing,item.id,'cooking','fridge');
     }
     if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
-    const lucky=Lucky.restore(data.lucky,!data.lucky&&data.story?.luckyAdopted===true);
+    const economy=Economy.restore(data.economy,time.lastOvernight,data.version<9);
+    const upgrades=Upgrades.restore(data.upgrades,economy,fishing);
+    farm.waterCapacity=Upgrades.value(upgrades,'watering');
+    farm.water=integer(data.farm?.water,farm.waterCapacity,farm.water);
+    const lucky=Lucky.restore(data.lucky,data.story?.luckyAdopted===true,data.version);
+    if(lucky.stage==='waiting') Lucky.worldMorning(lucky,time.lastOvernight);
     return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes,time.phase),version:data.version,farm,
       outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
       fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight,data.version),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
-      chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine,
+      chapter:1,time,production:Production.restore(data.production),economy,upgrades,routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
       plantResources:PlantResources.restore(data.plantResources,WorldScenes.plants,time.lastOvernight),
       relationship:Relationships.restore(data.relationship,time.lastOvernight),

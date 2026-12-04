@@ -4,9 +4,10 @@ const MarketUI = (() => {
   const {node,button}=HouseholdUI;
   const source=place=>place==='hands'?'hand':Kitchen.locations[place];
   const coins=amount=>`${amount.toLocaleString('en-US')} coins`;
-  const name=(id,kind)=>kind==='sell'&&Economy.sell[id]?.units===2?
+  const name=(id,kind)=>kind==='upgrade'?Upgrades.catalog[id].name:kind==='equipment'?Economy.equipment[id].name:kind==='sell'&&Economy.sell[id]?.units===2?
     `${Kitchen.recipes[id.slice(5)].name} (2 portions)`:Kitchen.items[id]?.name??'Rent';
   function illustration(id) {
+    if(ProductionArt.has(id)) return ProductionArt.picture(id,'market-product-art');
     const image=node('canvas','','market-product-art');
     image.width=image.height=56;
     image.setAttribute('aria-hidden','true');
@@ -40,6 +41,7 @@ const MarketUI = (() => {
     const actions=node('div','','market-actions');
     actions.append(button('Buy',()=>shop(household,model,'buy'),{primary:true}),
       button('Sell',()=>shop(household,model,'sell')),
+      button('Equipment',model.equipment),
       button('Talk',()=>{const quote=note.querySelector('p');quote.textContent=model.talk();}),
       button('Leave',household.close));
     const saying=greeting(line);
@@ -72,7 +74,7 @@ const MarketUI = (() => {
     let count=1;
     const key=offer=>offer.specimen?.id??`${offer.id}/${offer.place}`;
 
-    function render(message='',focus=null,scrollTop=0) {
+    function render(message='',focus=null,scrollTop=0,gain=0) {
       const balance=model.balance();
       const options=model.offers(kind);
       const selected=options.find(option=>key(option)===selectedKey)??options.find(option=>option.available>0)??options[0];
@@ -93,7 +95,9 @@ const MarketUI = (() => {
         control.setAttribute('aria-pressed',String(side===kind));
         tabs.append(control);
       }
-      tabs.append(node('span',coins(balance),'market-till'));
+      const till=node('span',coins(balance),'market-till');
+      if(gain) till.classList.add('market-gain');
+      tabs.append(till);
       const wares=node('div','','market-wares');
       wares.setAttribute('role','group');
       wares.setAttribute('aria-label',kind==='buy'?'Items for sale':'Products you can sell');
@@ -136,6 +140,10 @@ const MarketUI = (() => {
         decrement.setAttribute('aria-label','Decrease quantity');
         increment.setAttribute('aria-label','Increase quantity');
         if(!selected.specimen) quantity.append(decrement,input,increment);
+        if(kind==='sell'&&!selected.specimen&&selected.available>1) quantity.append(button('Sell All',()=>{
+          input.value=selected.available;
+          quote();
+        }));
         const total=node('output');
         total.setAttribute('aria-label','Total transaction price');
         confirm=node('button',kind==='buy'?'Confirm purchase':'Confirm sale','action-button');
@@ -176,13 +184,16 @@ const MarketUI = (() => {
           const result=model.trade({kind,id:selected.id,place:selected.place,count,specimenId:selected.specimen?.id});
           if(result.ok) {
             count=1;
-            render(result.message,selectedKey,wares.scrollTop);
+            render(result.message,selectedKey,wares.scrollTop,kind==='sell'?result.total:0);
           } else status.textContent=result.message;
         });
         checkout.append(description,quantity,total,confirm,guidance);
         goods.append(checkout);
         quote();
       }
+      const goal=model.goal?.();
+      if(goal) goods.append(node('p',`${goal.name} · ${goalStatus(goal)}`,'market-goal'));
+      if(gain) status.prepend(node('strong',`+${coins(gain)} `,'market-gain'));
       goods.append(status,button('Back to Uncle Ben',()=>encounter(household,model)));
       scene.append(counter,goods);
       content.append(scene);
@@ -198,8 +209,140 @@ const MarketUI = (() => {
     render();
   }
 
+  function goalStatus(goal) {
+    if(goal.order?.installedDay!=null) return 'Installed';
+    if(goal.order) return `Delivery Day ${goal.order.dueDay}`;
+    return goal.remaining?`${goal.remaining.toLocaleString('en-US')} to go`:goal.reason||'Ready to order';
+  }
+
+  function equipmentIcon(model,item) {
+    if(item.art&&ProductionArt.has(item.art)) return ProductionArt.picture(item.art);
+    const picture=node('span','','equipment-icon');
+    picture.setAttribute('aria-hidden','true');
+    picture.innerHTML=model.icon(item.icon);
+    return picture;
+  }
+
+  function savingsCard(model,goal,remove) {
+    const card=node('section','','savings-card');
+    const title=node('div','','savings-card-title');
+    title.append(equipmentIcon(model,goal),node('strong',goal.name),node('small',goalStatus(goal)));
+    const meter=node('progress');
+    meter.max=1;
+    meter.value=goal.fraction;
+    meter.setAttribute('aria-label',`${goal.name} savings progress`);
+    const values=node('p',`Wallet ${coins(goal.balance)} · Target ${coins(goal.target)} · ${coins(goal.remaining)} remaining`);
+    card.append(title,meter,values);
+    if(remove) card.append(button('Remove savings goal',remove));
+    return card;
+  }
+
+  function equipmentShop(household,model,{atShop=false,selection='riceMill'}={}) {
+    let selectedId=selection;
+    let confirming=false;
+    let message='';
+    function render(focus) {
+      const {economy,farm,upgrades}=model.data();
+      const items=Economy.equipmentStock(economy,upgrades);
+      const selected=items.find(item=>item.id===selectedId);
+      const shell=node('div','','equipment-shop');
+      const list=node('div','','equipment-list');
+      list.setAttribute('role','group');
+      list.setAttribute('aria-label','Equipment catalog');
+      const phase=item=>item.order?.installedDay!=null?'Installed':item.order?'Awaiting delivery':
+        item.reason||(farm.money<item.price?'Saving up':'Available to order');
+      const goal=Economy.savings(economy,farm.money,upgrades);
+      for(const item of items) {
+        const row=button('',()=>{
+          selectedId=item.id;
+          confirming=false;
+          message='';
+          render('details');
+        });
+        row.className='equipment-option';
+        row.dataset.equipment=item.id;
+        row.setAttribute('aria-pressed',String(item.id===selectedId));
+        const detail=node('span');
+        const status=node('small',phase(item));
+        if(item.reason.startsWith('Requires')) {
+          const lock=node('span','','equipment-coin');
+          lock.setAttribute('aria-hidden','true');
+          lock.innerHTML=model.icon('lock');
+          status.prepend(lock);
+        }
+        detail.append(node('strong',item.name),status,
+          node('small',`Owned ${item.owned}${item.pending?` · Delivery ${item.pending}`:''}`),node('small',item.purpose));
+        if(goal?.id===item.id) {
+          const bar=node('progress');
+          bar.max=1;
+          bar.value=goal.fraction;
+          bar.setAttribute('aria-label',`${goal.name} savings progress`);
+          detail.append(node('small',goalStatus(goal)),bar);
+        }
+        const price=node('span','','market-price');
+        const coin=node('span','','equipment-coin');
+        coin.setAttribute('aria-hidden','true');
+        coin.innerHTML=model.icon('coin');
+        price.append(coin,document.createTextNode(coins(item.price)));
+        row.append(equipmentIcon(model,item),detail,price);
+        list.append(row);
+      }
+      const details=node('section','','equipment-detail');
+      const heading=node('h3',selected.name);
+      heading.tabIndex=-1;
+      details.append(heading,node('p',selected.purpose),node('p',`${selected.product} · ${selected.site}`));
+      const controls=node('div','','market-actions');
+      const order=selected.order;
+      const remaining=Math.max(0,selected.price-farm.money);
+      if(order?.installedDay!=null) {
+        details.append(node('p',`Installed on Day ${order.installedDay}. Paid ${coins(order.paid)}.`));
+      } else if(order) {
+        details.append(node('p',`Paid ${coins(order.paid)}. Delivery on Day ${order.dueDay}.`));
+      } else {
+        if(selected.pending) details.append(node('p',`${selected.pending} chickens awaiting morning delivery.`));
+        if(selected.reason) details.append(node('p',selected.reason,'equipment-confirm'));
+        if(selected.orderable) {
+          details.append(node('p',`${coins(selected.price)} · Delivered the next morning.`));
+          if(remaining) details.append(node('p',`${coins(remaining)} still needed.`));
+          if(confirming) {
+            details.append(node('p',`Order the ${selected.name} for ${coins(selected.price)}?`,'equipment-confirm'));
+            const confirm=button('Confirm order',()=>{
+              const result=model.order(selected.id);
+              confirming=false;
+              message=result.message;
+              render('details');
+            },{primary:true,disabled:!!remaining||!!selected.reason});
+            confirm.dataset.confirmEquipment='true';
+            controls.append(confirm,button('Cancel order',()=>{confirming=false;render('details');}));
+          } else if(atShop) controls.append(button(`Order ${selected.name}`,()=>{
+            confirming=true;
+            render('confirm');
+          },{primary:true,disabled:!!remaining||!!selected.reason}));
+          else controls.append(button('Visit Uncle Ben',model.visit,{primary:true}));
+        }
+      }
+      if(!confirming) controls.append(economy.goal===selected.id?button('Remove savings goal',()=>changeGoal(null)):
+        button('Set savings goal',()=>changeGoal(selected.id)));
+      const status=node('p',message,'market-message');
+      status.setAttribute('role','status');
+      details.append(controls,status);
+      shell.append(node('p',`Household wallet · ${coins(farm.money)}`,'equipment-wallet'),list,details);
+      if(goal) shell.append(savingsCard(model,goal));
+      shell.append(model.back?button('Back to Uncle Ben',model.back):button('Household finances',()=>finances(household,model)));
+      household.render('equipment-shop','Uncle Ben’s equipment',atShop?'Merchant road':'Equipment catalog',shell);
+      if(focus==='confirm') details.querySelector('[data-confirm-equipment]').focus();
+      else if(focus==='details') heading.focus();
+    }
+    function changeGoal(id) {
+      const result=model.chooseGoal(id);
+      message=result.ok?id?'Savings goal set.':'Savings goal removed.':result.message;
+      render('details');
+    }
+    render();
+  }
+
   function finances(household,model,message='') {
-    const {economy,farm}=model.data();
+    const {economy,farm,upgrades}=model.data();
     const content=node('div','','finance-content');
     const totals=node('dl','','finance-totals');
     for(const [label,value] of [['Household wallet',farm.money],['Today’s income',economy.totals.income],['Today’s expenses',economy.totals.expenses]]) {
@@ -210,16 +353,25 @@ const MarketUI = (() => {
     const ledger=node('ol','','finance-ledger');
     for(const entry of economy.history.slice(-8).reverse()) {
       const row=node('li');
-      const what=entry.kind==='rent'?'Rent payment':`${entry.kind==='buy'?'Bought':'Sold'} ${entry.count} × ${name(entry.id,entry.kind)}`;
+      const product=name(entry.id,entry.kind);
+      const what=entry.kind==='rent'?'Rent payment':entry.kind==='equipment'?`Ordered ${product}`:entry.kind==='upgrade'?`Upgraded ${product}`:
+        `${entry.kind==='buy'?'Bought':'Sold'} ${entry.count} × ${product}`;
       row.append(node('span',what),node('small',`Day ${entry.day}`),
         node('strong',`${entry.kind==='sell'?'+':'−'}${coins(entry.total)}`,entry.kind==='sell'?'finance-credit':''));
       ledger.append(row);
     }
     const status=node('p',message,'market-message');
     status.setAttribute('role','status');
-    content.append(totals,node('h3','Recent transactions'),economy.history.length?ledger:node('p','Your ledger is empty.'),status);
+    content.append(totals);
+    const goal=Economy.savings(economy,farm.money,upgrades);
+    if(goal) content.append(savingsCard(model,goal,()=>{
+      const result=model.chooseGoal(null);
+      finances(household,model,result.ok?'Savings goal removed.':result.message);
+    }));
+    content.append(button('Equipment catalog',()=>equipmentShop(household,model)),
+      node('h3','Recent transactions'),economy.history.length?ledger:node('p','Your ledger is empty.'),status);
     household.render('finances','Household finances','Shared household',content);
   }
 
-  return {introduction,encounter,finances};
+  return {introduction,encounter,finances,equipmentShop,coins,goalStatus};
 })();

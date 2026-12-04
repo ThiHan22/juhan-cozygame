@@ -7,37 +7,36 @@ const Repair = (() => {
   const facilities={
     fence:{id:'repair-fence',name:'Fence section',target:'broken-rail',materials:{wood:2,nails:2},energy:10,seconds:6,day:1,bubble:35},
     shed:{id:'repair-shed',name:'Storage shed',target:'tool-rack',materials:{wood:5,nails:4},energy:15,seconds:8,day:1,bubble:37},
-    doghouse:{id:'repair-doghouse',name:'Doghouse',target:'doghouse',materials:{wood:4,nails:4},energy:15,seconds:8,day:4,bubble:53},
+    doghouse:{id:'repair-doghouse',name:'Doghouse',target:'doghouse',materials:{wood:4,nails:4},energy:15,seconds:15,day:1,bubble:53},
   };
   const tasks=Object.entries(facilities).map(([repair,{id,name,target,bubble,day}])=>({
     id,target,bubble,day,label:`Inspect ${name.toLowerCase()} repair`,room:'Farmyard',kind:'repair',repair,
   }));
 
-  function gate(state,id,day,world=false) {
+  function gate(state,id) {
     if(id!=='doghouse'||state.repaired.doghouse) return '';
-    if(!world&&day<facilities.doghouse.day) return 'The doghouse repair becomes available on Day 4.';
     if(!state.repaired.fence||WorldScenes.debris.some(item=>item.type==='weeds'&&!state.cleared.includes(item.id))) {
       return 'Clear the two weed patches and mend the fence first.';
     }
     return '';
   }
 
-  function inspect(state,id,person,day,world=false) {
+  function inspect(state,id,person) {
     const site=facilities[id];
     const stock=OutdoorProgress.materials(state);
     const job=state.repairs[id];
     const condition=state.repaired[id]?'Repaired':job?'Repair in progress':'Damaged';
     const reason=state.repaired[id]?'This repair is complete.':
       job?'Someone is already repairing this.':
-      gate(state,id,day,world)||(!state.hammer?'Collect the free hammer from the storage shed.':
+      gate(state,id)||(!state.hammer?'Collect the free hammer from the storage shed.':
         Object.entries(site.materials).some(([item,count])=>stock[item]<count)?'Gather the missing materials or buy them from Uncle Ben.':
         !CharacterEnergy.canSpend(person,site.energy)?'Rest to recover enough energy.':'');
     return {site,stock,job,condition,reason};
   }
 
-  function start(state,pantry,id,person,day,world=false) {
+  function start(state,pantry,id,person) {
     if(!ContextActions.allowed(person.id,'repair')) return {ok:false,message:ContextActions.hint('repair','repair this structure')};
-    const {site,reason}=inspect(state,id,person,day,world);
+    const {site,reason}=inspect(state,id,person);
     if(reason) return {ok:false,message:reason};
     if(jobFor(state,person.id)) return {ok:false,message:'Finish the current repair first.'};
     OutdoorProgress.reserveMaterials(state,pantry,site.materials);

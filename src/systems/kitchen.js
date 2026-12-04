@@ -10,16 +10,18 @@ const Kitchen = (() => {
     salad:{name:'Vegetable salad',needs:{cucumber:1,tomato:1,carrot:1},seconds:4},
     tomatoSalad:{name:'Tomato salad',needs:{tomato:2,chili:1},seconds:4},
     rice:{name:'Rice and tea',needs:{rice:1},seconds:3.5},
+    ...Production.meals,
   };
   const locations={basket:'Basket',pantry:'Main storage',fridge:'Refrigerator'};
   const starters={pantry:{rice:3,seasoning:2},fridge:{tomato:1,carrot:1,potato:1}};
   const mealIds=['breakfast','lunch','dinner'];
   const items={
     ...PlantResources.items,
+    ...Object.fromEntries(Object.entries(Production.goods).map(([id,good])=>[id,{...good,category:good.dry?'Seeds and supplies':'Farm products',fridge:!good.dry}])),
     ...Object.fromEntries(Object.entries(Farm.catalog).map(([id,value])=>[id,{name:value.name,category:'Vegetables',fridge:true}])),
     ...Object.fromEntries(Object.entries(Fishing.fish).map(([id,value])=>[id,{name:value.name,category:'Fish',fridge:true}])),
     fish:{name:'Stored fish',category:'Fish',fridge:true},
-    ...Object.fromEntries(Object.entries(Farm.crops).map(([id,value])=>[`seed-${id}`,{name:`${value.name} seeds`,category:'Seeds and supplies'}])),
+    ...Object.fromEntries(Object.entries({...Farm.crops,...Farm.special}).map(([id,value])=>[`seed-${id}`,{name:`${value.name} seeds`,category:'Seeds and supplies'}])),
     ...Object.fromEntries(Object.entries(recipes).map(([id,value])=>[`meal-${id}`,{name:`${value.name} portion`,category:'Prepared meals',fridge:true}])),
     rice:{name:'Dry rice',category:'Dry ingredients'},seasoning:{name:'Seasoning',category:'Dry ingredients'},
     oil:{name:'Cooking oil',category:'Dry ingredients'},
@@ -53,11 +55,11 @@ const Kitchen = (() => {
     if(validCarryId(raw.gift)) state.gift=raw.gift;
     const job=raw.job;
     if(!job||!Object.hasOwn(recipes,job.recipe)||(job.worker!=='juju'&&!(legacySteps&&job.worker==='thithi'))) return state;
-    const seconds=recipes[job.recipe].seconds;
+    const seconds=Number.isFinite(job.duration)&&job.duration>0?job.duration:recipes[job.recipe].seconds;
     const progress=Math.max(0,Number(job.progress)||0);
     const legacy=legacySteps||Number.isInteger(job.step);
     state.job={recipe:job.recipe,worker:'juju',meal:mealIds.includes(job.meal)?job.meal:null,
-      progress:Math.min(seconds,legacy?seconds*(Math.max(0,Math.min(5,Number(job.step)||0))+Math.min(.99,progress/8))/5:progress),
+      duration:seconds,progress:Math.min(seconds,legacy?seconds*(Math.max(0,Math.min(5,Number(job.step)||0))+Math.min(.99,progress/8))/5:progress),
       reserved:Array.isArray(job.reserved)?job.reserved.filter(entry=>Object.hasOwn(items,entry?.id)&&
         Object.hasOwn(locations,entry?.place)&&quantity(entry.count)>0).map(entry=>({id:entry.id,place:entry.place,count:quantity(entry.count)})):[],
       fishId:/^fish-[1-9]\d{0,13}$/.test(job.fishId)?job.fishId:null,
@@ -98,14 +100,16 @@ const Kitchen = (() => {
     const [bank,key]=counter(state,context,place,id);
     bank[key]=quantity(bank[key])+delta;
   }
-  const produceIds=Object.keys({...Farm.catalog,...PlantResources.items});
+  const produceIds=Object.keys({...Farm.catalog,...PlantResources.items,...Object.fromEntries(Object.entries(Production.goods).filter(([,item])=>!item.dry))});
   const isProduce=id=>produceIds.includes(id)||id==='fish'||Object.hasOwn(Fishing.fish,id);
   function produceUsed(state,context,place) {
     const reservedFish=state.job?.fishId&&state.job.reserved.some(entry=>entry.id==='fish'&&entry.place===place)?1:0;
     return produceIds.reduce((sum,id)=>sum+quantity(counter(state,context,place,id)[0][id]),
       Fishing.at(context.fishing,place).length+reservedFish);
   }
-  const produceRoom=(state,context,place,count)=>produceUsed(state,context,place)+count<=config.produceCapacity[place];
+  const produceLimit=(context,place)=>place==='basket'?config.produceCapacity.basket:
+    Math.floor(config.produceCapacity[place]*Upgrades.value(context.upgrades,'storage')/100);
+  const produceRoom=(state,context,place,count)=>produceUsed(state,context,place)+count<=produceLimit(context,place);
   function moveFish(state,context,id,from,to) {
     return Object.hasOwn(locations,to)&&produceRoom(state,context,to,1)&&Fishing.move(context.fishing,id,from,to);
   }
@@ -115,6 +119,10 @@ const Kitchen = (() => {
   function canDeposit(state,context,place,id,count) {
     return accepts(place,id)&&Number.isSafeInteger(count)&&count>0&&
       amount(state,context,place,id)+count<=capacity(place,id)&&(!isProduce(id)||produceRoom(state,context,place,count));
+  }
+  function fitsBatch(state,context,place,entries) {
+    const units=entries.reduce((total,[id,count])=>total+(isProduce(id)?count:0),0);
+    return produceRoom(state,context,place,units)&&entries.every(([id,count])=>canDeposit(state,context,place,id,count));
   }
   function deposit(state,context,place,id,count) {
     if(!canDeposit(state,context,place,id,count)) return false;
@@ -146,23 +154,26 @@ const Kitchen = (() => {
     }
     return true;
   }
-  const sources=id=>isProduce(id)?['fridge','pantry']:['fridge','pantry','basket'];
-  const storedFish=context=>['fridge','pantry'].flatMap(place=>Fishing.at(context.fishing,place));
+  const connectedSources=()=>['fridge','pantry','basket'];
+  const sources=(id,context)=>isProduce(id)&&!context?.connected?['fridge','pantry']:connectedSources();
+  const storedFish=context=>sources('fish',context).flatMap(place=>Fishing.at(context.fishing,place));
   function stockFor(state,context,id) {
-    return sources(id).reduce((sum,place)=>sum+amount(state,context,place,id),0);
+    return sources(id,context).reduce((sum,place)=>sum+amount(state,context,place,id),0);
   }
+  const recipeStock=(state,context,id)=>id==='oil'&&context.connected?
+    ['oil','peanut-oil','sesame-oil'].reduce((total,item)=>total+stockFor(state,context,item),0):stockFor(state,context,id);
   const canCook=(state,context,id)=>Object.hasOwn(recipes,id)&&
-    Object.entries(recipes[id].needs).every(([item,count])=>stockFor(state,context,item)>=count);
+    Object.entries(recipes[id].needs).every(([item,count])=>recipeStock(state,context,item)>=count);
 
   function mealsFromStock(state,context,limit,removed) {
     const ingredients={};
-    const available=id=>stockFor(state,context,id)-(removed?.id===id?removed.count:0);
+    const available=id=>recipeStock(state,context,id)-(removed?.id===id?removed.count:0);
     let prepared=state.ready?1:0;
     for(const id of [...Object.keys(recipes),'market']) {
       prepared+=Math.floor(Math.max(0,available(`meal-${id}`))/config.portions);
     }
     if(prepared>=limit) return limit;
-    const plans=Object.values(recipes).map(recipe=>Object.entries(recipe.needs));
+    const plans=Object.values(context.connected?Production.meals:recipes).map(recipe=>Object.entries(recipe.needs));
     for(const plan of plans) for(const [id] of plan) ingredients[id]??=available(id);
     function cookMore(left) {
       if(!left) return 0;
@@ -184,33 +195,35 @@ const Kitchen = (() => {
   function plan(state,context,recipe,fishId,gift) {
     if(!Object.hasOwn(recipes,recipe)) return null;
     const giftStock=gift?(CarryItems.specimen(gift)?{fish:1}:gift.crops):{};
-    const giftUse={},reserved=[];
-    let selected=null;
+    const giftUse={},needed={};
     for(const [id,count] of Object.entries(recipes[recipe].needs)) {
       const supplied=Math.min(giftStock[id]??0,count);
       if(supplied) giftUse[id]=supplied;
-      let need=count-supplied;
-      if(!need) continue;
-      if(id==='fish') {
-        selected=storedFish(context).find(item=>!fishId||item.id===fishId);
-        if(!selected) return null;
-        reserved.push({id,place:selected.place,count:1});
-        continue;
-      }
-      for(const place of sources(id)) {
-        const taken=Math.min(need,amount(state,context,place,id));
-        if(!taken) continue;
-        reserved.push({id,place,count:taken});
-        need-=taken;
-      }
-      if(need) return null;
+      if(count>supplied) needed[id]=count-supplied;
     }
     if(gift&&!Object.keys(giftUse).length) return null;
+    const selected=needed.fish?storedFish(context).find(item=>!fishId||item.id===fishId):null;
+    if(needed.fish&&!selected) return null;
+    delete needed.fish;
+    const oil=context.connected?needed.oil:0;
+    if(oil) {
+      let remaining=oil;
+      delete needed.oil;
+      for(const type of ['oil','peanut-oil','sesame-oil']) {
+        const count=Math.min(remaining,stockFor(state,context,type));
+        if(count) needed[type]=count;
+        remaining-=count;
+      }
+      if(remaining) return null;
+    }
+    const reserved=Production.allocate(needed,id=>sources(id,context),(place,id)=>amount(state,context,place,id));
+    if(!reserved) return null;
+    if(selected) reserved.push({id:'fish',place:selected.place,count:1});
     return {reserved,giftUse,selected};
   }
   function giftRecipe(state,context,gift) {
     if(!CarryItems.edible(gift)||state.job||state.ready) return null;
-    return Object.keys(recipes).find(id=>plan(state,context,id,null,gift))??null;
+    return Object.keys(context.connected?Production.meals:recipes).find(id=>plan(state,context,id,null,gift))??null;
   }
   function start(state,context,recipe,worker,meal,fishId=null,gift=null) {
     if(!ContextActions.allowed(worker,'cook')||state.job||state.ready||
@@ -219,7 +232,7 @@ const Kitchen = (() => {
     if(!preparation) return false;
     const {reserved,giftUse,selected}=preparation;
     if(selected&&!Fishing.move(context.fishing,selected.id,selected.place,'cooking')) return false;
-    state.job={recipe,worker,meal,progress:0,reserved,fishId:selected?.id??null};
+    state.job={recipe,worker,meal,progress:0,duration:Upgrades.duration(recipes[recipe].seconds,Upgrades.reduction(context.upgrades,'juju-cooking')),reserved,fishId:selected?.id??null};
     if(gift) Object.assign(state.job,{giftId:gift.id,giftUse});
     state.gift=null;
     return true;
@@ -233,10 +246,11 @@ const Kitchen = (() => {
     return job;
   }
 
-  function finished(job) { return !!job&&job.progress>=recipes[job.recipe].seconds; }
+  const jobDuration=job=>job.duration??recipes[job.recipe].seconds;
+  function finished(job) { return !!job&&job.progress>=jobDuration(job); }
   function progress(job,seconds) {
     if(!job||job.paused||finished(job)||!Number.isFinite(seconds)||seconds<=0) return false;
-    const duration=recipes[job.recipe].seconds;
+    const duration=jobDuration(job);
     job.progress=Math.min(duration,job.progress+seconds);
     return finished(job);
   }
@@ -270,6 +284,12 @@ const Kitchen = (() => {
     state.job=null;
     state.cooked++;
     return batch;
+  }
+  function storeCookedRice(state,context) {
+    if(state.ready?.recipe!=='steamed'||state.ready.place!=='stove') return false;
+    if(!deposit(state,context,'fridge','cooked-rice',config.portions)) return false;
+    state.ready=null;
+    return true;
   }
   function fromFridge(state,meal) {
     if(state.job||state.ready) return false;
@@ -315,11 +335,11 @@ const Kitchen = (() => {
     meal.status=meal.portions?'served':'completed';
     meal.completedAt=minutes;
     for(const person of people) {
-      person.energy=CharacterEnergy.clamp(person.energy+DailyRoutine.config.meals[id].energy);
+      person.energy=CharacterEnergy.clampFor(person,person.energy+DailyRoutine.config.meals[id].energy);
       if(person.needs) PersonalNeeds.eat(person.needs);
     }
     return true;
   }
 
-  return {config,recipes,locations,items,produceIds,initial,restore,amount,capacity,canDeposit,portable,deposit,withdraw,transfer,produceUsed,produceRoom,moveFish,storedFish,ingredientSource:(place,id)=>sources(id).includes(place),canCook,mealsFromStock,giftRecipe,reservedGift,start,cancel,progress,finished,finish,fromFridge,recoverPortions,mealName,collect,serve,completeMeal};
+  return {config,recipes,locations,items,produceIds,initial,restore,amount,capacity,canDeposit,fitsBatch,connectedSources,portable,deposit,withdraw,transfer,produceUsed,produceLimit,produceRoom,moveFish,storedFish,ingredientSource:(place,id,context)=>sources(id,context).includes(place),recipeStock,canCook,mealsFromStock,giftRecipe,reservedGift,start,cancel,progress,jobDuration,finished,finish,storeCookedRice,fromFridge,recoverPortions,mealName,collect,serve,completeMeal};
 })();

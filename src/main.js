@@ -39,6 +39,8 @@
     pot: '<path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zm-3 2h3m14 0h3M4 11l2-3h12l2 3M10 8V5h4v3"/>',
     folded: '<path d="M4 9 8 5h8l4 4-4 4H8zm0 0v8l4 3h8l4-3v-8M4 13l4 4h8l4-4m-12 0v7"/>',
     plates: '<ellipse cx="12" cy="9" rx="8" ry="4"/><path d="M4 13c0 2.2 3.6 4 8 4s8-1.8 8-4M4 17c0 2.2 3.6 4 8 4s8-1.8 8-4"/><ellipse cx="12" cy="9" rx="4" ry="1.8"/>',
+    mill: '<path d="M5 3h14v4l-4 5v7H9v-7L5 7zM5 21h14M9 15h6m0 1h4v3h-4"/>',
+    egg: '<path d="M12 3c-3 0-7 7-7 11a7 7 0 0 0 14 0c0-4-4-11-7-11Z"/>',
     toolkit: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5h8v3M3 13h18m-11 0v2h4v-2"/>',
     check: '<path d="m4 12 5 5L20 6"/>',
     lock: '<rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 4v2"/>',
@@ -104,7 +106,7 @@
   const touchLayout=matchMedia('(any-pointer: coarse), (max-width: 1050px) and (max-height: 520px) and (orientation: landscape), (max-width: 1050px) and (orientation: portrait)');
   const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout);
   let people, active, done, carriedItems, effects, now, marker, currentNearby, currentRoom, currentHint;
-  let economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship;
+  let upgrades, upgradeNoticeUntil=0, production, openStation, economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship;
   let bedtime, companion, quick, toolSet, farm, outdoors, plantResources, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
   let bathroom,brushGather,paintBrushing,brushOpened;
   let buildMode=false,farmHover=null;
@@ -196,6 +198,13 @@
   dom('companion-clean').addEventListener('click',()=>{dom('companion-reminder').hidden=true;showQuickHousekeeping();});
   dom('companion-later').addEventListener('click',()=>{dom('companion-reminder').hidden=true;});
   dom('finance-button').addEventListener('click',showFinances);
+  dom('upgrade-mark').innerHTML=icon('hammer');
+  dom('upgrade-button').addEventListener('click',()=>{
+    if(overlayOpen()) return;
+    stopWalk();
+    showUpgradeCenter();
+  });
+  dom('savings-hud').addEventListener('click',showFinances);
   dom('next-phase').addEventListener('click',requestPhaseAdvance);
   const refillControl=dom('watering-status');
   const waterRing=ProgressUI.ring(icon);
@@ -209,6 +218,12 @@
     dom('activity-indicators').append(ring.element);
     return [id,ring];
   }));
+  const worldActivityRings=Object.fromEntries(['doghouse','lucky',...Object.keys(WorldScenes.stations)].map(id=>[id,ProgressUI.ring(icon)]));
+  for(const [id,ring] of Object.entries(worldActivityRings)) {
+    ring.element.dataset.worker=id;
+    ring.element.hidden=true;
+    dom('activity-indicators').append(ring.element);
+  }
   const characterHUD=CharacterHUD.build();
   const portraits=Object.fromEntries(PeopleArt.profiles.map(person=>[person.id,dom(`play-${person.id}`)]));
   for(const [id,button] of Object.entries(portraits)) {
@@ -317,14 +332,14 @@
   function save(notify=false,changes={}, {charge,needs:updatedNeeds}={},fresh=false) {
     if(activeSlot===null||!people||completingDay) return false;
     savedAt=now;
-    const revision=LocalGame.commit(activeSlot,{chapter:1,done:[...done],farm,outdoors,plantResources,relationship,housekeeping,fishing,plates,economy,bathroom,
+    const revision=LocalGame.commit(activeSlot,{chapter:1,done:[...done],farm,outdoors,plantResources,relationship,housekeeping,fishing,plates,economy,production,upgrades,bathroom,
       lucky,chapterProgress,merchant:MerchantNPC.visit(routine.day,timeState.minutes,timeState.phase),
       time:{...timeState,period:GameTime.lightAt(timeState.minutes).id,speed:settings.speed},routine,laundryState:clothing,kitchen,tutorial,story,seed,toolSet,carriedItems,bedtime,companion,quick,active:active.id,
-      people:Object.fromEntries(people.map(({id,x,y,facing,zone,energy,needs,action,rest,sleeping})=>[id,{x,y,facing,zone,
-        energy:charge?.person.id===id?CharacterEnergy.clamp(energy-charge.cost):energy,
+      people:Object.fromEntries(people.map(({id,x,y,facing,zone,energy,needs,action,rest,sleeping,maxEnergy})=>[id,{x,y,facing,zone,
+        energy:charge?.person.id===id?CharacterEnergy.clampFor({maxEnergy},energy-charge.cost):energy,
         needs:updatedNeeds?.[id]??(charge?.person.id===id?needsAfterWork(needs,charge.cost):needs),sleeping,
-        action:action?.item&&!action.quick&&(zone==='house'||action.item.kind==='terrain-obstacle'||action.item===refillTarget)?{id:action.item.id,remaining:Math.max(0,action.end-now),companion:action.companion===true}:undefined,
-        rest:rest?{id:rest.item.id,remaining:rest.remaining}:undefined}])),...changes},slotRevision,{fresh});
+        action:action?.item&&!action.quick&&(zone==='house'||action.item.kind==='terrain-obstacle'||action.item===refillTarget)?{id:action.item.id,remaining:Math.max(0,action.end-now),duration:action.duration,farmingReduction:action.farmingReduction,waterLimit:action.waterLimit,companion:action.companion===true}:undefined,
+        rest:rest?{id:rest.item.id,remaining:rest.remaining,target:rest.target}:undefined}])),...changes},slotRevision,{fresh});
     const ok=revision!==null;
     if(ok) slotRevision=revision;
     if(notify) {
@@ -388,13 +403,21 @@
     bathroom=stored?.bathroom??Bathroom.restore(null);
     bedtime=stored?.bedtime??Bedtime.initial();
     companion=stored?.companion??Companion.initial();
-    quick=stored?.quick??QuickHousekeeping.initial(stored?.time?.lastOvernight??1);
+    const savedDay=stored?.time?.lastOvernight??1;
+    quick=stored?.quick??QuickHousekeeping.initial(savedDay);
+    economy=stored?.economy??Economy.initial(savedDay);
+    production=stored?.production??Production.initial();
+    upgrades=stored?.upgrades??Upgrades.initial();
+    dom('upgrade-notice').hidden=true;
+    openStation=null;
+    WorldScenes.setEquipment(economy);
     dom('companion-reminder').hidden=true;
     brushGather=null;
     paintBrushing=null;
     brushOpened=null;
     House.setPrivacy(false);
     farm=stored?.farm??Farm.initial(Farm.startingPlots);
+    farm.waterCapacity=Upgrades.value(upgrades,'watering');
     Farm.convertTerrain(farm);
     Farm.setField(farm);
     outdoors=stored?.outdoors??OutdoorProgress.initial();
@@ -407,7 +430,8 @@
       const record=stored?.people?.[profile.id];
       const zone=Object.hasOwn(maps,record?.zone)?record.zone:'house';
       let position=WorldScenes.restorePoint(zone,record,stored?.legacyGarden)??starts[index];
-      const energy=CharacterEnergy.clamp(record?.energy);
+      const stats=Upgrades.character(upgrades,profile.id);
+      const energy=CharacterEnergy.clampFor(stats,record?.energy);
       const needs=PersonalNeeds.restore(record?.needs);
       const facing=['sw','se','nw','ne'].includes(record?.facing)?record.facing:starts[index].facing;
       const legacy=stored?.version<3 && !record?.rest;
@@ -419,7 +443,7 @@
       if(!sleeping&&station&&!occupied.has(station.id)) {
         const route=House.canInteract(position,station)?[]:House.findPath(position,House.center(station),null,station);
         if(route) {
-          rest=legacy?CharacterEnergy.startRest(station,energy):CharacterEnergy.restoreRest(station,energy,record.rest);
+          rest=legacy?CharacterEnergy.startRest(station,energy,stats):CharacterEnergy.restoreRest(station,energy,record.rest,stats);
           if(rest) {
             position=route.at(-1)??position;
             occupied.add(station.id);
@@ -436,13 +460,18 @@
         ContextActions.owns(clearing.tool,{tools:maps.garden.tools,hammer:outdoors.hammer}):
         houseAction&&!Housekeeping.cleaned(houseAction,done,housekeeping));
       const remaining=record?.action?.remaining;
-      const resume=!sleeping&&!rest&&item&&!['dishes','laundry','cook'].includes(item.id)&&pending&&energy>=item.energy&&
+      const farmingReduction=Number.isFinite(record?.action?.farmingReduction)?record.action.farmingReduction:0;
+      const cost=clearing?CharacterEnergy.farmCost(item.energy,farmingReduction):item?.energy;
+      const resume=!sleeping&&!rest&&item&&!['dishes','laundry','cook'].includes(item.id)&&pending&&energy>=cost&&
         Number.isFinite(remaining)&&remaining>=0&&
         (item.id!=='fold'||CarryItems.held(carriedItems,profile.id).some(entry=>entry.kind==='laundry'));
       if(resume&&refill) occupied.add(refillTarget.id);
-      const timeLeft=resume?Math.min(item.ms,remaining):0;
-      const action=resume?{item,pose:item.pose,start:now+timeLeft-item.ms,end:now+timeLeft,companion:record?.action?.companion===true}:null;
-      return {...profile,...position,zone,facing,energy,needs,stride:0,moving:false,carried:[],action,rest,sleeping,route:[],intent:null,queued:null,followTask:null,
+      const duration=resume&&Number.isFinite(record.action.duration)?Math.max(100,Math.min(30000,record.action.duration)):item?.ms;
+      const timeLeft=resume?Math.min(duration,remaining):0;
+      const action=resume?{item,pose:item.pose,duration,start:now+timeLeft-duration,end:now+timeLeft,
+        farmingReduction,waterLimit:refill?record.action.waterLimit??Farm.watering.capacity:undefined,
+        companion:record?.action?.companion===true}:null;
+      return {...profile,...position,...stats,zone,facing,energy,needs,stride:0,moving:false,carried:[],action,rest,sleeping,route:[],intent:null,queued:null,followTask:null,
         notice:null,energyNotice:null,switchAt:-Infinity,replanned:false};
     });
     const [first,second]=people;
@@ -474,7 +503,6 @@
     routine=DailyRoutine.restore(stored?.routine,timeState);
     plantResources=stored?.plantResources??PlantResources.restore(null,WorldScenes.plants,routine.day);
     relationship=stored?.relationship??Relationships.restore(null,routine.day);
-    economy=stored?.economy??Economy.initial(routine.day);
     clothing=stored?.laundryState??Laundry.restore(null,routine.day);
     kitchen=stored?.kitchen??Kitchen.initial();
     refreshOutfits();
@@ -885,7 +913,7 @@
   function pickOther(person = active) { return people.find(other => other!==person); }
   function drawDialogue() {
     const text=active.notice?.until>now ? active.notice.text :
-      !currentNearby && !active.rest && CharacterEnergy.low(active.energy) ? 'I could use a seat or a nap.' : '';
+      !currentNearby && !active.rest && CharacterEnergy.low(active.energy,CharacterEnergy.maxFor(active)) ? 'I could use a seat or a nap.' : '';
     const speech=dom('speech');
     if(speech.textContent!==text) speech.textContent=text;
     dom('speech-row').hidden=!text;
@@ -923,6 +951,7 @@
     if(ContextActions.plateAction(item)&&item.id!=='dishes'&&!Plates.canHandle(person.id)) return false;
     if(item.kind==='plot') return !!action&&FarmTerrain.open(farm.terrain,item.id);
     if(item.kind==='terrain-obstacle') return !FarmTerrain.open(farm.terrain,item.tile);
+    if(item.kind==='production') return Economy.installed(economy,item.equipment);
     if(item.kind==='plant-resource') return plantResources.entries[item.plant].phase===item.mode;
     if(item===fishingTarget) return !fishBlockReason(person);
     if(item===luckyTarget) return Lucky.visible(lucky);
@@ -974,18 +1003,19 @@
       button.classList.toggle('is-done',!visible);
       if(!visible) continue;
       const occupant=restBlocker(item,active);
-      const repairReason=item.kind==='repair'&&!outdoors.repaired[item.repair]?Repair.gate(outdoors,item.repair,routine.day,true):'';
+      const repairReason=item.kind==='repair'&&!outdoors.repaired[item.repair]?Repair.gate(outdoors,item.repair):'';
       const blocked=occupant?`In use by ${occupant.name}`:(QuickHousekeeping.task(item.id)?'':contextProblem(active,action))||repairReason;
       const isPond=item===pondInteraction;
-      const markerCaption=item.kind==='portal'?names[item.to]:isPond?item.label:item.kind==='supplies'?'Storage shed':
+      const productsReady=item.kind==='production'&&stationJobs(item.equipment).some(([,job])=>job.remaining===0);
+      const markerCaption=item.kind==='portal'?names[item.to]:isPond?item.label:item.kind==='supplies'?'Storage shed':item.kind==='production'?(productsReady?(item.equipment==='chickenCoop'?'Egg ready':'Products ready'):Economy.equipment[item.equipment].name):
         item.kind==='merchant'?(routine.merchant?MerchantNPC.name:'Merchant cart'):
         item===luckyTarget&&lucky.stage==='adopted'?'Lucky':'';
       const biting=isPond&&liveCast(active)&&fishing.attempt.phase==='bite';
-      const label=biting?'Reel in at the pond':
+      const label=productsReady?(item.equipment==='chickenCoop'?'Collect an egg':'Collect products'):biting?'Reel in at the pond':
         item.kind==='merchant'?(routine.merchant?'Talk to Uncle Ben':'Check cart hours'):
         item===luckyTarget&&lucky.stage==='adopted'?'Visit Lucky':
         item===plateCupboard&&Plates.cleanHeld(plates,active.id).length?'Put clean plates away':
-        item.repair==='doghouse'&&outdoors.repaired.doghouse?'Visit the doghouse':action.label;
+        item.repair==='doghouse'?(outdoors.repaired.doghouse?'Visit the doghouse':'Repair the doghouse'):action.label;
       const key=item.repair==='doghouse'&&outdoors.repaired.doghouse?'house':isPond?'water':action.icon;
       if(button.dataset.symbol!==key||button.dataset.caption!==markerCaption) {
         button.dataset.symbol=key;
@@ -1086,7 +1116,9 @@
     const summary=[plots.length-ready-dry>0?`${plots.length-ready-dry} growing`:'',
       dry?`${dry} need water`:'',ready?`${ready} ready`:''].filter(Boolean).join(' · ');
     dom('garden-status').textContent=summary?`Garden · ${summary}`:'Garden · No crops';
-    dom('money').textContent=`${farm.money} coins`;
+    dom('money').textContent=MarketUI.coins(farm.money);
+    updateSavingsHUD();
+    updateUpgradeHUD();
     updateTools();
     updateMarkers();
     updateGardenReadout();
@@ -1264,7 +1296,7 @@
       return;
     }
     if(task.kind==='rest-task') {
-      if(!CharacterEnergy.low(active.energy)) {
+      if(!CharacterEnergy.low(active.energy,CharacterEnergy.maxFor(active))) {
         speak(active,'Use a seat or the bed when your energy is low.');
         return;
       }
@@ -1279,7 +1311,7 @@
   function nearestTask(person) {
     let nearest;
     let best=Infinity;
-    const resting=CharacterEnergy.low(person.energy);
+    const resting=CharacterEnergy.low(person.energy,CharacterEnergy.maxFor(person));
     for(const item of sceneObjects()) {
       const action=contextAction(item);
       if(!canShowAction(item,person,action)||item===person.rest?.item||restBlocker(item,person)) continue;
@@ -1353,7 +1385,8 @@
       speak(person,'My rubbish basket is full. Let’s empty it into the kitchen bin.');
       return false;
     }
-    if(!['laundry','cook','dishes'].includes(item.id)&&item.energy&&!CharacterEnergy.canSpend(person,item.energy)) {
+    const cost=item.kind==='terrain-obstacle'?CharacterEnergy.farmCost(item.energy,person.farmingReduction):item.energy;
+    if(!['laundry','cook','dishes'].includes(item.id)&&cost&&!CharacterEnergy.canSpend(person,cost)) {
       tired(person);
       return false;
     }
@@ -1377,7 +1410,10 @@
         speak(person,`${basketCarrierNotice()}. Bring the basket nearby first.`,'puzzled');
         return;
       }
-      person.action={item,pose:item.pose,start:now,end:now+item.ms,resourceDay:plantResources.day};
+      const clearing=item.kind==='terrain-obstacle';
+      const duration=clearing?Upgrades.duration(item.ms/1000,Upgrades.reduction(upgrades,'hoe'))*1000:item.ms;
+      person.action={item,pose:item.pose,start:now,end:now+duration,duration,resourceDay:plantResources.day,
+        farmingReduction:clearing?person.farmingReduction:0};
       updateMarkers();
       if(item.kind==='terrain-obstacle') save();
       return;
@@ -1386,7 +1422,7 @@
       const point=map(person).center(item);
       effects.push({...point,z:2,start:now,zone:'garden',kind:'splash'});
       soundCue('water');
-      person.action={item,pose:item.pose,start:now,end:now+item.ms};
+      person.action={item,pose:item.pose,start:now,end:now+item.ms,duration:item.ms,waterLimit:Farm.waterStatus(farm).capacity};
       refresh();
       save();
       return;
@@ -1413,8 +1449,8 @@
     if(item===nightBed) { showBedtime();return; }
     if(item===relaxTogether) { startRelax(person);return; }
     if(item.kind==='rest') {
-      person.rest=CharacterEnergy.startRest(item,person.energy);
-      if(CharacterEnergy.low(person.energy)) housekeeping.rested=true;
+      person.rest=CharacterEnergy.startRest(item,person.energy,person);
+      if(CharacterEnergy.low(person.energy,CharacterEnergy.maxFor(person))) housekeeping.rested=true;
       if(person.rest.remaining) {
         noteTutorial('rest',false);
         energyNotice(person,item.pose==='sleep'?`${person.name} is taking a nap.`:`${person.name} is resting.`,'rest');
@@ -1511,9 +1547,11 @@
       save();
       return;
     }
-    const remaining=companion.partial[item.id]??action.duration;
+    const duration=item.category||item.id==='fold'?Math.max(100,action.duration*(1-person.houseReduction)):action.duration;
+    const remaining=companion.partial[item.id]??duration;
     delete companion.partial[item.id];
-    person.action={item,pose:action.pose,start:now+remaining-action.duration,end:now+remaining};
+    const total=Math.max(duration,remaining);
+    person.action={item,pose:action.pose,duration:total,start:now+remaining-total,end:now+remaining};
     updateMarkers();
     speak(person,item===choreById.fold?'Let’s get these clothes folded.':`${item.label}…`,null,item.ms);
     save();
@@ -1580,7 +1618,9 @@
       const reason=contextProblem(active,contextAction(item));
       if(reason) { speak(active,reason,'puzzled');return; }
       closePond();
-      showRepair(item);
+      const ready=item.repair==='doghouse'&&!Repair.inspect(outdoors,item.repair,active).reason;
+      if(ready) approach({...item,startRepair:true});
+      else showRepair(item);
       return;
     }
     if(item!==pondInteraction) {
@@ -1744,16 +1784,16 @@
     return '';
   }
 
-  function finishRefill(person) {
+  function finishRefill(person,limit) {
     const result=commitEconomy(({farm:field,chapterProgress:chapter,outdoors:yard})=>{
-      if(!Farm.refillWater(field)) return {ok:false,message:'The watering can is already full.'};
+      if(!Farm.refillWater(field,limit)) return {ok:false,message:'The watering can is already full.'};
       OutdoorProgress.visit(yard,pondInteraction.id);
       ChapterStory.record(chapter,'waterFill');
       return {ok:true};
     });
     if(!result.ok) {speak(person,result.message,'puzzled');refresh();return;}
     person.workCheckUntil=now+900;
-    speak(person,'The watering can is full.','happy');
+    speak(person,Farm.waterStatus(farm).full?'The watering can is full.':'Water added. Refill again to use the new capacity.','happy');
     chime();
   }
 
@@ -1766,7 +1806,7 @@
       speak(person,'Back to the bobber.');
       return;
     }
-    if(!Fishing.start(fishing,person.id)) return;
+    if(!Fishing.start(fishing,person.id,Math.random,Upgrades.reduction(upgrades,'rod'))) return;
     spendEnergy(person,CharacterEnergy.costs.fish);
     person.castAt=now;
     speak(person,'There goes the line. Watch the bobber.',null,2200);
@@ -2025,16 +2065,21 @@
 
   function startCooking(person,recipe,fishId,gift=null) {
     if(!CharacterEnergy.canSpend(person,Kitchen.config.energy)) { tired(person);return false; }
-    if(!Kitchen.start(kitchen,foodContext(),recipe,person.id,mealForCooking(),fishId,gift)) return false;
-    spendEnergy(person,Kitchen.config.energy);
-    refresh();
-    save();
-    return true;
+    const result=commitEconomy(({kitchen:food,context,carriedItems:items,fishing:fish})=>{
+      const ingredient=gift?CarryItems.find(items,fish,gift.id):null;
+      const ok=Kitchen.start(food,context,recipe,person.id,mealForCooking(),fishId,ingredient);
+      return {ok,energy:Kitchen.config.energy,message:ok?'':'Ingredients are no longer available.'};
+    },person);
+    return result.ok;
   }
 
   function finishCooking() {
-    const batch=Kitchen.finish(kitchen,foodContext());
-    if(!batch) return;
+    const result=commitEconomy(({kitchen:food,context})=>{
+      const batch=Kitchen.finish(food,context);
+      return {ok:!!batch,batch};
+    });
+    if(!result.ok) return;
+    const {batch}=result;
     if(companion.mode==='cook') Companion.stop(companion);
     done.add('cook');
     Housekeeping.soilAfterUse(housekeeping,'wipe-stove',routine.day);
@@ -2055,8 +2100,13 @@
       save();
     }
     stopWalk();
-    household.cooking({kitchen,context:foodContext(),person,start:(recipe,fishId)=>{
+    household.cooking({kitchen,context:foodContext(),person,hints:ingredientHints,start:(recipe,fishId)=>{
       if(startCooking(person,recipe,fishId)) openCooking(person);
+      else return transferFailure('Cooking could not start. Check the ingredients and Juju’s energy.');
+    },storeRice:()=>{
+      const result=commitEconomy(({kitchen:food,context})=>({ok:Kitchen.storeCookedRice(food,context)}));
+      if(result.ok) openCooking(person);
+      else return 'Make room in the refrigerator for two portions of cooked rice.';
     },bring:()=>{
       household.close();
       bringFood(person);
@@ -2066,7 +2116,7 @@
       save();
       openCooking(person);
     },cancel:()=>{
-      if(!Kitchen.cancel(kitchen,foodContext(),person.id)) return;
+      if(!commitEconomy(({kitchen:food,context})=>({ok:!!Kitchen.cancel(food,context,person.id)})).ok) return;
       speak(person,'Cooking cancelled. The ingredients are still here.');
       refresh();
       save(true);
@@ -2098,14 +2148,14 @@
     save();
   }
 
-  function foodContext(source={farm,fishing,outdoors,carriedItems}) {
-    return {farm:source.farm,fishing:source.fishing,carriedItems:source.carriedItems,materials:()=>OutdoorProgress.materials(source.outdoors),
+  function foodContext(source={farm,fishing,outdoors,carriedItems,upgrades}) {
+    return {farm:source.farm,fishing:source.fishing,carriedItems:source.carriedItems,upgrades:source.upgrades,connected:true,materials:()=>OutdoorProgress.materials(source.outdoors),
       addMaterial:(id,count)=>OutdoorProgress.addMaterial(source.outdoors,id,count),
       addHammer:count=>OutdoorProgress.addHammer(source.outdoors,count),hasHammer:()=>source.outdoors.hammer};
   }
 
   function commitEconomy(apply,payer=null) {
-    const changes=structuredClone({economy,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress,plantResources,relationship});
+    const changes=structuredClone({economy,production,upgrades,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress,plantResources,relationship});
     const context=foodContext(changes);
     const result=apply({...changes,context,day:routine.day,minutes:timeState.minutes,phase:timeState.phase});
     if(!result.ok) return result;
@@ -2114,8 +2164,11 @@
     if(!save(false,changes,{charge,needs:result.needs})) {
       return {ok:false,message:'The change could not be saved. If another tab is playing this slot, reload here first.'};
     }
-    ({economy,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress,plantResources,relationship}=changes);
+    ({economy,production,upgrades,farm,kitchen,fishing,outdoors,carriedItems,story,lucky,chapterProgress,plantResources,relationship}=changes);
     Farm.setField(farm);
+    WorldScenes.setEquipment(economy);
+    farm.waterCapacity=Upgrades.value(upgrades,'watering');
+    for(const person of people) Object.assign(person,Upgrades.character(upgrades,person.id));
     if(charge) spendEnergy(payer,charge.cost);
     if(result.needs) for(const person of people) if(result.needs[person.id]) person.needs=result.needs[person.id];
     refresh();
@@ -2124,7 +2177,7 @@
 
   function showRepair(item) {
     stopWalk();
-    const details=Repair.inspect(outdoors,item.repair,active,routine.day,true);
+    const details=Repair.inspect(outdoors,item.repair,active);
     panels.repair(details,outdoors.hammer,()=>{
       panels.close();
       canvas.focus({preventScroll:true});
@@ -2139,7 +2192,7 @@
   function startRepair(person,item) {
     if(!ContextActions.allowed(person.id,'repair')) return;
     const id=item.repair;
-    const result=commitEconomy(({outdoors:yard,kitchen:food})=>Repair.start(yard,food.stock.pantry,id,person,routine.day,true),person);
+    const result=commitEconomy(({outdoors:yard,kitchen:food})=>Repair.start(yard,food.stock.pantry,id,person),person);
     if(!result.ok) {
       speak(person,result.message,'worried');
       showRepair(item);
@@ -2191,18 +2244,25 @@
     let saleIndex=0;
     const greeting=MerchantNPC.greeting(routine.day,timeState.minutes-(routine.day-1)*1440);
     const shop=()=>MarketUI.encounter(household,{
+      equipment:()=>MarketUI.equipmentShop(household,equipmentModel(person,shop),{atShop:true}),
       greeting,talk:()=>MerchantNPC.talk[talkIndex++%MerchantNPC.talk.length],
       balance:()=>farm.money,
+      goal:()=>Economy.savings(economy,farm.money,upgrades),
       offers:kind=>Economy.offers(economy,kitchen,{...foodContext(),owner:person.id},story.luckyAdopted,kind)
         .filter(offer=>kind==='buy'||offer.place!=='basket'||CarryItems.basketNearby(carriedItems,person,people)),
       saleRisksMeal:(offer,count)=>Economy.saleRisksMeal(kitchen,foodContext(),routine,offer,count),
       trade:command=>{
         if(command.place==='basket'&&!CarryItems.basketNearby(carriedItems,person,people))
           return transferFailure('Bring the harvest basket to the cart first.');
+        const before=Economy.savings(economy,farm.money,upgrades);
         const result=commitEconomy(state=>Economy.trade({...state,context:{...state.context,owner:person.id}},command));
         if(result.ok&&command.kind==='sell') {
           const greeting=command.specimenId?'That’s a fine fish!':MerchantNPC.sales[saleIndex++%MerchantNPC.sales.length];
           result.message=`${greeting} ${result.message}`;
+          const after=Economy.savings(economy,farm.money,upgrades);
+          if(before?.remaining>0&&after?.remaining===0) result.message+=` You can now afford your ${after.name}!`;
+          else if(after?.remaining>0) result.message+=` ${MarketUI.coins(after.remaining)} to your ${after.name}.`;
+          if(!reduced()) dom('coin-mark').animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:420});
         }
         return result;
       },
@@ -2226,10 +2286,15 @@
   function showLuckyStory() {
     luckySceneShown=lucky.stage;
     stopWalk();
-    LuckyUI.dialogue(household,lucky,()=>{
-      const result=commitEconomy(({lucky:pet,story:chapter})=>{
-        if(!Lucky.nextLine(pet)) return {ok:false,message:'This part of the story is already complete.'};
+    LuckyUI.dialogue(household,lucky,routine.day,skip=>{
+      const result=commitEconomy(({lucky:pet,story:chapter,chapterProgress:progress})=>{
+        const ready=Repair.doghouseReady(outdoors);
+        if(!(skip?Lucky.adopt(pet,ready):Lucky.nextLine(pet,ready))) return {ok:false,message:'This part of the story is already complete.'};
         chapter.luckyAdopted=pet.stage==='adopted';
+        if(chapter.luckyAdopted) {
+          ChapterStory.record(progress,'rescue');
+          ChapterStory.record(progress,'lucky');
+        }
         return {ok:true};
       });
       if(!result.ok) return result.message;
@@ -2258,7 +2323,7 @@
       for(const item of Fishing.at(fishing,place)) food.push({id:item.id,label:`${Fishing.describe(item)} · ${Kitchen.locations[place]}`});
     }
     LuckyUI.menu(household,{state:lucky,food,water:farm.water>0,ready:Repair.doghouseReady(outdoors),run:(command,selected)=>{
-      const result=commitEconomy(({lucky:pet,kitchen:foodStock,farm:field,fishing:catches,context:ledger,chapterProgress:progress,carriedItems:items})=>{
+      const result=commitEconomy(({lucky:pet,kitchen:foodStock,farm:field,fishing:catches,context:ledger,carriedItems:items})=>{
         const portion=()=>{
           if(!food.some(item=>item.id===selected)) return false;
           const fish=Fishing.find(catches,selected);
@@ -2269,8 +2334,7 @@
         const message=Lucky.interact(pet,command,{person:person.id,food:portion,
           water:()=>{if(!field.water) return false;field.water--;return true;},
         });
-        if(message&&pet.stage==='adopted'&&['feed','play'].includes(command)) ChapterStory.record(progress,'petCare');
-        return {ok:!!message,message:message||'That action is unavailable right now.'};
+        return {ok:!!message,message:message||Lucky.careProblem(pet,command)||'That action is unavailable right now.'};
       });
       if(!result.ok||lucky.stage==='care') {
         showLuckyMenu(person,result.message);
@@ -2295,10 +2359,19 @@
 
   function tickLucky(dt,seconds) {
     const angler=people.find(person=>person.zone==='garden'&&liveCast(person))??null;
+    const action=lucky.action;
     const changed=Lucky.tick(lucky,luckyNavigation,{dt,seconds,minute:GameTime.minuteOfDay(timeState.minutes),
       ready:Repair.doghouseReady(outdoors),people,fishing:angler,held:active.intent===luckyTarget||active.queued?.item===luckyTarget||chapterProgress.together?.kind==='pet'});
     syncLuckyMarker();
+    if(action?.command&&!lucky.action) {
+      if(['feed','play'].includes(action.command)) ChapterStory.record(chapterProgress,'petCare');
+      for(const [dx,delay] of [[-9,0],[8,220],[0,440]]) {
+        effects.push({x:lucky.x,y:lucky.y,dx,z:40,start:now+delay,duration:1140,kind:'heart',zone:'garden'});
+      }
+      if(active.zone==='garden') chime();
+    }
     if(changed) save();
+    LuckyUI.refresh(household,lucky);
   }
 
   function presentLuckyEvents() {
@@ -2311,19 +2384,182 @@
       showLuckyStory();
     } else if((lucky.stage==='rescue'||lucky.stage==='welcome')&&luckySceneShown!==lucky.stage&&!active.action&&!active.route.length) {
       showLuckyStory();
-    } else if(lucky.reminderPending&&!(active.notice?.until>now)) {
-      lucky.reminderPending=false;
-      if(lucky.hunger<Lucky.config.needsFood) speak(active,'Lucky could use some breakfast.',null,4500);
-      save();
     }
+  }
+
+  function updateSavingsHUD() {
+    const control=dom('savings-hud');
+    const goal=Economy.savings(economy,farm.money,upgrades);
+    control.hidden=!goal;
+    if(!goal) return;
+    const title=control.querySelector('.savings-hud-label');
+    const mark=control.querySelector('.savings-hud-icon');
+    if(mark.dataset.icon!==goal.icon) {
+      mark.dataset.icon=goal.icon;
+      mark.innerHTML=icon(goal.icon);
+    }
+    title.textContent=`${goal.name} · ${MarketUI.goalStatus(goal)}`;
+    control.style.setProperty('--goal-progress',goal.fraction);
+  }
+
+  function routeToMerchant() {
+    household.close();
+    pauseQuickForControl(active);
+    selectDaily('road',merchantTarget);
+  }
+
+  function equipmentModel(seller=null,back=null) {
+    return {icon,data:()=>({economy,farm,upgrades,day:routine.day}),
+      chooseGoal:id=>commitEconomy(({economy:ledger})=>Economy.selectGoal(ledger,id)),
+      order:id=>{
+        if(!seller||seller!==active||seller.zone!=='road'||!maps.road.canInteract(seller,merchantTarget)||
+            Economy.market(routine.day,timeState.minutes,timeState.phase)?.phase!=='open')
+          return transferFailure('Order from Uncle Ben during afternoon trading.');
+        return commitEconomy(state=>Economy.orderEquipment(state,id));
+      },
+      visit:routeToMerchant,back,
+    };
+  }
+
+  function showUpgradeCenter(message='') {
+    UpgradeUI.show(household,{
+      context:()=>({upgrades,economy,fishing,farm}),
+      buy:(id,level)=>commitEconomy(state=>Upgrades.start(state.upgrades,id,level,state)),
+      icon,
+    },message);
+  }
+
+  function updateUpgradeHUD() {
+    const count=Upgrades.offers(upgrades,{economy,farm,fishing}).filter(offer=>offer.affordable).length;
+    const button=dom('upgrade-button');
+    const badge=dom('upgrade-badge');
+    const activeJobs=Object.keys(upgrades.jobs).length;
+    button.dataset.upgrading=String(activeJobs>0);
+    button.title=`Upgrade Center · ${count} affordable · ${activeJobs} active`;
+    button.setAttribute('aria-description',`${count} affordable upgrades, ${activeJobs} in progress`);
+    badge.hidden=!count;
+    badge.textContent=count;
+  }
+
+  function tickUpgrades(seconds) {
+    if(Upgrades.elapse(upgrades,seconds)) {
+      const result=commitEconomy(({upgrades:progress})=>{
+        const completed=Upgrades.complete(progress);
+        return {ok:!!completed.length,completed};
+      });
+      if(result.ok) {
+        const message=`${result.completed.map(id=>Upgrades.catalog[id].name).join(' and ')} upgraded.`;
+        const notice=dom('upgrade-notice');
+        notice.textContent=message;
+        notice.hidden=false;
+        upgradeNoticeUntil=now+4800;
+        chime();
+        if(household.dialog.open&&household.dialog.dataset.mode==='upgrades') showUpgradeCenter(message);
+      }
+    }
+    UpgradeUI.update(household,upgrades);
+    if(now>=upgradeNoticeUntil) dom('upgrade-notice').hidden=true;
   }
 
   function showFinances() {
     if(mealBusy()||overlayOpen()) return;
     stopWalk();
-    MarketUI.finances(household,{
-      data:()=>({economy,farm,day:routine.day}),
-    });
+    MarketUI.finances(household,equipmentModel());
+  }
+
+  const ingredientHints={
+    paddy:'Collect paddy from the farm. Uncle Ben sells seeds after Rice Mill delivery.',
+    chickpea:'Grow chickpeas from Uncle Ben’s seeds after Bean and Oil Machine delivery.',
+    peanut:'Grow peanuts after Bean and Oil Machine delivery.',
+    sesame:'Grow sesame after Bean and Oil Machine delivery.',
+    rice:'Mill paddy or buy rice from Uncle Ben.',
+    fish:'Fish at the pond or visit Uncle Ben.',
+    oil:'Buy cooking oil from Uncle Ben or use pressed oil.',
+    'chickpea-flour':'Grind chickpeas or buy flour from Uncle Ben.',
+    'rice-flour':'Use a delivered Rice Flour Grinder.',
+    'rice-noodles':'Use a delivered Noodle Press.',
+    'cooked-rice':'Cook Steamed Rice and choose Store cooked rice.',
+    egg:'Feed a chicken at the coop and collect the egg.',
+  };
+
+  function stationJobs(equipment) {
+    if(equipment==='chickenCoop') return Economy.hens(economy).map(hen=>[hen.id,production.jobs[hen.id]]).filter(([,job])=>job);
+    return Production.atStation(production,equipment);
+  }
+
+  function useStation(person,item) {
+    const key=stationJobs(item.equipment).find(([,job])=>job.remaining===0)?.[0];
+    if(key) {
+      const result=collectProduct(key);
+      if(result.ok) {speak(person,result.message,'happy');return;}
+      showStation(person,item,result.message);
+    } else showStation(person,item);
+  }
+
+  function collectProduct(key) {
+    return commitEconomy(state=>Production.collect(state.production,key,state));
+  }
+
+  function showStation(person,item,message='') {
+    if(!Economy.installed(economy,item.equipment)) return;
+    stopWalk();
+    openStation={person,item};
+    const {node,button}=HouseholdUI;
+    const title=Economy.equipment[item.equipment].name;
+    const content=node('div','','production-panel');
+    const start=(key,id)=>{
+      const result=commitEconomy(state=>Production.start(state.production,key,id,state));
+      if(result.ok) showStation(person,item,result.message);
+      return result;
+    };
+    const appendJob=(target,job,key)=>{
+      if(job.remaining>0) target.append(node('p','In progress'),ProductionUI.progressBar(job,key));
+      else target.append(button(key.startsWith('hen-')?'Collect Egg':'Collect Products',()=>{
+        const result=collectProduct(key);
+        showStation(person,item,result.message);
+      },{primary:true}));
+    };
+    if(item.equipment==='chickenCoop') {
+      const flock=Economy.hens(economy);
+      const stock=Kitchen.recipeStock(kitchen,foodContext(),'chicken-feed');
+      content.append(node('p',`${flock.length}/${Economy.coopCapacity(upgrades)} chickens · ${stock} feed`));
+      if(!flock.length) content.append(node('p','Order chickens from Uncle Ben. They arrive the following morning.'));
+      for(const [index,hen] of flock.entries()) {
+        const row=node('div','','production-hen');
+        row.append(ProductionArt.picture(index%2?'brownHen':'whiteHen'),node('strong',`Chicken ${index+1}`));
+        const job=production.jobs[hen.id];
+        if(job) {
+          const state=node('div');
+          appendJob(state,job,hen.id);
+          row.append(state);
+        } else row.append(button('Feed',()=>{
+          const result=start(hen.id,'eggs');
+          if(!result.ok) showStation(person,item,result.message);
+        },{disabled:!stock}));
+        content.append(row);
+      }
+    } else {
+      const jobs=Production.atStation(production,item.equipment);
+      const slots=Production.slotLimit(upgrades,item.equipment);
+      content.append(node('p',`${jobs.length}/${slots} production slots occupied`));
+      for(const [key,job] of jobs) {
+        const spec=Production.machines[job.id];
+        const card=node('section','','production-hen');
+        card.append(ProductionArt.picture(spec.art),node('strong',spec.name));
+        const status=node('div');
+        appendJob(status,job,key);
+        card.append(status);
+        content.append(card);
+      }
+      if(jobs.length<slots) content.append(ProductionUI.recipeBook({
+        recipes:Production.recipesFor(item.equipment).map(([id,spec])=>[id,{...spec,seconds:Upgrades.machineSeconds(upgrades,spec)}]),
+        stock:id=>Kitchen.recipeStock(kitchen,foodContext(),id),run:id=>start(item.equipment,id),hints:ingredientHints,
+      }));
+    }
+    const status=node('p',message,'recipe-status');
+    status.setAttribute('role','status');
+    content.append(status);
+    household.render('production',title,'Farmyard',content,person);
   }
 
   function canSpendTime(person,target) {
@@ -2427,7 +2663,7 @@
   }
 
   function showCompanionRecipes() {
-    const recipes=Object.entries(Kitchen.recipes).filter(([id])=>Kitchen.canCook(kitchen,foodContext(),id));
+    const recipes=Object.entries(Production.meals).filter(([id])=>Kitchen.canCook(kitchen,foodContext(),id));
     if(!recipes.length&&!kitchen.job?.paused) {speak(active,'Juju doesn’t have the ingredients for a recipe yet.');return;}
     const choices=recipes.map(([id,item])=>({label:item.name,icon:'pot',run:()=>assignCompanion('cook',id)}));
     if(kitchen.job?.paused) choices.unshift({label:`Resume ${Kitchen.mealName(kitchen.job.recipe)}`,icon:'pot',run:()=>assignCompanion('cook',kitchen.job.recipe)});
@@ -2532,7 +2768,7 @@
       row.append(node('strong',`${who.name} · ${task.label}`));
       const progress=node('progress');
       progress.dataset.quickProgress=who.id;
-      progress.max=QuickHousekeeping.seconds(task);
+      progress.max=job.total;
       progress.value=progress.max-job.remaining;
       progress.setAttribute('aria-label',`${who.name} · ${task.label} progress`);
       const status=node('small');
@@ -2560,7 +2796,8 @@
       const pickup=task.kind==='laundry'&&dirty>0;
       if(!available&&!pickup) continue;
       const row=node('li');
-      const duration=pickup?`${QuickHousekeeping.seconds(collection)}s pickup + ${QuickHousekeeping.seconds(task)}s`:`${QuickHousekeeping.seconds(task)}s`;
+      const seconds=entry=>Number(QuickHousekeeping.seconds(entry,person.houseReduction).toFixed(1));
+      const duration=pickup?`${seconds(collection)}s pickup + ${seconds(task)}s`:`${seconds(task)}s`;
       const energy=QuickHousekeeping.cost(task,available+(pickup?dirty:0))+(pickup?QuickHousekeeping.cost(collection,dirty):0);
       row.append(node('strong',task.label),node('small',`${duration} · ${energy} energy`),
         button(task.kind==='dishes'||task.kind==='laundry'?'Quick Clean':'Assign',()=>assignQuick(task.id,person,{washAfter:pickup}),{
@@ -2593,7 +2830,7 @@
       return false;
     }
     if(person.id==='juju'&&['clean','dishes'].includes(companion.mode)) stopCompanion();
-    if(!QuickHousekeeping.assign(quick,person.id,target.id,{washAfter:autoCollect})) return false;
+    if(!QuickHousekeeping.assign(quick,person.id,target.id,{washAfter:autoCollect,reduction:person.houseReduction})) return false;
     if(household.dialog.open) household.close();
     if(person===active) stopWalk();
     else {
@@ -2664,13 +2901,13 @@
       const refill=item===refillTarget;
       const timed=refill||item?.category||item?.id==='fold';
       if(!action?.quick&&timed) {
-        const total=item.ms/1000;
+        const total=(action.duration??item.ms)/1000;
         const remaining=Math.max(0,(action.end-now)/1000);
         person.workProgress={total,elapsed:total-remaining,label:item.label,status:`${Math.ceil(remaining)}s left`,
           active:true,picture:refill?'water':contextAction(item).icon,tone:refill?'water':'work'};
       } else if(job) {
         const task=QuickHousekeeping.task(job.task);
-        const total=QuickHousekeeping.seconds(task);
+        const total=job.total;
         const working=action?.quick===true;
         const status=job.paused?'Paused':working?`${Math.ceil(job.remaining)}s left`:person.quickTrip?'Walking':'Waiting';
         const picture={collect:'basket',dishes:'sponge',laundry:'soap',hang:'cloth'}[task.kind]??contextAction(task).icon;
@@ -2678,7 +2915,7 @@
       } else person.workProgress=null;
       if(!job||!household.dialog.open||household.dialog.dataset.mode!=='quick-housekeeping') continue;
       const bar=document.querySelector(`[data-quick-progress="${person.id}"]`);
-      if(bar) bar.value=QuickHousekeeping.seconds(QuickHousekeeping.task(job.task))-job.remaining;
+      if(bar) bar.value=job.total-job.remaining;
       const text=document.querySelector(`[data-quick-status="${person.id}"]`);
       if(text&&text.textContent!==person.workProgress.status) text.textContent=person.workProgress.status;
     }
@@ -2707,6 +2944,25 @@
       view.render(detail);
       visible.push({point,view,complete});
     }
+    const repair=outdoors.repairs.doghouse;
+    const pet=lucky.action?.command?lucky.action:null;
+    for(const [id,job,pos,z,picture] of [
+      ['doghouse',repair,maps.garden.center(Repair.facilities.doghouse),75,'hammer'],
+      ['lucky',pet,lucky,48,'paw'],
+      ...Object.entries(WorldScenes.stations).map(([id,station])=>[
+        id,stationJobs(id).map(([,job])=>job).find(job=>job.remaining>0),
+        {x:station.x+station.w/2,y:station.y+station.d/2},95,id==='chickenCoop'?'egg':'mill',
+      ]),
+    ]) {
+      const view=worldActivityRings[id];
+      view.element.hidden=true;
+      if(active.zone!=='garden'||!job) continue;
+      const point=viewport.toScreen(map().project(pos.x,pos.y,z));
+      if(point.x<0||point.x>width||point.y>height||point.y< -35) continue;
+      view.element.hidden=false;
+      view.render({fraction:1-job.remaining/(job.duration??job.total),tone:'work',picture,text:`${Math.ceil(job.remaining)}s`});
+      visible.push({point,view,complete:false});
+    }
     const offsets=WorldTargets.spaceMarkers(visible.map(entry=>entry.point),41);
     for(const [index,{point,view,complete}] of visible.entries()) {
       const offset=offsets[index];
@@ -2720,7 +2976,7 @@
     // Open manual mini-games keep references to their inventory and selected items.
     draft.plates=item.kind==='dishes'?structuredClone(plates):plates;
     draft.clothing=item.group==='laundry'?structuredClone(clothing):clothing;
-    const result=QuickHousekeeping.finish(draft.quick,person.id,draft,routine.day,person.energy);
+    const result=QuickHousekeeping.finish(draft.quick,person.id,draft,routine.day,person.energy,person.houseReduction);
     if(!result) {
       pauseQuickForControl(person);
       speak(person,'This job needs room, supplies, or more energy.','puzzled');
@@ -2802,7 +3058,7 @@
         if(job.items===null) job.items=entries.map(entry=>entry.id);
         const at=map(person).center(item);
         face(person,at.x-person.x,at.y-person.y);
-        const duration=QuickHousekeeping.seconds(item)*1000;
+        const duration=job.total*1000;
         person.action={item,quick:true,pose:item.pose,duration,start:now-duration+job.remaining*1000,end:Infinity};
         refresh();
         save();
@@ -3138,11 +3394,14 @@
       }).every(Boolean);
       if(!arrived) return;
       if(pair.kind==='pet') {
-        Lucky.interact(lucky,'play');
-        ChapterStory.record(chapterProgress,'petCare');
+        if(!Lucky.interact(lucky,'play',{person:pair.owner})) {
+          speak(active,Lucky.careProblem(lucky,'play')||'Lucky is taking a break.');
+          finishTogether();
+          return;
+        }
       }
       pair.phase='perform';
-      pair.remaining=pair.kind==='relax'?Companion.config.relaxSeconds:3.2;
+      pair.remaining=pair.kind==='relax'?Companion.config.relaxSeconds:pair.kind==='pet'?Lucky.careActions.play.seconds:3.2;
       heartEffect(...people);
       save();
     }
@@ -3190,6 +3449,8 @@
     const arrange=(item,takeItem=null)=>({
       label:CarryItems.label(item),detail:CarryItems.specimen(item)?`${(item.weight/100).toFixed(2)} kg · 1 fish`:
         item.kind==='laundry'?'Foldable laundry':`${CarryItems.units(item)} carried`,
+      art:item.kind==='goods'&&ProductionArt.has(item.stockId)?item.stockId:
+        item.kind==='harvest'&&Farm.special[Object.keys(item.crops)[0]]?Object.keys(item.crops)[0]:null,
       species:item.species,ingredient:item.kind==='harvest'?Object.keys(item.crops)[0]:null,
       resource:item.kind==='goods'&&Object.hasOwn(PlantResources.items,item.stockId)?item.stockId:null,
       symbol:item.kind==='laundry'?'folded':item.stockId==='grass'?'grass':'basket',take:takeItem,
@@ -3197,7 +3458,7 @@
     const slots=Object.entries(Kitchen.items).filter(([id])=>id!=='fish'&&id!=='hammer'&&!Object.hasOwn(Fishing.fish,id))
       .map(([id,item])=>({id,item,count:Kitchen.locations[kind]?Kitchen.amount(kitchen,context,kind,id):0}))
       .filter(({count})=>count>0)
-      .map(({id,item,count})=>({label:item.name,detail:`×${count}`,
+      .map(({id,item,count})=>({label:item.name,detail:`×${count}`,art:ProductionArt.has(id)?id:null,
         ingredient:Object.hasOwn(Farm.catalog,id)?id:null,resource:Object.hasOwn(PlantResources.items,id)?id:null,
         symbol:id.startsWith('seed-')?'seed':({grass:'grass',stone:'stone',wood:'branch'})[id]??'chest',
         take:Kitchen.portable(id)?amount=>take(id,amount):null,disabled:handOccupied(person)||isBasket&&!nearBasket}));
@@ -3232,7 +3493,7 @@
         let vegetablesStored=false;
         for(const id of Kitchen.produceIds) {
           const amount=Kitchen.amount(food,ledger,'basket',id);
-          const room=Math.max(0,Kitchen.config.produceCapacity.pantry-Kitchen.produceUsed(food,ledger,'pantry'));
+          const room=Math.max(0,Kitchen.produceLimit(ledger,'pantry')-Kitchen.produceUsed(food,ledger,'pantry'));
           const stackRoom=Kitchen.capacity('pantry',id)-Kitchen.amount(food,ledger,'pantry',id);
           const fit=Math.min(amount,room,stackRoom);
           if(fit>0&&Kitchen.transfer(food,ledger,'basket','pantry',id,fit)) {
@@ -3248,7 +3509,7 @@
       }));
     }});
     const used=Kitchen.locations[kind]?Kitchen.produceUsed(kitchen,context,kind):null;
-    const limit=Kitchen.config.produceCapacity[kind];
+    const limit=Kitchen.produceLimit(context,kind);
     const capacity=used===null?'':`${used} / ${limit} harvested items and fish${used>=limit?' · Full':''}`;
     household.storage({title:divider,kicker:person.name,person,slots,held,capacity,notice,icon,
       basket:basketActions.length||isBasket?{label:basketCarrierNotice(),actions:basketActions}:null});
@@ -3346,6 +3607,9 @@
       if(item.startRepair) startRepair(person,item);
       else showRepair(item);
       return;
+    } else if(item.kind==='production') {
+      useStation(person,item);
+      return;
     } else if(item.kind==='merchant') {
       showMerchant(person);
     } else if(item.kind==='road-note') {
@@ -3381,6 +3645,11 @@
     const action=contextAction(item);
     if(!action||!gate(person,item,action)||!chooseTool(action.tool,person,false)) return null;
     if(crop) seed=crop;
+    const requires=Farm.special[crop??seed]?.requires;
+    if(action.tool==='seed'&&requires&&!Economy.installed(economy,requires)) {
+      speak(person,`Install the ${Economy.equipment[requires].name} first.`);
+      return null;
+    }
     return applyFarm(person,item.id,action.tool,crop??seed);
   }
 
@@ -3404,7 +3673,7 @@
       if(harvest.yield) CarryItems.stowBasket(items,person.id);
       return {...harvest,ok:!!harvest.yield,energy:harvest.cost};
     },person):commitEconomy(({farm:yard})=>{
-      const change=Farm.apply(yard,index,tool,crop,person.energy,person.id);
+      const change=Farm.apply(yard,index,tool,crop,person.energy,person.id,person.farmingReduction);
       return {...change,ok:!!change.milestone,energy:change.cost};
     },person);
     if(result.needsEnergy) return {text:tired(person)};
@@ -3455,7 +3724,7 @@
     speak(person,`Into the basket: ${summary.join(' and ')}.`,'happy',2800);
   }
 
-  function finishLandClearing(person,item) {
+  function finishLandClearing(person,item,reduction) {
     if(!CarryItems.basketNearby(carriedItems,person,people)) {
       speak(person,'Bring the basket nearby before clearing this tile.','puzzled');
       updateMarkers();
@@ -3467,7 +3736,7 @@
         return {ok:false,message:'This tile still needs the right tool.'};
       }
       const outcome=FarmTerrain.clear(yard.terrain,item.tile,item.tool,person.energy,
-        (material,count)=>Kitchen.deposit(food,context,'basket',material,count));
+        (material,count)=>Kitchen.deposit(food,context,'basket',material,count),reduction);
       if(outcome.ok&&!items.basketOwner&&CarryItems.equipBasket(items,person.id)) CarryItems.stowBasket(items,person.id);
       return outcome;
     },person);
@@ -3485,11 +3754,11 @@
   }
 
   function finishAction(person) {
-    const {item,targetId,resourceDay}=person.action;
+    const {item,targetId,resourceDay,waterLimit,farmingReduction}=person.action;
     person.action=null;
-    if(item===refillTarget) finishRefill(person);
+    if(item===refillTarget) finishRefill(person,waterLimit);
     else if(item?.kind==='plant-resource') finishPlantCollection(person,item,resourceDay);
-    else if(item?.kind==='terrain-obstacle') finishLandClearing(person,item);
+    else if(item?.kind==='terrain-obstacle') finishLandClearing(person,item,farmingReduction);
     else if(item) completeHouse(person,item);
     else if(targetId&&person.zone===active.zone) updateMarkers();
   }
@@ -3746,15 +4015,37 @@
           activity:now<merchantWaveUntil&&visit.phase==='open'?'wave':visit.activity,clock:settings.animations&&!reduced()?ambientTime:0})});
       }
     }
+    if(active.zone==='garden'&&Economy.installed(economy,'chickenCoop')) {
+      const {x,y,w,d}=WorldScenes.stations.chickenCoop;
+      for(const [id,dx,dy,size] of [['feedTrough',w+.58,.72,36],['waterer',w+.36,1.4,28]]) {
+        drawables.push({id,x:x+dx,y:y+dy,draw:(ctx,point)=>ProductionArt.draw(ctx,id,point.x,point.y,size)});
+      }
+      for(const [index,hen] of Economy.hens(economy).entries()) {
+        const job=production.jobs[hen.id];
+        const color=index%2?'brown':'white';
+        const cycle=(ambientTime/6500+index*.19)%1;
+        const feeding=job&&job.total-job.remaining<3;
+        const sleeping=timeState.phase==='night';
+        const walking=cycle<.72&&!feeding&&!sleeping;
+        const pose=feeding?'Eat':sleeping?'Sleep':walking?(Math.floor(ambientTime/215)%2?'Step':'Hen'):'Sit';
+        const move=walking?Math.sin(cycle*Math.PI/.72):0;
+        const px=feeding?x+w+.48:x+.25+index%2*.78+move*.45+Math.floor(index/4)*.22;
+        const py=feeding?y+d+.34:y+d+.45+Math.floor(index/2)*.48;
+        drawables.push({id:hen.id,x:px,y:py,
+          draw:(ctx,point)=>ProductionArt.draw(ctx,color+pose,point.x,point.y,31,34,walking&&cycle>.36)});
+      }
+      if(stationJobs('chickenCoop').some(([,job])=>job.remaining===0))
+        drawables.push({id:'eggBasket',x:x+w*.54,y:y+d+.45,draw:(ctx,point)=>ProductionArt.draw(ctx,'eggBasket',point.x,point.y,27)});
+    }
     if(active.zone==='garden'&&Lucky.visible(lucky)) {
       if(lucky.stage==='adopted'||lucky.stage==='welcome') {
         const bed=Lucky.home(Repair.doghouseReady(outdoors));
         for(const [index,kind] of ['food','water'].entries()) drawables.push({
           id:`lucky-${kind}-bowl`,x:bed.x+.51+index*.34,y:bed.y+.35,
-          draw:(ctx,point)=>LuckyArt.bowl(ctx,point,kind,lucky.bowls[kind]||lucky.activity===(kind==='food'?'eat':'drink')),
+          draw:(ctx,point)=>LuckyArt.bowl(ctx,point,kind,lucky.bowls[kind]||!lucky.action?.command&&lucky.activity===(kind==='food'?'eat':'drink')),
         });
       }
-      drawables.push({id:'lucky',x:lucky.x,y:lucky.y,
+      if(!Lucky.insideDoghouse(lucky,Repair.doghouseReady(outdoors))) drawables.push({id:'lucky',x:lucky.x,y:lucky.y,
         draw:(ctx,point)=>LuckyArt.dog(ctx,point,lucky,settings.animations&&!reduced()?ambientTime:0)});
     }
     return drawables;
@@ -4065,15 +4356,18 @@
   }
 
   function showRoutineNotice() {
-    if(mealBusy()||overlayOpen()||!routine.notices.length) return;
+    if(mealBusy()||overlayOpen()) return;
     const isMarket=id=>Object.hasOwn(Economy.marketNotices,id);
-    const marketIndex=routine.notices.findIndex(isMarket);
-    if(marketIndex>=0&&now>=marketNoticeUntil) {
-      const [event]=routine.notices.splice(marketIndex,1);
-      marketNotice.hidden=false;
-      marketNotice.textContent=Economy.marketNotices[event];
-      marketNoticeUntil=now+5800;
-      save();
+    if(now>=marketNoticeUntil) {
+      const delivery=Economy.takeDeliveryNotice(economy);
+      const marketIndex=routine.notices.findIndex(isMarket);
+      const message=delivery||(marketIndex<0?'':Economy.marketNotices[routine.notices.splice(marketIndex,1)[0]]);
+      if(message) {
+        marketNotice.hidden=false;
+        marketNotice.textContent=message;
+        marketNoticeUntil=now+5800;
+        save();
+      }
     }
     if(active.action||(active.notice?.until??0)>now) return;
     const choreIndex=routine.notices.findIndex(id=>!isMarket(id));
@@ -4127,6 +4421,7 @@
     if(clockNotice.textContent!==scheduledActivity) clockNotice.textContent=scheduledActivity;
     if(!pause) {
       const seconds=elapsed/1000;
+      tickUpgrades(seconds);
       const passed=GameTime.activityMinutes(seconds);
       timeState.elapsed+=passed;
       for(const person of people) PersonalNeeds.advance(person.needs,passed);
@@ -4137,6 +4432,12 @@
       tickFishing(seconds);
       tickRepairs(seconds);
       tickLucky(dt,seconds);
+      if(Production.tick(production,seconds)) {
+        updateMarkers();
+        save();
+        if(household.dialog.open&&household.dialog.dataset.mode==='production'&&openStation) showStation(openStation.person,openStation.item);
+      }
+      if(household.dialog.dataset.mode==='production'&&household.dialog.open) ProductionUI.update(production);
       let recovered=false;
       for(const person of people) {
         if(CharacterEnergy.tickRest(person,seconds)) {
@@ -4200,7 +4501,7 @@
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
-    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover},actors(),marker,
+    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecipe:routine.meals[routine.dining?.id]?.recipe,lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production},actors(),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,light.windows,animated?ambientTime:0);
     hint();
     const cast=liveCast(active)?fishing.attempt:null;

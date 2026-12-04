@@ -6,7 +6,7 @@ Click or tap a damaged site or its hammer marker. The repair panel shows conditi
 | --- | ---: | ---: | ---: | ---: | --- |
 | Fence section · `repair-fence` | 2 | 2 | 10 | 6 seconds | Day 1 |
 | Storage shed · `repair-shed` | 5 | 4 | 15 | 8 seconds | Day 1 |
-| Doghouse · `repair-doghouse` | 4 | 4 | 15 | 8 seconds | After both weed patches are clear and the fence is repaired |
+| Doghouse · `repair-doghouse` | 4 | 4 | 15 | 15 seconds | After both weed patches are clear and the fence is repaired |
 
 The storage shed stays accessible while damaged. Pick up the free shared hammer and two nails inside. Either character can take the kit. Two branch piles supply four wood. Uncle Ben sells wood for 10 kyat, nails for 2 kyat, and an optional hammer for 30 kyat. Nails and wood can be moved between general storage and the basket. Repairs draw from the basket first and use general storage for any shortfall.
 
@@ -14,7 +14,7 @@ On arrival, the game checks requirements again. Energy is charged once in the sa
 
 The repair plays a looping hammer pose and small wood chips. On completion, the materials move from reserved to spent, the artwork changes, and the checklist records the repair. Reloading preserves both completed work and the time left on saved active jobs. Previous saves keep already repaired sites and their historical material balances. The same shed, rail and doghouse positions are used before and after repairs.
 
-The completed doghouse flag enables Lucky’s permanent resting spot and moves his bowls there. The game announces **The doghouse is ready!**. The rescue and adoption can finish while the house is still damaged. Lucky uses the porch until repairs are complete. See [pet care](PET_SYSTEM.md).
+Select the doghouse as Thihan to walk over and start repairing in one action when the site and materials are ready. The doghouse shows a circular work timer. The completed repair replaces the damaged sprite, moves Lucky’s bowls and lets him rest inside the doorway. The game announces **The doghouse is ready!**. The rescue and adoption can finish while the house is still damaged. Lucky uses the porch until repairs are complete. See [pet care](PET_SYSTEM.md).
 
 ## Verification
 

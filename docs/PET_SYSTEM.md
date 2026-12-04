@@ -1,30 +1,31 @@
 # Lucky and pet care
 
-> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
-
 ## Rescue and adoption
 
-On Day 4 at 3 PM, the shared clock queues the rescue. When no blocking panel, manual activity or shared meal is underway, a short illustrated sequence plays. Thihan steps between the dogs and the stray retreats. Juju comforts the terrier. Older saves past this point get the same one-time rescue.
+The first time the shared wallet reaches 1,000 coins, the game records the household day and schedules Lucky’s rescue for the next morning. The achievement survives spending and reloading. The event opens when gameplay is free of a blocking interaction. It can happen on any day after the milestone.
 
-Find the terrier just inside the farmyard gate. Offer the rescue food and water, pet him, then choose **Lead him home**. The rescue portion is stored in the story state and never enters sellable inventory. The pet paths to the repaired doghouse or to a safe porch spot. Finish the naming conversation to adopt him. Closing a story panel leaves the next line available from the terrier marker or on reload.
+The sprite-animated scene follows a white terrier running toward the farm, a larger dog turning away when Thihan steps between them, and Juju tending to the puppy. Food and water are part of the story. Finish the dialogue or choose **Skip story** to adopt Lucky and place him at his safe porch spot or repaired doghouse. Closing the dialogue keeps the current line saved. Active rescues from earlier versions can finish from their saved stage.
 
-## Regular care
+## Pet profile and care
 
-- **Pet** and **Play** raise happiness. Lucky wags, bounces and takes short naps after exercise.
-- **Feed** shows available dog food or individual fish with their weight and source. Serving a selected portion removes that exact item and fills his bowl. Uncle Ben unlocks dog food for 10 kyat after adoption.
-- **Give water** adds one pour from the watering can to the water bowl. Refill it at the pond using **Collect Water**. A full bowl blocks a second fill or serving.
-- **Follow me** follows the chosen character without switching the pet’s control. Lucky stays inside the farmyard and resumes following when that character returns. **Stay Here** releases the follow target and lets him wait in a safe spot. **Go home** clears the order and sends him to his resting spot.
+Either character can tap Lucky to approach and open his profile. The profile shows Lucky’s portrait, White Terrier breed, current mood and activity, and a five-heart friendship meter. After a positive timed activity, Lucky earns the configured friendship reward and small hearts float above him.
 
-Lucky walks around the property using the existing garden pathfinder and ignores actors as collision blockers. He gives the person he follows about 1.5 map tiles of space. He sometimes walks over to watch Thihan fish from a dry, reachable spot. At night he normally rests by the repaired doghouse or temporary porch spot. Follow and Stay keep their saved targets or position. The food and water bowls move to the doghouse when it is repaired.
+| Action | Active seconds | Friendship points | Cooldown after completion |
+| --- | ---: | ---: | ---: |
+| Pet | 3 | 5 | 45 seconds |
+| Feed | 5 | 8 | 90 seconds |
+| Play | 10 | 12 | 60 seconds |
 
-Hunger satisfaction and happiness run from 0 to 100. Feeding restores up to 48 hunger satisfaction. Petting and playing add up to 14 and 18 happiness. The 8 AM reminder is queued at most once per day when hunger satisfaction is below 65. Low meters allow normal play. Clock speed changes in-game decay, while motion uses real time. Meals and blocking panels take priority.
+A heart fills every 20 points. At three hearts, Lucky smiles with closed eyes and shows a bigger wag and play bounce. Only one timed activity can run at a time. Both characters share Lucky’s cooldowns. Pause freezes activity and cooldown timers. The game resumes the remaining time after loading.
 
-The save records the current story line, adoption, pet position, visible activity, timed care animation, needs, follow choice, both bowls, feeding history, the stay order and the daily reminder. Loading rebuilds the walking path. The pet remains a single actor in the farmyard.
+**Feed** uses one selected portion of dog food or an individual fish. It records the portion and the active job in one checkpoint. Existing bowls, **Give water**, and **Go Home** remain available. Lucky can be left to roam for as long as the player wants. Skipping care does not reduce friendship or happiness or trigger repeated reminders.
 
-See [Lucky’s artwork](LUCKY_CHARACTER.md), [doghouse repair](REPAIR_SYSTEM.md) and [save behavior](SAVE_SYSTEM.md).
+## Movement and shelter
 
-## Verification
+**Follow me** and **Stay** take effect immediately. Lucky follows the selected character around the walkable farm and gives them about 1.5 tiles of space. He keeps his target when the character goes indoors or to Merchant Road. While roaming he walks, sits, naps and may watch fishing from dry ground. His movement does not block either character.
 
-Browser checks advanced past 3 PM with dishwashing still open, then confirmed the rescue appeared once the sink closed. The rescue resumed at the saved line and adoption completed with a damaged doghouse. A regular 10-kyat food purchase, one watering-can pour, petting, following, later repair, and save reload were exercised through normal controls. A separate evening save showed Lucky sleeping at the repaired doghouse. Phone and tablet layouts were checked with emulated browser viewports.
+Tap the damaged doghouse once as Thihan to approach and start the 15-second repair when the hammer, materials and site requirements are ready. The circular progress indicator runs over the doghouse, and the damaged sprite switches to the repaired sprite on completion. At night Lucky can curl up inside the doorway. Until then, he can rest on the porch safely.
 
-Automated checks cover the one-time rescue, late migration, a safe route from the gate, feeding and drinking without double consumption, the named follow target, morning reminder persistence, daytime naps and nighttime sleep.
+The pet save stores the balance milestone, due morning, rescue completion, position, behavior, follow choice, friendship, cooldowns, food history, and active timer. The doghouse uses the existing repair checkpoint. Runtime paths are rebuilt on load. Care activity definitions live in `src/systems/lucky.js`.
+
+See [story progression](STORY_PROGRESSION.md), [artwork](LUCKY_CHARACTER.md), [repairs](REPAIR_SYSTEM.md) and [save behavior](SAVE_SYSTEM.md).

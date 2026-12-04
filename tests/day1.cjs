@@ -15,12 +15,12 @@ function load(save=null,{rejectWrite=()=>false}={}) {
     Date:{now:()=>now++},
   });
   const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/save','ui/world-targets'];
+    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
+  return vm.runInContext('({QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
 }
 
 test('contextual house actions use concrete icons and check character and tool availability',()=>{
@@ -1029,7 +1029,6 @@ test('outdoor repairs enforce their role and persist sequential jobs and reserva
   const thihan={id:'thithi',energy:80},juju={id:'juju',energy:80};
   const start=(id,person,day=2)=>Repair.start(outdoors,kitchen.stock.pantry,id,person,day);
   const allDebris=WorldScenes.debris.map(item=>item.id);
-  assert.match(start('doghouse',thihan,3).message,/Day 4/);
   assert.match(start('doghouse',thihan,4).message,/weed/);
   assert.match(start('fence',thihan).message,/hammer/);
   assert(OutdoorProgress.takeStarterKit(outdoors));
@@ -1066,7 +1065,8 @@ test('outdoor repairs enforce their role and persist sequential jobs and reserva
   assert.equal(Repair.tick(restored.outdoors,90).length,0);
   assert(Repair.start(restored.outdoors,restored.kitchen.stock.pantry,'doghouse',thihan,4).ok);
   assert.equal(Repair.doghouseReady(restored.outdoors),false);
-  assert.equal(Repair.tick(restored.outdoors,8)[0].id,'doghouse');
+  assert.equal(Repair.tick(restored.outdoors,8).length,0);
+  assert.equal(Repair.tick(restored.outdoors,7)[0].id,'doghouse');
   assert(Repair.doghouseReady(OutdoorProgress.restore(JSON.parse(JSON.stringify(restored.outdoors)))));
   assert.equal(OutdoorProgress.materials(restored.outdoors).wood,0);
   assert.equal(OutdoorProgress.materials(restored.outdoors).nails,0);
@@ -1088,11 +1088,11 @@ test('legacy repair flags preserve their old wood and stone balances and every s
   }
 });
 
-test('a fresh seven-day chapter funds rent, adopts Lucky, and saves the evening and actual results',()=>{
+test('a legacy seven-day chapter funds rent, adopts Lucky, and saves the evening and actual results',()=>{
   const {Farm,Fishing,GameTime,Economy,Kitchen,DailyRoutine,OutdoorProgress,Repair,WorldScenes,ChapterStory,Lucky,LocalGame,Laundry,Plates,Housekeeping,state,buy,sell}=merchantFixture();
   state.economy=Economy.initial(1);
   let chapter=ChapterStory.initial();
-  const lucky=Lucky.initial();
+  const lucky=Lucky.restore({stage:'waiting',rescueMorning:4});
   const clothing=Laundry.restore(null,1);
   const plates=Plates.initial();
   const done=new Set();
@@ -1124,7 +1124,6 @@ test('a fresh seven-day chapter funds rent, adopts Lucky, and saves the evening 
   const at=minute=>{
     const target=(state.day-1)*1440+minute;
     Farm.tick(farm,(target-time.minutes)/GameTime.clockRate('normal'));
-    Lucky.clock(lucky,state.day,time.minutes,target);
     Laundry.tick(clothing,time.minutes,target);
     time.minutes=state.minutes=target;
     ChapterStory.cross(chapter,state.day,target,facts());
@@ -1183,6 +1182,7 @@ test('a fresh seven-day chapter funds rent, adopts Lucky, and saves the evening 
   for(let day=1;day<=6;day++) {
     state.day=day;
     Economy.advanceDay(state.economy,day);
+    Lucky.worldMorning(lucky,day);
     Laundry.change(clothing,day);
     at(day===1?480:360);
     assert.equal(ChapterStory.byId[`day-${day}`].title,titles[day-1]);
@@ -1238,21 +1238,18 @@ test('a fresh seven-day chapter funds rent, adopts Lucky, and saves the evening 
     }
     if(day===4) {
       assert(Repair.start(outdoors,kitchen.stock.pantry,'doghouse',people[1],day).ok);
-      Repair.tick(outdoors,8);
+      Repair.tick(outdoors,Repair.facilities.doghouse.seconds);
     }
     eatMeals(day);
     if(day===4) {
       assert.equal(chapter.events['lucky-rescue'].state,'queued');
       assert(Lucky.startRescue(lucky));
-      while(lucky.stage==='rescue') Lucky.nextLine(lucky);
-      for(const action of ['feed','water','pet','lead']) assert(Lucky.interact(lucky,action));
-      const navigation=Lucky.navigation();
-      for(let i=0;i<450&&lucky.stage==='leading';i++) Lucky.tick(lucky,navigation,{dt:.04,seconds:.04,minute:901,ready:true,people:[]});
-      assert.equal(lucky.stage,'welcome');
-      while(lucky.stage==='welcome') Lucky.nextLine(lucky);
+      while(lucky.stage==='rescue') Lucky.nextLine(lucky,true);
+      assert.equal(lucky.stage,'adopted');
       state.story.luckyAdopted=true;
       const happiness=lucky.happiness;
       assert(Lucky.interact(lucky,'play'));
+      Lucky.tick(lucky,Lucky.navigation(),{dt:.05,seconds:10,minute:900,ready:true,people:[]});
       assert(lucky.happiness>happiness);
     }
     const dishesLeft=()=>Plates.backlog(plates).total;
@@ -1347,47 +1344,61 @@ test('Uncle Ben and his cart keep separate positions on the town route and resto
   assert.equal(WorldScenes.cartRoute.arrival[0].x,WorldScenes.cartRoute.departure.at(-1).x);
 });
 
-test('Lucky queues once at the Day 4 crossing, resumes after save, and accepts care without a repaired doghouse',()=>{
+test('Lucky requires a balance achievement on any day, resumes the rescue, and adopts once without a doghouse',()=>{
   const {Lucky,LocalGame,WorldScenes}=load();
   const late=LocalGame.decode({version:8,time:{minutes:6*1440+480,lastOvernight:7}}).lucky;
-  assert(Lucky.clock(late,7,6*1440+480,6*1440+481));
-  assert.equal(late.stage,'queued');
+  assert(!Lucky.worldMorning(late,7));
+  assert.equal(late.stage,'waiting');
   assert.equal(Lucky.restore({stage:'adopted',x:'12',y:'17'}).x,Lucky.spots.porch.x);
   const state=Lucky.initial();
-  const start=3*1440;
-  assert(!Lucky.clock(state,4,start+850,start+899));
-  assert(Lucky.clock(state,4,start+899,start+903));
+  assert(!Lucky.scheduleRescue(state,1,999));
+  assert(Lucky.scheduleRescue(state,1,1000));
+  assert(!Lucky.scheduleRescue(state,1,50));
+  assert(!Lucky.worldMorning(state,1));
+  assert(Lucky.worldMorning(state,2));
   assert.equal(state.stage,'queued');
-  assert(!Lucky.clock(state,4,start+903,start+921));
+  assert(!Lucky.worldMorning(state,2));
   assert(Lucky.startRescue(state));
   assert(!Lucky.startRescue(state));
   assert(Lucky.nextLine(state));
-  const snapshot={farm:{},done:[],people:{juju:{},thithi:{}},time:{minutes:start+903,lastOvernight:4},lucky:state};
+  const snapshot={farm:{money:50},done:[],people:{juju:{},thithi:{}},time:{minutes:1800,lastOvernight:2},lucky:state};
   assert(LocalGame.write(0,snapshot));
   const restored=LocalGame.read(0).lucky;
   assert.equal(restored.stage,'rescue');
   assert.equal(restored.line,1);
+  assert.equal(restored.balanceDay,1);
+  const skipped=Lucky.restore(restored);
+  assert(Lucky.adopt(skipped,false));
   while(restored.stage==='rescue') Lucky.nextLine(restored);
-  assert(!Lucky.interact(restored,'lead'));
-  let foodCharges=0;
-  for(const action of ['feed','water','pet']) assert(Lucky.interact(restored,action,{food:()=>++foodCharges,water:()=>++foodCharges}));
-  assert.equal(foodCharges,0);
-  assert(!Lucky.interact(restored,'feed'));
-  assert(Lucky.interact(restored,'lead'));
-  const nav=Lucky.navigation();
-  const garden=WorldScenes.maps.garden;
-  for(let i=0;i<450&&restored.stage==='leading';i++) {
-    Lucky.tick(restored,nav,{dt:.04,seconds:.04,minute:905,ready:false,people:[]});
-    assert(garden.canStand(restored.x,restored.y));
-  }
-  assert.equal(restored.stage,'welcome');
-  assert(Math.hypot(restored.x-Lucky.spots.porch.x,restored.y-Lucky.spots.porch.y)<.3);
-  while(restored.stage==='welcome') Lucky.nextLine(restored);
   assert.equal(restored.stage,'adopted');
-  assert(!Lucky.nextLine(restored));
-  assert(!Lucky.clock(restored,4,start+907,start+922));
+  assert.equal(restored.rescueCompleted,true);
+  assert.deepEqual({...restored.care},{pet:true,food:true,water:true});
+  assert.equal(restored.x,Lucky.spots.porch.x);
+  assert(WorldScenes.maps.garden.canStand(restored.x,restored.y));
+  assert.deepEqual(restored,skipped);
+  assert(!Lucky.adopt(restored,true));
+  assert(!Lucky.worldMorning(restored,3));
   assert(LocalGame.write(0,{...snapshot,lucky:restored}));
-  assert.equal(LocalGame.read(0).story.luckyAdopted,true);
+  const adopted=LocalGame.read(0);
+  assert.equal(adopted.story.luckyAdopted,true);
+  assert.equal(adopted.farm.money,50);
+  assert.equal(adopted.lucky.balanceDay,1);
+});
+
+test('a saved legacy in-progress rescue can still lead Lucky to his safe porch spot',()=>{
+  const {Lucky,LocalGame,WorldScenes}=load();
+  const saved=LocalGame.decode({version:24,lucky:{stage:'care',care:{food:true}},
+    time:{minutes:3*1440+900,lastOvernight:4}}).lucky;
+  assert(saved.care.food);
+  for(const action of ['water','pet','lead']) assert(Lucky.interact(saved,action));
+  const nav=Lucky.navigation();
+  for(let i=0;i<450&&saved.stage==='leading';i++) {
+    Lucky.tick(saved,nav,{dt:.04,seconds:.04,minute:905,ready:false,people:[]});
+    assert(WorldScenes.maps.garden.canStand(saved.x,saved.y));
+  }
+  assert.equal(saved.stage,'welcome');
+  while(saved.stage==='welcome') Lucky.nextLine(saved);
+  assert.equal(saved.stage,'adopted');
 });
 
 test('Lucky follows the chosen character, eats once per serving, and sleeps at the repaired doghouse',()=>{
@@ -1406,7 +1417,12 @@ test('Lucky follows the chosen character, eats once per serving, and sleeps at t
   assert(WorldScenes.maps.garden.canStand(state.x,state.y));
   const happy=state.happiness;
   assert(Lucky.interact(state,'pet'));
+  assert.equal(state.happiness,happy);
+  assert(!Lucky.interact(state,'play'));
+  for(let i=0;i<76;i++) tick();
   assert(state.happiness>happy);
+  assert.equal(state.friendship,5);
+  assert(!Lucky.interact(state,'pet'));
   let servings=0,water=0;
   state.hunger=30;
   assert(Lucky.interact(state,'feed',{food:()=>++servings}));
@@ -1416,7 +1432,7 @@ test('Lucky follows the chosen character, eats once per serving, and sleeps at t
   assert.equal(water,1);
   let ate=false,drank=false;
   for(let i=0;i<480;i++) {
-    tick(1150);
+    tick(1260);
     ate||=state.activity==='eat';
     drank||=state.activity==='drink';
   }
@@ -1426,16 +1442,17 @@ test('Lucky follows the chosen character, eats once per serving, and sleeps at t
   assert.equal(state.bowls.water,false);
   assert.equal(state.bowls.food,false);
   assert(Math.hypot(state.x-Lucky.spots.doghouse.x,state.y-Lucky.spots.doghouse.y)<.3);
-  state.hunger=42;
-  assert(Lucky.clock(state,5,4*1440+477,4*1440+480));
-  assert(state.reminderPending);
-  assert(!Lucky.clock(state,5,4*1440+478,4*1440+481));
+  assert(Lucky.insideDoghouse(state,true));
+  assert.equal(state.friendship,13);
+  Lucky.advanceNeeds(state,100000);
+  assert.equal(state.hunger,0);
+  assert(state.happiness>happy);
+  assert.equal(state.stage,'adopted');
   assert(LocalGame.write(1,{farm:{},done:[],people:{juju,thithi:thihan},time:{minutes:4*1440+481,lastOvernight:5},lucky:state}));
   const restored=LocalGame.read(1).lucky;
   assert.equal(restored.activity,'sleep');
   assert.equal(restored.follow,'juju');
-  assert.equal(restored.reminderDay,5);
-  assert(restored.reminderPending);
+  assert.equal(restored.friendship,13);
   assert.equal(restored.x,state.x);
 });
 
@@ -1443,9 +1460,10 @@ test('Lucky takes a safe daytime nap after exercise and dog food stocks unlock o
   const {Lucky,Economy,Kitchen,state,buy}=merchantFixture();
   const pet=Lucky.restore(null,true);
   const nav=Lucky.navigation();
-  for(let i=0;i<3;i++) assert(Lucky.interact(pet,'play'));
+  pet.restLoad=.8;
+  assert(Lucky.interact(pet,'play'));
   let napped=false;
-  for(let i=0;i<250;i++) {
+  for(let i=0;i<550;i++) {
     Lucky.tick(pet,nav,{dt:.04,seconds:.04,minute:840,ready:false,people:[]});
     napped||=pet.activity==='sleep';
   }
@@ -2214,7 +2232,7 @@ test('Lucky watches a live line from solid ground without changing the hooked fi
   assert.equal(LocalGame.read(0).fishing.misses,2);
 });
 
-test('chosen fish feeding consumes one weighed specimen, and the bowl and history survive reload',()=>{
+test('chosen fish feeding consumes one weighed specimen and resumes the active care timer after reload',()=>{
   const {Lucky,Fishing,LocalGame}=load();
   const pet=Lucky.restore(null,true),fish=Fishing.initial();
   pet.happiness=29;
@@ -2229,14 +2247,38 @@ test('chosen fish feeding consumes one weighed specimen, and the bowl and histor
   assert.equal(pet.feedHistory.servings,1);
   assert(LocalGame.write(0,{lucky:pet,fishing:fish,done:[],farm:{},time:{minutes:4*1440+970,lastOvernight:5},people:{juju:{},thithi:{}}}));
   const saved=LocalGame.read(0);
-  assert(saved.lucky.bowls.food);
+  assert.equal(saved.lucky.action.command,'feed');
+  assert.equal(saved.lucky.action.remaining,5);
   assert.equal(saved.lucky.feedHistory.last,second.id);
   assert.equal(Fishing.find(saved.fishing,second.id).weight,50);
   const nav=Lucky.navigation();
-  for(let i=0;i<80;i++) Lucky.tick(saved.lucky,nav,{dt:.05,seconds:.05,minute:980,ready:false,people:[]});
-  assert(!saved.lucky.bowls.food);
+  for(let i=0;i<101;i++) Lucky.tick(saved.lucky,nav,{dt:.05,seconds:.05,minute:980,ready:false,people:[]});
+  assert.equal(saved.lucky.action,null);
+  assert.equal(saved.lucky.friendship,8);
   assert.equal(saved.lucky.happiness,38);
   assert.equal(saved.lucky.hunger,83);
+});
+
+test('Lucky friendship is capped and care cooldowns survive reload and apply to either character',()=>{
+  const {Lucky}=load();
+  const lucky=Lucky.restore(null,true);
+  lucky.friendship=99;
+  const nav=Lucky.navigation();
+  const work=seconds=>Lucky.tick(lucky,nav,{dt:.05,seconds,minute:720,ready:false,people:[]});
+  assert(Lucky.interact(lucky,'pet',{person:'juju'}));
+  assert(!Lucky.interact(lucky,'pet',{person:'thithi'}));
+  work(2.9);
+  assert.equal(lucky.friendship,99);
+  work(.11);
+  assert.equal(Lucky.friendshipLevel(lucky),5);
+  assert.equal(lucky.friendship,100);
+  assert.match(Lucky.careProblem(Lucky.restore(lucky),'pet'),/45s/);
+  const happiness=lucky.happiness;
+  work(45);
+  assert(Lucky.interact(lucky,'play',{person:'thithi'}));
+  work(10);
+  assert.equal(lucky.friendship,100);
+  assert(lucky.happiness>=happiness);
 });
 
 test('crossing midnight and reloading leaves farming, fishing, cooking and the household day running',()=>{
@@ -2292,13 +2334,10 @@ test('thirty consecutive shared nights preserve the household, pet, carried obje
     const actors=Object.values(people);
     const priorDone=new Set(data.done);
     if(day===4) {
-      assert(Lucky.clock(lucky,4,3*1440+899,3*1440+900));
+      assert(Lucky.scheduleRescue(lucky,3,1000));
+      assert(Lucky.worldMorning(lucky,4));
       assert(Lucky.startRescue(lucky));
-      while(lucky.stage==='rescue') Lucky.nextLine(lucky);
-      for(const command of ['pet','feed','water','lead']) assert(Lucky.interact(lucky,command));
-      const nav=Lucky.navigation();
-      for(let i=0;i<450&&lucky.stage==='leading';i++) Lucky.tick(lucky,nav,{dt:.05,seconds:.05,minute:910,ready:false,people:[]});
-      while(lucky.stage==='welcome') Lucky.nextLine(lucky);
+      assert(Lucky.adopt(lucky,false));
       assert.equal(lucky.stage,'adopted');
       assert(Lucky.interact(lucky,'feed',{food:()=>Fishing.move(data.fishing,adoptedFish,'pantry','consumed')&&adoptedFish}));
       assert.equal(lucky.feedHistory.servings,1);
@@ -3094,7 +3133,403 @@ test('version 22 timing migration preserves capacity, crop stage and quick work 
   assert(migrated.quick.jobs.thithi.paused);
   assert(LocalGame.write(0,migrated));
   const saved=LocalGame.read(0);
-  assert.equal(saved.version,23);
+  assert.equal(saved.version,LocalGame.version);
   assert.deepEqual(saved.quick,migrated.quick);
   assert.deepEqual(saved.farm.terrain,migrated.farm.terrain);
+});
+
+test('V2.3 equipment catalog charges once and delivers a Rice Mill on the very next morning',()=>{
+  const {Economy,Farm,Lucky}=load();
+  const economy=Economy.initial(1),farm=Farm.initial();
+  farm.money=Economy.config.startingMoney;
+  const config={riceMill:10000,chickenCoop:5000,chicken:1000,storageUpgrade:3000,oilPress:10000,riceGrinder:4500,noodlePress:6500};
+  assert.deepEqual({...Economy.config.equipmentPrices},config);
+  assert.equal(Economy.config.startingMoney,500);
+  assert.equal(Economy.config.luckyBalance,1000);
+  for(const id of Object.keys(config).filter(id=>id!=='riceMill')) {
+    assert(!Economy.orderEquipment({economy,farm,day:1},id).ok);
+  }
+  assert(Economy.selectGoal(economy,'riceMill').ok);
+  assert.equal(farm.money,500);
+  assert.equal(Economy.savings(economy,farm.money).remaining,9500);
+  for(const id of ['chickenCoop','chicken','storageUpgrade','riceGrinder','noodlePress']) {
+    assert(Economy.selectGoal(economy,id).ok);
+    assert(!Economy.orderEquipment({economy,farm,day:1},id).ok);
+  }
+  assert(Economy.selectGoal(economy,'riceMill').ok);
+  assert.equal(Object.keys(economy.equipment).length,0);
+  farm.money=9999;
+  assert.match(Economy.orderEquipment({economy,farm,day:1},'riceMill').message,/1 coins/);
+  assert.equal(farm.money,9999);
+  farm.money=10000;
+  const lucky=Lucky.initial();
+  assert(Lucky.scheduleRescue(lucky,1,farm.money));
+  assert.equal(Economy.savings(economy,farm.money).fraction,1);
+  const context={economy,farm,day:1};
+  assert(Economy.orderEquipment(context,'riceMill').ok);
+  assert(!Economy.orderEquipment(context,'riceMill').ok);
+  assert.equal(farm.money,0);
+  assert.equal(economy.history.length,1);
+  assert.equal(economy.history[0].total,10000);
+  assert.equal(economy.totals.expenses,10000);
+  assert.equal(Economy.savings(economy,farm.money).remaining,0);
+  assert.equal(economy.equipment.riceMill.dueDay,2);
+  assert(!Economy.installed(economy,'riceMill'));
+  Economy.advanceDay(economy,1);
+  assert(!Economy.installed(economy,'riceMill'));
+  Economy.advanceDay(economy,2);
+  Economy.advanceDay(economy,2);
+  assert(Economy.installed(economy,'riceMill'));
+  assert.equal(economy.equipment.riceMill.installedDay,2);
+  assert.match(Economy.takeDeliveryNotice(economy),/Rice Mill/);
+  Economy.advanceDay(economy,3);
+  assert.equal(Economy.takeDeliveryNotice(economy),null);
+  assert(Lucky.worldMorning(lucky,2));
+  assert.equal(farm.money,0);
+  assert(Economy.selectGoal(economy,null).ok);
+  assert.equal(Economy.savings(economy,farm.money),null);
+});
+
+test('equipment saves retain older paid prices and pending or installed ownership without charging again',()=>{
+  const {Economy,Farm,Fishing,Kitchen,Lucky,LocalGame,WorldScenes}=load();
+  const economy=Economy.initial(4),farm=Farm.initial();
+  farm.money=6250;
+  farm.seeds.tomato=4;
+  economy.goal='riceMill';
+  economy.equipment.riceMill={paid:1200,orderedDay:4,dueDay:5,installedDay:null,noticePending:false};
+  economy.history.push({id:'riceMill',kind:'equipment',count:1,day:4,total:1200});
+  const kitchen=Kitchen.initial();
+  kitchen.stock.pantry.tomato=7;
+  const lucky=Lucky.initial();
+  Lucky.scheduleRescue(lucky,4,farm.money);
+  const data={version:23,people:{juju:{x:6,y:8,energy:40},thithi:{x:8,y:5}},done:[],farm,economy,kitchen,lucky,
+    fishing:Fishing.initial(),time:{minutes:3*1440+360,lastOvernight:4}};
+  assert(LocalGame.importSlot(0,data));
+  const saved=LocalGame.read(0);
+  assert.equal(saved.farm.money,6250);
+  assert.equal(saved.farm.seeds.tomato,4);
+  assert.equal(saved.kitchen.stock.pantry.tomato,7);
+  assert.equal(saved.people.juju.energy,40);
+  assert.equal(saved.lucky.rescueMorning,5);
+  assert.equal(Economy.savings(saved.economy,saved.farm.money).target,1200);
+  assert(!Economy.orderEquipment({...saved,day:4},'riceMill').ok);
+  const road=WorldScenes.maps.road;
+  const shop=road.objects.find(item=>item.kind==='merchant');
+  const arrival=WorldScenes.arrival('road','farmGate');
+  assert(road.findPath(arrival,road.center(shop),null,shop));
+  const garden=WorldScenes.maps.garden;
+  const mill=garden.center({target:WorldScenes.riceMill.id});
+  WorldScenes.setEquipment(saved.economy);
+  assert(garden.canStand(mill.x,mill.y));
+  Economy.advanceDay(saved.economy,5);
+  assert(!garden.canStand(mill.x,mill.y));
+  const marker=garden.objects.find(item=>item.id==='installed-rice-mill');
+  assert(garden.findPath(WorldScenes.arrival('garden','porch'),mill,null,marker));
+  saved.time.minutes+=1440;
+  saved.time.lastOvernight=5;
+  assert(LocalGame.write(0,saved));
+  const restored=LocalGame.read(0);
+  assert.equal(restored.version,LocalGame.version);
+  assert.equal(restored.farm.money,6250);
+  assert.equal(restored.economy.equipment.riceMill.paid,1200);
+  assert.equal(restored.economy.history[0].total,1200);
+  assert(!Economy.orderEquipment({...restored,day:5},'riceMill').ok);
+  assert.match(Economy.takeDeliveryNotice(restored.economy),/Rice Mill/);
+  assert(LocalGame.write(0,restored));
+  assert.equal(Economy.takeDeliveryNotice(LocalGame.read(0).economy),null);
+});
+
+test('farming strategy estimates use real crop, inventory and trade rules with configurable playtest cadences',()=>{
+  const {CarryItems,Economy,Farm,FarmTerrain,Fishing,Kitchen}=load();
+  const strategies=[
+    {crops:{potato:3,carrot:3},cycleMinutes:4,net:168,firstThousand:12,riceMill:228},
+    {crops:{potato:1,carrot:1,tomato:2,cucumber:1,chili:1},cycleMinutes:5,net:266,firstThousand:10,riceMill:180},
+    {crops:{tomato:6},cycleMinutes:6,net:390,firstThousand:12,riceMill:150},
+  ];
+  const preserved={potato:[5,10,3,30],carrot:[5,12,3,35],tomato:[10,15,5,45],cucumber:[8,12,4,50],chili:[8,8,6,60]};
+  for(const [id,values] of Object.entries(preserved)) {
+    assert.deepEqual([Economy.buy[`seed-${id}`].price,Economy.sell[id].price,Farm.crops[id].yield,Farm.duration(id)],values);
+  }
+  for(const strategy of strategies) {
+    const farm=Farm.initial(),economy=Economy.initial(1),kitchen=Kitchen.initial();
+    Farm.convertTerrain(farm);
+    farm.money=Economy.config.startingMoney;
+    const field=Object.values(FarmTerrain.cells).filter(tile=>!tile.cover).slice(0,6);
+    const crops=Object.entries(strategy.crops).flatMap(([id,n])=>Array(n).fill(id));
+    const carriedItems=CarryItems.restore(null,new Set());
+    const context={farm,fishing:Fishing.initial(),carriedItems};
+    let firstThousand=null,minutes=0;
+    for(let day=1;farm.money<Economy.config.equipmentPrices.riceMill;day++) {
+      assert(day<80);
+      Economy.advanceDay(economy,day);
+      Farm.refillWater(farm);
+      const ledger={economy,farm,kitchen,context,story:{},day,minutes:(day-1)*1440+720,phase:'afternoon'};
+      const before=farm.money;
+      for(const [id,count] of Object.entries(strategy.crops)) {
+        assert(Economy.trade(ledger,{kind:'buy',id:`seed-${id}`,place:'basket',count}).ok);
+      }
+      for(const [i,tile] of field.entries()) {
+        const crop=crops[i];
+        const plot=Farm.plotAt(farm,tile.id);
+        if(plot.soil==='untilled') assert(Farm.apply(farm,tile.id,'hoe',null,100,'juju').milestone);
+        assert(Farm.apply(farm,tile.id,'seed',crop,100,'juju').milestone);
+        assert(Farm.apply(farm,tile.id,'water',null,100,'thithi').milestone);
+      }
+      Farm.tick(farm,Math.max(...crops.map(Farm.duration)));
+      for(const tile of field) {
+        const crop=Farm.plotAt(farm,tile.id).crop;
+        const caught=CarryItems.harvest(carriedItems,farm,tile.id,{id:'thithi',energy:100});
+        assert.equal(caught.yield,Farm.crops[crop].yield);
+        assert(Economy.trade({...ledger,context:{...context,owner:'thithi'}},{kind:'sell',id:crop,place:'hands',count:caught.yield}).ok);
+      }
+      assert.equal(farm.money-before,strategy.net);
+      minutes+=strategy.cycleMinutes;
+      if(firstThousand===null&&farm.money>=1000) firstThousand=minutes;
+    }
+    assert.equal(firstThousand,strategy.firstThousand);
+    assert.equal(minutes,strategy.riceMill);
+    assert(Economy.orderEquipment({farm,economy,day:economy.stockDay},'riceMill').ok);
+  }
+});
+
+test('paddy only unlocks after delivery and rice milling preserves one batch on reload',()=>{
+  const {Farm,Economy,Kitchen,Fishing,Production,LocalGame}=load();
+  const farm=Farm.initial();
+  const economy=Economy.initial(1);
+  const kitchen=Kitchen.initial();
+  const context={farm,fishing:Fishing.initial()};
+  const production=Production.initial();
+  const state={farm,economy,kitchen,context,production};
+  const buy=()=>Economy.offers(economy,kitchen,context,false,'buy').some(item=>item.id==='seed-paddy');
+  farm.money=15000;
+  assert(!buy());
+  assert(Economy.orderEquipment({...state,day:1},'riceMill').ok);
+  assert(!buy());
+  assert(!Production.start(production,'riceMill','mill',state).ok);
+  Economy.advanceDay(economy,2);
+  assert(buy());
+  assert(Kitchen.deposit(kitchen,context,'basket','paddy',1));
+  assert(Kitchen.deposit(kitchen,context,'pantry','paddy',2));
+  assert(Production.start(production,'riceMill','mill',state).ok);
+  assert(!Production.start(production,'riceMill','mill',state).ok);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','paddy'),0);
+  assert.equal(Kitchen.amount(kitchen,context,'basket','paddy'),0);
+  assert(!Production.tick(production,15));
+  const saved=LocalGame.decode({version:LocalGame.version,farm,economy,kitchen,production,time:{minutes:1800,lastOvernight:2}});
+  assert.equal(saved.production.jobs.riceMill.remaining,15);
+  assert(Production.tick(saved.production,15));
+  const stock={farm:saved.farm,fishing:saved.fishing};
+  assert(Kitchen.deposit(saved.kitchen,stock,'pantry','tomato',20));
+  assert(!Production.collect(saved.production,'riceMill',{kitchen:saved.kitchen,context:stock}).ok);
+  assert(Kitchen.withdraw(saved.kitchen,stock,'pantry','tomato',1));
+  assert(Production.collect(saved.production,'riceMill',{kitchen:saved.kitchen,context:stock}).ok);
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','rice'),5);
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','broken-rice'),1);
+  assert(!Production.collect(saved.production,'riceMill',{kitchen:saved.kitchen,context:stock}).ok);
+});
+
+test('coop prerequisites, delivery and flock capacity protect one paid serving per egg',()=>{
+  const {Farm,Economy,Kitchen,Fishing,Production}=load();
+  const farm=Farm.initial(),economy=Economy.initial(1),kitchen=Kitchen.initial();
+  farm.money=50000;
+  const state={farm,economy,kitchen,context:{farm,fishing:Fishing.initial()},day:1};
+  const order=id=>Economy.orderEquipment(state,id).ok;
+  assert(!order('chickenCoop'));
+  assert(order('riceMill'));
+  assert(!order('chickenCoop'));
+  Economy.advanceDay(economy,++state.day);
+  assert(order('chickenCoop'));
+  assert(!order('chicken'));
+  Economy.advanceDay(economy,++state.day);
+  assert.equal(Economy.hens(economy).length,0);
+  for(let i=0;i<Economy.coopCapacity();i++) assert(order('chicken'));
+  assert(!order('chicken'));
+  const production=Production.initial();
+  assert(Kitchen.deposit(kitchen,state.context,'basket','chicken-feed',2));
+  assert(!Production.start(production,'hen-1','eggs',state).ok);
+  Economy.advanceDay(economy,++state.day);
+  assert.equal(Economy.hens(economy).length,Economy.coopCapacity());
+  assert(Production.start(production,'hen-1','eggs',state).ok);
+  assert(!Production.start(production,'hen-1','eggs',state).ok);
+  assert.equal(Kitchen.amount(kitchen,state.context,'basket','chicken-feed'),1);
+  assert(!Production.tick(production,59));
+  const saved=Production.restore(production);
+  assert(Production.tick(saved,1));
+  assert(Production.collect(saved,'hen-1',state).ok);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','egg'),1);
+});
+
+test('Bean and Oil Machine recipes validate ingredients and collect both press products together',()=>{
+  const {Farm,Economy,Kitchen,Fishing,Production}=load();
+  const farm=Farm.initial(),economy=Economy.initial(1),kitchen=Kitchen.initial();
+  const state={farm,economy,kitchen,context:{farm,fishing:Fishing.initial()},day:1};
+  const production=Production.initial();
+  farm.money=10000;
+  assert(Economy.orderEquipment(state,'oilPress').ok);
+  Economy.advanceDay(economy,2);
+  const deposit=(id,n)=>Kitchen.deposit(kitchen,state.context,'basket',id,n);
+  assert(deposit('peanut',2));
+  assert(!Production.start(production,'oilPress','pressPeanuts',state).ok);
+  assert.equal(Kitchen.amount(kitchen,state.context,'basket','peanut'),2);
+  assert(deposit('peanut',1));
+  assert(Production.start(production,'oilPress','pressPeanuts',state).ok);
+  assert(Production.tick(production,45));
+  assert(Production.collect(production,'oilPress',state).ok);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','peanut-oil'),1);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','peanut-cake'),1);
+  assert.deepEqual(Array.from(Production.recipesFor('oilPress'),([id])=>id),['grindChickpeas','pressPeanuts','pressSesame']);
+});
+
+test('grinder and noodle press are paid upgrades and use shared rice stocks',()=>{
+  const {Farm,Economy,Kitchen,Fishing,Production}=load();
+  const farm=Farm.initial(),economy=Economy.initial(1),kitchen=Kitchen.initial(),production=Production.initial();
+  farm.money=80000;
+  const state={farm,economy,kitchen,context:{farm,fishing:Fishing.initial(),connected:true},day:1};
+  assert(Economy.orderEquipment(state,'riceMill').ok);
+  Economy.advanceDay(economy,++state.day);
+  assert(!Production.start(production,'riceGrinder','riceFlour',state).ok);
+  assert(Economy.orderEquipment(state,'riceGrinder').ok);
+  assert(!Economy.orderEquipment(state,'noodlePress').ok);
+  Economy.advanceDay(economy,++state.day);
+  assert(Economy.orderEquipment(state,'noodlePress').ok);
+  assert(Production.start(production,'riceGrinder','riceFlour',state).ok);
+  assert(Production.tick(production,30));
+  assert(Production.collect(production,'riceGrinder',state).ok);
+  assert(Kitchen.deposit(kitchen,state.context,'basket','rice-flour',1));
+  assert(!Production.start(production,'noodlePress','riceNoodles',state).ok);
+  Economy.advanceDay(economy,++state.day);
+  assert(Production.start(production,'noodlePress','riceNoodles',state).ok);
+  assert(Production.tick(production,40));
+  assert(Production.collect(production,'noodlePress',state).ok);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','rice-noodles'),2);
+});
+
+test('Myanmar recipes preserve shared fish specimens, ingredient reservations and cooked rice',()=>{
+  const {Farm,Kitchen,Fishing,Production}=load();
+  const farm=Farm.initial(),fishing=Fishing.initial(),kitchen=Kitchen.initial();
+  const context={farm,fishing,connected:true};
+  assert.equal(Object.keys(Production.meals).length,11);
+  assert(Kitchen.deposit(kitchen,context,'basket','rice-noodles',2));
+  assert(Kitchen.deposit(kitchen,context,'pantry','chickpea-flour',1));
+  Fishing.addLegacy(fishing,'common','basket',1);
+  const fish=Fishing.at(fishing,'basket')[0];
+  assert(Kitchen.canCook(kitchen,context,'mohinga'));
+  assert(Kitchen.start(kitchen,context,'mohinga','juju','lunch',fish.id));
+  assert.equal(Kitchen.amount(kitchen,context,'basket','rice-noodles'),0);
+  assert.equal(fish.place,'cooking');
+  assert(Kitchen.cancel(kitchen,context,'juju'));
+  assert.equal(fish.place,'basket');
+  assert(Kitchen.start(kitchen,context,'mohinga','juju','lunch',fish.id));
+  assert(Kitchen.progress(kitchen.job,30));
+  assert.equal(Kitchen.finish(kitchen,context).recipe,'mohinga');
+  assert.equal(fish.place,'consumed');
+  kitchen.ready=null;
+  assert(Kitchen.start(kitchen,context,'steamed','juju','dinner'));
+  assert(Kitchen.progress(kitchen.job,15));
+  assert(Kitchen.finish(kitchen,context));
+  assert(Kitchen.storeCookedRice(kitchen,context));
+  assert(Kitchen.deposit(kitchen,context,'fridge','egg',1));
+  assert(Kitchen.deposit(kitchen,context,'pantry','sesame-oil',1));
+  assert(Kitchen.start(kitchen,context,'friedRice','juju','dinner'));
+  assert(Kitchen.progress(kitchen.job,25));
+  assert(Kitchen.finish(kitchen,context));
+  assert.equal(Kitchen.amount(kitchen,context,'fridge','cooked-rice'),1);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','sesame-oil'),0);
+});
+
+test('a purchased paddy seed uses the normal till, plant, water and physical harvest path',()=>{
+  const {Farm,FarmTerrain,Economy,Kitchen,Fishing,CarryItems,WorldScenes}=load();
+  const farm=Farm.initial(),economy=Economy.initial(2),kitchen=Kitchen.initial(),items=CarryItems.restore(null,new Set());
+  Farm.convertTerrain(farm);
+  farm.money=500;
+  for(const id of Object.keys(WorldScenes.stations)) economy.equipment[id]={orderedDay:1,dueDay:2,installedDay:2};
+  WorldScenes.setEquipment(economy);
+  const garden=WorldScenes.maps.garden;
+  const entrance=WorldScenes.arrival('garden','porch');
+  for(const item of garden.objects.filter(item=>item.kind==='production')) {
+    assert(garden.findPath(entrance,garden.center(item),null,item),item.id);
+  }
+  const context={farm,fishing:Fishing.initial(),carriedItems:items};
+  assert(Economy.trade({economy,farm,kitchen,context,day:2,phase:'afternoon',story:{}},
+    {kind:'buy',id:'seed-paddy',place:'basket',count:1}).ok);
+  const cell=Object.values(FarmTerrain.cells).find(item=>!item.cover).id;
+  assert(Farm.apply(farm,cell,'hoe',null,100,'thithi').milestone);
+  assert(Farm.apply(farm,cell,'seed','paddy',100,'thithi').milestone);
+  assert(Farm.apply(farm,cell,'water',null,100,'thithi').milestone);
+  Farm.tick(farm,59);
+  assert.notEqual(Farm.stage(Farm.plotAt(farm,cell)),'harvestable');
+  Farm.tick(farm,1);
+  const result=CarryItems.harvest(items,farm,cell,{id:'thithi',energy:100});
+  assert.equal(result.yield,6);
+  assert.equal(CarryItems.held(items,'thithi')[0].crops.paddy,6);
+  assert.equal(Farm.plotAt(farm,cell).crop,null);
+});
+
+test('upgrade ledger charges once, enforces prerequisites, sequential levels and two active jobs',()=>{
+  const {Farm,Fishing,Economy,Upgrades,LocalGame}=load();
+  const farm=Farm.initial(),economy=Economy.initial(1),fishing=Fishing.initial(),upgrades=Upgrades.initial();
+  const state={farm,economy,fishing,upgrades,day:1};
+  const start=(id,level=1)=>Upgrades.start(upgrades,id,level,state);
+  farm.money=500;
+  assert(!start('watering').ok);
+  farm.money=20000;
+  assert(!start('riceMill-speed').ok);
+  assert(!start('rod').ok);
+  assert(start('watering').ok);
+  assert(start('juju-energy').ok);
+  assert(!start('watering').ok);
+  assert(!start('thithi-energy').ok);
+  assert(!start('hoe',2).ok);
+  assert.equal(farm.money,17200);
+  assert.equal(economy.totals.expenses,2800);
+  assert.equal(Upgrades.value(upgrades,'watering'),10);
+  assert(!Upgrades.elapse(upgrades,10));
+  const restored=LocalGame.decode({version:LocalGame.version,farm,economy,fishing,upgrades,time:{minutes:360,lastOvernight:1}});
+  assert.equal(restored.upgrades.jobs.watering.remaining,10);
+  assert.equal(restored.economy.history[0].kind,'upgrade');
+  assert(Upgrades.elapse(restored.upgrades,10));
+  assert.deepEqual([...Upgrades.complete(restored.upgrades)],['juju-energy','watering']);
+  assert.equal(Upgrades.value(restored.upgrades,'watering'),20);
+  assert.equal(restored.farm.money,17200);
+  assert.equal(Upgrades.complete(restored.upgrades).length,0);
+  assert(!Upgrades.start(restored.upgrades,'watering',1,{...restored,day:1}).ok);
+  assert(Upgrades.start(restored.upgrades,'watering',2,{...restored,day:1}).ok);
+  assert.equal(restored.upgrades.jobs.watering.remaining,40);
+});
+
+test('character, tool and storage stats apply independently and keep previously started timers',()=>{
+  const {Upgrades,CharacterEnergy,Farm,FarmTerrain,Kitchen,Fishing,QuickHousekeeping}=load();
+  const upgrades=Upgrades.initial();
+  const juju={...Upgrades.character(upgrades,'juju'),energy:40};
+  const thihan={...Upgrades.character(upgrades,'thithi'),energy:100};
+  juju.rest=CharacterEnergy.startRest({},juju.energy,juju);
+  upgrades.levels={'juju-energy':3,'juju-recovery':2,'thithi-farming':2,watering:2,storage:2,'juju-housekeeping':2,'juju-cooking':2};
+  Object.assign(juju,Upgrades.character(upgrades,'juju'));
+  Object.assign(thihan,Upgrades.character(upgrades,'thithi'));
+  assert.equal(juju.maxEnergy,150);
+  assert.equal(thihan.maxEnergy,100);
+  assert.equal(juju.rest.remaining,30);
+  assert(CharacterEnergy.tickRest(juju,30));
+  assert.equal(juju.energy,100);
+  juju.rest=CharacterEnergy.startRest({},juju.energy,juju);
+  assert.equal(juju.rest.remaining,25);
+  assert(CharacterEnergy.tickRest(juju,25));
+  assert.equal(juju.energy,150);
+  const farm=Farm.initial();
+  farm.waterCapacity=Upgrades.value(upgrades,'watering');
+  assert.equal(Farm.waterStatus(farm).remaining,10);
+  assert(Farm.refillWater(farm));
+  assert.equal(Farm.waterStatus(farm).remaining,20);
+  Farm.convertTerrain(farm);
+  const cell=Object.values(FarmTerrain.cells).find(item=>!item.cover).id;
+  assert.equal(Farm.apply(farm,cell,'hoe',null,100,'thithi',thihan.farmingReduction).cost,4.5);
+  const kitchen=Kitchen.initial(),context={farm,fishing:Fishing.initial(),upgrades,connected:true};
+  assert.equal(Kitchen.produceLimit(context,'pantry'),30);
+  assert.equal(Kitchen.produceLimit(context,'fridge'),30);
+  assert.equal(Kitchen.produceLimit(context,'basket'),10);
+  assert(Kitchen.start(kitchen,context,'steamed','juju','lunch'));
+  assert.equal(Kitchen.jobDuration(kitchen.job),13.5);
+  const job=QuickHousekeeping.assign(QuickHousekeeping.initial(1),'juju','dishes',{reduction:juju.houseReduction});
+  assert.equal(job.total,12.75);
+  assert.equal(Upgrades.duration(4,Upgrades.reduction(upgrades,'hoe')),4);
 });

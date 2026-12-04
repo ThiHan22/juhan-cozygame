@@ -1,7 +1,7 @@
 'use strict';
 
 const CropArt = (() => {
-  function build({ellipse,trace,bez}) {
+  function build({ellipse,trace,bez,context}) {
     const specs={
       tomato:{seed:[2.6,1.15],height:27,spread:10,leaf:[-1,.57,1,.80,-1,1],leafShape:'round'},
       potato:{seed:[2.8,1.8],height:17,spread:13,leaf:[-1,.62,1,.82,-1,.95],leafShape:'round'},
@@ -11,6 +11,10 @@ const CropArt = (() => {
       eggplant:{seed:[2,1.16],height:28,spread:12,leaf:[-1,.54,1,.72,-1,1],leafShape:'round'},
     };
     function produce(x,y,id,ripe=true,scale=1) {
+      if(Farm.special[id]) {
+        ProductionArt.draw(context(),id==='paddy'?'paddySheaf':id,x,y+3*scale,17*scale);
+        return;
+      }
       const color=ripe?Farm.catalog[id].color:'#a4ad73';
       const q=(dx,dy)=>[x+dx*scale,y+dy*scale];
       const paint=(rx,ry,rotation=0)=>ellipse(x,y,rx*scale,ry*scale,color,'#785944',.78,rotation);
@@ -39,7 +43,13 @@ const CropArt = (() => {
     }
     function plant({x,y},id,phase,time,index) {
       const crop=Farm.catalog[id];
-      const {seed,height,spread,leaf,leafShape}=specs[id];
+      if(Farm.special[id]&&phase!=='seed') {
+        const art=id==='paddy'?(phase==='sprout'?'paddySprout':phase==='harvestable'?'paddyRipe':'paddyGrowing'):`${id}Plant`;
+        const size={sprout:18,growing:26,mature:35,harvestable:42}[phase];
+        ProductionArt.draw(context(),art,x,y,size,size);
+        return;
+      }
+      const {seed,height,spread,leaf,leafShape}=specs[id]??specs.carrot;
       if(phase==='seed') {
         ellipse(x,y,...seed,crop.seed,'#79563e',.66,-.28);
         ellipse(x+3.5,y+1.45,seed[0]*.61,seed[1]*.64,crop.seed,'#8e6c4f',.55,.28);

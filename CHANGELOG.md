@@ -1,5 +1,33 @@
 # Changelog
 
+## Sweet Home 2.3 · Myanmar production and Uncle Ben’s catalog
+
+- Add paddy milling, separate rice flour and noodle machines, oil pressing and chickpea processing.
+- Add next-morning coop and chicken deliveries, timed feeding and egg collection.
+- Introduce the illustrated bilingual recipe book, 11 home dishes and connected inventory. Prepare by dragging or tapping, or use Quick Start.
+- Use Uncle Ben’s existing cart for equipment orders. Apply V2.3 prices to new purchases and preserve earlier paid orders and pending deliveries.
+- Persist installed equipment, flock and production jobs in save version 26.
+
+## Sweet Home 2.1 · Lucky asset integration
+
+- Replace the procedural pet art with anchored frames from the supplied Lucky, stray and accessory sheets. Archive the original PNGs.
+- Show the supplied doghouse repair states, bowl fills and play ball. Start a ready doghouse repair directly from its contextual marker.
+- Add Lucky’s White Terrier portrait, mood, activity and five-heart friendship meter to the compact pet profile.
+
+## Sweet Home 2.1 · Lucky rescue and friendship
+
+- Start Lucky’s skippable rescue and adoption the morning after the household first reaches 1,000 coins. Keep active rescues and adopted pets from earlier saves.
+- Add 3-second petting, 5-second feeding and 10-second play, with five friendship hearts, cooldowns and happier high-friendship poses.
+- Show progress for the 15-second doghouse repair. Lucky can rest inside after completion or use his safe porch spot.
+- Save friendship, active care and one-time rescue completion in version 25.
+
+## Sweet Home 2.1 · Economy and first equipment
+
+- Price the first Rice Mill at 5,000 coins and configure six future equipment prices. Keep new households at 500 coins and retain crop and seed economics.
+- Add a Day 1 Machine Shop, optional savings goals, and merchant Sell All with confirmed totals and coin feedback.
+- Save Rice Mill orders at their original paid price and install the machine in the farm workyard the following morning.
+- Migrate to save version 24 with existing wallets, inventory, equipment and Lucky’s earned rescue milestone retained.
+
 ## Sweet Home 2.0 · Activity timing and progress
 
 - Shorten quick chores to 5–20 active seconds per stage. Give timed work a small anchored icon, circular countdown, brief completion check and portrait progress.

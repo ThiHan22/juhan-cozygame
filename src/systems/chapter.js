@@ -66,7 +66,7 @@ const ChapterStory = (() => {
     })),
     {id:'merchant-intro',chapter:config.number,day:2,at:Economy.config.opens,title:'Meet Uncle Ben',dialogue:MerchantNPC.intro,
       goals:['merchant'],people:['uncle-ben','juju','thithi'],location:'road',mode:'existing',unlocks:['trade']},
-    {id:'lucky-rescue',chapter:config.number,day:Lucky.config.rescueDay,at:Lucky.config.rescueMinute,title:'A bark at the gate',dialogue:Lucky.rescue,
+    {id:'lucky-rescue',chapter:config.number,title:'A bark at the gate',dialogue:Lucky.rescue,
       goals:['rescue','lucky'],people:['lucky','juju','thithi'],location:'garden',mode:'existing',unlocks:['petCare']},
     {id:'landlord',chapter:config.number,day:7,at:config.landlordAt,title:'Mr. Oliver visits',dialogue:[],
       goals:['landlord','rent'],people:['mr-oliver','juju','thithi'],location:'garden',mode:'visit',conditions:fact=>!fact.paid,unlocks:['ending']},

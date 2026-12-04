@@ -52,10 +52,10 @@ const Fishing = (() => {
     return true;
   }
 
-  function start(state,owner,random=Math.random) {
+  function start(state,owner,random=Math.random,chance) {
     if(!ContextActions.allowed(owner,'fish')||!state.rod||state.attempt||held(state,owner)) return false;
     const wait=duration.min+random()*(duration.max-duration.min);
-    state.attempt={owner,phase:'waiting',wait,remaining:wait,progress:0};
+    state.attempt={owner,phase:'waiting',wait,remaining:wait,progress:0,...(chance===undefined?{}:{chance})};
     return true;
   }
 
@@ -64,7 +64,7 @@ const Fishing = (() => {
     if(!cast||cast.suspended||cast.phase!=='waiting') return null;
     cast.remaining=Math.max(0,cast.remaining-seconds);
     if(cast.remaining>0) return null;
-    const chance=biteChance[Math.min(state.misses,biteChance.length-1)];
+    const chance=cast.chance??biteChance[Math.min(state.misses,biteChance.length-1)];
     if(!cast.hooked&&chance<1&&random()>=chance) {
       state.misses=Math.min(biteChance.length-1,state.misses+1);
       state.attempt=null;
@@ -143,6 +143,7 @@ const Fishing = (() => {
     state.attempt={owner:cast.owner,phase:bite?'bite':'waiting',wait,
       remaining:bite?0:Math.min(Number.isFinite(cast.remaining)?Math.max(0,cast.remaining):wait,wait),
       progress:0,suspended:cast.suspended===true};
+    if(Number.isFinite(cast.chance)&&cast.chance>=0&&cast.chance<1) state.attempt.chance=cast.chance;
     if(hooked) state.attempt.hooked=hooked;
     if(bite) {
       state.misses=biteChance.length-1;

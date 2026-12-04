@@ -1,4 +1,4 @@
-# Sweet Home 2.0
+# Sweet Home 2.3
 
 **Start small. Grow together.**
 
@@ -11,7 +11,7 @@ Grow crops and gather supplies, sell products, buy useful equipment, and expand 
 ## Phase 1 playable foundation
 
 - Start each day at 6 AM and use the phase button to choose Afternoon at noon, Evening at 5 PM, Night at 9 PM and the next morning. Walking or travelling changes location only. The afternoon cart closes through a confirmation.
-- The house, farmyard and village lane are accessible from Day 1. The lane reaches a signed town approach. The town square and shops are Phase 3.
+- The house, farmyard and village lane are accessible from Day 1. The lane reaches a signed town approach. Uncle Ben takes equipment orders on Merchant Road during Afternoon. The town square and its other shops are Phase 3.
 - Build farmland lets either character clear land and choose tiles in three connected fields. Till → plant → water → wait → harvest remains the crop loop. Each of the five initial crops allows eight active planted tiles. Existing cultivated plots migrate with their growth and water status.
 - Keep independent activity and recovery, with 30-second rest, real-time crop growth and fishing, and schedules tied to player-selected phases.
 - Breakfast, lunch and dinner are optional. Food can wait at the table. Select one diner or choose Eat together. Meals restore energy and use existing plates. Night sleep needs neither a meal nor household work.
@@ -30,8 +30,18 @@ Watering begins independent crop timers from 30 to 60 active seconds for the fiv
 
 See [Quick Housekeeping](docs/HOUSEKEEPING_SYSTEM.md).
 
+## V2.3 equipment and Myanmar production
+
+Uncle Ben’s equipment cards are visible from Day 1. The Rice Mill costs 10,000 coins and unlocks Paddy once installed. After that, a 5,000-coin Chicken Coop and 1,000-coin chickens add egg production. A Bean and Oil Machine costs 10,000 coins. Separate paid upgrades make rice flour and noodles. Orders retain their original receipts and arrive the following morning.
+
+The kitchen and machines share an illustrated recipe book and connected storage for Quick Start and optional drag or tap preparation. Juju can cook Mohinga at home and serve it with the existing reusable plates. See [production and recipes](docs/PRODUCTION_SYSTEM.md) and [prices](docs/GAME_ECONOMY.md).
+
+## Lucky and friendship
+
+The first 1,000-coin balance schedules Lucky’s one-time rescue for the following morning. The illustrated rescue and adoption are skippable. Both characters can pet, feed, play with and guide Lucky around the farm. Timed care fills five friendship hearts and unlocks happier poses. The porch shelters him until the 15-second one-tap doghouse repair is complete. The supplied terrier, stray, shelter and accessory sprites are integrated into the farmyard, rescue and pet profile. The profile shows his breed, mood, current activity and friendship. See [pet care and timing](docs/PET_SYSTEM.md).
+
 ## Future and provisional
 
-Household appliances, town facilities, optional saving goals, machines, animals, wholesale orders and later businesses are scheduled in the roadmap. Prices and intended unlock pacing require playtesting.
+Household appliances, the storage upgrade, town facilities, additional animals, wholesale orders and restaurant ownership are scheduled in the roadmap.
 
 See [farm layout](docs/FARM_LAYOUT.md), [dynamic farming](docs/DYNAMIC_FARMING_SYSTEM.md), [V2 vision](docs/GAME_VISION_V2.md), [roadmap](ROADMAP.md), [time management](docs/TIME_MANAGEMENT.md), [farming](docs/FARMING_SYSTEM.md), [story progression](docs/STORY_PROGRESSION.md) and [save rules](docs/SAVE_SYSTEM.md).
