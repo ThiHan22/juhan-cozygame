@@ -1128,9 +1128,14 @@ const HouseArt = (() => {
           ellipse(q.x,q.y,3.1,1.45,'#6d4936','#c9a578',.65);
         }
       }
-      if(ready){
+      if(ready) {
         const q=center(34);
-        star(q.x+15,q.y-3,4,'#fff3bc','#9f8e58');
+        const shimmer=time?Math.sin(time*.005+index)*.9:0;
+        star(q.x+15,q.y-3,4+shimmer,'#fff3bc','#9f8e58');
+        if(shimmer>.3) star(q.x+22,q.y+4,2.2,'#fff3bc','#9f8e58');
+      } else if(damp&&plot.crop) {
+        const q=center(2);
+        ProgressUI.cropBar(ctx,q.x,q.y+5,plot.growth/Farm.duration(plot.crop));
       }
       return;
     }

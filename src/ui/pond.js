@@ -15,20 +15,21 @@ const PondHUD = (() => {
     const result=document.getElementById('catch-result');
     let shown=null;
     document.getElementById('stop-fishing').addEventListener('click',onStop);
-    water.innerHTML=icon('water')+'Collect Water';
+    water.innerHTML=icon('water')+'Refill Can';
     fish.innerHTML=icon('rod')+'Go Fishing';
     water.addEventListener('click',()=>onChoice('water'));
     fish.addEventListener('click',()=>{if(!fish.disabled) onChoice('fish');});
     document.getElementById('close-pond').addEventListener('click',onDismiss);
     reel.addEventListener('click',onReel);
 
-    function show(reason,resuming=false) {
+    function show(reason,resuming=false,waterReason='') {
       fish.innerHTML=icon('rod')+(resuming?'Resume Fishing':'Go Fishing');
       fish.disabled=!!reason;
-      guide.textContent=reason;
-      guide.hidden=!reason;
+      water.disabled=!!waterReason;
+      guide.textContent=[waterReason,reason].filter(Boolean).join(' ');
+      guide.hidden=!guide.textContent;
       actions.hidden=false;
-      (reason?water:fish).focus({preventScroll:true});
+      (!reason?fish:!waterReason?water:document.getElementById('close-pond')).focus({preventScroll:true});
     }
 
     function renderCast(cast,casting) {

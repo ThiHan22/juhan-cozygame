@@ -186,7 +186,7 @@ const MarketUI = (() => {
       goods.append(status,button('Back to Uncle Ben',()=>encounter(household,model)));
       scene.append(counter,goods);
       content.append(scene);
-      household.render('market','Uncle Ben’s market','Merchant road · Time paused',content);
+      household.render('market','Uncle Ben’s market','Merchant road',content);
       wares.scrollTop=scrollTop;
       if(focus) {
         const control=[...catalog,...tabs.querySelectorAll('button')].find(element=>

@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=22;
-  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,version];
+  const version=23;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -15,7 +15,7 @@ const LocalGame = (() => {
     const farm=Farm.initial();
     farm.money=integer(data.farm?.money,Economy.config.walletLimit);
     farm.totalHarvested=integer(data.farm?.totalHarvested,Number.MAX_SAFE_INTEGER);
-    farm.water=integer(data.farm?.water,6,6);
+    farm.water=integer(data.farm?.water,Farm.watering.capacity,farm.water);
     const milestones=Array.isArray(data.farm?.milestones)?data.farm.milestones:[];
     farm.milestones=Farm.chores.map(item=>item.id).filter(id=>milestones.includes(id));
     farm.discovered=data.farm?.discovered===true;
@@ -27,7 +27,7 @@ const LocalGame = (() => {
     farm.plots=farm.plots.map((_,index)=>Farm.restorePlot(data.farm?.plots?.[index],data.version));
     farm.plotCount=Farm.restoreField(data.farm?.plotCount,farm.plots);
     if(data.farm?.terrain) {
-      farm.terrain=FarmTerrain.restore(data.farm.terrain);
+      farm.terrain=FarmTerrain.restore(data.farm.terrain,[],data.version);
       delete farm.plotCount;
       delete farm.plots;
     }
@@ -91,7 +91,7 @@ const LocalGame = (() => {
     const lucky=Lucky.restore(data.lucky,!data.lucky&&data.story?.luckyAdopted===true);
     return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes,time.phase),version:data.version,farm,
       outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
-      fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
+      fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight,data.version),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
       chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
       plantResources:PlantResources.restore(data.plantResources,WorldScenes.plants,time.lastOvernight),

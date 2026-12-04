@@ -103,3 +103,31 @@ The full town, equipment shops, Quick Mode for either character, saving goals, m
 | Rendered views | Captured fresh Day 1 before and after at 1440 × 900, plus a cultivated sample and its Build Mode view. The cultivated sample used an isolated preview save. |
 
 Physical phone and tablet hardware were outside this run. Future buildings, machinery, livestock and upgraded clearing tools remain scheduled for later milestones.
+
+## Sweet Home V2 Quick Housekeeping
+
+`node --test tests/*.cjs` passed **106 of 106** tests. The housekeeping regressions cover all seven configured durations, job and station exclusivity, pause and save restoration, normal energy charges, the original plate and outfit IDs, and one reminder after two skipped days.
+
+| Local Chromium check | Result |
+| --- | --- |
+| Background work and persistence | Juju and Thihan mopped and swept independently, kept working after switching characters and changing phase, froze during Pause, and finished after reloading. Both spent their existing five-energy cost. |
+| Quick dishes and laundry | Thihan washed two dirty reusable plates into the rack. Juju collected and handwashed two outfits. Thihan fetched and hung the original damp outfits on the garden line. |
+| Optional manual mini-games | Completed soap, scrub, rinse and rack, and completed basin filling, soaking, soaping, scrubbing, rinsing and squeezing. The manual sink kept its live plate state when a separate quick job completed. |
+| Reminder and shared bedtime | A Day 3 slot with two skipped days showed one reminder and partner dialogue. Later dismissed it. Shared bedtime reached Day 4 with the exact saved laundry timer, unfinished basin load and drying-rack plate intact. |
+| Compact controls | Assignee selection, task assignment and portrait progress worked in emulated 390 × 844 phone portrait and 1024 × 600 tablet landscape. |
+
+No physical phone or tablet was used in this run.
+
+## Sweet Home V2 activity timing and progress
+
+`node --test tests/*.cjs` passed **108 of 108** tests. The suite checks the seven revised quick-task durations, all five crop timers and yields, ten usable water charges, rejection of invalid watering and early or repeated harvests, and migration of version 22 water, crop and chore progress.
+
+| Local Chromium check | Result |
+| --- | --- |
+| Housekeeping indicators | An eight-second sweep showed the broom ring, countdown and portrait bar. The ring moved with camera zoom. The task advanced after switching characters, froze during Pause, then showed and dismissed the completion check. |
+| Water and reload | The can showed an empty warning at 0/10. One tap on the pond started the three-second refill. Switching indoors and reloading preserved the remaining work. Completion set 10/10 and disabled another refill. |
+| Independent crops | Two green crop bars advanced at different rates. The selected potato exposed a 30-second timer and no early harvest control. One watering cost one use. The ready crop showed the harvest action and awarded exactly three potatoes once. |
+| Travel and trading | Juju finished a 20-second handwashing batch while Thihan travelled through the farm gate and browsed the roadside shop. Crop growth also continued during trading. The displayed Afternoon phase stayed at noon. |
+| Responsive UI | Chrome touch emulation passed at 390 × 844 and 1024 × 600. The activity ring stayed visible, and tapping the tool meter refilled the can. |
+
+Browser testing covered the playable merchant road. The town map remains a separate planned milestone. Phone and tablet checks used emulation.

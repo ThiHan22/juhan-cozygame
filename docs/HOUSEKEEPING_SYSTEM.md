@@ -1,27 +1,36 @@
-# Housekeeping
+# Quick Housekeeping
 
-Day 1 starts with three pieces of rubbish, two dust patches, two floor stains, a dirty table, misplaced books, an unmade bed and daybed pillows to arrange. The kitchen dishes have their own sink activity. Laundry and cooking use dedicated household views. Meals dirty the four reusable plates. The dish chore is complete when all washing and cupboard returns are done.
+Open **Housekeeping**, select Juju or Thihan, and assign an available task. Selecting a cleaning marker in the house assigns that task to the active character. The sink and laundry markers offer **Quick Clean** and **Manual Clean**. Quick Clean routes the worker to the task, equips the necessary tool and runs the corresponding animation. Both characters can work at the same time on separate tasks. A small amber ring above the worker shows the task icon and remaining seconds. A green check appears briefly when the task finishes. The portrait cards show each assignment’s horizontal progress even when the characters are in different scenes.
 
-## Tools and actions
+| Quick task | Active seconds | Energy |
+| --- | ---: | ---: |
+| Sweep a dust patch | 8 | 5 |
+| Mop a stain | 10 | 5 |
+| Collect dirty clothes into the basin | 5 | 1 per outfit |
+| Wash a batch of dishes | 15 | 2 per plate |
+| Handwash a batch of clothes | 20 | 3 per outfit |
+| Hang a batch of damp clothes | 8 | 1 per outfit |
+| Make the bed | 5 | 5 |
+| Wipe, tidy or pick up rubbish | 5 | Existing cost per object |
 
-| Tool | Work | Energy per completed object |
-| --- | --- | ---: |
-| Hands | Collect paper, an empty bottle or wrappers | 2 |
-| Hands | Empty carried rubbish into the kitchen bin | 0 |
-| Broom | Sweep the living room or wardrobe area | 5 |
-| Mop | Mop the kitchen spill or laundry footprints | 5 |
-| Cleaning cloth | Wipe the dining table or counter and dust the radio cabinet | 3 |
-| Hands | Rearrange pillows or shelve the books | 2 |
-| Hands | Make the bed | 5 |
+Timers start at the work position. Durations and the reminder interval live in `QuickHousekeeping.config`. Each automatic stage has a 20-second cap. Work advances in real elapsed gameplay time while the selected world phase stays put. Explicit Pause, the title screen, the overnight screen and a hidden browser tab suspend work. Closing the game adds no offline progress. Shortages of energy pause the job. Normal rest takes 30 seconds.
 
-Each object has a stable ID, label, position or furniture target, tool and completion behavior. Selecting a marker routes the active character around solid furniture, equips the owned tool and starts the timed action. Sweeping, mopping and wiping belong to Juju. A muted marker explains a missing tool or required character. Dust and stains fade as the work progresses and emit brief particles. Furniture updates its existing drawing layers. Sparkles and the optional chime mark completion.
+The Housekeeping panel offers **Pause**, **Resume** and **Cancel**. Direct movement or selecting a different world interaction pauses the selected character’s assignment so the player can take control. Switching characters leaves the assignment running. Each worker holds one assignment, and jobs share reservations for the same furniture, plates or laundry equipment. Bedtime and meal attendance can temporarily give the worker’s assignment a break. The remaining time and reserved items stay with the saved assignment.
 
-Each character carries up to five rubbish objects and sees their own count beside the Tools and Basket controls. Picking something up removes it from the floor. Disposal updates the bin objective using the objects in that character's basket. Repeating an action on a completed object has no effect.
+## Dishes and laundry
 
-## Progress and saves
+Quick dishwashing uses the existing four reusable plates. The batch includes dirty plates at the table or sink, as well as dirty plates in Juju’s hands when Juju is assigned. Other served or washed plates keep their locations. The washed plates go to the drying rack. Juju still returns them to the cupboard through the existing physical actions. Thihan can quick-wash without gaining manual plate handling.
 
-Open Tasks with Tab to see collection, disposal, sweeping, mopping, furniture, organizing and low-energy rest objectives. The drawer shows per-room and category counts. Basic cleanliness is the fraction of basic objects resolved, with rubbish counted once it reaches the bin. Overall house cleanliness also counts the completed sink chore. Every morning after Day 1, the bed becomes untidy and the game adds dirt to three rotating surfaces or furnishings. The budget is set by `Housekeeping.config.morningSurfaces`. Stains, dust and tidying needs reuse stable targets. Cooking soils the counter and eating soils the dining table.
+Collecting clothes moves existing outfits from the dirty basket to the basin. If dirty clothes still need collecting, choosing Quick Clean for laundry runs the five-second collection first, followed by the 20-second wash as a separate stage. Washing finishes existing basin stages and puts those same items in the washed basket. An assigned hanger fetches damp clothes as needed, walks outside and hangs only what fits on the existing clothesline. Drying and wardrobe storage follow the original rules.
 
-The save stores the last processed morning and up to three levels of dirt per target, together with historical task completions, rubbish locations, energy and tools. Active markers are driven by current dirt and disappear as soon as the work finishes. Neglected surfaces darken or become more visibly dirty and decrease the cleanliness score without duplicating tasks. Time spent on basic chores survives switching, scene changes and reload. Both characters can work on different objects, or one can rest and recover for 30 seconds while the other works. A confirmed new game resets the Day 1 house.
+**Manual Clean** opens Juju’s existing interactive sink or laundry view. A reserved station is available again after its quick job finishes or is cancelled. The manual and quick options update the same plate and outfit records.
 
-See [dishwashing](DISHWASHING_SYSTEM.md) for sink progress and [time and energy](TIME_AND_ENERGY.md) for activity timing. See [handwashing laundry](LAUNDRY_SYSTEM.md) and [cooking](COOKING_SYSTEM.md) for recurring work.
+## Morning and reminders
+
+The bed and a rotating set of household surfaces develop cleaning needs once each morning. Existing mess persists and dirt levels stay bounded. Cooking and eating can soil their work surfaces once per day. A surface cleaned that day stays clean through the remaining phases. Dirty plates come from actual meals, and dirty clothes come from daily changes of existing outfits. Rubbish keeps its existing pickup and disposal state.
+
+After two consecutive days with unfinished chores and no housekeeping completed, the next morning’s reminder includes friendly partner dialogue and a **Later** button. It appears once during that stretch. Completing housekeeping resets the skip count. Stepping through the world phases and sleeping remain available with unfinished chores.
+
+## Future appliances
+
+Future appliance upgrades can supply alternative timings or work stations through the same assignment, reservation and completion path. Planned equipment includes a washing machine, dishwasher, vacuum cleaner, and improved kitchen appliances. See [roadmap](../ROADMAP.md), [save format](SAVE_SYSTEM.md) and [time and energy](TIME_AND_ENERGY.md).

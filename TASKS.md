@@ -7,10 +7,21 @@
 - [x] Restore optional breakfast, lunch and dinner with individual or shared eating.
 - [x] Open the existing road and prepare the town approach.
 - [x] Retain legacy cultivation, household progress and adopted Lucky.
-- [ ] Phase 2. Add Quick Mode and timed household assignments for either character.
+## V2 Phase 2 · Quick Housekeeping
+
+- [x] Add configurable timed assignments for either character, with progress, switching and resume.
+- [x] Keep interactive dishwashing and handwashing available through Manual Clean.
+- [x] Persist real plate, outfit and cleaning state, and show one reminder after two skipped days.
+- [x] Keep cooking, travel, trading and Night sleep available with chores still waiting.
 
 The sections below record historical development. V2 requirements and current status are defined in the roadmap.
 
+
+## Implemented · Gameplay timing and progress
+
+- [x] Apply the revised quick chore and crop durations with compatible save migration.
+- [x] Show in-world activity and crop progress, completion checks and remaining time.
+- [x] Add a ten-use can, a low-water meter and a timed pond refill.
 
 ## Implemented · Expanded farm and dynamic terrain
 

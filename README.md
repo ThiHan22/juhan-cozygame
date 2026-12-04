@@ -25,10 +25,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | Mouse wheel, two-finger scroll, or click and drag | Pan the world. Hold Shift while using a vertical wheel to pan sideways |
 | Pinch, Option/Alt + wheel, or + / − | Zoom in or out |
 | 0 or the camera reset button | Return to the full scene |
+| Housekeeping | Assign timed chores to Juju or Thihan, pause or resume a job, or choose a manual mini-game |
 | E or select a world marker | Interact with automatic tool selection. Selecting a marker walks you to it first |
 | Q or click the Juju or Thihan portrait | Switch characters |
 | C or select the other character in the world | Open the relationship menu when both are in the same area |
-| T or Tools | Open quick equipment. Use 1–9 for garden tools or B to carry the basket |
+| T or Tools | Open quick equipment. Use 1–9 for garden tools, 4 for the watering can and its meter, or B for the basket |
 | Build farmland | Show available field tiles and prepare new soil |
 | Tab from the world or the Tasks button | Open the task drawer. Tab moves between controls once the drawer is open |
 | I or Basket | Open your inventory and see seeds, harvests and water |

@@ -888,3 +888,37 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 .seed-choice-icon { width:25px; height:25px; flex:none; vertical-align:middle; margin-inline-end:4px; }
 
 .stage[data-build-mode=true] .field-marker { display:none; }
+
+#activity-indicators { position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden; }
+.activity-ring {
+  --progress-accent:#c08435; display:inline-flex; flex-direction:column; align-items:center;
+  color:var(--progress-accent); flex:none;
+}
+#activity-indicators .activity-ring { position:absolute; top:0; left:0; }
+.ring-dial {
+  position:relative; display:grid; place-items:center; width:36px; height:36px;
+  background:#fbf4df; border-radius:50%; box-shadow:0 2px 4px #4037274d;
+}
+.ring-track { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+.ring-track circle { fill:none; stroke:#ded3b8; stroke-width:2.7; }
+.ring-track .ring-fill { stroke:currentColor; stroke-linecap:round; }
+.ring-icon { display:grid; place-items:center; }
+.ring-icon svg { width:19px; height:19px; }
+.ring-text {
+  position:absolute; top:calc(100% - 1px); color:#4b442f; font-weight:700; font-size:10px;
+  padding:0 4px; background:#fff5de; border-radius:4px; line-height:1.35;
+}
+.is-complete .ring-dial { background:#edf1d8; }
+#watering-status { display:inline-flex; align-items:center; gap:5px; color:#39637a; padding-inline:5px 8px; }
+#watering-status:disabled { opacity:1; }
+#watering-status[data-low=true] { color:#86512c; background:#f9e8cc; }
+#watering-status .ring-dial { width:26px; height:26px; box-shadow:none; }
+#watering-status .ring-track { width:100%; height:100%; }
+#watering-status .ring-icon svg { width:15px; height:15px; }
+.quick-progress,.quick-job progress { --work-fill:#c08435; }
+.quick-progress[data-tone=water] { --work-fill:#4c88a6; }
+.quick-progress::-webkit-progress-value,.quick-job progress::-webkit-progress-value { background:var(--work-fill); }
+.quick-progress::-moz-progress-bar,.quick-job progress::-moz-progress-bar { background:var(--work-fill); }
+@media (max-width:520px) {
+  .quick-actions:has(#watering-status:not([hidden])) { flex-wrap:wrap; }
+}

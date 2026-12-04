@@ -1,5 +1,18 @@
 # Changelog
 
+## Sweet Home 2.0 · Activity timing and progress
+
+- Shorten quick chores to 5–20 active seconds per stage. Give timed work a small anchored icon, circular countdown, brief completion check and portrait progress.
+- Increase the watering can to 10 uses, add low-water feedback and make pond refills take three active seconds.
+- Extend the five current crop timers to 30–60 active seconds with their existing harvest yields. Show independent green bars and a sparkle at maturity.
+- Migrate older saves to version 23 while keeping each crop and assignment’s progress percentage and saved water count.
+
+## Sweet Home 2.0 · Quick Housekeeping
+
+- Assign optional timed chores to Juju or Thihan. Show each worker’s animation, timer and progress while the other character plays.
+- Add Quick Clean and Manual Clean for dishes and laundry. Quick work uses the existing physical plates, outfits, energy costs and clothesline.
+- Persist assignments and pause state in version 22. Limit household mess to one daily refresh and show one friendly reminder after two skipped days.
+
 ## Sweet Home 2.0 · Expanded farm and dynamic terrain
 
 - Expand the Myanmar farmyard to 46 × 38 with 90 buildable cells across three fields, connected lanes, a farm gate trading pullout and protected future construction areas.

@@ -6,7 +6,7 @@
 
 Juju and Thihan each start with 100 energy. Energy stays between 0 and 100. Walking, changing scenes, pond refills, picking up stored or dropped items, and collecting wood or stone use no energy. Either character can reach a rest spot at zero energy. The game checks affordability before committing an action. Work charges the character who completes it. Fishing spends energy when that character casts. An unavailable, incorrect, or already completed action has no charge.
 
-The shared game clock starts on Day 1 at 8 AM. The speed setting determines the conversion. Fast uses 2.4 minutes per second, Normal uses 1.2, and Relaxed uses 0.8. One game hour takes 25, 50 or 75 real seconds, respectively. Subsequent mornings begin at 6 AM. Light and time are shared across scenes. See [day and night](DAY_NIGHT_SYSTEM.md).
+Each household day starts at 6 AM. The player advances Morning, Afternoon, Evening and Night. Phase changes, travel and trading leave compatible crop and housekeeping timers running. Completing a task leaves the displayed phase where it is. The pond refill uses the same active-time rule. Light is shared across scenes. See [V2 time management](TIME_MANAGEMENT.md).
 
 ## Provisional energy costs
 
@@ -34,6 +34,6 @@ Select the living-room daybed, kitchen stool, or bedroom nap marker. The selecte
 
 Activity is per character. Both can use separate furniture, or one can nap or sit while the other works or travels. A furniture marker reports if the other character is using it. The lower-left portraits show both meters, their current activity, and seconds left when recovering. Sage indicates normal energy, amber indicates 34 energy or less, and the meter turns soft red at zero. Non-blocking notices announce fatigue, rest and recovery.
 
-Explicit pause, inventory, storage, settings, the routine panel and blocking scenes freeze recovery and the clock. The sink, handwashing and cooking use 25% world speed while independent recovery continues at full real time. Autosave and page close record each character's current energy and remaining rest time. Reload resumes from those values with no offline recovery. A full rest still lasts 30 real seconds, or 36 in-game minutes at Normal speed outside a manual scene.
+Explicit Pause and a hidden tab freeze recovery and quick housekeeping. Both use real activity seconds. Autosave and page close record current energy, remaining rest, independent quick jobs, crop growth and any active refill. Reload resumes the saved timers. A full rest still takes 30 real seconds. See [Quick Housekeeping](HOUSEKEEPING_SYSTEM.md).
 
-**Sleep Together** is separate from a nap. From 10 PM, both characters need dinner and a completed toothbrush return after dinner. Both must lie in bed before dawn can restore their energy. Other needs persist and midnight keeps the current household day open. **Relax Together** uses the sofa for modest energy and happiness recovery. See [daily progression](DAILY_PROGRESSION.md) and [personal needs](BATHROOM_SYSTEM.md).
+**Sleep Together** is available during Night. Both characters still need to reach their bed positions before dawn restores their energy. Quick housekeeping waits during shared bedtime and resumes with its saved time. **Relax Together** uses the sofa for modest energy and happiness recovery. See [daily progression](DAILY_PROGRESSION.md) and [personal needs](BATHROOM_SYSTEM.md).

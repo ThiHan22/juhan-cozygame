@@ -1,7 +1,8 @@
 'use strict';
 
 const QuickHousekeeping = (() => {
-  const config={seconds:{sweep:15,mop:20,collect:5,dishes:20,laundry:60,hang:10,bedmake:5,tidy:5},skippedDays:2};
+  const config={seconds:{sweep:8,mop:10,collect:5,dishes:15,laundry:20,hang:8,bedmake:5,tidy:5},maxSeconds:20,skippedDays:2};
+  const previousSeconds={sweep:15,mop:20,collect:5,dishes:20,laundry:60,hang:10,bedmake:5,tidy:5};
   const people=['juju','thithi'];
   const stations={
     collect:{id:'collect-clothes',kind:'collect',label:'Collect dirty clothes',zone:'house',target:'laundry-basket',tool:'hands',pose:'pick',group:'laundry'},
@@ -17,7 +18,7 @@ const QuickHousekeeping = (() => {
   });
   const catalog=new Map([...Object.values(stations),...surfaces].map(item=>[item.id,item]));
   const task=id=>catalog.get(id)??null;
-  const seconds=item=>config.seconds[item.kind];
+  const seconds=item=>Math.min(config.maxSeconds,config.seconds[item.kind]);
   const tasks=()=>catalog.values();
   const reserved=(state,group)=>Object.values(state.jobs).some(job=>task(job.task)?.group===group);
 
@@ -27,7 +28,7 @@ const QuickHousekeeping = (() => {
     return state.jobs[owner]={task:id,remaining:seconds(item),items:null,paused:false,washAfter:id===stations.collect.id&&washAfter};
   }
 
-  function restore(raw,day) {
+  function restore(raw,day,version=Infinity) {
     const state=initial(Math.min(day,Math.max(1,Number.isInteger(raw?.lastMorning)?raw.lastMorning:day)));
     state.skipped=Math.min(config.skippedDays,Math.max(0,Number.isInteger(raw?.skipped)?raw.skipped:0));
     state.workedDay=Number.isInteger(raw?.workedDay)?Math.min(day,Math.max(0,raw.workedDay)):0;
@@ -38,7 +39,10 @@ const QuickHousekeeping = (() => {
       if(!job) continue;
       if(Array.isArray(record.items)) {
         job.items=[...new Set(record.items.filter(id=>typeof id==='string'&&id.length<=60))].slice(0,24);
-        if(Number.isFinite(record.remaining)) job.remaining=Math.max(0,Math.min(job.remaining,record.remaining));
+        if(Number.isFinite(record.remaining)) {
+          const remaining=version<23?record.remaining*job.remaining/previousSeconds[task(job.task).kind]:record.remaining;
+          job.remaining=Math.max(0,Math.min(job.remaining,remaining));
+        }
       }
       job.paused=record.paused===true;
     }

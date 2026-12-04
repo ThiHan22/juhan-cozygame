@@ -88,7 +88,7 @@ test('overlapping marker anchors spread in screen space without touching primary
 
 test('Day 1 seeds mature with a single pour over configured active seconds',()=>{
   const {Farm}=load();
-  const rows=[['tomato',20,5],['potato',18,3],['carrot',16,3],['cucumber',22,4],['chili',15,6]];
+  const rows=[['tomato',45,5],['potato',30,3],['carrot',35,3],['cucumber',50,4],['chili',60,6]];
   const farm=Farm.initial();
   assert.equal(farm.plots.length,10);
   assert(Farm.discover(farm));
@@ -693,7 +693,8 @@ test('the expanded homestead connects all ten original-index beds, the pond and 
     farm:{plots:savedPlots,discovered:true,seeds:{tomato:2}}});
   const slot=LocalGame.read(0);
   assert.deepEqual(Array.from(slot.farm.plots.slice(0,8),plot=>plot.crop),savedPlots.map(plot=>plot.crop));
-  assert.deepEqual(Array.from(slot.farm.plots.slice(0,8),plot=>plot.growth),savedPlots.map(plot=>plot.growth));
+  assert.deepEqual(Array.from(slot.farm.plots.slice(0,8),plot=>plot.growth),
+    savedPlots.map(plot=>plot.growth*Farm.duration(plot.crop)/(plot.crop==='tomato'?20:16)));
   assert(slot.farm.plots.slice(8).every(plot=>plot.soil==='untilled'&&!plot.crop));
   assert.equal(Farm.beds.length,10);
   const rows=new Set(Farm.beds.map(bed=>bed.y));
@@ -1718,8 +1719,8 @@ test('the carrier brings the same harvest home for shared storage, cooking and b
   const carry=CarryItems.restore(null,new Set());
   const juju={id:'juju',zone:'house',x:9,y:10,energy:100};
   const thithi={id:'thithi',zone:'garden',x:16,y:7,energy:100};
-  farm.plots[0]={soil:'tilled',crop:'tomato',growth:20,moisture:1};
-  farm.plots[1]={soil:'tilled',crop:'chili',growth:15,moisture:1};
+  farm.plots[0]={soil:'tilled',crop:'tomato',growth:Farm.duration('tomato'),moisture:1};
+  farm.plots[1]={soil:'tilled',crop:'chili',growth:Farm.duration('chili'),moisture:1};
   const first=CarryItems.harvest(carry,farm,0,thithi);
   assert.equal(first.yield,5);
   assert.equal(farm.plots[0].crop,null);
@@ -2637,6 +2638,8 @@ test('V2 phases stay independent of activity time, trading and repeat advancemen
   time.elapsed+=GameTime.activityMinutes(30);
   Farm.tick(farm,30);
   CharacterEnergy.tickRest(worker,30);
+  assert.notEqual(Farm.stage(farm.plots[0]),'harvestable');
+  Farm.tick(farm,5);
   assert.equal(Farm.stage(farm.plots[0]),'harvestable');
   assert.equal(worker.energy,100);
   assert.equal(other.energy,23);
@@ -2693,7 +2696,7 @@ test('V2 old saves map to a phase without losing ownership, clock day, or produc
   assert.equal(world.phase,'night');
   assert.equal(slot.farm.money,814);
   assert.equal(slot.farm.plotCount,10);
-  assert.equal(slot.farm.plots[9].growth,11);
+  assert.equal(slot.farm.plots[9].growth,24.75);
   assert.equal(slot.people.juju.energy,42);
   assert.equal(slot.kitchen.stock.pantry.mango,3);
   assert.equal(slot.lucky.stage,'adopted');
@@ -2855,7 +2858,7 @@ test('five crops can occupy forty simultaneous dynamic plots and harvest release
     assert.equal(farm.seeds[crop],1);
   }
   assert.equal(Farm.entries(farm).filter(([,plot])=>plot.crop).length,40);
-  Farm.tick(farm,22);
+  Farm.tick(farm,60);
   for(const [index,[crop,yieldCount]] of Object.entries(yields).entries()) {
     const {id}=cells[index*8];
     const items=CarryItems.restore(null,new Set());
@@ -2893,7 +2896,7 @@ test('version 20 field migration keeps cultivated slots 9 and 10, progress and o
   Farm.convertTerrain(before.farm);
   assert.equal(Farm.entries(before.farm).length,2);
   const entries=new Map(Farm.entries(before.farm).map(([id,plot])=>[plot.crop,{id,plot}]));
-  assert.equal(entries.get('tomato').plot.growth,8);
+  assert.equal(entries.get('tomato').plot.growth,18);
   assert.equal(entries.get('tomato').plot.moisture,1);
   assert.equal(entries.get('chili').plot.moisture,0);
   assert(LocalGame.write(0,before));
@@ -2910,7 +2913,7 @@ test('version 20 field migration keeps cultivated slots 9 and 10, progress and o
   assert.equal(saved.fishing.rod,true);
   assert.equal(Fishing.at(saved.fishing,'basket').length,1);
   assert.equal(saved.lucky.stage,'adopted');
-  assert.equal(FarmTerrain.record(saved.farm.terrain,entries.get('tomato').id).plot.growth,8);
+  assert.equal(FarmTerrain.record(saved.farm.terrain,entries.get('tomato').id).plot.growth,18);
   const backup=LocalGame.parseImport(LocalGame.exportBeforeTerrain(0));
   assert.equal(backup.version,20);
   assert.equal(backup.farm.plots[9].crop,'chili');
@@ -2923,7 +2926,7 @@ test('quick housekeeping uses configured real seconds and independently reserves
   const done=new Set();
   const world={done,housekeeping:Housekeeping.restore(null,done),plates:Plates.initial(),clothing:Laundry.restore(null,1)};
   const state=Quick.initial(1);
-  const expected={dust:15,spill:20,'collect-clothes':5,dishes:20,laundry:60,'hang-clothes':10,bedmake:5};
+  const expected={dust:8,spill:10,'collect-clothes':5,dishes:15,laundry:20,'hang-clothes':8,bedmake:5};
   for(const [id,seconds] of Object.entries(expected)) assert.equal(Quick.seconds(Quick.task(id)),seconds);
   const sweep=Quick.assign(state,'thithi','dust');
   assert(Quick.assign(state,'juju','spill'));
@@ -2934,13 +2937,13 @@ test('quick housekeeping uses configured real seconds and independently reserves
   assert(!Quick.advance(sweep,6));
   sweep.paused=true;
   assert(!Quick.advance(sweep,120));
-  assert.equal(sweep.remaining,9);
+  assert.equal(sweep.remaining,2);
   const restored=Quick.restore(JSON.parse(JSON.stringify(state)),1);
-  assert.equal(restored.jobs.thithi.remaining,9);
+  assert.equal(restored.jobs.thithi.remaining,2);
   assert(restored.jobs.thithi.paused);
-  assert.equal(restored.jobs.juju.remaining,20);
+  assert.equal(restored.jobs.juju.remaining,10);
   restored.jobs.thithi.paused=false;
-  assert(!Quick.advance(restored.jobs.thithi,8.99));
+  assert(!Quick.advance(restored.jobs.thithi,1.99));
   assert.equal(Quick.finish(restored,'thithi',world,1,100),null);
   assert(Quick.advance(restored.jobs.thithi,.01));
   assert.equal(Quick.finish(restored,'thithi',world,1,4),null);
@@ -3022,4 +3025,76 @@ test('quick housekeeping nudges once on the third day, and a slot keeps the assi
   assert.equal(restored.people.thithi.energy,84);
   assert.equal(restored.housekeeping.dirt.bedmake,1);
   assert.equal(Laundry.dirty(restored.laundryState).length,2);
+});
+
+test('ten watering uses apply only to dry planted tiles and a refill respects capacity',()=>{
+  const {Farm,FarmTerrain}=load();
+  const farm=Farm.initial();
+  Farm.convertTerrain(farm);
+  const clear=Object.values(FarmTerrain.cells).filter(cell=>!cell.cover).slice(0,11);
+  assert.equal(Farm.waterStatus(farm).capacity,10);
+  assert.equal(Farm.waterStatus(farm).remaining,10);
+  assert.equal(Farm.watering.refillSeconds,3);
+  assert(!Farm.refillWater(farm));
+  farm.seeds.potato=8;
+  farm.seeds.carrot=3;
+  for(const [i,cell] of clear.entries()) {
+    const crop=i<8?'potato':'carrot';
+    assert.equal(Farm.apply(farm,cell.id,'hoe',crop,100,'thithi').milestone,'till');
+    assert.equal(Farm.apply(farm,cell.id,'seed',crop,100,'thithi').milestone,'plant');
+  }
+  for(const [i,cell] of clear.slice(0,10).entries()) {
+    assert.equal(Farm.apply(farm,cell.id,'water',null,0,'thithi').needsEnergy,true);
+    assert.equal(farm.water,10-i);
+    assert.equal(Farm.apply(farm,cell.id,'water',null,100,'thithi').milestone,'water');
+    assert(!Farm.apply(farm,cell.id,'water',null,100,'thithi').milestone);
+    assert.equal(farm.water,9-i);
+    assert.equal(Farm.waterStatus(farm).low,i>=7);
+  }
+  const dry=clear.at(-1);
+  assert.match(Farm.apply(farm,dry.id,'water',null,100,'thithi').text,/empty/);
+  assert(!Farm.apply(farm,'field-99-99','water',null,100,'thithi').milestone);
+  assert.equal(Farm.plotAt(farm,dry.id).moisture,0);
+  assert.equal(farm.water,0);
+  assert(Farm.refillWater(farm));
+  assert(!Farm.refillWater(farm));
+  assert.equal(farm.water,10);
+  assert.equal(Farm.apply(farm,dry.id,'water',null,100,'thithi').milestone,'water');
+  Farm.tick(farm,29.5);
+  assert.equal(Farm.describe(Farm.plotAt(farm,clear[0].id)).remaining,1);
+  assert.equal(Farm.describe(Farm.plotAt(farm,dry.id)).remaining,6);
+  assert(!Farm.apply(farm,clear[0].id,'hands',null,100,'thithi').yield);
+  Farm.tick(farm,.5);
+  assert.equal(Farm.apply(farm,clear[0].id,'hands',null,100,'thithi').yield,3);
+  assert(!Farm.apply(farm,clear[0].id,'hands',null,100,'thithi').yield);
+});
+
+test('version 22 timing migration preserves capacity, crop stage and quick work percentage once',()=>{
+  const {Farm,FarmTerrain,LocalGame,QuickHousekeeping:Quick}=load();
+  const farm=Farm.initial();
+  Farm.convertTerrain(farm);
+  farm.water=6;
+  const [first,second,third]=Object.values(FarmTerrain.cells).filter(cell=>!cell.cover);
+  farm.terrain[first.id]={plot:{soil:'tilled',crop:'tomato',growth:10,moisture:1}};
+  farm.terrain[second.id]={plot:{soil:'tilled',crop:'chili',growth:15,moisture:1}};
+  farm.terrain[third.id]={plot:{soil:'tilled',crop:'carrot',growth:0,moisture:0}};
+  const quick=Quick.initial(1);
+  quick.jobs.juju={task:'laundry',remaining:30,items:['wardrobe-juju-1'],paused:false};
+  quick.jobs.thithi={task:'dust',remaining:7.5,items:['dust'],paused:true};
+  const old={version:22,farm,quick,done:[],time:{minutes:360},
+    people:{juju:{x:6,y:8},thithi:{x:8,y:5}}};
+  assert(LocalGame.importSlot(0,old));
+  const migrated=LocalGame.read(0);
+  assert.equal(migrated.farm.water,6);
+  assert.equal(Farm.plotAt(migrated.farm,first.id).growth,22.5);
+  assert.equal(Farm.stage(Farm.plotAt(migrated.farm,second.id)),'harvestable');
+  assert.equal(Farm.plotAt(migrated.farm,third.id).moisture,0);
+  assert.equal(migrated.quick.jobs.juju.remaining,10);
+  assert.equal(migrated.quick.jobs.thithi.remaining,4);
+  assert(migrated.quick.jobs.thithi.paused);
+  assert(LocalGame.write(0,migrated));
+  const saved=LocalGame.read(0);
+  assert.equal(saved.version,23);
+  assert.deepEqual(saved.quick,migrated.quick);
+  assert.deepEqual(saved.farm.terrain,migrated.farm.terrain);
 });

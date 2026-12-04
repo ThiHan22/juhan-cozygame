@@ -62,13 +62,13 @@ const FarmTerrain = (() => {
   const entries=terrain=>Object.entries(terrain).filter(([,tile])=>tile.plot).map(([id,tile])=>[id,tile.plot]);
   const label=id=>id.split('-').slice(1).join(', ');
 
-  function restore(raw,legacyPlots=[]) {
+  function restore(raw,legacyPlots=[],version) {
     const terrain={};
     if(raw&&typeof raw==='object') {
       for(const [id,tile] of Object.entries(raw)) {
         if(!Object.hasOwn(cells,id)||!tile||typeof tile!=='object') continue;
         if(tile.plot?.soil==='tilled'&&(!cells[id].cover||tile.cleared===true)) {
-          terrain[id]={cleared:tile.cleared===true,plot:Farm.restorePlot(tile.plot,21)};
+          terrain[id]={cleared:tile.cleared===true,plot:Farm.restorePlot(tile.plot,version)};
           if(!terrain[id].plot.crop&&tile.plot.harvested===true) terrain[id].plot.harvested=true;
         } else if(tile.cleared===true) terrain[id]={cleared:true};
       }

@@ -6,6 +6,6 @@ Breakfast, lunch and dinner are optional. The stove uses real ingredients and th
 
 Housekeeping and meal reminders mark available activities. They do not gate exploration, phase changes or sleep. Dirt and clothing progress persist. The existing manual sink, laundry and bathroom activities remain available. See [V2 time management](TIME_MANAGEMENT.md).
 
-## Phase 2
+## Phase 2 quick housekeeping
 
-Introduce Quick Mode for sweeping, mopping, clothing pickup, washing dishes and washing clothes. Either character can perform household tasks. An assigned worker navigates, works for a short real-time duration, updates the actual object and continues independently after switching. Keep manual mini-games optional. Generate baseline dirt once daily, with actual meals and cooking responsible for their own mess. Neglect can prompt gentle partner dialogue. Appliances can reduce the workload in later phases.
+The Housekeeping panel assigns optional background work to Juju or Thihan. The sink and laundry also offer Quick Clean and Manual Clean. Real-time work continues after switching characters and pauses with the game. Morning adds household dirt once, meals use the existing plates, and clothing changes dirty worn outfits. After two skipped days with work waiting, the household receives one friendly reminder and dialogue. Night sleep carries unfinished assignments, plates, clothes and mess into the next morning. See [Quick Housekeeping](HOUSEKEEPING_SYSTEM.md).

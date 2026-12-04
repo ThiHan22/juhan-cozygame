@@ -29,7 +29,7 @@ const CharacterHUD = (() => {
       }
       if(person===washOwner) return 'Washing dishes';
       if(cast?.owner===person.id&&!cast.suspended) return cast.phase==='bite'?'Fish biting':'Fishing';
-      if(person.quickProgress) return `${person.quickProgress.label} · ${person.quickProgress.status}`;
+      if(person.workProgress) return `${person.workProgress.label} · ${person.workProgress.status}`;
       if(person.action?.pose==='give-gift') return 'Giving a gift';
       if(person.action?.pose==='receive-gift') return 'Receiving a gift';
       if(person.action&&person.action.pose!=='celebrate') return 'Working';
@@ -42,9 +42,10 @@ const CharacterHUD = (() => {
         const {meter,value,status,quick}=cards[person.id];
         updateMeter(meter,value,person.energy);
         setText(status,activity(person,washOwner,cast));
-        const work=person.quickProgress;
+        const work=person.workProgress;
         quick.hidden=!work;
         if(work) {
+          if(quick.dataset.tone!==work.tone) quick.dataset.tone=work.tone;
           if(quick.max!==work.total) quick.max=work.total;
           if(quick.value!==work.elapsed) quick.value=work.elapsed;
           const label=`${person.name} · ${work.label} progress`;

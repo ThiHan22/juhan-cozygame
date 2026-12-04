@@ -13,7 +13,7 @@
   <link rel="preload" as="image" href="assets/characters/thihan/emotions/neutral.png">
   <link rel="preload" as="image" href="assets/characters/thihan/idle/head-front.png">
   <link rel="preload" as="image" href="assets/characters/thihan/idle/head-back.png">
-  <link rel="stylesheet" href="styles.css?v=dynamic-farm1">
+  <link rel="stylesheet" href="styles.css?v=timing1">
   <link rel="stylesheet" href="bathroom.css?v=bed-care3">
   <link rel="stylesheet" href="sweet-home.css?v=bedtime1">
   <link rel="stylesheet" href="routine.css?v=quick1">
@@ -30,8 +30,8 @@
   <script defer src="src/systems/world.js?v=living-together2"></script>
   <script defer src="src/systems/housekeeping.js?v=quick1"></script>
   <script defer src="src/systems/fishing.js?v=physical-items3"></script>
-  <script defer src="src/systems/farm-terrain.js?v=dynamic-farm1"></script>
-  <script defer src="src/systems/farm.js?v=dynamic-farm1"></script>
+  <script defer src="src/systems/farm-terrain.js?v=timing1"></script>
+  <script defer src="src/systems/farm.js?v=timing1"></script>
   <script defer src="src/systems/actions.js?v=dynamic-farm1"></script>
   <script defer src="src/systems/plant-resources.js?v=daily-plants1"></script>
   <script defer src="src/systems/kitchen.js?v=dynamic-farm1"></script>
@@ -49,8 +49,8 @@
   <script defer src="src/systems/bedtime.js?v=living-together2"></script>
   <script defer src="src/systems/companion.js?v=living-together2"></script>
   <script defer src="src/systems/relationships.js?v=gifts1"></script>
-  <script defer src="src/systems/quick-housekeeping.js?v=quick1"></script>
-  <script defer src="src/systems/save.js?v=quick1"></script>
+  <script defer src="src/systems/quick-housekeeping.js?v=timing1"></script>
+  <script defer src="src/systems/save.js?v=timing1"></script>
   <script defer src="src/scenes/depth.js?v=day1-6"></script>
   <script defer src="src/scenes/myanmar-materials.js?v=myanmar2"></script>
   <script defer src="src/scenes/myanmar-village.js?v=roof-vegetation3"></script>
@@ -58,27 +58,28 @@
   <script defer src="src/scenes/plant-resource-art.js?v=daily-plants1"></script>
   <script defer src="src/scenes/outdoor-art.js?v=dynamic-farm1"></script>
   <script defer src="src/scenes/crop-art.js?v=day1-6"></script>
-  <script defer src="src/scenes/world-art.js?v=quick1"></script>
+  <script defer src="src/ui/progress.js?v=timing1"></script>
+  <script defer src="src/scenes/world-art.js?v=timing1"></script>
   <script defer src="src/entities/character-visuals.js?v=gifts1"></script>
   <script defer src="src/entities/characters.js?v=quick1"></script>
   <script defer src="src/scenes/dishes.js?v=plate-roles1"></script>
   <script defer src="src/scenes/lucky-art.js?v=living-together2"></script>
   <script defer src="src/scenes/merchant-art.js?v=lucky1"></script>
-  <script defer src="src/ui/viewport.js?v=dynamic-farm1"></script>
+  <script defer src="src/ui/viewport.js?v=timing1"></script>
   <script defer src="src/ui/daily.js?v=v2phase1"></script>
   <script defer src="src/ui/panels.js?v=dynamic-farm1"></script>
-  <script defer src="src/ui/character-hud.js?v=quick1"></script>
-  <script defer src="src/ui/pond.js?v=farm-fish4"></script>
+  <script defer src="src/ui/character-hud.js?v=timing1"></script>
+  <script defer src="src/ui/pond.js?v=timing1"></script>
   <script defer src="src/ui/world-targets.js?v=bathroom1"></script>
   <script defer src="src/scenes/cover.js?v=character-beta4"></script>
   <script defer src="src/ui/entry.js?v=dynamic-farm1"></script>
   <script defer src="src/ui/household.js?v=quick1"></script>
-  <script defer src="src/ui/market.js?v=v2phase1"></script>
+  <script defer src="src/ui/market.js?v=timing1"></script>
   <script defer src="src/scenes/chapter-art.js?v=chapter1"></script>
   <script defer src="src/ui/chapter.js?v=gifts1"></script>
   <script defer src="src/ui/lucky.js?v=living-together2"></script>
   <script defer src="src/ui/bathroom.js?v=v2phase1"></script>
-  <script defer src="src/main.js?v=quick1"></script>
+  <script defer src="src/main.js?v=timing1"></script>
 </head>
 <body>
   <main id="home-screen" class="home-screen" aria-label="Sweet Home">
@@ -127,6 +128,7 @@
       </div>
     </dialog>
     <div id="markers" class="markers" aria-label="Things in the house"></div>
+    <div id="activity-indicators" aria-hidden="true"></div>
 
     <div class="hud">
       <header class="hud-heading">
@@ -274,6 +276,7 @@
           <div class="tools" id="tools" aria-label="Manual tool selection"></div>
         </div>
         <div class="quick-actions">
+          <button id="watering-status" class="hud-control header-button" type="button" hidden></button>
           <button id="farm-build" class="hud-control header-button" type="button" aria-pressed="false" hidden>Build farmland</button>
           <button id="tools-toggle" class="hud-control header-button" type="button" aria-controls="tools-tray" aria-expanded="false"></button>
           <button id="inventory-button" class="hud-control header-button" type="button" aria-label="Open inventory (I)" aria-haspopup="dialog"></button>

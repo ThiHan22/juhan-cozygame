@@ -16,4 +16,4 @@ See [game economy](GAME_ECONOMY.md) for the centrally configured prices and timi
 
 ## Planned features and current limits
 
-Phase 2 adds timed household work for both characters, Quick Mode and friendly reminders. Phase 3 adds the town and shops. Phase 4 adds optional saving goals and expands the economy. Phases 5–8 introduce the Rice Mill, chickens, oil, wholesale and integration testing. Later phases add delivery vehicles, equipment upgrades, farm expansion, family features and player-owned businesses. See [roadmap](../ROADMAP.md).
+Phase 2 includes timed household work for both characters, optional manual mini-games and a reminder after two skipped days. Phase 3 adds the town and shops. Phase 4 adds optional saving goals and expands the economy. Phases 5–8 introduce the Rice Mill, chickens, oil, wholesale and integration testing. Later phases add delivery vehicles, equipment upgrades, farm expansion, family features and player-owned businesses. See [roadmap](../ROADMAP.md).

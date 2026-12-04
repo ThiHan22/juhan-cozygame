@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 21 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 23 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -13,7 +13,8 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Household day, phase, phase time, elapsed activity time, dawn transition state and opening completion.
 - Per-character scene, position, facing, energy, ongoing house work or terrain clearance, sleeping flag, remaining rest timer and equipment. The active character and held items are saved.
 - Cleaning, rubbish disposition, carried and stored items, dish states and scrub progress, crops and remaining moisture, harvests, seeds, money, repair materials, outdoor discoveries and the current fishing cast.
-- Stable farm tile IDs, cleared cover, prepared and harvested soil, crop identity, moisture and growth.
+- Per-character quick housekeeping assignments, reserved item IDs, remaining real seconds, paused state and timed laundry follow-up. Daily cleaning state includes per-surface change dates, skipped days and the reminder latch.
+- Stable farm tile IDs, cleared cover, prepared and harvested soil, crop identity, moisture and growth. The remaining watering uses and any active pond refill age are saved.
 - Per-plant resource phase, last harvest and expiration days, along with the basket and storage quantities for gathered resources.
 - Shared relationship points and the most recent 60 confirmed gift receipts, including the recipient and household day.
 - Tutorial completion and the skipped flag.
@@ -49,6 +50,10 @@ Version 20 preserves the active household day and maps older time to the corresp
 Version 21 preserves each cultivated fixed plot from versions 1–20 by moving its restored crop, soil, moisture and growth to the nearest distinct viable dynamic cell. The old plot positions determine the assignment. Clearing required by migration earns no materials or energy charge. Unused fixed slots become ordinary meadow. Existing active crops still count toward their crop cap. Migration does not remove an above-cap legacy crop. A new planting can use that crop again when the count drops below eight.
 
 The first successful write after field migration keeps the original slot as **Export farm backup** in Load Game. The migrated slot and the backup share one revision-checked write. Terrain clearance saves its material reward and energy spend with the changed tile. A pending valid clearance can resume from the saved remaining time. Build Mode and the camera reset on entry.
+
+Version 22 adds quick housekeeping. Earlier slots retain their existing dish, wardrobe, cleaning and companion records and start with an empty Quick Housekeeping panel. Current quick jobs save their assignee and task, the IDs at the station once work starts, elapsed work through remaining seconds, and any pause or laundry follow-up. Loading revalidates each assignment against the existing inventory and routes the assignee back to the work position. Completion commits inventory, dirt, assignment and energy together. Bedtime temporarily suspends quick work while both characters reach bed.
+
+Version 23 preserves each saved crop’s fraction of maturity when converting the older growth durations. Ripe crops stay ripe, unwatered seeds remain dormant and watering cans keep their saved use count. The new capacity is ten. Active Quick Housekeeping jobs keep their fraction of work remaining under the shorter durations, including paused jobs. Current saves store their exact remaining work. A pond refill resumes from its saved time at the shore and writes the full can only when the refill completes.
 
 ## Farming and fish migration
 

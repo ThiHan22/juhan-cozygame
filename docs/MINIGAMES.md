@@ -8,6 +8,6 @@
 | Toothbrushing | Fullscreen bathroom mirror | Pick a brush, apply toothpaste, drag across each mouth, rinse and return |
 | Fishing | Existing farmyard pond | Cast from the shore and reel with E or click when the bobber moves |
 
-The sink locks character control until the player returns to the house. Fishing saves an in-progress cast and allows switching characters. Pause freezes both activities. Each supports the shared energy and inventory or task systems.
+Select **Manual Clean** at the sink or laundry to use these interactive views with Juju. Select **Quick Clean** to assign timed work using the same objects. The fullscreen sink keeps manual input on the activity until the player returns to the house. Fishing saves an in-progress cast and allows switching characters. Pause freezes both activities. Each supports the shared energy and inventory or task systems.
 
-See [dishwashing](DISHWASHING_SYSTEM.md) and [fishing](FISHING_SYSTEM.md) for detailed states and acceptance tests. See [handwashing](LAUNDRY_SYSTEM.md) and [cooking](COOKING_SYSTEM.md) for their full rules.
+See [Quick Housekeeping](HOUSEKEEPING_SYSTEM.md), [dishwashing](DISHWASHING_SYSTEM.md) and [fishing](FISHING_SYSTEM.md) for detailed states and acceptance tests. See [handwashing](LAUNDRY_SYSTEM.md) and [cooking](COOKING_SYSTEM.md) for their full rules.

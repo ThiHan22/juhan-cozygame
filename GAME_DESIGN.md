@@ -18,8 +18,20 @@ Grow crops and gather supplies, sell products, buy useful equipment, and expand 
 - Keep the original house, Juju and Thihan’s art, Myanmar clothing, raised timber exterior, responsive controls, storage, cooking, dishwashing, laundry, pond and fishing equipment.
 - Keep plant harvesting, ingredient handoffs, gift rewards and the pet’s existing care. Reaching a 1,000-coin balance schedules Lucky for the next morning. This milestone stays earned even after spending.
 
+## Farming timing and water
+
+Watering begins independent crop timers from 30 to 60 active seconds for the five current crops. The can holds ten watering uses and refills in three active seconds at the pond. The tool meter, selected-plot countdown and compact crop bars show the current state. Work and growth continue during compatible travel and trading, with Pause freezing their timers. See [farming](docs/FARMING_SYSTEM.md) and [crop timings](docs/CROP_DATABASE.md).
+
+## Phase 2 quick housekeeping
+
+- Assign timed cleaning, dishes, or laundry to either character in Housekeeping. Each stage takes up to 20 seconds after arrival. The activity ring, countdown, completion check and portrait meter show progress. Each worker navigates, works independently and spends their existing action energy. Progress and item states save with the slot.
+- Choose Quick Clean or the original Manual Clean at dishes and laundry. Use the existing reusable plates, wardrobe and clothesline.
+- Household surfaces refresh once each morning. After two skipped days with chores waiting, a friendly reminder appears on the third day. Housekeeping stays optional for sleep, farming, travel and trading.
+
+See [Quick Housekeeping](docs/HOUSEKEEPING_SYSTEM.md).
+
 ## Future and provisional
 
-Quick household assignments for either character and parity in household equipment belong to Phase 2. The current manual mini-games and existing companion controls remain available. Town facilities, optional saving goals, machines, animals, wholesale orders and later businesses are scheduled in the roadmap. Prices and intended unlock pacing require playtesting.
+Household appliances, town facilities, optional saving goals, machines, animals, wholesale orders and later businesses are scheduled in the roadmap. Prices and intended unlock pacing require playtesting.
 
 See [farm layout](docs/FARM_LAYOUT.md), [dynamic farming](docs/DYNAMIC_FARMING_SYSTEM.md), [V2 vision](docs/GAME_VISION_V2.md), [roadmap](ROADMAP.md), [time management](docs/TIME_MANAGEMENT.md), [farming](docs/FARMING_SYSTEM.md), [story progression](docs/STORY_PROGRESSION.md) and [save rules](docs/SAVE_SYSTEM.md).
