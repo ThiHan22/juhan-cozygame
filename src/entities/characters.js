@@ -157,7 +157,7 @@ const PeopleArt = (() => {
     ctx.restore();
   }
 
-  function drawProp(ctx, pose, hand, clock, tension=0) {
+  function drawProp(ctx, pose, hand, clock, tension=0, clearingTool) {
     const {x,y}=hand;
     if(pose==='fish'||pose==='reel'||pose==='cast') {
       const lift=pose==='reel'||pose==='cast'?Math.sin(Math.min(1,clock/5)*Math.PI)*9:0;
@@ -185,7 +185,16 @@ const PeopleArt = (() => {
       }
       ctx.restore();
     }
-    if (['pick','clear'].includes(pose) && clock>2) path(ctx,`M${x-2} ${y-4}l4-2 4 3-1 4-4 2-4-3Z`,'#ebd9b1',outline,.75);
+    if(pose==='clear'&&['axe','hammer','sickle'].includes(clearingTool)) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(.44*Math.sin(clock*1.8));
+      path(ctx,'M-3 6 L6 -11',null,'#77543a',2.4);
+      if(clearingTool==='axe') path(ctx,'M3 -12 l8 -3 4 7 -12 2Z','#b5bbab',outline,.75);
+      if(clearingTool==='hammer') path(ctx,'M2 -13 l10 2 -1 4 -10-2Z','#acac9d',outline,.75);
+      if(clearingTool==='sickle') path(ctx,'M5 -10 Q15 -9 16 -18 Q20 -9 10 -6Z','#c5c6af',outline,.75);
+      ctx.restore();
+    } else if (['pick','clear'].includes(pose) && clock>2) path(ctx,`M${x-2} ${y-4}l4-2 4 3-1 4-4 2-4-3Z`,'#ebd9b1',outline,.75);
     if (pose==='till') {
       const tip=x+12+Math.sin(clock)*5;
       path(ctx,`M${x-4} ${y-15} L${tip} -1 M${tip} -1 l8-1`,null,outline,3);
@@ -231,7 +240,8 @@ const PeopleArt = (() => {
     const bob=still?0:state.moving?Math.abs(walk)*1.02:Math.sin((now+(juju?0:534))*.003)*.42;
     const timed=pose==='cast'||pose==='reel'||pose==='pick'||pose==='hang'||pose==='harvest'||pose==='repair'||pose==='clear';
     const phase=still?0:pose==='fish'?now*.003:timed?frame/state.animation.frameCount*Math.PI*2:now*.010;
-    const progress=still?.55:Math.min(1,elapsed/(state.animation.frameCount*state.animation.frameDuration));
+    const cycle=elapsed/(state.animation.frameCount*state.animation.frameDuration);
+    const progress=still?.55:person.action?.quick?cycle%1:Math.min(1,cycle);
 
     ctx.save();
     ctx.translate(point.x,point.y);
@@ -269,7 +279,7 @@ const PeopleArt = (() => {
     arm(ctx,person,-1,far);
     const cuff=arm(ctx,person,1,near);
     costume(ctx,person,view,seated,walk,state.facing);
-    if(useTool) drawProp(ctx,pose,near,phase,visual.tension);
+    if(useTool) drawProp(ctx,pose,near,phase,visual.tension,person.action?.item?.tool);
     if(useTool||pose==='carry'||pose==='ingredients') {
       path(ctx,`M${cuff.x} ${cuff.y} Q${near.x+1} ${near.y-1} ${near.x} ${near.y}`,null,skin,3.5);
       oval(ctx,near.x,near.y,2.6,2.63,skin,outline,.7);

@@ -1,0 +1,9 @@
+# Farm camera
+
+The garden uses the game’s bounded canvas camera, a 2,420 × 1,436 art surface, and a starting view centered on the homestead. The other scenes retain their existing framing. While walking, the selected character draws the camera smoothly back toward the safe interior of the frame. The camera stays still while the player drags or pinches. Interaction markers stay anchored to the projection during pan and zoom.
+
+- Desktop: click to move, use WASD or arrow keys, drag to pan, or scroll with the wheel or trackpad. Use **+** and **−** to zoom, or **0** to recenter.
+- Touch: tap ground or objects, drag to pan, pinch to zoom, and tap portraits to switch characters. The same actions work in portrait and landscape.
+- A drag or pinch suppresses the resulting click. Build Mode uses the same guarded canvas input. The world-target calculation converts viewport coordinates through the current camera and isometric projection.
+
+Navigation uses the map boundaries and solid footprints for water, trees, buildings, fence sections and uncleared obstacles. The doorway and road gate retain their existing transitions.

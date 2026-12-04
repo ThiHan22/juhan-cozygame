@@ -4,9 +4,9 @@ Uncle Ben, Lucky and Mr. Oliver are drawn separately from props and use stable a
 
 | Character | Schedule | Interaction | Save source |
 | --- | --- | --- | --- |
-| Uncle Ben | Merchant Road, Day 2 onward, 11 AM–5 PM | Walk to Ben or his cart. Choose Buy, Sell, Talk or Leave. | Clock and route, daily event flags, greetings, introduction and shared stock |
-| Lucky | Day 4 at 3 PM, then lives on the farmyard | Rescue, adopt, feed, fill water, pet, play, follow or send home | Rescue step, adoption, location, activity, needs, bowls, follow target and reminders |
-| Mr. Oliver | Farmyard porch, Day 7 onward while unpaid, 10 AM–8 PM | Meet the landlord and pay the 700 kyat rent | Clock, visit flag, paid day and shared ledger |
+| Uncle Ben | Merchant Road, Day 1 onward during Afternoon | Walk to Ben or his cart. Choose Buy, Sell, Talk or Leave. | Phase availability, daily event flags, greetings, introduction and shared stock |
+| Lucky | Morning after reaching 1,000 coins, then lives in the farmyard | Rescue, adopt, feed, fill water, pet, play, follow or send home | Rescue step, adoption, location, activity, needs, bowls, follow target and reminders |
+| Mr. Oliver | Archived V1 story | Historical rent dialogue | Prior ledger entries remain available in migrated saves |
 
 The merchant checkpoint keeps his position and activity. On load, the saved clock reconstructs the same visit from the authored route. Lucky writes his world position and active care state. His transient path is recomputed after loading. Neither entity is appended to the list of playable characters or written into scene furniture.
 

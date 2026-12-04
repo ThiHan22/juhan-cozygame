@@ -30,11 +30,13 @@ const Farm = (() => {
     state.discovered=true;
     return true;
   }
+  const startingPlots=8;
+  let fieldCount=startingPlots;
   const field={x:18.05,y:3.62,rows:2,columns:5,columnStep:2.72,rowStep:3.05};
   // The IDs and save indices stay stable when the field layout changes.
   const beds=Array.from({length:field.rows*field.columns},(_,index)=>({
     id:`bed-${index+1}`,type:'plot',x:field.x+(index%field.columns)*field.columnStep,
-    y:field.y+Math.floor(index/field.columns)*field.rowStep,w:1.62,d:1.52,
+    y:field.y+Math.floor(index/field.columns)*field.rowStep,w:1.62,d:1.52,blocks:()=>index<fieldCount,
   }));
   const tools = [
     { id: 'hands', label: 'Hands', key: '1' },
@@ -55,13 +57,37 @@ const Farm = (() => {
   const growthStages=['seed','sprout','growing','mature','harvestable'];
   const stageNames={untilled:'Packed soil',tilled:'Tilled soil',seed:'Seed',sprout:'Sprout',
     growing:'Growing',mature:'Ripening',harvestable:'Ready to pick'};
-  const initial = () => ({
+  const initial = (plotCount=beds.length) => ({
+    plotCount,
     plots:beds.map(() => empty('untilled')),
     seeds:Object.fromEntries(Object.keys(catalog).map(id=>[id,0])),
     harvest:Object.fromEntries(Object.keys(catalog).map(id=>[id,0])),
     discovered:false,
     milestones:[], water:6, money:0, totalHarvested:0,
   });
+  function restoreField(raw,plots) {
+    const lastUsed=plots.findLastIndex(plot=>plot.soil==='tilled')+1;
+    return Math.min(beds.length,Math.max(startingPlots,lastUsed,Number.isInteger(raw)?raw:0));
+  }
+  function useTerrain(state) {
+    fieldCount=state.terrain?0:state.plotCount;
+    FarmTerrain.use(state.terrain);
+  }
+  function convertTerrain(state) {
+    if(state.terrain) return;
+    state.terrain=FarmTerrain.restore(null,state.plots);
+    delete state.plots;
+    delete state.plotCount;
+  }
+  const plotAt=(state,key)=>typeof key==='number'?state.plots?.[key]:
+    state.terrain?(FarmTerrain.open(state.terrain,key)?FarmTerrain.record(state.terrain,key)?.plot??empty('untilled'):null):
+      state.plots?.[indexOf(key)];
+  const entries=state=>state.terrain?FarmTerrain.entries(state.terrain):state.plots.map((plot,index)=>[index,plot]);
+  const planted=(state,crop)=>entries(state).filter(([,plot])=>plot.crop===crop).length;
+  const capacity=crop=>FarmTerrain.limits[crop]??Infinity;
+  const canPlant=(state,crop)=>planted(state,crop)<capacity(crop);
+  const target=key=>typeof key==='number'?plots[key]:FarmTerrain.target(key);
+  const name=key=>typeof key==='number'?`Plot ${key+1}`:`Field tile ${FarmTerrain.label(key)}`;
   function stage(plot) {
     if (!plot.crop) return plot.soil;
     const ratio = plot.growth / duration(plot.crop);
@@ -81,7 +107,7 @@ const Farm = (() => {
     const crop=plot.crop?catalog[plot.crop]:null;
     const ready=phase==='harvestable';
     const soil=plot.moisture>0?'damp':crop&&!ready?'dry':phase==='untilled'?'packed':'loose';
-    const title=crop?`${crop.name} · ${stageNames[phase]}`:stageNames[phase];
+    const title=crop?`${crop.name} · ${stageNames[phase]}`:plot.harvested?'Harvested soil':stageNames[phase];
     const remaining=crop&&!ready&&plot.moisture>0?Math.ceil(duration(plot.crop)-plot.growth):null;
     const advice=ready?'Ready to harvest.':remaining!==null?`${crop.name} — Ready in ${remaining}s`:
       soil==='dry'?'Water once to start growth.':phase==='untilled'?
@@ -91,7 +117,7 @@ const Farm = (() => {
   }
   function tick(state, seconds) {
     let changed = false;
-    for (const plot of state.plots) {
+    for (const [,plot] of entries(state)) {
       if (!plot.crop || !plot.moisture || stage(plot)==='harvestable') continue;
       const prior=stage(plot);
       plot.growth=Math.min(duration(plot.crop),plot.growth+Math.max(0,seconds));
@@ -103,15 +129,20 @@ const Farm = (() => {
     state.milestones.length=0;
   }
   function apply(state,index,tool,crop,energy=CharacterEnergy.maximum,owner) {
-    const plot=state.plots[index];
+    const dynamic=typeof index==='string'&&!!state.terrain;
+    const plot=plotAt(state,index);
+    if(!plot||!dynamic&&(index<0||index>=state.plotCount)) return {text:'Clear the obstacle or choose an open farm tile.',error:true};
     const action=plotAction(plot);
     if(!action) return {text:'The soil is still damp. This crop is growing.',error:false};
-    if(!ContextActions.allowed(owner,action.id)) return {text:ContextActions.hint(action.id,action.id+' this plot'),error:true};
+    if(!dynamic&&!ContextActions.allowed(owner,action.id)) return {text:ContextActions.hint(action.id,action.id+' this plot'),error:true};
     if (tool!==action.tool) return {text:{
       hoe:'This plot needs the hoe first.',seed:'Pick a seed to plant in the tilled soil.',
       hands:'This crop is ready. Harvest it with Hands.',water:plot.moisture?'It’s growing. Come back when the crop is ready.':'This crop needs water.',
     }[action.tool],error:true};
-    if(tool==='seed'&&!state.seeds[crop]) return {text:'This seed packet is empty. Refill it at the tool shed.',error:true};
+    if(tool==='seed'&&(!Object.hasOwn(catalog,crop)||!state.seeds[crop])) return {text:'This seed packet is empty. Refill it at the tool shed.',error:true};
+    if(tool==='seed'&&dynamic&&!canPlant(state,crop)) {
+      return {text:`You have ${capacity(crop)} ${catalog[crop].name.toLowerCase()} tiles planted. Harvest one or choose another seed.`,error:true};
+    }
     if(tool==='water'&&!state.water) return {text:'The watering can is empty. Refill it at the pond.',error:true};
     const milestone=action.id;
     const cost=CharacterEnergy.costs.farm[milestone];
@@ -119,11 +150,13 @@ const Farm = (() => {
     let text;
     let harvested=0;
     if(tool==='hoe') {
+      if(dynamic&&!FarmTerrain.till(state.terrain,index,plot)) return {text:'This tile is already prepared.',error:true};
       plot.soil='tilled';
       text='The soil is loose and ready for seeds.';
     } else if(tool==='seed') {
       state.seeds[crop]--;
       plot.crop=crop;
+      delete plot.harvested;
       text=`${catalog[crop].name} seeds planted. Give them a drink to start growing.`;
     } else if(tool==='water') {
       state.water--;
@@ -132,7 +165,8 @@ const Farm = (() => {
     } else {
       const entry=catalog[plot.crop];
       state.totalHarvested+=entry.yield;
-      state.plots[index]=empty('tilled');
+      if(dynamic) Object.assign(plot,empty('tilled'),{harvested:true});
+      else state.plots[index]=empty('tilled');
       text=`${entry.yield} × ${entry.name} in hand.`;
       harvested=entry.yield;
     }
@@ -140,5 +174,5 @@ const Farm = (() => {
     return {text,milestone,cost,yield:harvested};
   }
   const indexOf = id => beds.findIndex(bed => bed.id===id);
-  return {crops,catalog,moisturePerPour,starter,duration,restorePlot,seedOptions,discover,field,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
+  return {startingPlots,restoreField,setField:useTerrain,convertTerrain,plotAt,entries,target,name,capacity,canPlant,planted,crops,catalog,moisturePerPour,starter,duration,restorePlot,seedOptions,discover,field,beds,tools,plots,chores,initial,stage,plotAction,stageNames,growthStages,describe,tick,finishDay,apply,indexOf};
 })();

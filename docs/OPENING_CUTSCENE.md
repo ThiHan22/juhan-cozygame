@@ -1,5 +1,7 @@
 # Opening cutscene
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 | Scene | Illustration | Text |
 | --- | --- | --- |
 | One Month Ago | Juju and Thihan beneath a wedding arch | Every beautiful story begins somewhere. Ours began with a promise. |

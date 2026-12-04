@@ -45,20 +45,20 @@ const HouseholdUI = (() => {
       const content=node('div');
       content.append(button('Bedtime routine',bedtime,{primary:true}));
       const summary=node('div','','routine-summary');
-      summary.append(node('p',`Merchant · ${state.merchant?'At the roadside bay':state.day<Economy.config.firstMarketDay?'Starts on Day 2':Economy.marketHours()}`),
-        node('p',`Laundry · ${laundry} to wash or hang · ${state.laundrySkips} skipped`),
+      summary.append(node('p',`Merchant · ${state.merchant?'At the roadside bay':'Afternoon trading'}`),
+        node('p',`Laundry · ${laundry} to wash or hang`),
         node('p',`Plates · ${cupboard} of ${owned} in the cupboard · ${dishes.dirty} to wash · ${dishes.unstored} to put away`));
       if(dishes.dirty) summary.append(node('p',`Dirty plates · ${Plates.describe(dishes)}`));
       if(dishes.unstored) summary.append(node('p',`Clean plates to put away · ${Plates.describeUnstored(dishes)}`));
       content.append(summary);
       const tasks=node('div','','routine-actions');
-      tasks.append(button('Wash Clothes',wash,{disabled:!laundry}),button('Juju · wash dishes',washDishes,{disabled:!canWash}));
+      tasks.append(button('Wash Clothes',wash,{disabled:!laundry}),button('Wash Dishes',washDishes,{disabled:!canWash}));
       for(const [label,action] of plateActions) tasks.append(button(label,action));
       if(laundry&&!state.postponed.includes('laundry')) tasks.append(button('Skip laundry today',()=>skip('laundry')));
       if(dishes.total&&!state.postponed.includes('dishes')) tasks.append(button('Postpone dishes',()=>skip('dishes')));
       content.append(tasks);
       const schedule=node('ol','','routine-timeline');
-      for(const [id,minute,label] of DailyRoutine.config.schedule) {
+      for(const [id,minute,label] of (state.world?DailyRoutine.worldSchedule:DailyRoutine.config.schedule)) {
         const status=state.day<Economy.config.firstMarketDay&&Object.hasOwn(Economy.marketNotices,id)?'starts Day 2':
           state.postponed.includes(id)?'postponed':mealStatus?.(id)??state.meals[id]?.status??
           (state.fired.includes(id)?'completed':'upcoming');
@@ -184,7 +184,7 @@ const HouseholdUI = (() => {
           save();
         }
       });
-      render('laundry','Handwash clothes',`${person.name} · ${Math.floor(person.energy)}% energy · Time slowed`,content,person);
+      render('laundry','Handwash clothes',`${person.name} · ${Math.floor(person.energy)}% energy`,content,person);
       releaseDrag=()=>{
         const captured=pointer;
         pointer=null;

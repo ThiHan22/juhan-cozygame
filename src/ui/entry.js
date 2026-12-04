@@ -3,10 +3,10 @@
 const HomeEntry = (() => {
   const story=[
     {title:'One Month Ago',view:'wedding',line:'Every beautiful story begins somewhere. Ours began with a promise.'},
-    {title:'A Fresh Start',view:'travel',line:'With our little savings and big dreams, we decided to start a new life.'},
-    {title:'Our New Home',view:'arrival',line:"Juju: “So this is our new home?”\nThihan: “It needs a little work, but we'll make it beautiful together.”"},
-    {title:'A Little House, A Big Dream',view:'dream',line:"As long as we're together, I think we'll be happy here."},
-    {title:'A New Beginning',view:'dream',line:'Day 1 — Our New Home'},
+    {title:'A Fresh Start',view:'travel',line:'One month after our wedding, we moved to a quiet countryside town with 500 coins and a dream of building a family business.'},
+    {title:'Our New Home',view:'arrival',line:"Juju: “Our own little house and farmyard.”\nThihan: “Let’s see what we can grow here.”"},
+    {title:'A Little House, A Big Dream',view:'dream',line:"We can grow vegetables, fish at the pond, and save for equipment to build our own business."},
+    {title:'A New Beginning',view:'dream',line:'Start small. Grow together.'},
   ];
 
   function create({backdrops,settings,motion,onStart,onLoad,onSettings}) {
@@ -74,13 +74,14 @@ const HomeEntry = (() => {
       dialog.close();
       startStory(()=>onStart(index));
     }
-    function backup(index,beforePlates=false) {
-      const data=beforePlates?LocalGame.exportBeforePlates(index):LocalGame.exportSlot(index);
+    function backup(index,version='current') {
+      const data=version==='plates'?LocalGame.exportBeforePlates(index):
+        version==='v1'?LocalGame.exportBeforeV2(index):version==='field'?LocalGame.exportBeforeTerrain(index):LocalGame.exportSlot(index);
       if(!data) { message.textContent='This save is unavailable.';return; }
       const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
       const link=document.createElement('a');
       link.href=url;
-      link.download=`sweet-home-slot-${index+1}${beforePlates?'-before-plates':''}.json`;
+      link.download=`sweet-home-slot-${index+1}${version==='current'?'':version==='plates'?'-before-plates':version==='field'?'-before-dynamic-farm':'-v1'}.json`;
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       message.textContent='Save backup downloaded.';
@@ -98,7 +99,7 @@ const HomeEntry = (() => {
         section.className='save-slot';
         const desc=text('div','');
         desc.append(text('h3',`Save Slot ${index+1}`));
-        desc.append(text('p',valid?`Chapter 1${entry.chapterComplete?' complete':''} · Day ${entry.day} · ${entry.time} · ${entry.money} kyat`:
+        desc.append(text('p',valid?`Day ${entry.day} · ${entry.time} · ${entry.money} coins`:
           occupied?'Unreadable save':'Empty'));
         if(valid) desc.append(text('small',entry.savedAt?new Date(entry.savedAt).toLocaleString():'Save time unavailable'));
         const actions=text('div','');
@@ -123,8 +124,12 @@ const HomeEntry = (() => {
               confirm('Load a save?', 'Loading will leave the current session. Save first to keep your latest activity.',
                 'Load save',load,back):load(),{primary:true,aria:`Load Slot ${index+1}`}),
               button('Export',()=>backup(index),{aria:`Export Slot ${index+1}`}));
-            if(entry.plateBackup) actions.append(button('Export original',()=>backup(index,true),
+            if(entry.plateBackup) actions.append(button('Export original',()=>backup(index,'plates'),
               {aria:`Export original Slot ${index+1} before plate migration`}));
+            if(entry.fieldBackup) actions.append(button('Export farm backup',()=>backup(index,'field'),
+              {aria:`Export Slot ${index+1} before dynamic farm migration`}));
+            if(entry.v1Backup) actions.append(button('Export V1 backup',()=>backup(index,'v1'),
+              {aria:`Export V1 backup for Slot ${index+1}`}));
           }
           const remove=()=>{
             if(LocalGame.remove(index)) {
@@ -191,19 +196,6 @@ const HomeEntry = (() => {
           });
           group.append(row);
         }
-        if(heading==='Gameplay') {
-          const row=text('label','Game Speed');
-          const select=document.createElement('select');
-          for(const [id,label] of [['fast','Fast · 10 minutes'],['normal','Normal · 20 minutes'],['relaxed','Relaxed · 30 minutes']]) {
-            const option=text('option',label);
-            option.value=id;
-            select.append(option);
-          }
-          select.value=settings.speed;
-          select.addEventListener('change',()=>{ settings.speed=select.value; changed(); });
-          row.append(select);
-          group.append(row);
-        }
         if(heading==='Display') {
           group.append(button(document.fullscreenElement?'Exit fullscreen':'Fullscreen',async()=>{
             try {
@@ -234,7 +226,7 @@ const HomeEntry = (() => {
       const current=story[scene];
       sceneAt=performance.now();
       cutscene.dataset.scene=String(scene);
-      el('story-chapter').textContent=scene===4?'Chapter 1':`Chapter 1 · ${scene+1} / 4`;
+      el('story-chapter').textContent=scene===4?'Sweet Home':`Our story · ${scene+1} / 4`;
       el('story-heading').textContent=current.title;
       line.textContent=motion()||scene===story.length-1?current.line:'';
       el('next-intro').textContent=scene===4?'Begin Day 1':'Next';
@@ -288,10 +280,10 @@ const HomeEntry = (() => {
         if(stamp!==phase) {
           stamp=phase;
           root.dataset.phase=phase;
-          el('night-chapter').textContent=phase==='morning'?'Chapter 1 — A New Beginning':'';
+          el('night-chapter').textContent=phase==='morning'?'Sweet Home':'';
           el('night-heading').textContent=phase==='done'?`Day ${day} Complete`:phase==='rest'?'A peaceful night…':`Day ${day+1}`;
           el('night-line').textContent=phase==='done'?'You’ve worked hard today.':phase==='rest'?
-            'Resting and preparing for tomorrow.':GameTime.title(day+1);
+            'Resting and preparing for tomorrow.':'A fresh morning at home.';
           el('night-subtitle').textContent=phase==='done'?'Goodnight, Juju and Thihan.':'';
         }
       }

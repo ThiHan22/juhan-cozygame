@@ -6,7 +6,7 @@ Click or tap a damaged site or its hammer marker. The repair panel shows conditi
 | --- | ---: | ---: | ---: | ---: | --- |
 | Fence section · `repair-fence` | 2 | 2 | 10 | 6 seconds | Day 1 |
 | Storage shed · `repair-shed` | 5 | 4 | 15 | 8 seconds | Day 1 |
-| Doghouse · `repair-doghouse` | 4 | 4 | 15 | 8 seconds | Day 4 after both weed patches are clear and the fence is repaired |
+| Doghouse · `repair-doghouse` | 4 | 4 | 15 | 8 seconds | After both weed patches are clear and the fence is repaired |
 
 The storage shed stays accessible while damaged. Pick up the free shared hammer and two nails inside. Either character can take the kit. Two branch piles supply four wood. Uncle Ben sells wood for 10 kyat, nails for 2 kyat, and an optional hammer for 30 kyat. Nails and wood can be moved between general storage and the basket. Repairs draw from the basket first and use general storage for any shortfall.
 

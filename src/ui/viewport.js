@@ -151,13 +151,13 @@ const GameViewport = (() => {
       placeCamera(scale,width/2-room.x*scale,centerY-room.y*scale);
     }
 
-    function follow(point) {
+    function follow(point,easing=1) {
       if(selectedFrame||(!art.bounds&&(!touch||zoom<=1))||contacts.size||mouseDrag?.dragging) return;
       const {width,height,scale,x,y}=camera;
       const sx=x+point.x*scale, sy=y+point.y*scale;
       const dx=clamp(sx,width*.24,width*.76)-sx;
       const dy=clamp(sy,height*.22,height*.73)-sy;
-      if(dx||dy) placeCamera(scale,x+dx,y+dy);
+      if(dx||dy) placeCamera(scale,x+dx*easing,y+dy*easing);
     }
 
     const overWorld=event=>event.target===canvas||markers.contains(event.target);

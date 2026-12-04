@@ -58,3 +58,48 @@ The full suite passed **89 of 89** tests for this update. The tested browser pat
 - Every species yields the configured items. The bamboo batch fits exactly in three free basket slots and remains untouched with only two free. Tests also check duplicate collection, single-item retrieval and transfer to the refrigerator.
 - In the browser, Day 1 collection yielded three mangoes, removed the marker and retained the basket count after reload. Day 2 showed collectible fallen artwork and supported pickup directly on the ground. With eight basket slots occupied, the three-mango pickup was rejected and the pile remained available. Day 3 showed no mango collection action and Day 4 showed fresh mangoes again.
 - `node --test tests/*.cjs` passed **92 of 92** tests.
+
+## Gifts and relationships
+
+- Thihan harvested three padauk flowers in the browser, chose one from the basket, and confirmed it for Juju. Juju’s happy portrait and the reward appeared, and the basket showed two flowers afterward.
+- An isolated version 18 save verified both gifting directions. Backing out of confirmation preserved all three flowers. Juju received the padauk gift for 10 relationship points, and Thihan received a mango for another 5. Reopening the gift picker on the same day blocked a second gift to the same recipient. Reloading preserved the 15 points and the daily limit.
+- The illustrated picker fit a 390 × 844 browser viewport, and confirmation worked at 844 × 390. The browser logged no errors during gifting.
+- The automated suite covers all five rewards, the happiness ceiling, physical item ownership, inaccessible storage, the household day after midnight, next-morning eligibility, older saves and rejected slot writes. `node --test tests/*.cjs` passed **95 of 95** tests.
+
+## V2 Phase 1
+
+### Repository audit
+
+The existing Canvas game already provided three connected scenes, farming and real-time crop growth, the pond and fishing rod, two independent characters, manual household activities, physical inventory, relationship gifts, merchant trading and Lucky. The town square and shops did not exist. The merchant road ended at a chapter barrier.
+
+The live V1 progression was coupled to continuous clock crossings, a rent ledger and landlord visit, seven authored chapter days, a dinner and toothbrushing sleep gate and a Day 4 rescue. Phase 1 removes those live gates and retains the prior art, legacy save data and reusable character interactions. Existing ten-bed saves keep previously cultivated expansion plots. New games start with eight.
+
+### Playable browser checks
+
+- Completed the owned-home opening and saw 500 coins on Day 1. Walked from the house through the farmyard to the merchant road at 6:00 AM. Eight plot markers were visible. The signed town approach was visible from the lane.
+- Advanced through noon, 5:00 PM and 9:00 PM. The afternoon cart opened, and cancelling its closing confirmation kept Afternoon. Sleeping from the road routed both characters home and advanced to one 6:00 AM dawn with unfinished tasks. Reload retained the day.
+- Loaded a version 19 Day 7 save with 428 coins, separate energy levels and a dirty plate. Opened the manual sink, applied soap, then reached Day 8 without chores or dinner. The dish remained available and Load Game showed the V1 backup.
+- Tilled, planted and watered a carrot with separate actions. Switched characters to rest and returned to harvest three carrots. Juju reached 100 energy while the clock still showed 6:00 AM.
+- Served optional breakfast and selected only Juju to eat. Her energy increased from 44 to 64, Thihan stayed at 57, and the second portion remained available.
+- Exercised the phase control in an 844 × 390 landscape browser viewport and checked the 820 × 1180 tablet layout. Physical touch devices were not used.
+
+### Automated checks and remaining work
+
+`node --test tests/*.cjs` passed **99 of 99** tests. The V2 additions cover explicit transitions, repeat dawn prevention, legacy Night mapping, productive plot retention, export of the original slot, the saved Lucky trigger and individual plate and energy changes. Existing fishing, storage, gifts and navigation regressions also passed.
+
+The full town, equipment shops, Quick Mode for either character, saving goals, machines, animals and wholesale are scheduled for later phases. A practical Phase 2 task is to add one assignable Quick Wash action using the existing plate IDs and energy rules, then reuse that flow for sweeping and laundry.
+
+## Sweet Home V2 expanded farm
+
+`node --test tests/*.cjs` passed **103 of 103** tests. The four terrain regressions cover viable grid coordinates, routing into all three fields, protected paths and fixtures, all five clearance types, tool and energy checks, failed deposits, duplicate prevention, 40 simultaneous plantings, exact crop yields and capacity release. A version 20 fixture keeps the ninth and tenth plots, watering and growth, and restores money, pantry contents, fishing, repairs, Juju’s energy and Lucky. The version 21 write retains an exportable original.
+
+| Local Chromium check | Result |
+| --- | --- |
+| Fresh Day 1 | Juju swept the living room, walked through the house portal and discovered eight seeds at the existing weed patch. |
+| Complete crop loop | Juju cleared a branch, received one wood for two energy, tilled, chose and watered chilli, then harvested six while Thihan fished. The seed chooser showed crop art, stock and planted capacity. |
+| Save and removal | Reload preserved harvested soil. The original farm backup appeared in Load Game. Removing the empty plot required confirmation and returned the tile to grass without resetting its cleared status. |
+| Concurrent actions and next day | Thihan completed a timed clearance after switching to Juju indoors. Shared bedtime advanced to Day 2 with the same tile cleared and exactly one wood awarded. |
+| Camera and touch | Desktop wheel pan and keyboard zoom passed. Emulated 390 × 844 phone portrait and 1024 × 600 tablet landscape passed tap-to-clear, tap-to-till, portrait switching and pinch without triggering a crop action. |
+| Rendered views | Captured fresh Day 1 before and after at 1440 × 900, plus a cultivated sample and its Build Mode view. The cultivated sample used an isolated preview save. |
+
+Physical phone and tablet hardware were outside this run. Future buildings, machinery, livestock and upgraded clearing tools remain scheduled for later milestones.

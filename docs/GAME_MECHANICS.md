@@ -12,7 +12,7 @@ Day 1 cleaning uses object-specific states for rubbish, dust, stains and organiz
 
 The ten farm plots support tomato, potato, carrot, cucumber and chilli, with legacy eggplant retained for older saves. Plots need one watering and 15–25 seconds of active gameplay. The pond supplies water and an in-world reeling activity after rod discovery. Crops and fish stay in hand until packed or stored. Selling at the cart credits the wallet.
 
-Use Hands to pull two patches of weeds or collect four wood from two branch piles and three stone from two stone piles. Inspect the fence, shed and doghouse to see their wood, nail, hammer and energy requirements. Doghouse repair becomes available from Day 4 once the fence and both weed patches are finished. The inventory excludes reserved materials while work is underway. See [repair rules](REPAIR_SYSTEM.md).
+Use Hands to pull two patches of weeds or collect four wood from two branch piles and three stone from two stone piles. Inspect the fence, shed and doghouse to see their wood, nail, hammer and energy requirements. Doghouse repair is available once the fence and both weed patches are finished. The inventory excludes reserved materials while work is underway. See [repair rules](REPAIR_SYSTEM.md).
 
 Carried laundry and harvest baskets can be dropped on valid ground with G or stashed in the house chest or farmyard basket. Either character can pick up a dropped item.
 

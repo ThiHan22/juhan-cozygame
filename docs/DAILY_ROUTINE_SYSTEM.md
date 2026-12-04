@@ -1,26 +1,11 @@
-# Daily routine
+# V2 daily routines
 
-Sweet Home uses one shared absolute clock and one saved schedule per day. Normal runs a full day in 20 real minutes. Fast and Relaxed use 10 and 30 minutes, respectively.
+## Implemented in Phase 1
 
-| Time | Event |
-| --- | --- |
-| 6 AM | Wake, change into a clean outfit when available and refresh the morning chores |
-| 8 AM | Free activities and Lucky’s feeding reminder when needed |
-| 10 AM | Mr. Oliver visits from Day 7 while rent is due |
-| 11 AM | Lunch preparation window and Uncle Ben opens the cart from Day 2 |
-| Noon | Lunch together when served |
-| 1 PM | Free afternoon |
-| 3 PM | Lucky’s one-time rescue on Day 4 |
-| 4:30 PM | Merchant closing reminder |
-| 5 PM | Dinner preparation window and trading closes |
-| 6 PM | Dinner together when served and evening care becomes available |
-| 7 PM | Laundry reminder. Lucky heads home. The chapter celebration can begin after rent is paid. |
-| 8 PM | Mr. Oliver leaves until tomorrow |
-| 10 PM | Shared bedtime opens if both characters ate and brushed after dinner |
-| Midnight | Continue the current household day and finish dinner or other activities |
+Breakfast, lunch and dinner are optional. The stove uses real ingredients and the existing cooking timer. Bring food to the table using two clean plates. Served food waits for a player to choose **Eat** or **Eat together**. An individual meal restores only that diner’s needs and energy and leaves their used plate on the table. Return the second portion to storage during the next morning if it was never eaten. Plate identities and washing stages persist.
 
-Day 1 starts at 8 AM with two dirty outfits. A later legacy save initializes the routine at the recorded time. Past reminders stay silent. The scheduler records each threshold once. Focused manual work slows the clock, while blocking panels, shopping and eating pause it. A recipe runs on its own active-seconds timer. Lunch and dinner reminders prompt the player to use the stove, and selecting **Bring** invites the other character.
+Housekeeping and meal reminders mark available activities. They do not gate exploration, phase changes or sleep. Dirt and clothing progress persist. The existing manual sink, laundry and bathroom activities remain available. See [V2 time management](TIME_MANAGEMENT.md).
 
-The Daily Routine panel shows meal status, merchant availability and live chores. Shared bedtime checks independent dinner attendance and later toothbrush returns. Chores and prepared food carry into the next day. Market stock and daily finances refresh after both characters sleep and wake.
+## Phase 2
 
-See [daily progression](DAILY_PROGRESSION.md), [cooking](COOKING_SYSTEM.md), [shared meals](MEAL_SYSTEM.md) and [chapter events](STORY_EVENT_SYSTEM.md).
+Introduce Quick Mode for sweeping, mopping, clothing pickup, washing dishes and washing clothes. Either character can perform household tasks. An assigned worker navigates, works for a short real-time duration, updates the actual object and continues independently after switching. Keep manual mini-games optional. Generate baseline dirt once daily, with actual meals and cooking responsible for their own mess. Neglect can prompt gentle partner dialogue. Appliances can reduce the workload in later phases.

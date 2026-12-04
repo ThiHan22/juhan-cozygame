@@ -1,5 +1,7 @@
 # Day and night
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 The clock configuration lives in `src/systems/time.js`. A full day is 600, 1200, or 1800 active seconds in Fast, Normal, or Relaxed. Normal is the default. One game hour in Normal takes 50 active seconds during ordinary play. A new save starts at 8:00 AM. New mornings start at 6:00 AM.
 
 | Period | In-game time |

@@ -219,7 +219,7 @@ const BathroomUI = (() => {
   function bedtime(household,plan,actions,sleep,going=false) {
     const content=node('div','','bedtime-routine');
     if(going) content.append(node('p','Both characters are getting ready for bed.'),...actions.map(({label,run})=>button(label,run)));
-    else if(plan.ready) content.append(node('p','Dinner and toothbrushing are complete.'),button('Sleep Together',sleep,{primary:true}));
+    else if(plan.ready) content.append(node('p','Rest until 6:00 AM. Unfinished activities can wait until tomorrow.'),button('Sleep Together',sleep,{primary:true}));
     else {
       const list=node('ul');
       for(const step of plan.steps) list.append(node('li',step.label));

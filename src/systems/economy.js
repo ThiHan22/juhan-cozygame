@@ -5,6 +5,8 @@ const Economy = (() => {
     startingMoney:500,walletLimit:1_000_000,
     firstMarketDay:2,opens:660,warns:990,closes:1020,travel:9,
     rentDay:7,rent:700,historyLimit:40,
+    daytimeTrading:['afternoon'],luckyBalance:1000,
+    equipmentPrices:{riceMill:1200,chickenCoop:300,chicken:150,oilPress:2500,storageUpgrade:1500,flourMill:4000,bakeryOven:6000},
   };
   const clock=minute=>GameTime.format(minute).replace(':00 ',' ');
   const marketHours=()=>`${clock(config.opens)} to ${clock(config.closes)}`;
@@ -70,7 +72,8 @@ const Economy = (() => {
     state.totals={day,income:0,expenses:0};
   }
 
-  function market(day,minutes) {
+  function market(day,minutes,phase=null) {
+    if(phase) return config.daytimeTrading.includes(phase)?{phase:'open',progress:1}:null;
     const elapsed=minutes-(day-1)*GameTime.config.minutesPerDay;
     if(day<config.firstMarketDay&&elapsed<GameTime.config.minutesPerDay) return null;
     const time=GameTime.minuteOfDay(minutes);
@@ -102,7 +105,7 @@ const Economy = (() => {
   }
 
   function saleRisksMeal(kitchen,context,routine,offer,count) {
-    const needed=DailyRoutine.mealIds.filter(id=>routine.meals[id].status!=='completed'&&routine.meals[id].portions<Kitchen.config.portions&&kitchen.job?.meal!==id).length;
+    const needed=Object.keys(routine.meals).filter(id=>routine.meals[id].status!=='completed'&&routine.meals[id].portions<Kitchen.config.portions&&kitchen.job?.meal!==id).length;
     if(!needed) return false;
     const ingredient=offer.specimen?'fish':offer.id;
     if(offer.place&&!Kitchen.ingredientSource(offer.place,ingredient)) return false;
@@ -119,8 +122,8 @@ const Economy = (() => {
   }
   const failure=message=>({ok:false,message});
 
-  function trade({economy,farm,kitchen,context,story,day,minutes},{kind,id,place,count,specimenId}) {
-    if(market(day,minutes)?.phase!=='open'||economy.stockDay!==day) return failure('The cart is closed for today.');
+  function trade({economy,farm,kitchen,context,story,day,minutes,phase},{kind,id,place,count,specimenId}) {
+    if(market(day,minutes,phase)?.phase!=='open'||economy.stockDay!==day) return failure('The cart is closed for today.');
     if(!Number.isSafeInteger(count)||count<1||count>9999) return failure('Choose a whole quantity of at least one.');
     if(kind!=='buy'&&kind!=='sell') return failure('Choose an item from the cart.');
     const table=kind==='buy'?buy:sell;
@@ -134,7 +137,7 @@ const Economy = (() => {
       if(place!=='basket'||product.lucky&&!story.luckyAdopted) return failure('That item isn’t available to the household.');
       if(id==='hammer'&&context.hasHammer?.()) return failure('The household already has a hammer.');
       if(economy.stock[id]<count) return failure('I don’t have that many left today.');
-      if(farm.money<total) return failure('You don’t have enough kyat for that quantity.');
+      if(farm.money<total) return failure('You don’t have enough coins for that quantity.');
       if(!Kitchen.deposit(kitchen,context,place,id,count)) return failure('There isn’t enough room in your basket.');
       economy.stock[id]-=count;
       farm.money-=total;
@@ -149,14 +152,14 @@ const Economy = (() => {
       farm.money+=total;
     }
     record(economy,{kind,id,place,count,total,day});
-    return {ok:true,message:kind==='buy'?`Thank you! Your purchase is in the basket. Paid ${total} kyat.`:
-      `Thank you! I’ve added ${total} kyat to your household wallet.`};
+    return {ok:true,message:kind==='buy'?`Thank you! Your purchase is in the basket. Paid ${total} coins.`:
+      `Thank you! I’ve added ${total} coins to your household wallet.`};
   }
 
   function payRent({economy,farm,story,day}) {
     if(story.rentPaid) return failure('This month’s rent is already paid.');
     if(day<config.rentDay) return failure('The rent envelope opens on Day 7.');
-    if(farm.money<config.rent) return failure(`You still need ${config.rent-farm.money} kyat for rent.`);
+    if(farm.money<config.rent) return failure(`You still need ${config.rent-farm.money} coins for rent.`);
     farm.money-=config.rent;
     story.rentPaid=true;
     record(economy,{kind:'rent',id:'rent',count:1,total:config.rent,day,place:null});

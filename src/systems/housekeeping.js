@@ -24,7 +24,7 @@ const Housekeeping = (() => {
   const floors=basic.filter(item=>!item.target);
   const capacity=5;
   const rotation=['dust','dust-radio','dust-bedroom','stain-laundry','wipe','pillows','spill'];
-  const surfaces=['bedmake',...rotation,'wipe-dining','wipe-stove'];
+  const surfaces=['bedmake',...rotation,'organize','wipe-dining','wipe-stove'];
   const cleanAtStart=new Set(['dust-radio','wipe-dining','wipe-stove']);
 
   function restore(raw,done) {
@@ -40,7 +40,9 @@ const Housekeeping = (() => {
       const legacy=done.has(id)||cleanAtStart.has(id)?0:1;
       return [id,Number.isFinite(previous)?Math.min(config.maxDirt,Math.max(0,Math.trunc(previous))):legacy];
     }));
-    return {trash,rested:raw?.rested===true,dirt,lastMorning:Number.isInteger(raw?.lastMorning)?Math.max(1,raw.lastMorning):1};
+    const changed=Object.fromEntries(surfaces.filter(id=>Number.isInteger(raw?.changed?.[id])&&raw.changed[id]>0)
+      .map(id=>[id,raw.changed[id]]));
+    return {trash,changed,rested:raw?.rested===true,dirt,lastMorning:Number.isInteger(raw?.lastMorning)?Math.max(1,raw.lastMorning):1};
   }
   const held=(state,id)=>rubbish.filter(item=>state.trash[item.id]===id);
   function dispose(state,id) {
@@ -53,13 +55,19 @@ const Housekeeping = (() => {
     state.dirt[id]=Math.min(config.maxDirt,state.dirt[id]+1);
     return true;
   }
+  function soilAfterUse(state,id,day) {
+    if(state.changed[id]===day||!addDirt(state,id)) return false;
+    state.changed[id]=day;
+    return true;
+  }
   function morning(state,day) {
     if(day<=state.lastMorning) return false;
     state.lastMorning=day;
-    addDirt(state,'bedmake');
+    soilAfterUse(state,'bedmake',day);
     const offset=(day-2)*config.morningSurfaces;
     for(let index=0;index<Math.min(rotation.length,config.morningSurfaces);index++) {
-      addDirt(state,rotation[(offset+index)%rotation.length]);
+      const id=rotation[(offset+index)%rotation.length];
+      soilAfterUse(state,id,day);
     }
     return true;
   }
@@ -69,6 +77,7 @@ const Housekeeping = (() => {
     if(Object.hasOwn(state.dirt,item.id)) {
       if(!state.dirt[item.id]) return false;
       state.dirt[item.id]=0;
+      state.changed[item.id]=state.lastMorning;
     } else if(done.has(item.id)) return false;
     done.add(item.id);
     return true;
@@ -96,5 +105,5 @@ const Housekeeping = (() => {
     return ids;
   }
 
-  return {config,work,tasks,bin,restTask,floors,capacity,restore,held,dispose,progress,completed,clean,cleaned,addDirt,morning};
+  return {config,work,tasks,bin,restTask,floors,capacity,restore,held,dispose,progress,completed,clean,cleaned,addDirt,soilAfterUse,morning};
 })();

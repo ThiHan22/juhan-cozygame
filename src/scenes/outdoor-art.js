@@ -48,14 +48,14 @@ const OutdoorArt = (() => {
     function terrain(map,road) {
       const ctx=context();
       const color=ctx.createLinearGradient(0,0,map.view.width,map.view.height);
-      color.addColorStop(0,'#98a363');
-      color.addColorStop(.43,'#b2bd77');
-      color.addColorStop(1,'#98a363');
+      color.addColorStop(0,road?'#98a363':'#84995f');
+      color.addColorStop(.43,road?'#b2bd77':'#aab975');
+      color.addColorStop(1,road?'#98a363':'#8b9f51');
       ctx.fillStyle=color;
       ctx.fillRect(0,0,map.view.width,map.view.height);
       const ground=[p(0,0),p(map.width,0),p(map.width,map.depth),p(0,map.depth)];
       MyanmarMaterials.face(ctx,ground,'grass',map.width/3,map.depth/3,.39);
-      for(const [index,[x,y,scale]] of [[3,4,1.25],[6,22,1.1],[12,28,1.5],[20,2,.8],[24,18,1.15],[31,11,1.34],[33,22,1.1]].entries()) {
+      for(const [index,[x,y,scale]] of [[3,4,1.25],[6,22,1.1],[12,28,1.5],[20,2,.8],[24,18,1.15],[31,11,1.34],[33,22,1.1],[43,8,2.6],[39,19,1.7],[42,31,2.3],[25,34,2.0],[15,29,1.8]].entries()) {
         if(x>=map.width||y>=map.depth) continue;
         const q=p(x,y);
         ctx.save();
@@ -68,7 +68,7 @@ const OutdoorArt = (() => {
         ctx.fillRect(-94*scale,-94*scale,188*scale,188*scale);
         ctx.restore();
       }
-      for(let index=0;index<(road?660:950);index++) {
+      for(let index=0;index<(road?660:2800);index++) {
         const x=.12+hash(index*2+1530)*(map.width-.24);
         const y=.12+hash(index*2+1531)*(map.depth-.24);
         const q=p(x,y,.11), size=hash(index*17+57);
@@ -115,16 +115,33 @@ const OutdoorArt = (() => {
 
     function gardenBase(map) {
       terrain(map,false);
-      const field=Farm.field;
-      surface(field.x-.60,field.y-.48,(field.columns-1)*field.columnStep+2.78,
-        (field.rows-1)*field.rowStep+2.49,.14,'#bc9e685d',null,13);
       const ctx=context();
       ctx.save();
       ctx.lineJoin='round';
       const apron=[p(4.5,13.2),p(11.2,13.1),p(12.88,16.42),p(7.68,17.32),p(3.90,15.7)];
       shape(apron,'#d5b181',null,1,32);
       ctx.restore();
+      const patches=[
+        [[38.4,5.1],[40.1,2.6],[44.05,4.6],[44.3,10.7],[41.1,12.7],[38.1,10.2]],
+        [[36.7,30.1],[39.6,28.9],[44.05,30.1],[44.62,35.2],[40.31,36.4],[36.9,34.4]],
+        [[36.5,17.2],[41.4,15.65],[44.4,17.74],[44.7,21.4],[40.2,22.2],[37.0,20.92]],
+      ];
+      for(const [i,outline] of patches.entries()) {
+        shape(outline.map(([x,y])=>p(x,y,.17)),i===2?'#c7b07b42':'#738d3a60',null,1,29);
+      }
       paths(map,WorldScenes.layout.garden.paths);
+      for(const [index,[x,y,radius]] of [[4.55,21.0,1.25],[16.9,1.8,1.5],[35,9.7,.94],[37,14.1,1.2],
+        [44.1,2.42,1.25],[44.4,23.7,1.35],[37.0,27.1,.95],[33.1,34.5,1.65],[15.7,29.4,1.95],
+        [2.2,24.4,1.9],[6.1,26.8,2.0],[10.9,30.9,1.75],[8.1,34.2,2.4],[4.1,36.4,1.8]].entries()) {
+        for(let i=0;i<23;i++) {
+          const angle=(i*.618+hash(index))*Math.PI*2, reach=Math.sqrt(hash(i+index*31))*radius;
+          const q=p(x+Math.cos(angle)*reach,y+Math.sin(angle)*reach,.24);
+          grass(q.x,q.y,.7+hash(i+99)*.53,i%2?'#748b42':'#526b39');
+          if(i%3===0) plantSprite(q,'wildflower',10+hash(i+4)*8);
+          if(i%5===0) rock(q.x+2,q.y,.39+hash(i+12)*.38);
+          if(index>=9&&i%8===0) plantSprite(q,'shrub',21+hash(i+17)*15);
+        }
+      }
       for(const [x,y] of [[7.39,14.94],[7.53,15.54],[8.02,16.02],[8.59,16.37],[9.28,16.69]]) {
         const q=p(x,y,.45);
         ellipse(q.x,q.y,10,4.6,'#cebe9b','#a08e6d',.8,.07);
@@ -263,7 +280,20 @@ const OutdoorArt = (() => {
 
     function debris(o) {
       const q=p(o.x,o.y,.2);
-      if(o.type==='weeds') {
+      if(o.type==='stump') {
+        ellipse(q.x+2,q.y+2,16,5.5,'#3f4d3451',null);
+        bez(`M${q.x-9} ${q.y-13} l-1 10 -6 4 9 -1 6 3 7 -3 7 1 -5 -5 -1 -10Z`,'#865f42','#654a34',1);
+        for(const offset of [-6,-2,3,6]) trace([[q.x+offset,q.y-12],[q.x+offset*.83,q.y-5],[q.x+offset*1.2,q.y]],'#b28458',.72);
+        ellipse(q.x-.4,q.y-13.8,8.8,4.9,'#bd975f','#76553b',.9);
+        ellipse(q.x-.3,q.y-13.8,6.1,3,'#dbb57a','#ab7c4f',.7);
+        ellipse(q.x-.4,q.y-14,3,1.4,'#c59160','#ac784d',.65);
+      } else if(o.type==='grass') {
+        ellipse(q.x,q.y,17,6,'#596b3e50',null);
+        for(const [dx,dy,s] of [[-9,0,1.85],[-4,3,2.45],[5,0,2.15],[9,2,1.75]]) {
+          grass(q.x+dx,q.y+dy,s,'#56723e');
+          grass(q.x+dx+2,q.y+dy,.8*s,'#91a058');
+        }
+      } else if(o.type==='weeds') {
         ellipse(q.x,q.y,16,6,'#84916251',null);
         for(const [dx,dy,s] of [[-9,0,1.25],[3,3,1.7],[11,-2,1.15],[-4,-4,1.35]]) {
           grass(q.x+dx,q.y+dy,s,'#648352');
@@ -295,6 +325,7 @@ const OutdoorArt = (() => {
         case 'pond': pond(o,time); return true;
         case 'steps': village.stairs(o); return true;
         case 'tropical': tropical(o,time,resources?.entries[o.id]?.phase??'ready'); return true;
+        case 'landscape-plant': tropical(o,time,'wild'); return true;
         case 'flowers': flowers(o,time); return true;
         case 'water-jar': village.waterJar(o); return true;
         case 'bicycle': village.bicycle(o); return true;
@@ -351,7 +382,7 @@ const OutdoorArt = (() => {
       }
     }
 
-    return {gardenBase,roadBase,piece,ambience,house:village.house};
+    return {gardenBase,roadBase,piece,ambience,groundCover:debris,house:village.house};
   }
 
   return {build};

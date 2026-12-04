@@ -1049,15 +1049,54 @@ const HouseArt = (() => {
     crops.produce(canvas.width/2,canvas.height/2,id,true,1.6);
   }
 
+  const fieldBed=cell=>({id:cell.id,type:'plot',x:cell.x+.10,y:cell.y+.1,w:1.30,d:1.30});
+
+  function farmTiles(state) {
+    const layers=[];
+    const hovered=state.farmHover&&FarmTerrain.targetAt(state.farmHover.x,state.farmHover.y);
+    for(const cell of Object.values(FarmTerrain.cells)) {
+      const record=FarmTerrain.record(state.farm.terrain,cell.id);
+      const {x,y}=cell.center;
+      const blocked=cell.obstacle&&!record?.cleared;
+      if(state.buildMode) {
+        const current=hovered===cell;
+        const edge=blocked?'#a97142':record?.plot?'#dbbc80':'#627a45';
+        surface(cell.x+.018,cell.y+.018,cell.w-.036,cell.d-.036,.5,
+          blocked?(current?'#c98e477f':'#d49b4847'):(current?'#fbefb88e':'#f5f0ae35'),edge,current?2.8:1.1);
+      }
+      if(record?.plot) {
+        layers.push({id:cell.id,x,y,draw:()=>gardenPiece(fieldBed(cell),state.farm,state.ambientTime)});
+      } else if(blocked) {
+        layers.push({id:cell.obstacle.id,x,y,draw:()=>outdoors.groundCover({x,y,type:cell.cover})});
+      } else if(record?.cleared) {
+        const q=p(x,y);
+        ellipse(q.x,q.y,13,3.7,'#978e5e49',null);
+        for(const [dx,dy,rx] of [[-7,1,2],[2,-2,3],[8,2,1.5]]) ellipse(q.x+dx,q.y+dy,rx,.65,'#b5ab74aa',null);
+      }
+    }
+    if(state.buildMode&&state.farmHover&&!hovered) {
+      const {x,y}=state.farmHover;
+      const map=WorldScenes.maps.garden;
+      if(x>=0&&y>=0&&x<map.width&&y<map.depth) {
+        const {step}=FarmTerrain;
+        surface(Math.floor(x/step)*step,Math.floor(y/step)*step,step,step,1,'#b8624e44','#aa553a',2.5);
+      }
+    }
+    return layers;
+  }
+
   function gardenPiece(o, state, time, repairedShed=false) {
     const {x,y,w,d}=o;
     const center=(z=0)=>p(x+w/2,y+d/2,z);
     if(o.type==='plot') {
-      const index=Farm.indexOf(o.id), plot=state.plots[index];
+      const key=state.terrain?o.id:Farm.indexOf(o.id);
+      const index=state.terrain?Math.round(x*17+y*37):key;
+      const plot=Farm.plotAt(state,key);
+      if(!plot) return;
       const {phase,soil,ready}=Farm.describe(plot);
       const damp=soil==='damp';
       const top={packed:'#bc956c',loose:'#a47554',dry:'#b78a62',damp:'#75513d'}[soil];
-      box(x,y,w,d,5,['#d0a779','#9f7050','#875c42'],0,4);
+      box(x,y,w,d,5,['#c09465','#966649','#77543a'],0,4);
       surface(x+.085,y+.085,w-.17,d-.17,5.16,top,'#78543e',3.5);
       if(soil==='packed') {
         for(let i=0;i<10;i++){
@@ -1081,6 +1120,12 @@ const HouseArt = (() => {
       if(plot.crop){
         for(const [dx,dy,i] of [[.44,.44,index],[1.13,.75,index+7],[.55,1.13,index+13]]) {
           crops.plant(p(x+dx,y+dy,5.52),plot.crop,phase,time,i);
+        }
+      }
+      if(plot.harvested) {
+        for(const [dx,dy] of [[.37,.53],[.93,.29],[1.05,.97]]) {
+          const q=p(x+dx,y+dy,5.5);
+          ellipse(q.x,q.y,3.1,1.45,'#6d4936','#c9a578',.65);
         }
       }
       if(ready){
@@ -1145,7 +1190,7 @@ const HouseArt = (() => {
   const orders={
     house:IsometricDepth.prepare(House.furniture),
     garden:IsometricDepth.prepare([
-      ...WorldScenes.maps.garden.furniture.flatMap(segmentFences),
+      ...WorldScenes.maps.garden.furniture.filter(item=>item.type!=='plot').flatMap(segmentFences),
       WorldScenes.gateOpening,...WorldScenes.debris.map(item=>({...item,w:.45,d:.38})),
     ]),
     road:IsometricDepth.prepare([...WorldScenes.maps.road.furniture.flatMap(segmentFences),WorldScenes.roadGate]),
@@ -1154,8 +1199,8 @@ const HouseArt = (() => {
   function cleaningFloor(state,time) {
     for(const item of Housekeeping.floors) {
       if(state.done.has(item.id)) continue;
-      const action=state.washing.find(person=>person.action.item===item)?.action;
-      const progress=action?Math.max(0,Math.min(1,(time-action.start)/item.ms)):0;
+      const action=state.washing.find(person=>person.action.item?.id===item.id)?.action;
+      const progress=action?Math.max(0,Math.min(1,(time-action.start)/(action.duration??item.ms))):0;
       ctx.save();
       ctx.globalAlpha=(1-progress)*(state.dirt?.[item.id]===1?.75:1);
       mess(item);
@@ -1250,6 +1295,7 @@ const HouseArt = (() => {
     ctx.lineJoin='round';
     ctx.lineCap='round';
     if(zone==='house') cleaningFloor(state,time);
+    if(zone==='garden'&&state.farm.terrain) actors.push(...farmTiles(state));
     if(marker&&(!marker.until||marker.until>time)) route(marker,time,ambientTime!==0);
     for(const item of orders[zone](actors)) {
       if(item.draw) item.draw(ctx,p(item.x,item.y));
@@ -1284,18 +1330,18 @@ const HouseArt = (() => {
         ctx.restore();
         continue;
       }
-      if(effect.crop||effect.resource||effect.kind==='gift-reward') {
+      if(effect.crop||effect.resource||['gift-reward','terrain-reward'].includes(effect.kind)) {
         const label=effect.label??(effect.resource?`+${effect.count} ${PlantResources.items[effect.resource][effect.count===1?'name':'plural']}`:`${Farm.catalog[effect.crop].name} +${effect.count}`);
-        const gift=effect.kind==='gift-reward';
+        const gift=['gift-reward','terrain-reward'].includes(effect.kind);
         const y=q.y-(gift?0:68)-(ambientTime?progress*22:0);
         ctx.globalAlpha=Math.min(1,(1-progress)*3);
         ctx.font='700 13px system-ui, sans-serif';
         const width=ctx.measureText(label).width+(gift?20:37);
         ctx.beginPath();
         ctx.roundRect(q.x-width/2,y-14,width,28,10);
-        ctx.fillStyle=gift?'#fff1dc':'#fff2d5';
+        ctx.fillStyle=effect.kind==='terrain-reward'?'#f3f1d5':gift?'#fff1dc':'#fff2d5';
         ctx.fill();
-        ctx.strokeStyle=gift?'#bc827c':'#b98e53';
+        ctx.strokeStyle=effect.kind==='terrain-reward'?'#879755':gift?'#bc827c':'#b98e53';
         ctx.lineWidth=1;
         ctx.stroke();
         if(effect.resource) PlantResourceArt.draw(ctx,effect.resource,q.x-width/2+15,y,21);
@@ -1323,7 +1369,7 @@ const HouseArt = (() => {
   }
 
   function plotPortrait(canvas, index, farm) {
-    const bed=Farm.beds[index];
+    const bed=farm.terrain?fieldBed(FarmTerrain.cells[index]):Farm.beds[index];
     p=WorldScenes.maps.garden.project;
     const center=p(bed.x+bed.w/2,bed.y+bed.d/2,6);
     const zoom=2.7;

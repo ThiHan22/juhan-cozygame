@@ -1,5 +1,7 @@
 # Time and energy
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 ## Current rules
 
 Juju and Thihan each start with 100 energy. Energy stays between 0 and 100. Walking, changing scenes, pond refills, picking up stored or dropped items, and collecting wood or stone use no energy. Either character can reach a rest spot at zero energy. The game checks affordability before committing an action. Work charges the character who completes it. Fishing spends energy when that character casts. An unavailable, incorrect, or already completed action has no charge.

@@ -1,5 +1,7 @@
 # Chapter 1 — A New Beginning
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 Juju and Thihan married a month ago. They move into an old rented cottage and neglected farmyard with 500 kyat. Their first shared goal is to pay 700 kyat by Day 7 and make the place feel like home.
 
 | Day | Title | Story and journal objectives |

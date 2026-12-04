@@ -13,31 +13,31 @@ const Repair = (() => {
     id,target,bubble,day,label:`Inspect ${name.toLowerCase()} repair`,room:'Farmyard',kind:'repair',repair,
   }));
 
-  function gate(state,id,day) {
+  function gate(state,id,day,world=false) {
     if(id!=='doghouse'||state.repaired.doghouse) return '';
-    if(day<facilities.doghouse.day) return 'The doghouse repair becomes available on Day 4.';
+    if(!world&&day<facilities.doghouse.day) return 'The doghouse repair becomes available on Day 4.';
     if(!state.repaired.fence||WorldScenes.debris.some(item=>item.type==='weeds'&&!state.cleared.includes(item.id))) {
       return 'Clear the two weed patches and mend the fence first.';
     }
     return '';
   }
 
-  function inspect(state,id,person,day) {
+  function inspect(state,id,person,day,world=false) {
     const site=facilities[id];
     const stock=OutdoorProgress.materials(state);
     const job=state.repairs[id];
     const condition=state.repaired[id]?'Repaired':job?'Repair in progress':'Damaged';
     const reason=state.repaired[id]?'This repair is complete.':
       job?'Someone is already repairing this.':
-      gate(state,id,day)||(!state.hammer?'Collect the free hammer from the storage shed.':
+      gate(state,id,day,world)||(!state.hammer?'Collect the free hammer from the storage shed.':
         Object.entries(site.materials).some(([item,count])=>stock[item]<count)?'Gather the missing materials or buy them from Uncle Ben.':
         !CharacterEnergy.canSpend(person,site.energy)?'Rest to recover enough energy.':'');
     return {site,stock,job,condition,reason};
   }
 
-  function start(state,pantry,id,person,day) {
+  function start(state,pantry,id,person,day,world=false) {
     if(!ContextActions.allowed(person.id,'repair')) return {ok:false,message:ContextActions.hint('repair','repair this structure')};
-    const {site,reason}=inspect(state,id,person,day);
+    const {site,reason}=inspect(state,id,person,day,world);
     if(reason) return {ok:false,message:reason};
     if(jobFor(state,person.id)) return {ok:false,message:'Finish the current repair first.'};
     OutdoorProgress.reserveMaterials(state,pantry,site.materials);

@@ -94,7 +94,8 @@ const GamePanels = (() => {
       open('repair',site.name,'Farmyard repair',contents);
     }
     function plot(index,state,blocked,apply) {
-      const data=state.plots[index];
+      const data=Farm.plotAt(state,index);
+      if(!data) return;
       const status=Farm.describe(data);
       const {phase}=status;
       const restoreAction=body.contains(document.activeElement)&&document.activeElement.classList.contains('action-button');
@@ -132,14 +133,22 @@ const GamePanels = (() => {
       const action=Farm.plotAction(data);
       if(!blocked&&action?.id==='plant') {
         for(const [id,crop] of ContextActions.stockedSeeds(state)) {
-          actions.append(button(`Plant ${crop.name} (${state.seeds[id]})`,()=>apply(id),true));
+          const control=button(`${crop.name} · Seeds ${state.seeds[id]} · Planted ${Farm.planted(state,id)}/${Farm.capacity(id)}`,()=>apply(id),true);
+          const picture=document.createElement('canvas');
+          picture.width=48;
+          picture.height=48;
+          picture.className='seed-choice-icon';
+          picture.setAttribute('aria-hidden','true');
+          HouseArt.cropIcon(picture,id);
+          control.prepend(picture);
+          actions.append(control);
         }
       } else if(!blocked&&action) {
         const labels={till:'Till the soil',harvest:'Harvest crop',water:'Water crop'};
         actions.append(button(labels[action.id],()=>apply(),true));
       }
       contents.append(actions);
-      open('plot',`Plot ${index+1}`,'Farmyard',contents);
+      open('plot',Farm.name(index),'Farmyard',contents);
       if(restoreAction) actions.querySelector('button')?.focus({preventScroll:true});
     }
     function pause({touch,save,load,settings,exit}) {

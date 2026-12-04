@@ -15,12 +15,12 @@ function load(save=null,{rejectWrite=()=>false}={}) {
     Date:{now:()=>now++},
   });
   const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm','systems/actions','systems/plant-resources','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/save','ui/world-targets'];
+    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
+  return vm.runInContext('({QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
 }
 
 test('contextual house actions use concrete icons and check character and tool availability',()=>{
@@ -435,7 +435,7 @@ test('seven consecutive morning checkpoints preserve pending household work',()=
 test('the clock converts legacy time and migrates once without reviving a deleted slot',()=>{
   const {LocalGame,GameTime}=load({version:4,clock:479,farm:{money:34}});
   assert.equal(LocalGame.latest(),0);
-  assert.equal(LocalGame.list()[0].time,'11:58 PM');
+  assert.equal(LocalGame.list()[0].time,'9:00 PM');
   assert.equal(LocalGame.read(0).time.minutes,1438);
   assert.equal(GameTime.day(LocalGame.read(0).time.minutes),1);
   assert(LocalGame.remove(0));
@@ -1288,7 +1288,7 @@ test('a fresh seven-day chapter funds rent, adopts Lucky, and saves the evening 
   chapter.report=ChapterStory.report({...state,done,plates,housekeeping,clothing});
   const loaded=checkpoint();
   assert(loaded.chapterProgress.complete);
-  assert(LocalGame.list()[0].chapterComplete);
+  assert(LocalGame.read(0).chapterProgress.complete);
   assert.deepEqual([...ChapterStory.summary(loaded.chapterProgress.report)].map(row=>row[1]),
     ['700 kyat','7','408 kyat','35','1','12','30','3 / 3','Yes']);
   assert(!ChapterStory.cross(chapter,7,time.minutes+60,facts()));
@@ -2619,4 +2619,407 @@ test('invalid gift requests and rejected slot writes do not consume an item or a
   assert.equal(restored.relationship.points,0);
   assert.equal(restored.people.juju.needs.happiness,40);
   assert.equal(restored.kitchen.stock.basket['padauk-flower'],2);
+});
+
+test('V2 phases stay independent of activity time, trading and repeat advancement',()=>{
+  const {GameTime,Farm,DailyRoutine,Economy,CharacterEnergy,WorldScenes}=load();
+  const farm=Farm.initial(Farm.startingPlots);
+  const time=GameTime.world();
+  const routine=DailyRoutine.restore(null,time);
+  const worker={energy:15,rest:null}, other={energy:23,rest:null};
+  worker.rest=CharacterEnergy.startRest({pose:'sit'},worker.energy);
+  assert.equal(Farm.startingPlots,8);
+  assert.equal(time.phase,'morning');
+  assert.equal(GameTime.format(time.minutes),'6:00 AM');
+  assert.equal(routine.meals.breakfast.status,'available');
+  assert(!Economy.market(1,time.minutes,time.phase));
+  farm.plots[0]={soil:'tilled',crop:'carrot',growth:0,moisture:1};
+  time.elapsed+=GameTime.activityMinutes(30);
+  Farm.tick(farm,30);
+  CharacterEnergy.tickRest(worker,30);
+  assert.equal(Farm.stage(farm.plots[0]),'harvestable');
+  assert.equal(worker.energy,100);
+  assert.equal(other.energy,23);
+  assert.equal(time.minutes,360);
+  const road=WorldScenes.maps.road;
+  const approach=road.objects.find(item=>item.id==='town-entrance');
+  const start=WorldScenes.arrival('road','farmGate');
+  assert(road.findPath(start,road.center(approach),null,approach));
+  assert(road.canStand(approach.x,approach.y));
+  assert.equal(time.phase,'morning');
+  assert(GameTime.step(time,'morning'));
+  assert(!GameTime.step(time,'morning'));
+  DailyRoutine.enterPhase(routine,time);
+  DailyRoutine.enterPhase(routine,time);
+  assert.equal(routine.merchant,true);
+  assert.equal(routine.notices.filter(id=>id==='merchantOpen').length,1);
+  assert.equal(routine.meals.lunch.status,'available');
+  assert.equal(GameTime.format(time.minutes),'12:00 PM');
+  assert(!GameTime.overnight(time,farm,[worker,other],1));
+  assert(GameTime.step(time,'afternoon'));
+  DailyRoutine.enterPhase(routine,time);
+  assert.equal(routine.merchant,false);
+  assert.equal(GameTime.format(time.minutes),'5:00 PM');
+  assert(GameTime.step(time,'evening'));
+  assert.equal(GameTime.format(time.minutes),'9:00 PM');
+  assert(GameTime.overnight(time,farm,[worker,other],1));
+  assert(!GameTime.overnight(time,farm,[worker,other],1));
+  assert.equal(time.lastOvernight,2);
+  assert.equal(time.phase,'morning');
+});
+
+test('V2 old saves map to a phase without losing ownership, clock day, or productive expansion plots',()=>{
+  const {GameTime,LocalGame,Farm,Fishing,Kitchen,DailyRoutine,Plates}=load();
+  const farm=Farm.initial();
+  delete farm.plotCount;
+  farm.money=814;
+  farm.plots[9]={soil:'tilled',crop:'tomato',growth:11,moisture:1};
+  const kitchen=Kitchen.initial();
+  kitchen.stock.pantry.mango=3;
+  const plates=Plates.initial();
+  assert(Plates.serve(plates,2,'dinner','juju'));
+  const routine=DailyRoutine.initial(7,1320);
+  Object.assign(routine.meals.dinner,{recipe:'rice',portions:2,status:'served',attendance:['juju','thithi']});
+  routine.dining={id:'dinner',phase:'eat',remaining:1};
+  const people={juju:{x:6,y:8,energy:42},thithi:{x:8,y:5,energy:57}};
+  const time={minutes:7*1440+60,lastOvernight:7,elapsed:7*1440+60};
+  const legacy={version:19,time,people,routine,plates,farm,fishing:Fishing.initial(),kitchen,done:['dust'],
+    story:{introSeen:true,luckyAdopted:true,rentPaid:true},lucky:{stage:'adopted'}};
+  assert(LocalGame.importSlot(0,legacy));
+  const slot=LocalGame.read(0);
+  const world=GameTime.world(slot.time);
+  const next=DailyRoutine.restore(slot.routine,world);
+  assert.equal(world.lastOvernight,7);
+  assert.equal(world.phase,'night');
+  assert.equal(slot.farm.money,814);
+  assert.equal(slot.farm.plotCount,10);
+  assert.equal(slot.farm.plots[9].growth,11);
+  assert.equal(slot.people.juju.energy,42);
+  assert.equal(slot.kitchen.stock.pantry.mango,3);
+  assert.equal(slot.lucky.stage,'adopted');
+  assert.equal(next.dining.phase,'served');
+  assert.equal(next.meals.dinner.attendance.length,0);
+  assert.equal(next.meals.dinner.portions,2);
+  assert(LocalGame.write(0,{...slot,time:world,routine:next}));
+  const loaded=LocalGame.read(0);
+  assert.deepEqual(loaded.time,world);
+  assert.equal(loaded.routine.dining.phase,'served');
+  assert.equal(Plates.setting(loaded.plates).length,2);
+  const backup=LocalGame.parseImport(LocalGame.exportBeforeV2(0));
+  assert.equal(backup.version,19);
+  assert.equal(backup.farm.money,814);
+  assert.equal(Farm.restoreField(undefined,Farm.initial().plots),8);
+});
+
+test('V2 Lucky milestone latches until the next morning and adopted pets are safe',()=>{
+  const {Lucky,Economy}=load();
+  const state=Lucky.initial();
+  assert(!Lucky.scheduleRescue(state,4,Economy.config.luckyBalance-1));
+  assert(!Lucky.worldMorning(state,8));
+  assert(Lucky.scheduleRescue(state,8,Economy.config.luckyBalance));
+  const saved=Lucky.restore(state);
+  assert(!Lucky.scheduleRescue(saved,8,7));
+  assert(!Lucky.worldMorning(saved,8));
+  assert(Lucky.worldMorning(saved,9));
+  assert(!Lucky.worldMorning(saved,9));
+  assert.equal(saved.stage,'queued');
+  assert(!Lucky.scheduleRescue(Lucky.restore(null,true),9,1500));
+});
+
+test('V2 serving offers optional eating and uses only the participating character’s plate',()=>{
+  const {GameTime,DailyRoutine,Kitchen,Plates}=load();
+  const time=GameTime.world(),routine=DailyRoutine.restore(null,time);
+  const kitchen=Kitchen.initial(),plates=Plates.initial();
+  const juju={id:'juju',energy:40},thithi={id:'thithi',energy:35};
+  Kitchen.recoverPortions(kitchen,'rice','breakfast');
+  assert(Kitchen.collect(kitchen,'juju'));
+  assert(Kitchen.serve(kitchen,routine,plates,'breakfast','juju'));
+  assert.equal(routine.dining.phase,'served');
+  assert.equal(Plates.setting(plates).length,2);
+  assert(Kitchen.completeMeal(routine,'breakfast',[thithi],time.elapsed));
+  Plates.leaveUsed(plates,1);
+  assert.equal(Plates.setting(plates).length,1);
+  assert.equal(Plates.dirtyAt(plates,'table').length,1);
+  assert.equal(routine.meals.breakfast.portions,1);
+  assert.equal(thithi.energy,55);
+  assert.equal(juju.energy,40);
+  assert(!Kitchen.completeMeal(routine,'breakfast',[thithi],time.elapsed));
+  assert(Kitchen.completeMeal(routine,'breakfast',[juju],time.elapsed));
+  Plates.leaveUsed(plates,1);
+  assert.equal(juju.energy,60);
+  assert.equal(Plates.dirtyAt(plates,'table').length,2);
+});
+
+test('dynamic farm has reachable stable tiles and protects fixtures, paths and future reserves',()=>{
+  const {WorldScenes,FarmTerrain,Farm}=load();
+  const map=WorldScenes.maps.garden;
+  const farm=Farm.initial();
+  Farm.convertTerrain(farm);
+  Farm.setField(farm);
+  const cells=Object.values(FarmTerrain.cells);
+  assert(cells.length>=40);
+  assert.equal(new Set(cells.map(cell=>cell.id)).size,cells.length);
+  assert.equal(new Set(cells.filter(cell=>cell.cover).map(cell=>cell.cover)).size,5);
+  const porch=WorldScenes.arrival('garden','porch');
+  for(const region of WorldScenes.layout.garden.fields) {
+    assert(cells.some(cell=>cell.zone===region.id),region.id);
+    for(const cover of [true,false]) {
+      const target=cells.find(cell=>cell.zone===region.id&&!!cell.cover===cover);
+      const item=target.obstacle??target.target;
+      const route=map.findPath(porch,map.center(item),null,item);
+      assert(route, item.id);
+      assert(map.canInteract(route.at(-1)??porch,item),item.id);
+    }
+  }
+  for(const region of WorldScenes.layout.garden.reserves.filter(reserve=>
+    ['production','livestock','warehousing'].includes(reserve.id))) {
+    assert(region.w>=7&&region.d>=5,region.id);
+    assert.equal(FarmTerrain.targetAt(region.x+region.w/2,region.y+region.d/2),null);
+  }
+  for(const item of map.furniture.filter(item=>['pond','village-house','fence-panel','tropical'].includes(item.type))) {
+    assert.equal(FarmTerrain.targetAt(item.x+item.w/2,item.y+item.d/2),null,item.id);
+  }
+  for(const [points] of WorldScenes.layout.garden.paths) for(const [x,y] of points) {
+    assert.equal(FarmTerrain.targetAt(x,y),null,`path ${x},${y}`);
+  }
+});
+
+test('field obstacles require the correct tool, energy and basket space and pay out only once',()=>{
+  const {FarmTerrain,Farm,ContextActions,WorldScenes,Kitchen,OutdoorProgress,Fishing,CarryItems}=load();
+  const farm=Farm.initial();
+  Farm.convertTerrain(farm);
+  const action=key=>ContextActions.resolve(key.obstacle,farm);
+  const totals={};
+  const outdoors=OutdoorProgress.initial();
+  const kitchen=Kitchen.initial();
+  const context={farm,fishing:Fishing.initial(),carriedItems:CarryItems.restore(null,new Set()),
+    materials:()=>OutdoorProgress.materials(outdoors),addMaterial:(id,count)=>OutdoorProgress.addMaterial(outdoors,id,count)};
+  const deposit=(id,count)=>{
+    if(!Kitchen.deposit(kitchen,context,'basket',id,count)) return false;
+    totals[id]=(totals[id]??0)+count;
+    return true;
+  };
+  for(const [cover,{tool,energy,material,count}] of Object.entries(FarmTerrain.obstacles)) {
+    const tile=Object.values(FarmTerrain.cells).find(cell=>cell.cover===cover);
+    const tools=WorldScenes.maps.garden.tools;
+    for(const id of ['juju','thithi']) {
+      const context={person:{id},tools,farm,hammer:true};
+      assert.equal(ContextActions.blocked(action(tile),context),'');
+      if(tool==='hammer') assert.match(ContextActions.blocked(action(tile),{...context,hammer:false}),/storage shed/);
+    }
+    assert(Farm.apply(farm,tile.id,'hoe',null,100,'juju').error);
+    assert(!FarmTerrain.clear(farm.terrain,tile.id,'rod',100,deposit).ok);
+    assert(!FarmTerrain.clear(farm.terrain,tile.id,tool,energy-1,deposit).ok);
+    assert(!FarmTerrain.clear(farm.terrain,tile.id,tool,energy,()=>false).ok);
+    assert(!FarmTerrain.open(farm.terrain,tile.id));
+    const before=totals[material]??0;
+    assert(FarmTerrain.clear(farm.terrain,tile.id,tool,energy,deposit).ok);
+    assert(FarmTerrain.open(farm.terrain,tile.id));
+    assert(!FarmTerrain.clear(farm.terrain,tile.id,tool,100,deposit).ok);
+    assert.equal(totals[material],before+count);
+    Farm.finishDay(farm);
+    farm.terrain=FarmTerrain.restore(JSON.parse(JSON.stringify(farm.terrain)));
+    assert(FarmTerrain.open(farm.terrain,tile.id));
+  }
+  assert.equal(Kitchen.amount(kitchen,context,'basket','grass'),3);
+  assert.equal(Kitchen.amount(kitchen,context,'basket','wood'),4);
+  assert.equal(Kitchen.amount(kitchen,context,'basket','stone'),2);
+});
+
+test('five crops can occupy forty simultaneous dynamic plots and harvest releases the right slot',()=>{
+  const {Farm,FarmTerrain,ContextActions,CarryItems}=load();
+  const farm=Farm.initial();
+  Farm.convertTerrain(farm);
+  const cells=Object.values(FarmTerrain.cells).slice(0,41);
+  for(const tile of cells) {
+    if(tile.cover) assert(FarmTerrain.clear(farm.terrain,tile.id,tile.obstacle.tool,100,()=>true).ok);
+    assert.equal(Farm.apply(farm,tile.id,'hoe',null,100,'juju').milestone,'till');
+    assert(ContextActions.canEquip('juju','seed',true));
+  }
+  const yields={potato:3,carrot:3,tomato:5,cucumber:4,chili:6};
+  const owners=['juju','thithi'];
+  for(const [index,crop] of Object.keys(yields).entries()) {
+    farm.seeds[crop]=9;
+    for(const [i,tile] of cells.slice(index*8,index*8+8).entries()) {
+      const owner=owners[i%2];
+      assert.equal(Farm.apply(farm,tile.id,'seed',crop,100,owner).milestone,'plant');
+      if(i===0) {
+        Farm.tick(farm,100);
+        assert.equal(Farm.plotAt(farm,tile.id).growth,0);
+      }
+      farm.water=6;
+      assert.equal(Farm.apply(farm,tile.id,'water',null,100,owner).milestone,'water');
+    }
+    assert.equal(Farm.planted(farm,crop),8);
+    assert.match(Farm.apply(farm,cells[40].id,'seed',crop,100,'juju').text,/Harvest one or choose another/);
+    assert.equal(farm.seeds[crop],1);
+  }
+  assert.equal(Farm.entries(farm).filter(([,plot])=>plot.crop).length,40);
+  Farm.tick(farm,22);
+  for(const [index,[crop,yieldCount]] of Object.entries(yields).entries()) {
+    const {id}=cells[index*8];
+    const items=CarryItems.restore(null,new Set());
+    const person={id:'juju',energy:100};
+    assert(!FarmTerrain.remove(farm.terrain,id));
+    assert.equal(CarryItems.harvest(items,farm,id,person,false).yield,yieldCount);
+    assert.equal(Farm.planted(farm,crop),7);
+    assert.equal(Farm.planted(farm,Object.keys(yields)[(index+1)%5]),index===4?7:8);
+    assert.equal(Farm.describe(Farm.plotAt(farm,id)).title,'Harvested soil');
+    assert.equal(Farm.apply(farm,id,'hands',null,100,'juju').yield,undefined);
+    assert(FarmTerrain.remove(farm.terrain,id));
+    assert.equal(Farm.plotAt(farm,id).soil,'untilled');
+  }
+  assert.equal(Farm.apply(farm,cells[40].id,'seed','chili',100,'thithi').milestone,'plant');
+});
+
+test('version 20 field migration keeps cultivated slots 9 and 10, progress and original backup',()=>{
+  const {Farm,FarmTerrain,Fishing,Kitchen,LocalGame,Lucky,OutdoorProgress}=load();
+  const farm=Farm.initial(10);
+  farm.money=862;
+  farm.seeds.chili=7;
+  farm.plots[8]={soil:'tilled',crop:'tomato',growth:8,moisture:1};
+  farm.plots[9]={soil:'tilled',crop:'chili',growth:0,moisture:0};
+  const fishing=Fishing.initial();
+  fishing.rod=true;
+  assert(Fishing.addLegacy(fishing,Object.keys(Fishing.legacy)[0],'basket',1));
+  const kitchen=Kitchen.initial();
+  kitchen.stock.pantry.mango=3;
+  const outdoors=OutdoorProgress.initial();
+  outdoors.repaired.shed=true;
+  const people={juju:{x:6,y:8,energy:42},thithi:{x:8,y:5,energy:57}};
+  const legacy={version:20,people,farm,fishing,kitchen,outdoors,time:{minutes:360},done:[],lucky:{stage:'adopted'},story:{introSeen:true}};
+  assert(LocalGame.importSlot(0,legacy));
+  const before=LocalGame.read(0);
+  Farm.convertTerrain(before.farm);
+  assert.equal(Farm.entries(before.farm).length,2);
+  const entries=new Map(Farm.entries(before.farm).map(([id,plot])=>[plot.crop,{id,plot}]));
+  assert.equal(entries.get('tomato').plot.growth,8);
+  assert.equal(entries.get('tomato').plot.moisture,1);
+  assert.equal(entries.get('chili').plot.moisture,0);
+  assert(LocalGame.write(0,before));
+  const saved=LocalGame.read(0);
+  Farm.convertTerrain(saved.farm);
+  assert.equal(saved.version,LocalGame.version);
+  assert.deepEqual(Object.keys(saved.farm.terrain),Object.keys(before.farm.terrain));
+  assert.equal(saved.farm.money,862);
+  assert.equal(saved.farm.seeds.chili,7);
+  assert.equal(saved.farm.totalHarvested,0);
+  assert.equal(saved.people.juju.energy,42);
+  assert.equal(saved.kitchen.stock.pantry.mango,3);
+  assert.equal(saved.outdoors.repaired.shed,true);
+  assert.equal(saved.fishing.rod,true);
+  assert.equal(Fishing.at(saved.fishing,'basket').length,1);
+  assert.equal(saved.lucky.stage,'adopted');
+  assert.equal(FarmTerrain.record(saved.farm.terrain,entries.get('tomato').id).plot.growth,8);
+  const backup=LocalGame.parseImport(LocalGame.exportBeforeTerrain(0));
+  assert.equal(backup.version,20);
+  assert.equal(backup.farm.plots[9].crop,'chili');
+  assert(LocalGame.write(0,saved));
+  assert.equal(LocalGame.parseImport(LocalGame.exportBeforeTerrain(0)).version,20);
+});
+
+test('quick housekeeping uses configured real seconds and independently reserves two actors',()=>{
+  const {QuickHousekeeping:Quick,Housekeeping,Plates,Laundry}=load();
+  const done=new Set();
+  const world={done,housekeeping:Housekeeping.restore(null,done),plates:Plates.initial(),clothing:Laundry.restore(null,1)};
+  const state=Quick.initial(1);
+  const expected={dust:15,spill:20,'collect-clothes':5,dishes:20,laundry:60,'hang-clothes':10,bedmake:5};
+  for(const [id,seconds] of Object.entries(expected)) assert.equal(Quick.seconds(Quick.task(id)),seconds);
+  const sweep=Quick.assign(state,'thithi','dust');
+  assert(Quick.assign(state,'juju','spill'));
+  assert.equal(Quick.assign(state,'thithi','bedmake'),null);
+  assert.equal(Quick.assign(state,'juju','dust'),null);
+  assert(!Quick.advance(sweep,60));
+  sweep.items=['dust'];
+  assert(!Quick.advance(sweep,6));
+  sweep.paused=true;
+  assert(!Quick.advance(sweep,120));
+  assert.equal(sweep.remaining,9);
+  const restored=Quick.restore(JSON.parse(JSON.stringify(state)),1);
+  assert.equal(restored.jobs.thithi.remaining,9);
+  assert(restored.jobs.thithi.paused);
+  assert.equal(restored.jobs.juju.remaining,20);
+  restored.jobs.thithi.paused=false;
+  assert(!Quick.advance(restored.jobs.thithi,8.99));
+  assert.equal(Quick.finish(restored,'thithi',world,1,100),null);
+  assert(Quick.advance(restored.jobs.thithi,.01));
+  assert.equal(Quick.finish(restored,'thithi',world,1,4),null);
+  assert.equal(world.housekeeping.dirt.dust,1);
+  assert.equal(Quick.finish(restored,'thithi',world,1,100).charge,5);
+  assert.equal(world.housekeeping.dirt.dust,0);
+  assert.equal(Quick.finish(restored,'thithi',world,1,100),null);
+  assert(!Housekeeping.soilAfterUse(world.housekeeping,'dust',1));
+  assert(!Housekeeping.morning(world.housekeeping,1));
+});
+
+test('quick dish and laundry batches conserve physical IDs and retain manual dish handling permissions',()=>{
+  const {QuickHousekeeping:Quick,Housekeeping,Plates,Laundry}=load();
+  const state=Quick.initial(1),done=new Set();
+  const world={done,housekeeping:Housekeeping.restore(null,done),plates:Plates.initial(),clothing:Laundry.restore(null,1)};
+  const {plates,clothing}=world;
+  const plateIds=plates.items.map(item=>item.id);
+  const outfitIds=clothing.items.map(item=>item.id);
+  assert(Plates.serve(plates,2,'lunch','juju'));
+  Plates.leaveUsed(plates,2);
+  assert.equal(Plates.collectUsed(plates,'thithi'),0);
+  const run=(owner,id,{washAfter=false}={})=>{
+    const job=state.jobs[owner]??Quick.assign(state,owner,id,{washAfter});
+    assert.equal(job.task,id);
+    job.items=Quick.candidates(Quick.task(id),owner,world).map(item=>item.id);
+    assert(job.items.length);
+    if(id==='hang-clothes') Laundry.take(clothing,owner,job.items);
+    assert(Quick.advance(job,Quick.seconds(Quick.task(id))));
+    return Quick.finish(state,owner,world,1,100);
+  };
+  const wash=run('thithi','dishes');
+  assert.equal(wash.charge,4);
+  assert.equal(plates.washed,2);
+  assert.equal(Plates.at(plates,'rack').length,2);
+  assert.equal(Plates.at(plates,'hand:thithi').length,0);
+  assert.equal(Plates.quickCandidates(plates,'thithi').length,0);
+  assert.deepEqual(plates.items.map(item=>item.id),plateIds);
+  assert.equal(run('juju','collect-clothes',{washAfter:true}).charge,2);
+  assert(Quick.reserved(state,'laundry'));
+  assert.equal(Quick.assign(state,'thithi','hang-clothes'),null);
+  assert.equal(run('juju','laundry').charge,6);
+  assert.equal(clothing.items.filter(item=>item.location==='washed-basket').length,2);
+  assert.equal(run('thithi','hang-clothes').charge,2);
+  assert.equal(Laundry.line(clothing).length,2);
+  assert.equal(Laundry.dirty(clothing).length,0);
+  assert.deepEqual(clothing.items.map(item=>item.id),outfitIds);
+  assert.equal(world.plates.items.length,4);
+});
+
+test('quick housekeeping nudges once on the third day, and a slot keeps the assignment and backlog',()=>{
+  const {QuickHousekeeping:Quick,Housekeeping,LocalGame,Farm,Laundry}=load();
+  const state=Quick.initial(1),done=new Set();
+  const housekeeping=Housekeeping.restore(null,done);
+  assert(!Quick.reminder(state,true));
+  assert(Quick.morning(state,2,true));
+  assert(!Quick.reminder(state,true));
+  assert(!Quick.morning(state,2,true));
+  assert(Quick.morning(state,3,true));
+  assert(Quick.reminder(state,true));
+  assert(!Quick.reminder(state,true));
+  assert(Quick.morning(state,4,true));
+  assert(!Quick.reminder(state,true));
+  Quick.worked(state,4);
+  assert(Quick.morning(state,5,true));
+  assert(!Quick.reminder(state,true));
+  const job=Quick.assign(state,'thithi','bedmake');
+  job.items=['bedmake'];
+  Quick.advance(job,1.5);
+  Quick.morning(state,6,true);
+  assert.equal(job.remaining,3.5);
+  const time={minutes:5*1440+360,lastOvernight:6};
+  const clothing=Laundry.restore(null,6);
+  const people={juju:{x:6,y:8,energy:49},thithi:{x:8,y:5,energy:84}};
+  assert(LocalGame.write(0,{farm:Farm.initial(),done:[],people,time,quick:state,housekeeping,laundryState:clothing}));
+  const restored=LocalGame.read(0);
+  assert.equal(restored.quick.lastMorning,6);
+  assert.equal(restored.quick.jobs.thithi.remaining,3.5);
+  assert.equal(restored.quick.jobs.thithi.items[0],'bedmake');
+  assert.equal(restored.people.thithi.energy,84);
+  assert.equal(restored.housekeeping.dirt.bedmake,1);
+  assert.equal(Laundry.dirty(restored.laundryState).length,2);
 });

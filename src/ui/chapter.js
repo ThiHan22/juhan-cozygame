@@ -157,8 +157,9 @@ const ChapterUI = (() => {
     const title=selection?'Confirm gift':`Give ${target.name} a gift`;
     content.append(node('p',`Relationship points · ${points.toLocaleString()}`,'gift-points'));
     if(selection) {
-      const name=PlantResources.items[selection.id].name;
-      const prompt=node('p',`Give ${target.name} one ${name.toLowerCase()} from ${location(selection).toLowerCase()}?`);
+      const name=Kitchen.items[selection.id].name;
+      const source=selection.place==='hand'?'in your hands':`from the ${location(selection).toLowerCase()}`;
+      const prompt=node('p',`Give ${target.name} one ${name.toLowerCase()} ${source}?`);
       const actions=node('div','','chapter-actions');
       const send=button('Confirm Gift',()=>{
         const error=confirm(selection);
@@ -172,7 +173,7 @@ const ChapterUI = (() => {
         const list=node('ul','','stock-grid gift-grid');
         for(const offer of offers) {
           const {id,count}=offer;
-          const name=PlantResources.items[id].name;
+          const name=Kitchen.items[id].name;
           const card=node('li','','stock-slot');
           const action=button(`${name} · ×${count}`,()=>select(offer));
           action.setAttribute('aria-label',`Choose ${name} from ${location(offer)}, ${count} available, ${amount(id)}`);

@@ -1,5 +1,28 @@
 # Changelog
 
+## Sweet Home 2.0 · Expanded farm and dynamic terrain
+
+- Expand the Myanmar farmyard to 46 × 38 with 90 buildable cells across three fields, connected lanes, a farm gate trading pullout and protected future construction areas.
+- Replace fixed plot positions with Build Mode, persistent tool-based clearance and reusable soil. Juju and Thihan can both farm.
+- Set independent eight-tile capacity limits for potato, carrot, tomato, cucumber and chilli. Display seed counts and occupied slots, with crop growth and yields carried forward.
+- Save stable terrain in version 21. Migrate cultivated fixed plots and retain the original save for export.
+
+## Sweet Home 2.0 · Phase 1
+
+- Introduce the couple’s owned home, 500 coins and an open-ended family-business story.
+- Replace the active clock with player-chosen Morning, Afternoon, Evening and Night phases. Preserve independent activity timers.
+- Open the village lane and town approach on Day 1, and move trading to Afternoon.
+- Add optional individual and shared meals, and remove chores and meals from the Night sleep gate.
+- Version 20 kept previously cultivated fixed plots and introduced the former eight-plot baseline. The expanded farm supersedes that limit.
+- Schedule Lucky for the next morning after the wallet reaches 1,000 coins. Preserve existing rescues and adoption.
+
+
+## Gifts and relationships
+
+- Let Juju and Thihan exchange gathered flowers and fruit through a contextual, illustrated gift picker with confirmation.
+- Add a handoff pose, happy reaction, hearts, sound and visible rewards. Each recipient can earn points and happiness from one gift per household day.
+- Save the inventory change, happiness, shared points and daily gift receipt together in version 19.
+
 ## Daily plant resources
 
 - Add renewable harvests to 22 trees and shrubs in the farmyard and merchant road.

@@ -872,3 +872,19 @@ dialog::backdrop { background:#2e38295f; backdrop-filter:blur(3px); }
 .catch-details { display:flex; align-items:center; gap:8px; }
 .catch-details canvas,.stock-illustration { flex:none; }
 .stock-illustration { vertical-align:middle; margin-inline-end:5px; }
+
+.farm-build-help {
+  max-width:270px;
+  margin:0;
+  padding:7px 10px;
+  border:1px solid var(--hud-line);
+  border-radius:9px;
+  background:#fbf3deef;
+  color:#5b6545;
+  font-size:12px;
+  box-shadow:var(--hud-shadow);
+}
+#farm-build[aria-pressed=true] { background:#e4eacb; color:#425936; border-color:#7c925b; }
+.seed-choice-icon { width:25px; height:25px; flex:none; vertical-align:middle; margin-inline-end:4px; }
+
+.stage[data-build-mode=true] .field-marker { display:none; }

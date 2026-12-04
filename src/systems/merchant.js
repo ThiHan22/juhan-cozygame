@@ -35,8 +35,8 @@ const MerchantNPC = (() => {
     };
   }
   let paths;
-  function visit(day,minutes) {
-    const time=Economy.market(day,minutes);
+  function visit(day,minutes,phase=null) {
+    const time=Economy.market(day,minutes,phase);
     if(!time) return null;
     const route=WorldScenes.cartRoute;
     paths??={arriving:trail([...route.arrival,route.bay]),leaving:trail([route.bay,...route.departure])};
@@ -51,7 +51,7 @@ const MerchantNPC = (() => {
       step:moving?Math.sin(time.progress*54):0,
     };
   }
-  const greeting=(day,minute)=>minute<720?greetings[0]:greetings[1+(day-2)%3];
+  const greeting=(day,minute)=>minute<720?greetings[0]:greetings[1+(day-1)%3];
   const sales=['These vegetables look wonderful!','Keep up the good work!'];
   return {name,intro,greeting,talk,sales,visit};
 })();

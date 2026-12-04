@@ -7,7 +7,7 @@ const CharacterHUD = (() => {
     const activeValue=dom('energy-value');
     const notices=dom('character-notices');
     const cards=Object.fromEntries(PeopleArt.profiles.map(({id})=>[id,{
-      meter:dom(`${id}-energy`),value:dom(`${id}-energy-value`),status:dom(`${id}-activity`),
+      meter:dom(`${id}-energy`),value:dom(`${id}-energy-value`),status:dom(`${id}-activity`),quick:dom(`${id}-quick-progress`),
     }]));
     const setText=(element,text)=>{if(element.textContent!==text) element.textContent=text;};
 
@@ -29,6 +29,9 @@ const CharacterHUD = (() => {
       }
       if(person===washOwner) return 'Washing dishes';
       if(cast?.owner===person.id&&!cast.suspended) return cast.phase==='bite'?'Fish biting':'Fishing';
+      if(person.quickProgress) return `${person.quickProgress.label} · ${person.quickProgress.status}`;
+      if(person.action?.pose==='give-gift') return 'Giving a gift';
+      if(person.action?.pose==='receive-gift') return 'Receiving a gift';
       if(person.action&&person.action.pose!=='celebrate') return 'Working';
       if(person.moving||person.route.length) return 'Walking';
       return 'Idle';
@@ -36,9 +39,17 @@ const CharacterHUD = (() => {
 
     function update(people,active,washOwner,now,cast) {
       for(const person of people) {
-        const {meter,value,status}=cards[person.id];
+        const {meter,value,status,quick}=cards[person.id];
         updateMeter(meter,value,person.energy);
         setText(status,activity(person,washOwner,cast));
+        const work=person.quickProgress;
+        quick.hidden=!work;
+        if(work) {
+          if(quick.max!==work.total) quick.max=work.total;
+          if(quick.value!==work.elapsed) quick.value=work.elapsed;
+          const label=`${person.name} · ${work.label} progress`;
+          if(quick.getAttribute('aria-label')!==label) quick.setAttribute('aria-label',label);
+        }
       }
       updateMeter(activeMeter,activeValue,active.energy);
       const label=`${active.name}’s active energy`;

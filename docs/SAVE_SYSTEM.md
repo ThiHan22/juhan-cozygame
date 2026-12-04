@@ -1,19 +1,21 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 18 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 21 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
-Play selects an empty slot or asks to replace an occupied one. Continue picks the latest valid save. Load Game shows chapter, day, in-game time, money and the local save date. A corrupt slot shows as unreadable, and it can be removed or replaced after confirmation.
+Play selects an empty slot or asks to replace an occupied one. Continue picks the latest valid save. Load Game shows day, phase time, money and the local save date. A corrupt slot shows as unreadable, and it can be removed or replaced after confirmation.
 
 Load Game can download a plain JSON backup and import a selected local file. Imports are validated against supported snapshot versions, and replacing a slot requires confirmation. The currently played slot is protected from deletion and import while paused. An imported file is parsed as data and never executed. The active session can still save or load using the normal menu.
 
 ## Snapshot contents and checkpoints
 
-- Chapter, absolute game minutes, lighting period, the last processed day transition, last morning intro, opening completion and rent payment status.
-- Per-character scene, position, facing, energy, ongoing house work, sleeping flag, remaining rest timer and equipment. The active character and held items are saved.
+- Household day, phase, phase time, elapsed activity time, dawn transition state and opening completion.
+- Per-character scene, position, facing, energy, ongoing house work or terrain clearance, sleeping flag, remaining rest timer and equipment. The active character and held items are saved.
 - Cleaning, rubbish disposition, carried and stored items, dish states and scrub progress, crops and remaining moisture, harvests, seeds, money, repair materials, outdoor discoveries and the current fishing cast.
+- Stable farm tile IDs, cleared cover, prepared and harvested soil, crop identity, moisture and growth.
 - Per-plant resource phase, last harvest and expiration days, along with the basket and storage quantities for gathered resources.
+- Shared relationship points and the most recent 60 confirmed gift receipts, including the recipient and household day.
 - Tutorial completion and the skipped flag.
 - Scheduled events, queued notices, independent meal attendance, the cooking timer and reservation ledger, the ready or carried batch, household stock and refrigerator portions.
 - Wardrobe palettes, unique outfit IDs, wash and drying progress, skip counters and meal-generated dishes on the table, in a character’s hands, or at the sink.
@@ -39,6 +41,14 @@ Version 16 persists the shared basket’s carrier, ground location or stowed sta
 Version 17 records elapsed clock time, late-night household time, dinner completion, after-dinner toothbrush returns, requested bed occupancy, companion queues and partial progress, shared relaxation, and Lucky’s stay and feeding history. Loading a legacy midnight hold keeps the same day playable. Shared sleep writes the new 6:00 AM state with the completed transition ID during the night sequence. Plate stages and locations, laundry progress, reserved cooking ingredients and prepared meal portions carry forward.
 
 Version 18 initializes older saves with fresh plant resources on the current household day. A gathering checkpoint writes the resource phase, harvest date, shared basket and goods in the same slot revision. Walking and the short gathering animation are transient. Shared sleep advances the resource cycle and saves it with the new morning.
+
+Version 19 initializes relationship points and gift history for older saves and retains both characters’ existing happiness and inventory. Each confirmed gift commits its inventory change, happiness, points and daily receipt under one slot revision. Gift selection and the short handoff animation are transient.
+
+Version 20 preserves the active household day and maps older time to the corresponding phase. A save still holding the previous household day after midnight maps to Night. It preserves money, crops, repairs, pet adoption, household states and existing settings. It keeps previously cultivated expansion plots and starts uncultivated legacy plots at the eight-plot baseline. An old pending meal waits for a diner to opt in. The first successful version 20 write preserves a downloadable **Export V1 backup** in the same slot.
+
+Version 21 preserves each cultivated fixed plot from versions 1–20 by moving its restored crop, soil, moisture and growth to the nearest distinct viable dynamic cell. The old plot positions determine the assignment. Clearing required by migration earns no materials or energy charge. Unused fixed slots become ordinary meadow. Existing active crops still count toward their crop cap. Migration does not remove an above-cap legacy crop. A new planting can use that crop again when the count drops below eight.
+
+The first successful write after field migration keeps the original slot as **Export farm backup** in Load Game. The migrated slot and the backup share one revision-checked write. Terrain clearance saves its material reward and energy spend with the changed tile. A pending valid clearance can resume from the saved remaining time. Build Mode and the camera reset on entry.
 
 ## Farming and fish migration
 

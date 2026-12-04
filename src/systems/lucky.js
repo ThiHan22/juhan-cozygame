@@ -32,7 +32,7 @@ const Lucky = (() => {
   const bound=value=>Math.max(0,Math.min(100,value));
   const owner=id=>id==='juju'||id==='thithi';
   const initial=()=>({
-    stage:'waiting',line:0,...spots.gate,facing:'left',activity:'sit',hunger:42,happiness:30,
+    stage:'waiting',rescueMorning:null,line:0,...spots.gate,facing:'left',activity:'sit',hunger:42,happiness:30,
     care:{food:false,water:false,pet:false},bowls:{food:false,water:false},action:null,follow:null,
     homeOrder:false,stay:false,restLoad:0,reminderDay:0,reminderPending:false,watchCooldown:0,
     feedHistory:{servings:0,last:null},
@@ -51,6 +51,7 @@ const Lucky = (() => {
       return state;
     }
     if(stages.includes(raw.stage)) state.stage=raw.stage;
+    if(Number.isSafeInteger(raw.rescueMorning)&&raw.rescueMorning>0) state.rescueMorning=raw.rescueMorning;
     if(legacyAdopted&&state.stage!=='adopted') state.stage='adopted';
     const fallback=['leading','welcome','adopted'].includes(state.stage)?spots.porch:spots.gate;
     Object.assign(state,navigable(raw)?{x:raw.x,y:raw.y}:fallback);
@@ -75,6 +76,30 @@ const Lucky = (() => {
       state.action={kind,remaining:Math.min(5,remaining)};
     }
     return state;
+  }
+
+  function scheduleRescue(state,day,balance) {
+    if(state.stage!=='waiting'||state.rescueMorning!==null||balance<Economy.config.luckyBalance) return false;
+    state.rescueMorning=day+1;
+    return true;
+  }
+
+  function worldMorning(state,day) {
+    if(state.stage==='waiting'&&state.rescueMorning!==null&&state.rescueMorning<=day) {
+      state.stage='queued';
+      return true;
+    }
+    if(state.stage!=='adopted'||state.reminderDay===day) return false;
+    state.reminderDay=day;
+    state.homeOrder=false;
+    state.reminderPending=state.hunger<config.needsFood;
+    return true;
+  }
+
+  function advanceNeeds(state,minutes) {
+    if(state.stage!=='adopted') return;
+    state.hunger=bound(state.hunger-minutes*config.hungerDrain);
+    if(state.hunger<40) state.happiness=bound(state.happiness-minutes*config.happinessDrain);
   }
 
   function clock(state,day,prior,minutes) {
@@ -342,5 +367,5 @@ const Lucky = (() => {
     return false;
   }
 
-  return {config,spots,activities,rescue,welcome,initial,restore,visible,home,clock,startRescue,nextLine,careDone,interact,navigation,tick};
+  return {config,spots,activities,rescue,welcome,initial,restore,visible,home,clock,scheduleRescue,worldMorning,advanceNeeds,startRescue,nextLine,careDone,interact,navigation,tick};
 })();

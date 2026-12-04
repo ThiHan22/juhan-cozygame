@@ -139,3 +139,15 @@
 @media (pointer:coarse) {
   .companion-reminder button,.lucky-food select { min-height:40px; }
 }
+
+.quick-housekeeping { display:grid; gap:12px; }
+.quick-task-list { display:grid; gap:6px; list-style:none; padding:0; margin:0; }
+.quick-task-list li,.quick-job {
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:8px;
+  background:#f4ead5; border-radius:8px;
+}
+.quick-task-list strong,.quick-job strong { flex:1 1 130px; }
+.quick-task-list small,.quick-job small { color:#665740; }
+.quick-job progress { flex:1 1 65px; min-width:48px; }
+.character-vitals .quick-progress { height:4px; color:#aa8148; }
+.routine-shortcuts { flex-wrap:wrap; }

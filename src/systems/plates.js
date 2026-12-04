@@ -32,8 +32,8 @@ const Plates = (() => {
     move(plates,'table');
     return true;
   }
-  function leaveUsed(inventory) {
-    for(const plate of setting(inventory)) {
+  function leaveUsed(inventory,count=catalog.length) {
+    for(const plate of setting(inventory).slice(0,count)) {
       plate.stage='dirty';
       plate.marks=emptyMarks();
     }
@@ -49,7 +49,10 @@ const Plates = (() => {
   const store=(inventory,owner)=>canHandle(owner)?putInCupboard(cleanHeld(inventory,owner)):0;
 
   function wash(inventory,plate,next,owner) {
-    if(!canHandle(owner)||!stages.includes(next)||!inventory.items.includes(plate)||plate.location!=='sink'||
+    return canHandle(owner)&&washStage(inventory,plate,next);
+  }
+  function washStage(inventory,plate,next) {
+    if(!stages.includes(next)||!inventory.items.includes(plate)||plate.location!=='sink'||
       stages[stages.indexOf(plate.stage)+1]!==next) return false;
     if(next==='scrubbed'&&!plate.marks.every(value=>value>=1)) return false;
     plate.stage=next;
@@ -59,6 +62,22 @@ const Plates = (() => {
     }
     return true;
   }
+  function quickCandidates(inventory,owner) {
+    if(!['juju','thithi'].includes(owner)) return [];
+    return inventory.items.filter(plate=>!clean(plate)&&
+      (['sink','table'].includes(plate.location)||canHandle(owner)&&plate.location===hand(owner)));
+  }
+
+  function quickWash(inventory,batch,owner) {
+    const eligible=quickCandidates(inventory,owner);
+    for(const plate of eligible.filter(entry=>batch.includes(entry))) {
+      plate.location='sink';
+      plate.marks=cleanMarks();
+      for(const stage of stages.slice(stages.indexOf(plate.stage)+1)) washStage(inventory,plate,stage);
+    }
+    if(inventory.selected&&!at(inventory,'sink').some(plate=>plate.id===inventory.selected)) inventory.selected=null;
+  }
+
   function readMarks(values,stage) {
     if(['scrubbed','rinsed','clean'].includes(stage)) return cleanMarks();
     if(stage!=='soaped') return emptyMarks();
@@ -138,5 +157,5 @@ const Plates = (() => {
     .filter(([count])=>count>0).map(([count,place])=>`${count} ${place}`).join(', ');
   const label=count=>`${count} ${count===1?'plate':'plates'}`;
   return {initial,restore,migrate,recover,canHandle,dinnerBacklog,stages,at,hand,clean,dirtyAt,cleanHeld,ready,setting,lookup,serve,leaveUsed,
-    returnSetting,collectUsed,unload,collectClean,store,wash,backlog,describe,describeUnstored,label};
+    returnSetting,collectUsed,unload,collectClean,store,wash,quickCandidates,quickWash,backlog,describe,describeUnstored,label};
 })();

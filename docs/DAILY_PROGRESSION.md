@@ -1,5 +1,7 @@
 # Daily progression
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 Until 10 PM, the bed offers short recovery and the bedtime status. A daytime nap, stool rest or daybed rest uses the independent 30-second recovery timer.
 
 From 10 PM, **Sleep Together** becomes available after both characters eat dinner and each returns their personal toothbrush after brushing following that meal. The status lists the missing actions by name. Dishes, baths, laundry and other chores carry over as independent activities.

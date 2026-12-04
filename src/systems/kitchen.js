@@ -13,7 +13,7 @@ const Kitchen = (() => {
   };
   const locations={basket:'Basket',pantry:'Main storage',fridge:'Refrigerator'};
   const starters={pantry:{rice:3,seasoning:2},fridge:{tomato:1,carrot:1,potato:1}};
-  const mealIds=['lunch','dinner'];
+  const mealIds=['breakfast','lunch','dinner'];
   const items={
     ...PlantResources.items,
     ...Object.fromEntries(Object.entries(Farm.catalog).map(([id,value])=>[id,{name:value.name,category:'Vegetables',fridge:true}])),
@@ -28,6 +28,7 @@ const Kitchen = (() => {
     'dish-soap':{name:'Dishwashing soap',category:'Seeds and supplies'},
     'dog-food':{name:'Dog food',category:'Seeds and supplies'},
     wood:{name:'Wood',category:'Repair materials'},stone:{name:'Stone',category:'Repair materials'},
+    grass:{name:'Cut grass',category:'Materials',stackLimit:30},
     nails:{name:'Nails',category:'Repair materials'},hammer:{name:'Hammer',category:'Outdoor gear'},
   };
   const initial=()=>({stock:{basket:{},pantry:{...starters.pantry},fridge:{...starters.fridge}},job:null,ready:null,gift:null,serial:0,cooked:0});
@@ -278,10 +279,10 @@ const Kitchen = (() => {
     setReady(state,id,meal);
     return true;
   }
-  function recoverPortions(state,recipe,meal=null) {
+  function recoverPortions(state,recipe,meal=null,count=config.portions) {
     const id=validMeal(recipe)?recipe:'market';
-    if(!state.ready&&!state.job) setReady(state,id,meal);
-    else state.stock.fridge[`meal-${id}`]=(state.stock.fridge[`meal-${id}`]??0)+config.portions;
+    if(count===config.portions&&!state.ready&&!state.job) setReady(state,id,meal);
+    else state.stock.fridge[`meal-${id}`]=(state.stock.fridge[`meal-${id}`]??0)+count;
   }
   function collect(state,owner) {
     if(!state.ready||!ContextActions.allowed(owner,'cook')||state.ready.delivery) return false;
@@ -296,16 +297,22 @@ const Kitchen = (() => {
     if(!batch||batch.place!=='hand'||!batch.delivery||routine.dining||!meal||meal.status==='completed'||meal.portions||
       !ContextActions.allowed(owner,'cook')||!Plates.serve(plates,config.portions,id,owner)) return false;
     Object.assign(meal,{recipe:batch.recipe,portions:config.portions,status:'served',attendance:[]});
-    routine.dining={id,phase:'gather',remaining:config.diningSeconds};
+    routine.dining={id,phase:routine.world?'served':'gather',remaining:config.diningSeconds};
     state.ready=null;
     return true;
   }
 
   function completeMeal(state,id,people,minutes=null) {
     const meal=state.meals[id];
-    if(!meal||meal.status==='completed'||meal.portions!==2||meal.attendance.length!==2) return false;
-    meal.portions=0;
-    meal.status='completed';
+    const count=people.length;
+    if(!meal||meal.status==='completed'||!count||meal.portions<count||
+      (!state.world&&(meal.portions!==2||meal.attendance.length!==2))) return false;
+    if(state.world) {
+      if(people.some(person=>meal.attendance.includes(person.id))) return false;
+      meal.attendance.push(...people.map(person=>person.id));
+    }
+    meal.portions-=count;
+    meal.status=meal.portions?'served':'completed';
     meal.completedAt=minutes;
     for(const person of people) {
       person.energy=CharacterEnergy.clamp(person.energy+DailyRoutine.config.meals[id].energy);

@@ -1,5 +1,7 @@
 # Story events
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 `src/systems/chapter.js` declares stable event IDs with chapter, day, time, condition, location, participants, dialogue, journal objectives and unlock metadata. The daily clock crossing in `src/main.js` sends time to ChapterStory alongside the existing household scheduler. Day 1 starts at 8 AM. Later chapter cards queue at 6 AM.
 
 | State | Meaning |

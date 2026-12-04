@@ -127,7 +127,7 @@ const CarryItems = (() => {
 
   function harvest(state,farm,index,person,otherHandItems=false) {
     if(otherHandItems||held(state,person.id).length) return {error:true,text:'Free your hands before harvesting.'};
-    const crop=farm.plots[index].crop;
+    const crop=Farm.plotAt(farm,index)?.crop;
     const result=Farm.apply(farm,index,'hands',crop,person.energy,person.id);
     if(result.yield) addHarvest(state,person.id,crop,result.yield);
     return result;

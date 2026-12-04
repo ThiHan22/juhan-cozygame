@@ -29,9 +29,9 @@ const Relationships = (() => {
 
   function offerings(giver,kitchen,context,places) {
     const held=CarryItems.held(context.carriedItems,giver).filter(item=>item.kind==='goods'&&
-      Object.hasOwn(rewards,item.stockId)&&!Kitchen.reservedGift(kitchen,item.id));
+      Number.isSafeInteger(item.count)&&item.count>0&&Object.hasOwn(rewards,item.stockId)&&!Kitchen.reservedGift(kitchen,item.id));
     const inHand=held.map(item=>({id:item.stockId,place:'hand',itemId:item.id,count:item.count}));
-    const stock=places.flatMap(place=>Object.keys(rewards).flatMap(id=>{
+    const stock=places.filter(place=>Object.hasOwn(Kitchen.locations,place)).flatMap(place=>Object.keys(rewards).flatMap(id=>{
       const count=Kitchen.amount(kitchen,context,place,id);
       return count>0?[{id,place,count}]:[];
     }));
@@ -39,7 +39,7 @@ const Relationships = (() => {
   }
 
   function give(state,{giver,recipient,day,gift,needs,kitchen,context,places}) {
-    const {id,place,itemId}=gift;
+    const {id,place,itemId}=gift??{};
     if(!people.includes(giver)||!people.includes(recipient)||giver===recipient||
        !Number.isSafeInteger(day)||day<1||!Object.hasOwn(rewards,id)) return {ok:false,message:'Choose an eligible gift.'};
     if(receivedToday(state,recipient,day)) return {ok:false,message:'They already received a gift today.'};

@@ -108,15 +108,30 @@ const Laundry = (() => {
     return {cost};
   }
 
-  function take(state,owner) {
-    const damp=state.items.filter(item=>item.location==='washed-basket');
+  function quickWash(state,batch,energy) {
+    for(const item of batch) {
+      if(item.location!=='basin'||!state.items.includes(item)) continue;
+      step(state,null,'fill',energy);
+      if(item.phase==='collected') step(state,item,'soak',energy);
+      if(item.phase==='soaked') step(state,item,'soap',energy);
+      if(item.phase==='soaped') {
+        item.marks=[1,1,1,1];
+        item.phase='scrubbed';
+      }
+      if(item.phase==='scrubbed') step(state,item,'rinse',energy);
+      if(item.phase==='rinsed') step(state,item,'squeeze',energy);
+    }
+  }
+
+  function take(state,owner,ids=null) {
+    const damp=state.items.filter(item=>item.location==='washed-basket'&&(!ids||ids.includes(item.id)));
     for(const item of damp) item.location=`hand:${owner}`;
     return damp.length;
   }
 
-  function hang(state,owner,energy) {
+  function hang(state,owner,energy,ids=null) {
     const space=Math.max(0,config.lineCapacity-line(state).length);
-    const items=held(state,owner).filter(item=>item.phase==='squeezed').slice(0,Math.min(space,Math.floor(energy/config.hang)));
+    const items=held(state,owner).filter(item=>item.phase==='squeezed'&&(!ids||ids.includes(item.id))).slice(0,Math.min(space,Math.floor(energy/config.hang)));
     for(const item of items) { item.phase='hung'; item.location='line'; }
     return {count:items.length,cost:items.length*config.hang};
   }
@@ -143,6 +158,10 @@ const Laundry = (() => {
       minutes+=(next-cursor)*(at<300||at>=1140?config.nightDrying:1);
       cursor=next;
     }
+    return advanceDrying(state,minutes);
+  }
+
+  function advanceDrying(state,minutes) {
     let finished=0;
     for(const item of line(state)) if(item.phase==='hung') {
       item.drying=Math.min(config.dryingMinutes,item.drying+minutes);
@@ -150,5 +169,5 @@ const Laundry = (() => {
     }
     return finished;
   }
-  return {config,palette,restore,change,dirty,held,line,available,step,take,hang,dry,store,tick};
+  return {config,palette,restore,change,dirty,held,line,available,step,quickWash,take,hang,dry,store,tick,tickPhase:(state,minutes,phase)=>advanceDrying(state,minutes*(phase==='night'?config.nightDrying:1))};
 })();

@@ -1,5 +1,30 @@
 # Development tasks
 
+## V2 Phase 1
+
+- [x] Migrate the story to an owned home and open-ended play.
+- [x] Add explicit world phases, afternoon-only trading and optional bedtime.
+- [x] Restore optional breakfast, lunch and dinner with individual or shared eating.
+- [x] Open the existing road and prepare the town approach.
+- [x] Retain legacy cultivation, household progress and adopted Lucky.
+- [ ] Phase 2. Add Quick Mode and timed household assignments for either character.
+
+The sections below record historical development. V2 requirements and current status are defined in the roadmap.
+
+
+## Implemented · Expanded farm and dynamic terrain
+
+- [x] Expand the farmyard to 46 × 38 with three buildable fields, curved paths and future construction reserves.
+- [x] Clear five ground-cover types with persistent tool, energy and material rules.
+- [x] Create and remove empty plots in Build Mode. Keep the till, plant, water, grow and harvest sequence.
+- [x] Show seed stock and the independent eight-slot capacity for each initial crop.
+- [x] Migrate cultivated fixed plots into version 21 and retain the original save for export.
+
+## Implemented · Gifts and relationships
+
+- [x] Add the proximity interaction, gift picker and explicit confirmation.
+- [x] Persist a single daily reward per recipient and verify inventory, happiness, and relationship points across reload.
+
 ## Implemented · Daily plant gathering
 
 - [x] Register all existing resource-producing plants and reachable fallen pickup points.
@@ -10,7 +35,7 @@
 ## Implemented in Chapter 1
 
 - [x] Connect the house, farmyard and merchant road with character-specific travel.
-- [x] Keep the existing house and preserve six legacy crop slots while expanding to eight plots.
+- [x] Keep the existing house and migrate cultivated legacy plots into dynamic farmland.
 - [x] Add the cottage, pond, seed shed, cart bay, town sign, cleared debris and repairs.
 - [x] Persist outdoor state, carryable items and independent character locations.
 - [x] Connect the existing clock to world lighting and document the outdoor assets and story.

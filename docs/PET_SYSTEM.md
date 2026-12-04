@@ -1,5 +1,7 @@
 # Lucky and pet care
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 ## Rescue and adoption
 
 On Day 4 at 3 PM, the shared clock queues the rescue. When no blocking panel, manual activity or shared meal is underway, a short illustrated sequence plays. Thihan steps between the dogs and the stray retreats. Juju comforts the terrier. Older saves past this point get the same one-time rescue.

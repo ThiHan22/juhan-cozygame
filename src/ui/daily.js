@@ -43,7 +43,7 @@ const DailyTasks = (() => {
       for(const {task,group,li,button,tool} of entries) {
         const finished=completed[group.id].has(task.id);
         li.hidden=task.day>day&&!finished;
-        const locked=task.kind==='repair'?Repair.gate(outdoors,task.repair,day):task.id==='fold'&&!done.has('laundry')?'Wash the clothes first':'';
+        const locked=task.kind==='repair'?Repair.gate(outdoors,task.repair,day,true):task.id==='fold'&&!done.has('laundry')?'Wash the clothes first':'';
         const plateRole=ContextActions.plateAction(task)&&!Plates.canHandle(character);
         const state=finished?'done':plateRole?'role':locked?'locked':group.id===zone?'here':'away';
         if(button.dataset.state===state) continue;

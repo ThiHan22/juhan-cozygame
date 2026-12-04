@@ -3,7 +3,7 @@
 const MarketUI = (() => {
   const {node,button}=HouseholdUI;
   const source=place=>place==='hands'?'hand':Kitchen.locations[place];
-  const kyat=amount=>`${amount.toLocaleString('en-US')} kyat`;
+  const coins=amount=>`${amount.toLocaleString('en-US')} coins`;
   const name=(id,kind)=>kind==='sell'&&Economy.sell[id]?.units===2?
     `${Kitchen.recipes[id.slice(5)].name} (2 portions)`:Kitchen.items[id]?.name??'Rent';
   function illustration(id) {
@@ -93,7 +93,7 @@ const MarketUI = (() => {
         control.setAttribute('aria-pressed',String(side===kind));
         tabs.append(control);
       }
-      tabs.append(node('span',kyat(balance),'market-till'));
+      tabs.append(node('span',coins(balance),'market-till'));
       const wares=node('div','','market-wares');
       wares.setAttribute('role','group');
       wares.setAttribute('aria-label',kind==='buy'?'Items for sale':'Products you can sell');
@@ -111,7 +111,7 @@ const MarketUI = (() => {
         detail.append(node('strong',label),
           node('small',kind==='buy'?(offer.owned?'Already owned':offer.available?`${offer.available} in stock`:'Sold out today'):
             `${source(offer.place)} · ${offer.available} ${offer.units===2?(offer.available===1?'batch':'batches'):'available'}`));
-        row.append(illustration(offer.id),detail,node('span',kyat(offer.price),'market-price'));
+        row.append(illustration(offer.id),detail,node('span',coins(offer.price),'market-price'));
         return row;
       });
       wares.append(...catalog);
@@ -161,7 +161,7 @@ const MarketUI = (() => {
           confirm.textContent=shortOnFood?'Sell anyway':kind==='buy'?'Confirm purchase':'Confirm sale';
           decrement.disabled=!valid||count<=1;
           increment.disabled=valid&&count>=selected.available;
-          total.textContent=`Total ${kyat(cost)}`;
+          total.textContent=`Total ${coins(cost)}`;
           guidance.textContent=reason||(shortOnFood?'We may be short of ingredients for a meal together. You can keep some or sell anyway.':'');
           guidance.hidden=!guidance.textContent;
         }
@@ -199,44 +199,26 @@ const MarketUI = (() => {
   }
 
   function finances(household,model,message='') {
-    const {economy,farm,story,day}=model.data();
-    const {rentDay,rent}=Economy.config;
+    const {economy,farm}=model.data();
     const content=node('div','','finance-content');
     const totals=node('dl','','finance-totals');
     for(const [label,value] of [['Household wallet',farm.money],['Today’s income',economy.totals.income],['Today’s expenses',economy.totals.expenses]]) {
       const group=node('div');
-      group.append(node('dt',label),node('dd',kyat(value)));
+      group.append(node('dt',label),node('dd',coins(value)));
       totals.append(group);
-    }
-    const envelope=node('section','','rent-envelope');
-    envelope.append(node('h3','Rent envelope'));
-    const remaining=story.rentPaid?0:Math.max(0,rent-farm.money);
-    const deadline=story.rentPaid?'Paid for this month.':day<rentDay?
-      `${rentDay-day} in-game ${rentDay-day===1?'day':'days'} until Day ${rentDay}.`:
-      day===rentDay?'Rent is due today.':'Rent is overdue. You can still pay whenever you have enough.';
-    envelope.append(node('p',`${kyat(rent)} due on Day ${rentDay}. ${deadline}`));
-    if(!story.rentPaid) {
-      const progress=node('progress');
-      Object.assign(progress,{max:rent,value:rent-remaining});
-      progress.setAttribute('aria-label','Rent savings');
-      envelope.append(progress,node('p',`${kyat(remaining)} still needed.`));
-      if(day>=rentDay) {
-        envelope.append(node('p',model.visitText));
-        if(model.visit) envelope.append(button('Visit Mr. Oliver',model.visit,{primary:true}));
-      }
     }
     const ledger=node('ol','','finance-ledger');
     for(const entry of economy.history.slice(-8).reverse()) {
       const row=node('li');
       const what=entry.kind==='rent'?'Rent payment':`${entry.kind==='buy'?'Bought':'Sold'} ${entry.count} × ${name(entry.id,entry.kind)}`;
       row.append(node('span',what),node('small',`Day ${entry.day}`),
-        node('strong',`${entry.kind==='sell'?'+':'−'}${kyat(entry.total)}`,entry.kind==='sell'?'finance-credit':''));
+        node('strong',`${entry.kind==='sell'?'+':'−'}${coins(entry.total)}`,entry.kind==='sell'?'finance-credit':''));
       ledger.append(row);
     }
     const status=node('p',message,'market-message');
     status.setAttribute('role','status');
-    content.append(totals,envelope,node('h3','Recent transactions'),economy.history.length?ledger:node('p','Your ledger is empty.'),status);
-    household.render('finances','Household finances','Shared household · Time paused',content);
+    content.append(totals,node('h3','Recent transactions'),economy.history.length?ledger:node('p','Your ledger is empty.'),status);
+    household.render('finances','Household finances','Shared household',content);
   }
 
   return {introduction,encounter,finances};

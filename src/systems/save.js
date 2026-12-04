@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=19;
-  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,version];
+  const version=22;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -25,6 +25,12 @@ const LocalGame = (() => {
     }
     if(data.version<10) farm.totalHarvested=Object.values(farm.harvest).reduce((total,count)=>total+count,0);
     farm.plots=farm.plots.map((_,index)=>Farm.restorePlot(data.farm?.plots?.[index],data.version));
+    farm.plotCount=Farm.restoreField(data.farm?.plotCount,farm.plots);
+    if(data.farm?.terrain) {
+      farm.terrain=FarmTerrain.restore(data.farm.terrain);
+      delete farm.plotCount;
+      delete farm.plots;
+    }
     const tasks=Array.isArray(data.done)?data.done:[];
     const done=Housekeeping.work.map(item=>item.id).filter(id=>tasks.includes(id));
     const time=GameTime.restore(data,data.version);
@@ -52,9 +58,9 @@ const LocalGame = (() => {
         if(routine.dining?.id===id) routine.dining=null;
       }
     }
-    if(routine.dining&&Plates.setting(plates).length!==Kitchen.config.portions) {
+    if(routine.dining&&Plates.setting(plates).length!==(routine.world?routine.meals[routine.dining.id].portions:Kitchen.config.portions)) {
       const meal=routine.meals[routine.dining.id];
-      Kitchen.recoverPortions(kitchen,meal.recipe,routine.dining.id);
+      Kitchen.recoverPortions(kitchen,meal.recipe,routine.dining.id,meal.portions);
       Object.assign(meal,{portions:0,status:'available'});
       routine.dining=null;
       Plates.returnSetting(plates);
@@ -83,9 +89,9 @@ const LocalGame = (() => {
     }
     if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
     const lucky=Lucky.restore(data.lucky,!data.lucky&&data.story?.luckyAdopted===true);
-    return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes),version:data.version,farm,
+    return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes,time.phase),version:data.version,farm,
       outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
-      fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
+      fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
       chapter:1,time,economy:Economy.restore(data.economy,time.lastOvernight,data.version<9),routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
       plantResources:PlantResources.restore(data.plantResources,WorldScenes.plants,time.lastOvernight),
@@ -129,9 +135,9 @@ const LocalGame = (() => {
     return loadStorage().map((entry,index)=>{
       const decoded=valid(entry?.data)?decode(entry.data):null;
       if(!decoded) return {index,occupied:!!entry,valid:false};
-      const minutes=decoded.time.minutes;
-      return {index,occupied:true,valid:true,day:decoded.time.lastOvernight,time:GameTime.format(minutes),
-        money:decoded.farm.money,plateBackup:valid(entry.plateBackup?.data),chapterComplete:decoded.chapterProgress.complete,savedAt:Number.isFinite(entry.savedAt)?entry.savedAt:0};
+      const world=GameTime.world(decoded.time);
+      return {index,occupied:true,valid:true,day:decoded.time.lastOvernight,time:GameTime.format(world.minutes),
+        money:decoded.farm.money,plateBackup:valid(entry.plateBackup?.data),v1Backup:valid(entry.v1Backup?.data),fieldBackup:valid(entry.fieldBackup?.data),savedAt:Number.isFinite(entry.savedAt)?entry.savedAt:0};
     });
   }
   function read(index) {
@@ -151,6 +157,12 @@ const LocalGame = (() => {
     if(!fresh&&valid(previous?.data)&&previous.data.version<11) {
       record.plateBackup={data:previous.data,savedAt:previous.savedAt,revision:previous.revision};
     } else if(!fresh&&valid(previous?.plateBackup?.data)) record.plateBackup=previous.plateBackup;
+    if(!fresh&&valid(previous?.data)&&previous.data.version<20) {
+      record.v1Backup={data:previous.data,savedAt:previous.savedAt,revision:previous.revision};
+    } else if(!fresh&&valid(previous?.v1Backup?.data)) record.v1Backup=previous.v1Backup;
+    if(!fresh&&data.farm?.terrain&&valid(previous?.data)&&!previous.data.farm.terrain) {
+      record.fieldBackup={data:previous.data,savedAt:previous.savedAt,revision:previous.revision};
+    } else if(!fresh&&valid(previous?.fieldBackup?.data)) record.fieldBackup=previous.fieldBackup;
     slots[index]=record;
     return persist(slots)?token:null;
   }
@@ -171,6 +183,12 @@ const LocalGame = (() => {
   function exportBeforePlates(index) {
     return pack(validSlot(index)?loadStorage()[index]?.plateBackup:null);
   }
+  function exportBeforeV2(index) {
+    return pack(validSlot(index)?loadStorage()[index]?.v1Backup:null);
+  }
+  function exportBeforeTerrain(index) {
+    return pack(validSlot(index)?loadStorage()[index]?.fieldBackup:null);
+  }
   function pack(entry) {
     return valid(entry?.data)?JSON.stringify({game:'Sweet Home',format:1,savedAt:entry.savedAt,data:entry.data},null,2):null;
   }
@@ -188,5 +206,5 @@ const LocalGame = (() => {
     slots[index]={data,savedAt:Date.now(),revision:nextRevision()};
     return persist(slots);
   }
-  return {version,list,read,write,revision,commit,decode,latest,remove,exportSlot,exportBeforePlates,parseImport,importSlot};
+  return {version,list,read,write,revision,commit,decode,latest,remove,exportSlot,exportBeforePlates,exportBeforeV2,exportBeforeTerrain,parseImport,importSlot};
 })();

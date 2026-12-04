@@ -13,6 +13,31 @@ const GameTime = (() => {
       {id:'night',name:'Night',start:1140,tint:[56,64,112,.29],windows:1},
     ],
   };
+  const phases=[
+    {id:'morning',label:'Morning',at:360,action:'Start Afternoon'},
+    {id:'afternoon',label:'Afternoon',at:720,action:'Start Evening'},
+    {id:'evening',label:'Evening',at:1020,action:'Finish Evening'},
+    {id:'night',label:'Night',at:1260,action:'Sleep until Morning'},
+  ];
+  const phaseOf=id=>phases.find(phase=>phase.id===id);
+  const phaseAt=(minutes,day)=>phases.findLast(phase=>minutes-(day-1)*1440>=phase.at)??phases.at(-1);
+  function world(legacy=null) {
+    const day=legacy?.lastOvernight??1;
+    const phase=phaseOf(legacy?.phase)??(legacy?phaseAt(legacy.minutes,day):phases[0]);
+    const minutes=(day-1)*1440+phase.at;
+    return {minutes,phase:phase.id,lastOvernight:day,
+      elapsed:phaseOf(legacy?.phase)&&Number.isFinite(legacy.elapsed)?legacy.elapsed:Math.max(legacy?.elapsed??legacy?.minutes??minutes,minutes)};
+  }
+  function step(time,expected) {
+    const index=phases.findIndex(phase=>phase.id===time.phase);
+    if(time.phase!==expected||index<0||index>=phases.length-1) return false;
+    const next=phases[index+1];
+    time.phase=next.id;
+    time.minutes=(time.lastOvernight-1)*1440+next.at;
+    return true;
+  }
+  const activityMinutes=seconds=>Math.max(0,seconds)*1.2;
+
   const clockMode=({blocked=false,manual=false}={})=>blocked?'paused':manual?'slow':'normal';
   const clockRate=(speed='normal',mode='normal')=>mode==='paused'?0:
     config.minutesPerDay/(config.speeds[speed]??config.speeds.normal)*(mode==='slow'?config.manualRate:1);
@@ -33,6 +58,7 @@ const GameTime = (() => {
       return {minutes,lastOvernight:day(minutes)};
     }
     const raw=data.time;
+    if(phaseOf(raw?.phase)&&Number.isSafeInteger(raw?.lastOvernight)&&raw.lastOvernight>0) return world(raw);
     const minutes=Number.isFinite(raw?.minutes)?Math.max(0,Math.min(1440*100_000,raw.minutes)):config.firstMorning;
     const last=Number.isInteger(raw?.lastOvernight)?raw.lastOvernight:day(minutes);
     return {minutes,elapsed:Number.isFinite(raw?.elapsed)?Math.max(minutes,raw.elapsed):minutes,lastOvernight:Math.max(1,Math.min(day(minutes),last))};
@@ -59,9 +85,10 @@ const GameTime = (() => {
   }
   function overnight(time,farm,people,completedDay) {
     const nextDay=completedDay+1;
-    if(time.lastOvernight!==completedDay) return false;
+    if(time.lastOvernight!==completedDay||time.phase&&time.phase!=='night') return false;
     const morning=midnight(completedDay)+config.morning;
-    time.elapsed=(time.elapsed??time.minutes)+Math.max(0,morning-time.minutes);
+    if(time.phase) time.phase='morning';
+    else time.elapsed=(time.elapsed??time.minutes)+Math.max(0,morning-time.minutes);
     Farm.finishDay(farm);
     for(const person of people) {
       person.energy=CharacterEnergy.maximum;
@@ -72,5 +99,5 @@ const GameTime = (() => {
     time.lastOvernight=nextDay;
     return true;
   }
-  return {config,clockMode,clockRate,gameMinutes,day,title,minuteOfDay,midnight,advance,format,initial,restore,lightAt,overnight};
+  return {config,phases,phaseOf,world,step,activityMinutes,clockMode,clockRate,gameMinutes,day,title,minuteOfDay,midnight,advance,format,initial,restore,lightAt,overnight};
 })();

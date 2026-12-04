@@ -12,7 +12,7 @@ Select the mirror marker to bring both characters to the washstand. Pick up each
 
 ## Bedtime
 
-The bedtime window opens at 10 PM. Each character needs a completed dinner and toothbrush return after that dinner during the same household day. The checklist shows missing actions individually. Toilet visits, baths and other hygiene actions remain available as needed.
+Night begins at 9 PM when the player chooses Finish Evening. Bathing, toilet visits and toothbrush returns remain optional. See [V2 time management](TIME_MANAGEMENT.md).
 
 At midnight, private visits and brushing remain available and the current household day continues. Reopen interrupted care to resume its steps. Only returning a rinsed brush records completed toothbrushing. Older saves keep their needs progress. A toothbrush return whose timing predates the new routine must be repeated after dinner to count for bedtime.
 

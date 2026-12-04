@@ -9,7 +9,7 @@ const ContextActions = (() => {
   };
   const allowed=(actor,ability)=>!permissions[ability]||permissions[ability].includes(actor);
   const toolAbilities={broom:'clean',mop:'clean',cloth:'clean',sponge:'plates',soap:'laundry',hoe:'till',seed:'plant',rod:'fish'};
-  const canEquip=(owner,tool)=>allowed(owner,toolAbilities[tool]);
+  const canEquip=(owner,tool,dynamic=false)=>dynamic&&['hoe','seed'].includes(tool)||allowed(owner,toolAbilities[tool]);
   const required=ability=>permissions[ability]?.length===1?permissions[ability][0]:null;
   const hint=(ability,label)=>`Switch to ${roles[required(ability)]} to ${label.toLowerCase()}.`;
   const plateAction=item=>item.id==='dishes'||['meal-dishes','clean-rack','plate-cupboard'].includes(item.kind);
@@ -35,7 +35,8 @@ const ContextActions = (() => {
   const stockedSeeds=farm=>Farm.seedOptions(farm).filter(([id])=>farm.seeds[id]>0);
 
   function forPlot(item,farm) {
-    const plot=farm.plots[Farm.indexOf(item.id)];
+    const dynamic=!!farm.terrain;
+    const plot=Farm.plotAt(farm,dynamic?item.id:Farm.indexOf(item.id));
     if(!plot) return null;
     if(item.inspectPlot) return {id:'inspect-plot',icon:'inspect',label:'Inspect plot',tool:'inspect',category:'farm'};
     const step=Farm.plotAction(plot);
@@ -43,7 +44,7 @@ const ContextActions = (() => {
     const labels={till:'Till the soil',plant:'Plant a seed',water:`Water ${crop}`,harvest:`Harvest ${crop}`};
     const icons={till:'hoe',plant:'seed',water:'water',harvest:'basket'};
     if(!step) return null;
-    return {id:step.id,icon:icons[step.id],label:labels[step.id],tool:step.tool,ability:step.id,role:required(step.id),
+    return {id:step.id,icon:icons[step.id],label:labels[step.id],tool:step.tool,ability:dynamic?null:step.id,role:dynamic?null:required(step.id),
       category:step.id==='water'?'water':'farm',pose:step.id,duration:620};
   }
 
@@ -55,7 +56,7 @@ const ContextActions = (() => {
     }
     const pondTool={water:'water',fish:'rod'}[item.pondAction];
     const tool=pondTool??item.tool??(item.kind==='debris'?'hands':null);
-    const ability=abilityFor(item,tool);
+    const ability=farm?.terrain&&['seed-discovery','debris'].includes(item.kind)?null:abilityFor(item,tool);
     const role=required(ability);
     const icon=itemIcons[item.id]??item.symbol??debrisIcons[item.type]??kindIcons[item.kind]??tool??item.pose??'hands';
     const category=item.category==='trash'||item.kind==='dispose'?'trash':
@@ -63,17 +64,18 @@ const ContextActions = (() => {
       item.kind==='meal-table'?'together':
       ['chest','fridge','wardrobe','plate-cupboard','storage'].includes(item.kind)?'storage':
       ['dishes','laundry'].includes(item.id)||['pond','bathroom','drink','brushing'].includes(item.kind)?'water':
-      ['debris','supplies','seed-discovery','plant-resource'].includes(item.kind)?'farm':'activity';
+      ['debris','supplies','seed-discovery','plant-resource','terrain-obstacle'].includes(item.kind)?'farm':'activity';
     const label={water:'Collect water',fish:'Go fishing'}[item.pondAction]??item.label;
     return {...base,id:item.pondAction??item.id,icon,label,tool,ability,role,category};
   }
 
-  const owns=(tool,{tools,rod})=>tools.some(item=>item.id===tool)&&(tool!=='rod'||rod);
-  function blocked(action,{person,tools,rod,farm}) {
+  const owns=(tool,{tools,rod,hammer})=>tools.some(item=>item.id===tool)&&(tool!=='rod'||rod)&&(tool!=='hammer'||hammer);
+  function blocked(action,{person,tools,rod,hammer,farm}) {
     if(!action) return '';
     if(!allowed(person.id,action.ability)) return hint(action.ability,action.label);
     const {tool}=action;
-    if(tool&&!owns(tool,{tools,rod})) {
+    if(tool&&!owns(tool,{tools,rod,hammer})) {
+      if(tool==='hammer') return 'Find the free hammer in the storage shed.';
       if(tool==='rod') return 'You need a fishing rod. Try looking inside the storage shed.';
       const name={broom:'a broom',mop:'a mop',sponge:'a sponge',soap:'laundry soap',cloth:'a cleaning cloth',
         hoe:'a hoe',seed:'seeds',water:'a watering can'}[tool]??'the right tool';

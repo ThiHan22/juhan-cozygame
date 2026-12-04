@@ -1,5 +1,7 @@
 # Chapter progression
 
+> V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
+
 The HUD’s **Chapter** button opens the journal, balance and objectives for the current day and earlier days. Actions can count before their associated card appears. Cards and their checklist are guidance. Paying the 700-kyat rent is the chapter’s completion requirement.
 
 After payment, the celebration is queued at 7 PM or later. Juju and Thihan sit by the lit cottage, and Lucky rests nearby if adopted. The seven-line conversation ends with their dream of buying the house. A household that has yet to adopt Lucky sees a version about their future together. Adoption remains available.
