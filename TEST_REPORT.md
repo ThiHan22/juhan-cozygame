@@ -198,3 +198,15 @@ The browser tests used isolated saves with purchased equipment, reserved positio
 | Physical phone and tablet hardware | Unverified | Responsive and input checks use browser emulation. |
 
 `node --test tests/*.cjs` passed **126 of 126** tests. Browser scenarios used isolated save slots with seeded equipment, positions and ingredients. The two paid upgrade timers ran normally. The machine and recipe end-state checks loaded saved timers close to completion.
+
+## Sweet Home V2.5 · Farm layout and editing
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Farm access and Village Road | Pass | The farm pathfinder reached the house, shed, storage, pond, doghouse, clothesline, gate and merchant pullout. Chrome completed the gate round-trip. The two neighboring house IDs now belong to Village Road. |
+| Single merchant and deliveries | Pass | Chrome placed a paid Rice Mill order at the farm, verified that Village Road had no trading target, slept through delivery, canceled the installation preview, then installed the same mill once. |
+| Placement and conservation | Pass | Chrome verified fixed-house selection, blocked paths, previews, mouse drag, free relocation, undo and reloading a saved layout. An upgraded Rice Mill kept its running batch and level after moving. Module tests cover planted soil, ground items, tree harvest state, ownership and save migration. |
+| Phone, tablet and short landscape | Pass | Touch emulation at 390 × 844, 820 × 1180 and 844 × 390 selected the doghouse and placed it by tapping. The landscape controls leave the central placement area clear. |
+| Physical devices | Unverified | Touch input was tested with Chrome emulation. |
+
+`node --test tests/*.cjs` passed **130 of 130** tests. Browser playtests used isolated slots. The ordinary house exit, Village Road gate, merchant order, and placement controls were exercised directly. Saved positions, time and supplies shortened setup for targeted scenarios.

@@ -5,8 +5,8 @@
 | Scene | Layout | Connected exits |
 | --- | --- | --- |
 | House | Living room, bedroom, kitchen and restroom/laundry area on a 16 × 14 interior grid | Porch → farmyard |
-| Farmyard | 46 × 38 yard with a raised teak house, three buildable fields, lotus pond and fishing deck, clothesline, seed shed, doghouse and farm gate pullout | Cottage door → house, garden gate → merchant road |
-| Merchant road | 30 × 22 village lane with dirt wheel tracks, neighboring Myanmar houses, a bicycle, cart bay and open town approach | Property gate → farmyard |
+| Farmyard | 46 × 38 yard with a raised teak house, three buildable fields, lotus pond and fishing deck, clothesline, seed shed, doghouse and farm gate pullout | Cottage door → house, garden gate → Village Road |
+| Village Road | 30 × 22 village lane with dirt tracks, neighboring Myanmar houses, a bicycle and a signed village approach | Property gate → farmyard |
 
 Scene coordinates, anchors, solid footprints, door and gate arrivals, and cart waypoints live in `src/systems/scenes.js`. The artwork and the walking surface use the same isometric axes. Shared navigation checks ground bounds, swept collision against obstacles, the other character when in the same scene, and clear access to interaction targets. Open gates provide a traversable channel between solid posts. The pond uses a conservative solid footprint.
 
@@ -17,12 +17,12 @@ The house, farmyard and road share Sweet Home’s clock. Night uses blue-purple 
 - The pond refills the watering can and supports shore fishing. Plants, rocks and ripples mark its edge.
 - The seed shed opens a stock overlay. It replenishes seeds after discovery, holds the old fishing rod and starter hammer kit, and shows the stock of repair materials carried by the household.
 - Fallen branches and loose stones are collectible. The repaired fence, shed and doghouse are permanent visual changes.
-- Uncle Ben trades at the road bay and farm gate pullout during Afternoon, from Day 1. The marker describes the current availability.
+- Uncle Ben trades at the farm gate pullout during Afternoon, from Day 1. The marker is available during his visit.
 - The town marker marks the road’s open end. See [the Phase 3 town plan](TOWN_DESIGN.md).
 
 ## Reserved land
 
-The Home, East and South fields have 90 viable cells. Dirt paths connect the homestead, orchard, flower beds and three protected construction areas. See [farm layout](FARM_LAYOUT.md), [terrain](TERRAIN_SYSTEM.md), [camera](CAMERA_SYSTEM.md) and [reserved expansion](FARM_EXPANSION.md).
+The Home, East and South fields have 94 viable cells. Dirt paths connect the homestead, orchard, flower beds and reserved construction areas. The farm placement grid is available through [Edit Farm](FARM_EDIT_MODE.md). See [farm layout](FARM_LAYOUT.md), [terrain](TERRAIN_SYSTEM.md), [camera](CAMERA_SYSTEM.md) and [reserved expansion](FARM_EXPANSION.md).
 
 ## Planned
 

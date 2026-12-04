@@ -15,12 +15,12 @@ function load(save=null,{rejectWrite=()=>false}={}) {
     Date:{now:()=>now++},
   });
   const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/save','ui/world-targets'];
+    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
+  return vm.runInContext('({FarmLayout,QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
 }
 
 test('contextual house actions use concrete icons and check character and tool availability',()=>{
@@ -810,12 +810,13 @@ test('the cart travels into the bay, trades from 11 to 5, and does not visit on 
   assert(routine.merchant);
   DailyRoutine.cross(routine,offset+1020);
   assert(!routine.merchant);
-  const {road}=WorldScenes.maps;
-  const stall=road.objects.find(item=>item.kind==='merchant');
-  const arrival=WorldScenes.arrival('road','farmGate');
-  const path=road.findPath(arrival,road.center(stall),null,stall);
+  const {garden,road}=WorldScenes.maps;
+  const stall=garden.objects.find(item=>item.kind==='merchant');
+  const arrival=WorldScenes.arrival('garden','roadGate');
+  const path=garden.findPath(arrival,garden.center(stall),null,stall);
   assert(path?.length>0);
-  assert(road.canInteract(path.at(-1),stall));
+  assert(garden.canInteract(path.at(-1),stall));
+  assert(!road.objects.some(item=>item.kind==='merchant'));
 });
 
 test('shop checks hours, funds, stock, quantities, capacity and Lucky before changing the basket',()=>{
@@ -1327,15 +1328,16 @@ test('shortfall keeps the ending locked, late sales can fund rent, and old saves
   assert.match(ChapterStory.lines(chapter,'ending',false)[2][1],/room here/);
 });
 
-test('Uncle Ben and his cart keep separate positions on the town route and restore an old introduction',()=>{
+test('Uncle Ben and his cart keep separate positions on the farm route and restore an old introduction',()=>{
   const {MerchantNPC,LocalGame,WorldScenes,Economy}=load();
   const at=1440;
   const early=MerchantNPC.visit(2,at+651.5);
   const open=MerchantNPC.visit(2,at+660);
   const preparing=MerchantNPC.visit(2,at+990);
   const leaving=MerchantNPC.visit(2,at+1028);
-  assert(early.cart.x>open.cart.x);
-  assert(leaving.cart.x>open.cart.x);
+  assert.equal(open.zone,'garden');
+  assert(early.cart.y>open.cart.y);
+  assert(leaving.cart.y>open.cart.y);
   assert.notDeepEqual(open.person,open.cart);
   assert.equal(open.activity,'idle');
   assert.equal(preparing.activity,'prepare');
@@ -3216,11 +3218,10 @@ test('equipment saves retain older paid prices and pending or installed ownershi
   assert.equal(saved.lucky.rescueMorning,5);
   assert.equal(Economy.savings(saved.economy,saved.farm.money).target,1200);
   assert(!Economy.orderEquipment({...saved,day:4},'riceMill').ok);
-  const road=WorldScenes.maps.road;
-  const shop=road.objects.find(item=>item.kind==='merchant');
-  const arrival=WorldScenes.arrival('road','farmGate');
-  assert(road.findPath(arrival,road.center(shop),null,shop));
   const garden=WorldScenes.maps.garden;
+  const shop=garden.objects.find(item=>item.kind==='merchant');
+  const arrival=WorldScenes.arrival('garden','roadGate');
+  assert(garden.findPath(arrival,garden.center(shop),null,shop));
   const mill=garden.center({target:WorldScenes.riceMill.id});
   WorldScenes.setEquipment(saved.economy);
   assert(garden.canStand(mill.x,mill.y));
@@ -3690,8 +3691,128 @@ test('V2.3 saves retain paid deliveries, wallet and ongoing work under default V
   assert.equal(Kitchen.jobDuration(data.kitchen.job),15);
   assert(LocalGame.write(0,data));
   const after=LocalGame.read(0);
-  assert.equal(after.version,27);
+  assert.equal(after.version,LocalGame.version);
   assert.equal(after.farm.money,7132);
   assert.equal(after.kitchen.job.id,data.kitchen.job.id);
   assert.equal(after.economy.equipment.riceMill.paid,5000);
+});
+
+test('redesigned farm keeps the major entrances reachable and moves village houses across the gate',()=>{
+  const {Farm,WorldScenes,Economy}=load();
+  const farm=Farm.initial(),economy=Economy.initial(1);
+  Farm.convertTerrain(farm);
+  Farm.setField(farm);
+  WorldScenes.setFarmLayout({});
+  const {garden,road}=WorldScenes.maps;
+  assert(!garden.furniture.some(item=>item.type==='village-house'));
+  assert(road.furniture.some(item=>item.id==='orchard-homestead'));
+  assert(road.furniture.some(item=>item.id==='distant-homestead'));
+  assert.equal(WorldScenes.portals.garden.find(item=>item.to==='road').label,'Road to Village');
+  const nav=WorldScenes.farmNavigation({},economy,farm.terrain);
+  const start=WorldScenes.arrival('garden','porch');
+  for(const item of garden.objects.filter(item=>['portal','pond','merchant','storage','supplies','repair','clothesline'].includes(item.kind))) {
+    assert(nav.findPath(start,nav.center(item),null,item),item.id);
+  }
+  const doghouse=WorldScenes.doghouseFoot(WorldScenes.movable.doghouse);
+  assert(nav.canStand(doghouse.x,doghouse.y));
+  assert(nav.findPath(start,doghouse,null));
+});
+
+test('farm placement validates its full footprint, protected paths, ownership, ground objects and saved positions',()=>{
+  const {Farm,WorldScenes,FarmLayout,Economy,LocalGame,FarmTerrain,PlantResources}=load();
+  const farm=Farm.initial(),economy=Economy.initial(2);
+  Farm.convertTerrain(farm);
+  Farm.setField(farm);
+  const {movable,originalPositions}=WorldScenes;
+  const model={farm,economy,positions:{}};
+  assert.match(FarmLayout.validate('cottage',{x:10,y:24},model),/fixed/);
+  assert.match(FarmLayout.validate('rice-mill',{x:39,y:17},model),/fixed/);
+  assert.match(FarmLayout.validate('doghouse',{x:45,y:24},model),/boundary/);
+  assert.match(FarmLayout.validate('doghouse',{x:13.5,y:24},model),/path or entrance/);
+  assert.match(FarmLayout.validate('doghouse',{x:1,y:3},model),/Not enough space/);
+  assert.match(FarmLayout.validate('doghouse',{x:10,y:24},{...model,people:[{x:10.5,y:24.5}]}),/character/);
+  assert.match(FarmLayout.validate('doghouse',{x:10,y:24},{...model,loose:[{x:10.5,y:24.5}]}),/item on the ground/);
+  assert.match(FarmLayout.validate('doghouse',{x:10,y:24},{...model,busy:true}),/current interaction/);
+  assert.equal(FarmLayout.validate('doghouse',{x:10,y:24},model),'');
+  assert.equal(FarmLayout.validate('shady-tree',{x:9,y:23},model),'');
+  const plantResources=PlantResources.restore(null,WorldScenes.plants,2);
+  plantResources.entries['shady-tree'].phase='harvested';
+  plantResources.entries['shady-tree'].lastHarvestDay=2;
+  const save=LocalGame.decode({version:LocalGame.version,farm,economy,plantResources,time:{lastOvernight:2,minutes:2160},
+    farmLayout:{positions:{doghouse:{x:10,y:24},'shady-tree':{x:9,y:23},'left-pot':{x:14,y:24}}}});
+  assert.equal(save.farmLayout.positions.doghouse.x,10);
+  assert.equal(save.farmLayout.positions['shady-tree'].y,23);
+  assert.equal(save.farmLayout.positions['left-pot'],undefined);
+  assert.equal(save.plantResources.entries['shady-tree'].phase,'harvested');
+  assert.equal(movable.doghouse.x,originalPositions.doghouse.x);
+  const site=WorldScenes.resourceSites.garden['shady-tree'];
+  const oldSpot={x:site.fallen.x,y:site.fallen.y};
+  WorldScenes.setFarmLayout(save.farmLayout.positions);
+  assert.equal(movable.doghouse.x,10);
+  assert.notEqual(site.fallen.x,oldSpot.x);
+  assert(!WorldScenes.maps.garden.canStand(10.9,24.8));
+  assert(WorldScenes.maps.garden.canStand(originalPositions.doghouse.x+.65,originalPositions.doghouse.y+.7));
+  const soil=Object.values(FarmTerrain.cells).find(cell=>!cell.cover&&
+    !FarmLayout.validate('left-pot',{x:cell.x+.4,y:cell.y+.4},{...model,routes:false}));
+  assert(soil);
+  farm.terrain[soil.id]={cleared:true,plot:{soil:'tilled',crop:'tomato',growth:17,moisture:1}};
+  assert.match(FarmLayout.validate('left-pot',{x:soil.x+.4,y:soil.y+.4},model),/cultivated soil/);
+  assert(FarmLayout.coversCell(soil,{'left-pot':{x:soil.x+.4,y:soil.y+.4}},economy));
+});
+
+test('paid equipment waits for placement and keeps its identity, batch and upgrades after relocation',()=>{
+  const {Farm,WorldScenes,FarmLayout,Economy,Upgrades,Production,Kitchen,Fishing,LocalGame}=load();
+  const farm=Farm.initial(),economy=Economy.initial(1),upgrades=Upgrades.initial(),production=Production.initial();
+  const kitchen=Kitchen.initial(),fishing=Fishing.initial();
+  Farm.convertTerrain(farm);
+  farm.money=15000;
+  assert(Economy.orderEquipment({farm,economy,day:1},'riceMill').ok);
+  Economy.advanceDay(economy,2,true);
+  assert(Economy.placementPending(economy,'riceMill'));
+  assert(!Economy.installed(economy,'riceMill'));
+  assert.match(Economy.takeDeliveryNotice(economy),/Edit Farm/);
+  assert.equal(Economy.takeDeliveryNotice(economy),null);
+  const pending=LocalGame.decode({version:LocalGame.version,farm,economy,time:{lastOvernight:2,minutes:1800}});
+  assert(Economy.placementPending(pending.economy,'riceMill'));
+  assert.equal(pending.farm.money,5000);
+  const model={farm,economy,install:true};
+  assert.match(FarmLayout.validate('rice-mill',{x:7,y:15},model),/path or entrance/);
+  const station=WorldScenes.stations.riceMill;
+  assert.equal(FarmLayout.validate(station.id,station,model),'');
+  assert(Economy.installEquipment(economy,'riceMill',2));
+  assert(!Economy.installEquipment(economy,'riceMill',2));
+  assert.equal(farm.money,5000);
+  assert.equal(economy.history.length,1);
+  upgrades.levels['riceMill-speed']=2;
+  const context={farm,fishing,upgrades,connected:true};
+  assert(Kitchen.deposit(kitchen,context,'pantry','paddy',3));
+  assert(Production.start(production,'riceMill','mill',{economy,kitchen,context,upgrades}).ok);
+  Production.tick(production,8);
+  const positions={'rice-mill':{x:26.5,y:24}};
+  assert.equal(FarmLayout.validate('rice-mill',positions['rice-mill'],{farm,economy,positions}),'');
+  const restored=LocalGame.decode({version:LocalGame.version,economy,farm,upgrades,production,kitchen,fishing,farmLayout:{positions},
+    time:{lastOvernight:2,minutes:1800}});
+  assert.equal(restored.farmLayout.positions['rice-mill'].x,26.5);
+  assert.equal(restored.production.jobs.riceMill.remaining,17);
+  assert.equal(restored.upgrades.levels['riceMill-speed'],2);
+  assert.equal(restored.economy.equipment.riceMill.paid,10000);
+});
+
+test('loading a different farm layout keeps the saved coordinates and identities of ground items',()=>{
+  const {Farm,LocalGame,WorldScenes}=load();
+  const farm=Farm.initial();
+  Farm.convertTerrain(farm);
+  WorldScenes.setFarmLayout({doghouse:{x:10,y:24}});
+  const x=10.75,y=24.75;
+  assert(!WorldScenes.maps.garden.canStand(x,y));
+  const drop={zone:'garden',x,y};
+  const saved=LocalGame.decode({version:LocalGame.version,time:{lastOvernight:1,minutes:360},farm,
+    carriedItems:{basketGround:drop,entries:[{...drop,id:'item-1',kind:'goods',stockId:'tomato',count:2,place:'floor'}]},
+    fishing:{items:[{...drop,id:'fish-1',species:'tilapia',weight:50,place:'floor'}]},
+  });
+  assert.equal(saved.carriedItems.basketGround.x,x);
+  assert.equal(saved.carriedItems.entries[0].x,x);
+  assert.equal(saved.carriedItems.entries[0].count,2);
+  assert.equal(saved.fishing.items[0].id,'fish-1');
+  assert.equal(saved.fishing.items[0].x,x);
 });

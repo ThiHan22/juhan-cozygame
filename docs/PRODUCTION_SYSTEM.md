@@ -2,7 +2,7 @@
 
 ## Equipment and farming
 
-Order equipment from Uncle Ben’s Afternoon cart. Each paid order is saved with the wallet deduction and delivered the next morning. The workyard and stock meadow reserve the installed building footprints. The Rice Mill unlocks Paddy seed purchases. The Bean and Oil Machine unlocks Peanut, Chickpea and Sesame seed purchases. The crops reuse the existing till, plant, water and harvest actions. Move available produce to the shared basket or storage before starting a recipe.
+Order equipment from Uncle Ben’s Afternoon cart. Each paid order is saved with the wallet deduction and delivered the next morning. New buildings wait in Edit Farm for placement, with suggested sites in the workyard and stock meadow. The Rice Mill unlocks Paddy seed purchases. The Bean and Oil Machine unlocks Peanut, Chickpea and Sesame seed purchases. The crops reuse the existing till, plant, water and harvest actions. Move available produce to the shared basket or storage before starting a recipe.
 
 ## Configured batches
 

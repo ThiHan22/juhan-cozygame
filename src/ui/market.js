@@ -48,7 +48,7 @@ const MarketUI = (() => {
     saying.querySelector('p').setAttribute('role','status');
     note.append(saying,actions);
     content.append(stall('greet'),note);
-    household.render('market-meeting','Talk to Uncle Ben','Merchant road',content);
+    household.render('market-meeting','Talk to Uncle Ben','Farmyard pullout',content);
   }
 
   function introduction(household,{step,next,shop}) {
@@ -65,7 +65,7 @@ const MarketUI = (() => {
       if(result.ok) introduction(household,{step:step+1,next,shop});
       else status.textContent=result.message;
     },{primary:true}),status);
-    household.render('market-intro','The merchant cart','Merchant road',content);
+    household.render('market-intro','The merchant cart','Farmyard pullout',content);
   }
 
   function shop(household,model,initialKind) {
@@ -197,7 +197,7 @@ const MarketUI = (() => {
       goods.append(status,button('Back to Uncle Ben',()=>encounter(household,model)));
       scene.append(counter,goods);
       content.append(scene);
-      household.render('market','Uncle Ben’s market','Merchant road',content);
+      household.render('market','Uncle Ben’s market','Farmyard pullout',content);
       wares.scrollTop=scrollTop;
       if(focus) {
         const control=[...catalog,...tabs.querySelectorAll('button')].find(element=>
@@ -249,7 +249,7 @@ const MarketUI = (() => {
       const list=node('div','','equipment-list');
       list.setAttribute('role','group');
       list.setAttribute('aria-label','Equipment catalog');
-      const phase=item=>item.order?.installedDay!=null?'Installed':item.order?'Awaiting delivery':
+      const phase=item=>item.order?.installedDay!=null?'Installed':item.order?.placementPending?'Ready to place':item.order?'Awaiting delivery':
         item.reason||(farm.money<item.price?'Saving up':'Available to order');
       const goal=Economy.savings(economy,farm.money,upgrades);
       for(const item of items) {
@@ -296,6 +296,8 @@ const MarketUI = (() => {
       const remaining=Math.max(0,selected.price-farm.money);
       if(order?.installedDay!=null) {
         details.append(node('p',`Installed on Day ${order.installedDay}. Paid ${coins(order.paid)}.`));
+      } else if(order?.placementPending) {
+        details.append(node('p','Delivered. Choose an installation spot in Edit Farm.'));
       } else if(order) {
         details.append(node('p',`Paid ${coins(order.paid)}. Delivery on Day ${order.dueDay}.`));
       } else {
@@ -329,7 +331,7 @@ const MarketUI = (() => {
       shell.append(node('p',`Household wallet · ${coins(farm.money)}`,'equipment-wallet'),list,details);
       if(goal) shell.append(savingsCard(model,goal));
       shell.append(model.back?button('Back to Uncle Ben',model.back):button('Household finances',()=>finances(household,model)));
-      household.render('equipment-shop','Uncle Ben’s equipment',atShop?'Merchant road':'Equipment catalog',shell);
+      household.render('equipment-shop','Uncle Ben’s equipment',atShop?'Farmyard pullout':'Equipment catalog',shell);
       if(focus==='confirm') details.querySelector('[data-confirm-equipment]').focus();
       else if(focus==='details') heading.focus();
     }

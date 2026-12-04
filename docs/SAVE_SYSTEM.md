@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 27 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 28 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -24,7 +24,8 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Market event flags, pending notices, stock and last restock day, daily income and expenses, recent transactions, merchant introduction progress and the rent reminder. Trading hours and crop yields are read from current game configuration on load. The existing story field records completed rent.
 - Equipment order records with original payment, order day, due morning, installation day and delivery notice. The optional savings goal is part of the household economy.
 - Completed upgrade levels, paid upgrade receipts and active job timers for the two Upgrade Center slots.
-- The merchant’s clock-derived activity and position, introduction and nearby greetings. Earlier completed four-line introductions remain completed.
+- Confirmed farm positions by object ID and paid equipment waiting for placement.
+- The farm merchant’s clock-derived activity and position, introduction and nearby greetings. Earlier completed four-line introductions remain completed.
 - Lucky’s first 1,000-coin achievement, due morning, saved rescue line and completion, adoption, position, activity and follow target. Friendship, care cooldowns, bowls, feeding history and timed care progress are saved.
 - Chapter event states, dialogue position, earned objective checkmarks, landlord visit and payment day, once-daily couple dialogue, timed shared activities, cumulative harvest and recipe counts, income and the saved final report.
 - The game-speed preference is shared across slots and the snapshot records the last played speed.
@@ -60,6 +61,8 @@ Version 23 preserves each saved crop’s fraction of maturity when converting th
 Version 24 adds the equipment ledger and optional savings goal. Older saves keep the current balance, stock, crop and household progress. Existing paid orders keep their paid prices and due dates. A due order installs once at dawn, or on load if the saved day already reached its due morning. Installations and delivery notices are checkpointed so reloading cannot duplicate an order or charge it again. Lucky’s earned balance milestone stays recorded.
 
 Version 25 preserves a pending rescue, an active legacy care or naming scene, and an existing adoption. A previously paid serving standing in the food bowl still belongs to Lucky. Earlier saves keep their pet position and needs and begin friendship at zero unless the save already records points. New care timers save their duration, remaining seconds and assignee. Starting a timed feed writes the selected serving deduction and timer together. Existing in-progress doghouse repairs retain their original duration.
+
+Version 28 retains legacy installed equipment and moves farm scenery to the revised defaults. Confirmed positions are checked against the current map and use stable object IDs. Invalid overrides revert to the default location. Paid equipment can remain pending until the player confirms a valid installation. Older slots keep crop IDs, repair status, upgrade levels and equipment receipts. See [Farm Edit Mode](FARM_EDIT_MODE.md).
 
 Version 27 starts earlier saves at Level 1 and retains their existing stocks, wallets, birds and orders. Active upgrades resume from saved seconds with their original costs. Current cooking and production snapshots keep independent batch IDs, timers and reserved ingredients or output. Water remains at its saved amount under the current can capacity. A pending refill and rest retain the originally chosen water and energy targets. See [the Upgrade Center](UPGRADE_SYSTEM.md).
 

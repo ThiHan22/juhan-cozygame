@@ -1,0 +1,45 @@
+#farm-edit { display:inline-flex; align-items:center; gap:5px; }
+#farm-edit[hidden] { display:none; }
+#farm-edit-symbol { position:relative; display:inline-flex; align-items:center; }
+#farm-edit-symbol svg { width:17px; height:17px; }
+#farm-edit-symbol svg + svg { width:12px; height:12px; margin-left:-4px; color:#627e45; transform:rotate(24deg); }
+#farm-edit[aria-pressed=true] { background:#e2eaca; color:#3f5c32; border-color:#809765; }
+#farm-edit-count { background:#587542; color:#fff5d8; border-radius:10px; padding:1px 5px; }
+.farm-edit-controls {
+  pointer-events:auto;
+  align-self:flex-end;
+  box-sizing:border-box;
+  width:min(385px,calc(100vw - 24px));
+  max-height:45dvh;
+  overflow:auto;
+  padding:10px;
+  border:1px solid #bb9b6b;
+  background:#fff1d8;
+  color:#55422d;
+  box-shadow:0 4px 14px #352d2655;
+  border-radius:13px;
+}
+.farm-edit-heading,.farm-edit-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.farm-edit-heading label { font-weight:700; }
+#farm-edit-object { flex:1; min-width:0; max-width:100%; color:#56412c; font:inherit; border:1px solid #bea67e; border-radius:7px; background:#fff7e9; padding:5px; }
+#farm-edit-status { display:block; font-size:13px; margin:6px 0; }
+#farm-edit-status[data-invalid=true] { color:#983d33; }
+.farm-edit-actions button { min-height:34px; }
+#farm-edit-confirm { background:#dce8bb; color:#3e582e; }
+#farm-edit-confirm:disabled { opacity:.55; }
+[data-farm-edit=true] #markers,
+[data-farm-edit=true] #activity-indicators,
+[data-farm-edit=true] .quick-actions > :not(#farm-edit),
+[data-farm-edit=true] :is(.routine-shortcuts,#garden-readout,#drop-item,#onboarding,#upgrade-button,#savings-hud,#partner-action,#needs-button,#tasks-button) { display:none; }
+[data-farm-edit=true] #finance-button { pointer-events:none; }
+[data-farm-edit=true] canvas { cursor:crosshair; }
+@media (max-width:620px) {
+  .farm-edit-controls { padding:7px 9px; }
+  #farm-edit-object { font-size:13px; }
+}
+@media (max-height:520px) and (min-width:600px) {
+  [data-farm-edit=true] .hotbar-area {
+    left:auto; right:calc(var(--right) + 54px); transform:none; justify-items:end;
+  }
+  .farm-edit-controls { width:min(290px,44vw); }
+}

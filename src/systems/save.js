@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=27;
-  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,version];
+  const version=28;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -65,8 +65,11 @@ const LocalGame = (() => {
       routine.dining=null;
       Plates.returnSetting(plates);
     }
-    const fishing=Fishing.restore(data.fishing);
-    const carriedItems=CarryItems.restore({...data,legacyGarden:data.version===1},new Set(done));
+    const economy=Economy.restore(data.economy,time.lastOvernight,data.version<9,data.version>=28);
+    const farmLayout=FarmLayout.restore(data.farmLayout,{...farm,cleared:data.outdoors?.cleared},economy);
+    const garden=WorldScenes.farmNavigation(farmLayout.positions,economy,farm.terrain);
+    const fishing=Fishing.restore(data.fishing,garden);
+    const carriedItems=CarryItems.restore({...data,legacyGarden:data.version===1},new Set(done),garden);
     if(data.version<12) {
       CarryItems.reconcileLegacy(carriedItems,farm);
       for(const place of Object.keys(Kitchen.locations)) for(const id of Object.keys(Fishing.legacy)) {
@@ -88,7 +91,6 @@ const LocalGame = (() => {
       if(!Kitchen.jobs(kitchen).some(job=>job.fishId===item.id)) Fishing.move(fishing,item.id,'cooking','fridge');
     }
     if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
-    const economy=Economy.restore(data.economy,time.lastOvernight,data.version<9);
     const upgrades=Upgrades.restore(data.upgrades,economy,fishing);
     farm.waterCapacity=Upgrades.value(upgrades,'watering');
     farm.water=integer(data.farm?.water,farm.waterCapacity,farm.water);
@@ -97,7 +99,7 @@ const LocalGame = (() => {
     return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes,time.phase),version:data.version,farm,
       outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
       fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight,data.version),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
-      chapter:1,time,production:Production.restore(data.production),economy,upgrades,routine,
+      chapter:1,time,farmLayout,production:Production.restore(data.production),economy,upgrades,routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
       plantResources:PlantResources.restore(data.plantResources,WorldScenes.plants,time.lastOvernight),
       relationship:Relationships.restore(data.relationship,time.lastOvernight),

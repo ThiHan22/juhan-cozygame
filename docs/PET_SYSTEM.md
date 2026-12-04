@@ -22,7 +22,7 @@ A heart fills every 20 points. At three hearts, Lucky smiles with closed eyes an
 
 ## Movement and shelter
 
-**Follow me** and **Stay** take effect immediately. Lucky follows the selected character around the walkable farm and gives them about 1.5 tiles of space. He keeps his target when the character goes indoors or to Merchant Road. While roaming he walks, sits, naps and may watch fishing from dry ground. His movement does not block either character.
+**Follow me** and **Stay** take effect immediately. Lucky follows the selected character around the walkable farm and gives them about 1.5 tiles of space. He keeps his target when the character goes indoors or to Village Road. While roaming he walks, sits, naps and may watch fishing from dry ground. His movement does not block either character.
 
 Tap the damaged doghouse once as Thihan to approach and start the 15-second repair when the hammer, materials and site requirements are ready. The circular progress indicator runs over the doghouse, and the damaged sprite switches to the repaired sprite on completion. At night Lucky can curl up inside the doorway. Until then, he can rest on the porch safely.
 

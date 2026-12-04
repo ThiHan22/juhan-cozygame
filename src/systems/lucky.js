@@ -12,7 +12,7 @@ const Lucky = (() => {
     play:{pose:'play',seconds:10,cooldown:60,friendship:12,happiness:18},
   };
   const spots={
-    gate:{x:12.7,y:20.24},porch:{x:8.92,y:15.42},doghouse:{x:10.61,y:16.92},
+    gate:{x:12.7,y:20.24},porch:{x:8.92,y:15.42},doghouse:{x:9.5272,y:21.04},
   };
   const wander=[{x:12.25,y:17.51},{x:8.84,y:17.12},{x:14.07,y:18.6},{x:10.84,y:19.01}];
   const stages=['waiting','queued','rescue','care','leading','welcome','adopted'];

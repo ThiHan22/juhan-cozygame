@@ -111,7 +111,7 @@ const Fishing = (() => {
     return details(raw.species,raw.weight);
   }
 
-  function restore(raw) {
+  function restore(raw,garden) {
     const state=initial();
     state.rod=raw?.rod===true;
     const integer=value=>Number.isSafeInteger(value)&&value>=0?value:0;
@@ -121,7 +121,7 @@ const Fishing = (() => {
         const specimen=validateSpecimen(item);
         if(!specimen||!/^fish-[1-9]\d{0,13}$/.test(item.id)||ids.has(item.id)||!places.includes(item.place)) continue;
         const validHand=['juju','thithi'].includes(item.owner)&&!held(state,item.owner);
-        const point=item.place==='floor'&&Object.hasOwn(WorldScenes.maps,item.zone)?WorldScenes.restorePoint(item.zone,item):null;
+        const point=item.place==='floor'&&Object.hasOwn(WorldScenes.maps,item.zone)?WorldScenes.restorePoint(item.zone,item,false,null,item.zone==='garden'?garden:undefined):null;
         const place=item.place==='floor'&&!point?'pantry':item.place==='hands'&&!validHand?'basket':item.place;
         ids.add(item.id);
         state.serial=Math.max(state.serial,Number(item.id.slice(5)));

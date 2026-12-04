@@ -188,24 +188,24 @@ const CarryItems = (() => {
     return label(item);
   }
 
-  function floorPosition(item,legacyGarden) {
+  function floorPosition(item,legacyGarden,garden) {
     if(!Object.hasOwn(WorldScenes.maps,item?.zone)) return null;
-    const point=WorldScenes.restorePoint(item.zone,item,legacyGarden);
+    const point=WorldScenes.restorePoint(item.zone,item,legacyGarden,null,item.zone==='garden'?garden:undefined);
     return point?{place:'floor',zone:item.zone,x:point.x,y:point.y,owner:actors.includes(item.owner)?item.owner:null}:null;
   }
 
-  function positionOf(item,legacyGarden) {
+  function positionOf(item,legacyGarden,garden) {
     if(item.place==='hand'&&actors.includes(item.owner)) return {place:'hand',owner:item.owner};
     if(item.place==='chest'||item.place==='garden-cache'||(item.place==='tub'&&item.kind==='laundry')) return {place:item.place};
-    if(item.place==='floor') return floorPosition(item,legacyGarden)??{place:'chest'};
+    if(item.place==='floor') return floorPosition(item,legacyGarden,garden)??{place:'chest'};
     return {place:'chest'};
   }
 
-  function restore(stored,done) {
+  function restore(stored,done,garden) {
     const state={entries:[],serial:0,basketOwner:null,basketGround:null,basketStowed:true};
     const raw=stored?.carriedItems;
     const washed=done.has('laundry')&&!done.has('fold');
-    state.basketGround=floorPosition(raw?.basketGround,stored?.legacyGarden);
+    state.basketGround=floorPosition(raw?.basketGround,stored?.legacyGarden,garden);
     if(!state.basketGround&&actors.includes(raw?.basketOwner)) {
       state.basketOwner=raw.basketOwner;
       state.basketStowed=raw.basketStowed===true;
@@ -225,7 +225,7 @@ const CarryItems = (() => {
         if(item.kind==='harvest'&&!Object.keys(crops).length) continue;
         if(item.kind==='goods'&&(!Kitchen.portable(item.stockId)||!Number.isSafeInteger(item.count)||item.count<1)) continue;
         const details=item.kind==='goods'?{stockId:item.stockId,count:item.count}:{};
-        const position=positionOf(item,stored?.legacyGarden);
+        const position=positionOf(item,stored?.legacyGarden,garden);
         ids.add(item.id);
         state.serial=Math.max(state.serial,serial);
         state.entries.push({id:item.id,kind:item.kind,crops,...details,...position});

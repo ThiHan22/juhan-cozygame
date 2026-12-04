@@ -1,7 +1,7 @@
 'use strict';
 
 const WorldScenes = (() => {
-  const names={house:'House',garden:'Farmyard',road:'Merchant road'};
+  const names={house:'House',garden:'Farmyard',road:'Village Road'};
   function exteriorMap({width,depth,view,furniture,objects,tools,obstacles=[]}) {
     const project=(x,y,z=0)=>({x:view.x+(x-y)*House.view.tileX,y:view.y+(x+y)*House.view.tileY-z});
     const unproject=(x,y)=>({
@@ -34,6 +34,7 @@ const WorldScenes = (() => {
     production:{id:'production',x:37.1,y:15.8,w:7.7,d:6.4},
     livestock:{id:'livestock',x:37.9,y:22.4,w:7.2,d:5.55},
     warehousing:{id:'warehousing',x:24.2,y:31.0,w:8.5,d:5.5},
+    barn:{id:'future-barn',x:20.35,y:28.25,w:2.25,d:2.9},
     flowers:{x:23.8,y:21.7,w:8.1,d:5.0},
     shed:{x:30.8,y:10.5,w:4.8,d:7.0},
     orchard:{x:29.4,y:2.8,w:5.6,d:4.5},
@@ -73,7 +74,7 @@ const WorldScenes = (() => {
     {id:'left-pot',type:'outdoor-pot',x:5.82,y:14.07,w:.42,d:.38,color:'terracotta'},
     {id:'right-pot',type:'outdoor-pot',x:8.58,y:14.02,w:.42,d:.38,color:'cream'},
     {id:'tool-rack',type:'shed',x:21.95,y:15.15,w:2.76,d:1.92},
-    {id:'doghouse',type:'doghouse',x:9.73,y:14.86,w:1.72,d:1.60},
+    {id:'doghouse',type:'doghouse',x:8.65,y:19.0,w:1.72,d:1.60},
     {id:'storage',type:'storage',x:19.52,y:16.75,w:1.25,d:1.28},
     plant('porch-banana',.87,11.79,'banana',1.11),plant('pond-tree',.78,18.92,'mango',.95),
     plant('old-palm',12.52,.81,'palm',1.32),plant('orchard-tree',32.37,3.93,'mango',1.13),
@@ -82,7 +83,6 @@ const WorldScenes = (() => {
     plant('east-bamboo',35.02,14,'bamboo',1.22),plant('stream-palm',2.6,25.55,'palm',.96),
     plant('yard-hedge',18.2,24.7,'hibiscus',1.08),plant('flower-edge',32.18,23.78,'hibiscus',1.14),
     plant('south-padauk',28.93,29.92,'padauk',1.04),
-    house('distant-homestead',27.9,26.9,4.2,3.1,'zinc'),house('orchard-homestead',26.85,.63,4.0,2.43,'green'),
     {id:'porch-flowers',type:'flowers',x:3.44,y:14.09,w:1.76,d:1.43},
     {id:'gate-flowers',type:'flowers',x:15.01,y:20.48,w:1.76,d:1.43},
     fence('left-rail',.64,21.77,gate.x-.64,.18),
@@ -101,6 +101,7 @@ const WorldScenes = (() => {
     ...[[36.7,14.8,2.0,.55],[40.5,1.3,1.5,.55],[45.0,23.9,.8,1.7],[36.4,27.2,1.4,.62],
       [44.2,36.0,1.05,.7],[29.8,36.8,2.2,.62],[8.29,21.17,2.1,.41]].map(([x,y,w,d],i)=>
         ({id:`meadow-flowers-${i}`,type:'flowers',x,y,w,d,blocks:()=>false})),
+    sign('village-road-sign',15.2,22.65,'VILLAGE →'),
     sign('east-field-sign',36.84,10.55,'EAST FIELD'),
     sign('workyard-sign',37.5,15.15,'WORKYARD'),
     sign('meadow-sign',37.0,26.8,'MEADOW'),
@@ -119,9 +120,8 @@ const WorldScenes = (() => {
     plant('road-banana',18.1,11.2,'banana',1.08),plant('road-flowers',16.4,14.98,'hibiscus',1.13),
     plant('north-flowers',27.74,4.0,'hibiscus',.94),
     prop('village-bicycle','bicycle',19.64,8.14,1.16,.49),prop('village-jar','water-jar',17.70,4.91,.55,.51),
-    sign('town-sign',27.35,4.16,'TOWN →'),
-    sign('merchant-sign',8.78,8.65,'CART BAY'),
-    {id:'merchant-bench',type:'road-bench',x:10.15,y:9.14,w:1.76,d:.69},
+    sign('town-sign',27.35,4.16,'VILLAGE →'),
+    house('distant-homestead',11.9,17.7,4.2,3.1,'zinc'),house('orchard-homestead',24.3,18.2,4.0,2.43,'green'),
   ];
   const portals={
     house:[
@@ -129,7 +129,7 @@ const WorldScenes = (() => {
     ],
     garden:[
       {id:'house-door',x:7.35,y:14.72,label:'Go inside the house',bubble:46,kind:'portal',to:'house',arrival:'entry',symbol:'house',touch:[{x:6.42,y:11.88,w:1.86,d:1.72,z:104,base:8},{x:6.24,y:13.44,w:2.22,d:1.24,z:32}]},
-      {id:gate.id,x:13.30,y:21.42,label:'Go to the merchant road',bubble:39,kind:'portal',to:'road',arrival:'farmGate',symbol:'gate',touch:[{...gate,y:gate.y-.40,d:.74,z:71}]},
+      {id:gate.id,x:13.30,y:21.42,label:'Road to Village',bubble:39,kind:'portal',to:'road',arrival:'farmGate',symbol:'gate',touch:[{...gate,y:gate.y-.40,d:.74,z:71}]},
     ],
     road:[
       {id:'farm-gate',x:4.28,y:2.6,label:'Return to the farmyard',bubble:43,kind:'portal',to:'garden',arrival:'roadGate',symbol:'seed',touch:[{...roadGate,y:roadGate.y-.40,d:.74,z:71}]},
@@ -144,14 +144,16 @@ const WorldScenes = (() => {
     },
     road:{farmGate:{facing:'sw',points:[[4.27,3.23],[5.17,3.68],[3.44,3.72]]}},
   };
-  const farmCart={x:15.2,y:24.48};
-  const cartRoute={
-    bay:{x:7.7,y:9.35},
-    arrival:[{x:29.8,y:6.08},{x:24.84,y:5.72},{x:16.39,y:6.12},{x:10.19,y:6.47},{x:9.6,y:8.30}],
-    departure:[{x:9.6,y:8.30},{x:10.19,y:6.47},{x:16.39,y:6.12},{x:24.84,y:5.72},{x:29.8,y:6.08}],
-  };
+  const farmCart={x:15.25,y:24.35};
+  const approach=[{x:13.3,y:37.45},{x:13.3,y:29},{x:13.3,y:24.1}];
+  const cartRoute={bay:farmCart,arrival:approach,departure:[...approach].reverse()};
+  const farmLanes=[
+    [[[13.3,23.5],[13.3,29],[13.3,37.9]],34],
+    [[[13.3,24.1],[16.05,24.9]],42],
+    [[[29.5,17.15],[33.6,18.9],[36.3,22.56],[38.3,23.6]],27],
+  ];
   const layout={
-    garden:{reserves:[reserves.crops,reserves.flowers,reserves.shed,reserves.orchard,reserves.production,reserves.livestock,reserves.warehousing],
+    garden:{barn:reserves.barn,reserves:[reserves.crops,reserves.flowers,reserves.shed,reserves.orchard,reserves.production,reserves.livestock,reserves.warehousing],
       fields:[reserves.crops,reserves.eastField,reserves.southField],paths:[
       [[[7.35,14.14],[7.42,15.65],[9.5,16.82],[11.8,18.1],[13.28,20.08],[13.30,23.7]],40],
       [[[10.95,18.02],[14.88,16.22],[16.72,13.81],[16.25,8.10],[17.17,3.89]],30],
@@ -176,12 +178,14 @@ const WorldScenes = (() => {
   };
   const gardenView={x:1070,y:211,width:2420,height:1436,frame:{x:1170,y:587,width:1690,height:902},
     bounds:{x:1187,y:743,width:2340,height:1290}};
+  // Keep the original field lattice so old cultivated IDs remain valid.
   const terrainObstacles=FarmTerrain.configure(layout.garden.fields,gardenFurniture.filter(item=>item.type!=='plot'),
     layout.garden.paths,(x,y)=>({x:gardenView.x+(x-y)*House.view.tileX,y:gardenView.y+(x+y)*House.view.tileY}));
+  const gardenObstacles=[...gateWings(gateOpening),...terrainObstacles];
   const garden=exteriorMap({
     width:46,depth:38,view:gardenView,
     furniture:gardenFurniture,tools:[...Farm.tools,{id:'sickle',label:'Sickle',key:'7'},{id:'hammer',label:'Hammer',key:'8'},
-      {id:'axe',label:'Axe',key:'9'}],obstacles:[...gateWings(gateOpening),...terrainObstacles],
+      {id:'axe',label:'Axe',key:'9'}],obstacles:gardenObstacles,
     objects:[...Farm.plots,...portals.garden,
       pondInteraction,
       {id:'yard-laundry',target:'yard-clothesline',label:'Use the clothesline',bubble:57,kind:'clothesline',symbol:'cloth'},
@@ -191,7 +195,7 @@ const WorldScenes = (() => {
       ...debris.map(item=>({...item,bubble:24,kind:'debris'})),
       ...Object.values(stations).map(({id,equipment})=>({id:`installed-${id}`,kind:'production',
         label:`Use ${Economy.equipment[equipment].name}`,target:id,equipment,bubble:68,symbol:equipment==='chickenCoop'?'egg':'mill'})),
-      {id:'farm-market',...farmCart,label:'Farm gate trading pullout',bubble:58,kind:'merchant',symbol:'cart'},
+      {id:'farm-market',x:farmCart.x+.75,y:farmCart.y+.54,label:'Trade with Uncle Ben',bubble:58,kind:'merchant',symbol:'cart'},
       ...Repair.tasks,
     ],
   });
@@ -201,8 +205,7 @@ const WorldScenes = (() => {
       bounds:{x:769,y:471,width:1500,height:840}},
     furniture:roadFurniture,tools:House.tools.slice(0,1),obstacles:gateWings(roadGate),
     objects:[...portals.road,
-      {id:'merchant-bay',x:cartRoute.bay.x-.32,y:cartRoute.bay.y+.68,label:'Visit the merchant stop',bubble:62,kind:'merchant',symbol:'cart'},
-      {id:'town-entrance',x:29.35,y:6.17,label:'Town approach',bubble:28,kind:'road-note',symbol:'gate'},
+      {id:'town-entrance',x:29.35,y:6.17,label:'Village approach',bubble:28,kind:'road-note',symbol:'gate'},
     ],
   });
   const maps={house:House,garden,road};
@@ -212,18 +215,43 @@ const WorldScenes = (() => {
     maps[zone].objects.push(site.ready);
     if(site.fallen) maps[zone].objects.push(site.fallen);
   }
+  const movableTypes=new Set(['doghouse','tropical','landscape-plant','outdoor-pot','production']);
+  const movable=Object.fromEntries(gardenFurniture.filter(item=>movableTypes.has(item.type)).map(item=>[item.id,item]));
+  const originalPositions=Object.fromEntries(Object.values(movable).map(({id,x,y})=>[id,{x,y}]));
+  const doghouseFoot=item=>({x:item.x+item.w*.51,y:item.y+item.d+.44});
+  const henFoot=item=>({x:item.x+item.w*.5,y:item.y+item.d+.48});
+
+  function setFarmLayout(positions) {
+    for(const [id,item] of Object.entries(movable)) Object.assign(item,positions[id]??originalPositions[id]);
+    Object.assign(Lucky.spots.doghouse,doghouseFoot(movable.doghouse));
+    for(const site of Object.values(resourceSites.garden)) PlantResources.moveFallen(site,garden);
+  }
+
+  function farmNavigation(positions,economy,terrain,delivery=null) {
+    const furniture=gardenFurniture.flatMap(item=>{
+      if(item.type==='plot'||item.equipment&&item.id!==delivery&&!Economy.installed(economy,item.equipment)) return [];
+      return [{...item,...(positions[item.id]??originalPositions[item.id]),blocks:item.equipment?undefined:item.blocks}];
+    });
+    const obstacles=gardenObstacles.filter(item=>!item.id.startsWith('ground-cover-')||!terrain?.[item.id.slice(13)]?.cleared)
+      .map(item=>({...item,blocks:undefined}));
+    return makeNavigation(garden.width,garden.depth,[...furniture,...obstacles]);
+  }
   const nextPortal=(from,to)=>portals[from].find(item=>item.to===to)??portals[from][0];
 
-  function arrival(zone,key,peer=null) {
+  function arrival(zone,key,peer=null,navigation=maps[zone]) {
     const {points,facing}=arrivals[zone][key];
-    const point=points.find(([x,y])=>maps[zone].canStand(x,y,peer));
+    const point=points.find(([x,y])=>navigation.canStand(x,y,peer));
     return point?{x:point[0],y:point[1],facing}:null;
   }
-  function restorePoint(zone,point,legacy=false,peer=null) {
+  function restorePoint(zone,point,legacy=false,peer=null,navigation=maps[zone]) {
     if(Number.isFinite(point?.x)&&Number.isFinite(point?.y)) {
       const x=legacy&&zone==='garden'?point.x+11.08:point.x;
       const y=legacy&&zone==='garden'?point.y-.37:point.y;
-      if(maps[zone].canStand(x,y,peer)) return {x,y};
+      if(navigation.canStand(x,y,peer)) return {x,y};
+      if(zone==='garden') {
+        const nearby=FarmLayout.closest(navigation,{x,y},peer);
+        if(nearby) return nearby;
+      }
     }
     if(zone==='house') {
       if(!Number.isFinite(point?.x)||!Number.isFinite(point?.y)) return null;
@@ -236,7 +264,7 @@ const WorldScenes = (() => {
       }
       return null;
     }
-    return arrival(zone,zone==='garden'?'plots':'farmGate',peer);
+    return arrival(zone,zone==='garden'?'plots':'farmGate',peer,navigation);
   }
 
   function isPondPoint(point) {
@@ -249,5 +277,5 @@ const WorldScenes = (() => {
     }
     return inside;
   }
-  return {maps,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,roadGate,cartRoute,farmCart,debris,stations,riceMill,setEquipment};
+  return {maps,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,roadGate,cartRoute,farmCart,farmLanes,arrivals,debris,stations,riceMill,setEquipment,movable,originalPositions,setFarmLayout,farmNavigation,doghouseFoot,henFoot};
 })();

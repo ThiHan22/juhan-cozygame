@@ -129,7 +129,9 @@ const OutdoorArt = (() => {
       for(const [i,outline] of patches.entries()) {
         shape(outline.map(([x,y])=>p(x,y,.17)),i===2?'#c7b07b42':'#738d3a60',null,1,29);
       }
-      paths(map,WorldScenes.layout.garden.paths);
+      paths(map,[...WorldScenes.layout.garden.paths,...WorldScenes.farmLanes]);
+      const bay=p(WorldScenes.farmCart.x,WorldScenes.farmCart.y,.12);
+      ellipse(bay.x,bay.y,61,22,'#c7a678','#a68961',.8,-.06);
       for(const [index,[x,y,radius]] of [[4.55,21.0,1.25],[16.9,1.8,1.5],[35,9.7,.94],[37,14.1,1.2],
         [44.1,2.42,1.25],[44.4,23.7,1.35],[37.0,27.1,.95],[33.1,34.5,1.65],[15.7,29.4,1.95],
         [2.2,24.4,1.9],[6.1,26.8,2.0],[10.9,30.9,1.75],[8.1,34.2,2.4],[4.1,36.4,1.8]].entries()) {
@@ -155,16 +157,13 @@ const OutdoorArt = (() => {
       }
     }
 
-    function roadBase(map,cart) {
+    function roadBase(map) {
       terrain(map,true);
       paths(map,WorldScenes.layout.road.paths);
-      const bay=p(cart.bay.x,cart.bay.y,.12);
-      ellipse(bay.x,bay.y,61,22,'#c7a678','#a68961',.8,-.06);
       for(const offset of [-.56,.53]) {
         line([[.4,6.52],[4.2,6.40],[8.1,6.14],[11.49,6.50],[16.5,6.13],[21.5,6.05],[28.6,5.92]]
           .map(([x,y])=>p(x,y+offset,.34)),'#af8f61a0',1.15);
       }
-      trace([[bay.x-38,bay.y+5],[bay.x-4,bay.y+17],[bay.x+37,bay.y+4]],'#e9cba6',1.05);
     }
 
     function rock(x,y,scale=1) {
@@ -237,8 +236,9 @@ const OutdoorArt = (() => {
       panel('x',x,x+o.w-.19,63,67,'#d5a778',ink,o.y+.07,2);
     }
 
-    function doghouse(repaired,lucky,time) {
-      const feet=p(Lucky.spots.doghouse.x,Lucky.spots.doghouse.y);
+    function doghouse(item,repaired,lucky,time) {
+      const {x,y}=WorldScenes.doghouseFoot(item);
+      const feet=p(x,y);
       LuckyArt.doghouse(context(),feet,repaired,lucky,time);
     }
 
@@ -324,7 +324,7 @@ const OutdoorArt = (() => {
           return true;
         }
         case 'gate-arch': gate(o); return true;
-        case 'doghouse': doghouse(state.repaired.doghouse,lucky,time); return true;
+        case 'doghouse': doghouse(o,state.repaired.doghouse,lucky,time); return true;
         case 'sign': signpost(o); return true;
         case 'road-bench': bench(o); return true;
         case 'broken-panel':

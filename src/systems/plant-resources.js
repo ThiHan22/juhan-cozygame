@@ -23,15 +23,23 @@ const PlantResources = (() => {
     hibiscus:plant('Hibiscus bush',{'hibiscus-flower':2}),
   });
 
+  const offsets=[[.76,.76],[1.04,.18],[.18,1.04],[-.78,.65],[.65,-.78],[-1.04,.18],[.18,-1.04],[-.76,-.76]];
+  function fallenSpot(map,target) {
+    const {x,y}=map.center(target);
+    return offsets.map(([dx,dy])=>({x:x+dx,y:y+dy})).find(point=>map.canStand(point.x,point.y));
+  }
+  function moveFallen(site,map) {
+    if(!site.fallen) return;
+    const spot=fallenSpot(map,site.ready);
+    if(spot) Object.assign(site.fallen,spot,{touch:[{x:spot.x-.35,y:spot.y-.35,w:.70,d:.70,z:11}]});
+  }
   function sitesFor(map) {
     return Object.fromEntries(map.furniture.filter(prop=>prop.type==='tropical'&&Object.hasOwn(species,prop.species)).map(prop=>{
       const base={kind:'plant-resource',plant:prop.id,symbol:'basket',pose:'pick',ms:760};
-      const {x,y}=map.center({target:prop.id});
       const {contents}=species[prop.species];
       const names=Object.entries(contents).map(([id,count])=>items[id][count===1?'name':'plural'].toLowerCase()).join(' and ');
       const ready={...base,id:`gather-${prop.id}`,mode:'ready',target:prop.id,bubble:45,label:`Collect ${names}`};
-      const offsets=[[.76,.76],[1.04,.18],[.18,1.04],[-.78,.65],[.65,-.78],[-1.04,.18],[.18,-1.04],[-.76,-.76]];
-      const spot=offsets.map(([dx,dy])=>({x:x+dx,y:y+dy})).find(point=>map.canStand(point.x,point.y));
+      const spot=fallenSpot(map,ready);
       const fallen={...base,...spot,id:`fallen-${prop.id}`,mode:'fallen',bubble:34,label:`Pick up fallen ${names}`};
       if(spot) fallen.touch=[{x:spot.x-.35,y:spot.y-.35,w:.70,d:.70,z:11}];
       return [prop.id,{id:prop.id,species:prop.species,contents,ready,fallen:spot?fallen:null}];
@@ -81,5 +89,5 @@ const PlantResources = (() => {
     return {ok:true,contents};
   }
 
-  return {items,species,sitesFor,restore,morning,collect};
+  return {items,species,sitesFor,fallenSpot,moveFallen,restore,morning,collect};
 })();

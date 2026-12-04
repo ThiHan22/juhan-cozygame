@@ -17,6 +17,13 @@
 The sections below record historical development. V2 requirements and current status are defined in the roadmap.
 
 
+## Implemented · V2.5 farm layout and editing
+
+- [x] Audit property access and move the two village residences across the gate.
+- [x] Consolidate trading at the farm and rename Village Road.
+- [x] Add temporary placement, collision and route validation, pending delivery installation and save migration.
+- [x] Verify free movement, mouse and touch controls, and independent production state.
+
 ## Implemented · V2.4 upgrades
 
 - [x] A. Add the global Upgrade Center, saved progress, transactional costs and two active slots.

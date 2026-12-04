@@ -74,7 +74,7 @@
   const keys = new Set();
   const heldOnHandoff = new Set();
   const directionTaps = new Set();
-  const merchantTarget=WorldScenes.maps.road.objects.find(item=>item.kind==='merchant');
+  const merchantTarget=WorldScenes.maps.garden.objects.find(item=>item.kind==='merchant');
   const luckyTarget={id:'lucky',kind:'pet',label:'Approach the terrier',bubble:42,symbol:'paw',reach:1.05,...Lucky.spots.gate};
   const choreById = Object.fromEntries(Housekeeping.work.map(task => [task.id, task]));
   const restById = Object.fromEntries([...House.rests,...Object.values(House.sharedRests)].map(item=>[item.id,item]));
@@ -109,7 +109,7 @@
   let upgrades, upgradeNoticeUntil=0, production, openStation, economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship;
   let bedtime, companion, quick, toolSet, farm, outdoors, plantResources, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
   let bathroom,brushGather,paintBrushing,brushOpened;
-  let buildMode=false,farmHover=null;
+  let buildMode=false,farmHover=null,farmLayout,farmEdit=null,farmDrag=null,farmUndo=null,farmDragClick=0;
   let hoverPlot=null,markerLayoutKey='',catchNotice=null;
   const selectedTool=()=>CarryItems.visibleBasket(carriedItems,active.id)?'basket':toolSet[active.id][active.zone];
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -332,7 +332,7 @@
   function save(notify=false,changes={}, {charge,needs:updatedNeeds}={},fresh=false) {
     if(activeSlot===null||!people||completingDay) return false;
     savedAt=now;
-    const revision=LocalGame.commit(activeSlot,{chapter:1,done:[...done],farm,outdoors,plantResources,relationship,housekeeping,fishing,plates,economy,production,upgrades,bathroom,
+    const revision=LocalGame.commit(activeSlot,{chapter:1,done:[...done],farm,outdoors,plantResources,relationship,housekeeping,fishing,plates,economy,production,upgrades,bathroom,farmLayout,
       lucky,chapterProgress,merchant:MerchantNPC.visit(routine.day,timeState.minutes,timeState.phase),
       time:{...timeState,period:GameTime.lightAt(timeState.minutes).id,speed:settings.speed},routine,laundryState:clothing,kitchen,tutorial,story,seed,toolSet,carriedItems,bedtime,companion,quick,active:active.id,
       people:Object.fromEntries(people.map(({id,x,y,facing,zone,energy,needs,action,rest,sleeping,maxEnergy})=>[id,{x,y,facing,zone,
@@ -420,6 +420,10 @@
     farm.waterCapacity=Upgrades.value(upgrades,'watering');
     Farm.convertTerrain(farm);
     Farm.setField(farm);
+    farmLayout=stored?.farmLayout??{positions:{}};
+    WorldScenes.setFarmLayout(farmLayout.positions);
+    HouseArt.refreshGardenDepth();
+    farmUndo=null;
     outdoors=stored?.outdoors??OutdoorProgress.initial();
     const occupied=new Set();
     done=new Set(stored?.done);
@@ -510,6 +514,9 @@
     story={introSeen:true,luckyAdopted:false};
     chapterProgress=stored?.chapterProgress??ChapterStory.initial();
     lucky=stored?.lucky??Lucky.initial();
+    if(stored?.version<28&&lucky.activity==='sleep'&&Math.hypot(lucky.x-10.61,lucky.y-16.92)<.3)
+      Object.assign(lucky,Lucky.spots.doghouse);
+    if(Lucky.visible(lucky)) Object.assign(lucky,FarmLayout.closest(maps.garden,lucky)??Lucky.spots.porch);
     story.luckyAdopted=lucky.stage==='adopted';
     Lucky.scheduleRescue(lucky,routine.day,farm.money);
     luckyNavigation=Lucky.navigation();
@@ -650,6 +657,7 @@
   }
 
   function showPause() {
+    closeFarmEdit();
     toggleTools(false);
     closeWorldActions();
     stopWalk();
@@ -748,6 +756,8 @@
     floorTargets.clear();
     farmTargets.clear();
     setBuildMode(false);
+    closeFarmEdit();
+    dom('farm-edit').hidden=active.zone!=='garden';
     dom('farm-build').hidden=active.zone!=='garden';
     if(active.zone==='garden') Object.assign(luckyTarget,{x:lucky.x,y:lucky.y});
     currentNearby=null;
@@ -758,7 +768,7 @@
     const descriptions={
       house:'Isometric house with a bedroom, living room, kitchen and laundry area',
       garden:'Myanmar homestead with a raised wooden house, expandable farm fields and a lotus pond',
-      road:'Myanmar village lane with neighboring houses and a merchant cart bay',
+      road:'Myanmar village road with neighboring houses and a sign to the village',
     };
     canvas.setAttribute('aria-label',descriptions[active.zone]);
     dom('markers').setAttribute('aria-label',`${names[active.zone]} interactions`);
@@ -784,6 +794,9 @@
 
   function updateFarmMarkers() {
     if(active.zone!=='garden') return;
+    const deliveries=Object.values(WorldScenes.stations).filter(item=>FarmLayout.isPending(item,economy)).length;
+    dom('farm-edit-count').hidden=!deliveries;
+    dom('farm-edit-count').textContent=deliveries;
     const available=new Map();
     for(const cell of Object.values(FarmTerrain.cells)) {
       const record=FarmTerrain.record(farm.terrain,cell.id);
@@ -814,11 +827,223 @@
     closeWorldActions();
     closePond();
     toggleTools(false);
+    closeFarmEdit();
     setBuildMode(!buildMode);
     canvas.focus({preventScroll:true});
   });
 
+  const editObject=dom('farm-edit-object');
+  const editStatus=dom('farm-edit-status');
+  const editConfirm=dom('farm-edit-confirm');
+  const editUndo=dom('farm-edit-undo');
+  dom('farm-edit-symbol').innerHTML=icon('hammer')+icon('pointer');
+
+  function closeFarmEdit() {
+    farmEdit=null;
+    farmDrag=null;
+    stage.dataset.farmEdit='false';
+    dom('farm-edit').setAttribute('aria-pressed','false');
+    dom('farm-edit-controls').hidden=true;
+  }
+
+  function farmEditLabel(item) {
+    if(item.equipment) return Economy.equipment[item.equipment].name;
+    if(item.species) return PlantResources.species[item.species].name;
+    if(item.kind==='plot') return 'Cultivated tile';
+    const labels={cottage:'Main house',pond:'Fish pond',storage:'Garden storage',doghouse:'Lucky’s doghouse',
+      'tool-rack':'Storage shed','farm-market':'Merchant pullout','yard-gate':'Village Road entrance'};
+    return labels[item.id]??item.id.replaceAll('-',' ');
+  }
+
+  function editChoices() {
+    return [...Object.values(WorldScenes.movable).filter(item=>FarmLayout.owns(item,economy)||FarmLayout.isPending(item,economy)),
+      WorldScenes.cottage,WorldScenes.pond,maps.garden.byId.storage,maps.garden.byId['tool-rack'],
+      ...WorldScenes.portals.garden.filter(item=>item.to==='road'),merchantTarget];
+  }
+
+  function refreshEditChoices() {
+    editObject.replaceChildren(new Option('Select an object',''));
+    for(const item of editChoices()) {
+      const suffix=FarmLayout.isPending(item,economy)?' · Delivery':WorldScenes.movable[item.id]?'':' · Fixed';
+      editObject.append(new Option(farmEditLabel(item)+suffix,item.id));
+    }
+  }
+
+  function openFarmEdit() {
+    if(active.zone!=='garden'||overlayOpen()||pause||mealBusy(active)||bedtime.day!==null||liveCast(active)) return;
+    if(farmEdit) { closeFarmEdit();return; }
+    closePond();
+    closeWorldActions();
+    toggleTools(false);
+    stopWalk();
+    setBuildMode(false);
+    farmDragClick=0;
+    farmEdit={selected:null,preview:null,reason:'',install:false};
+    stage.dataset.farmEdit='true';
+    dom('farm-edit').setAttribute('aria-pressed','true');
+    dom('farm-edit-controls').hidden=false;
+    refreshEditChoices();
+    updateFarmEdit();
+    canvas.focus({preventScroll:true});
+  }
+
+  function selectEditItem(item) {
+    if(!farmEdit) return;
+    const install=FarmLayout.isPending(item,economy);
+    Object.assign(farmEdit,{selected:item,preview:null,reason:'',install});
+    editObject.value=item?.id??'';
+    if(install) previewFarmMove(FarmLayout.snap(item.x+item.w/2,item.y+item.d/2,item));
+    else updateFarmEdit();
+  }
+
+  function editBusy(item) {
+    return people.some(person=>{
+      const actions=[person.action?.item,person.intent,person.queued?.item];
+      return actions.some(action=>action&&(action.target===item.id||action.plant===item.id));
+    })||item.id==='doghouse'&&!!(outdoors.repairs.doghouse||lucky.action);
+  }
+
+  function editProblem(item,point,install,routes=true) {
+    return FarmLayout.validate(item.id,point,{positions:farmLayout.positions,economy,
+      farm:{terrain:farm.terrain,cleared:outdoors.cleared},people:people.filter(person=>person.zone==='garden'),
+      loose:CarryItems.onFloor(carriedItems,'garden',fishing),busy:editBusy(item),install,routes});
+  }
+
+  function previewFarmMove(position,routes=true) {
+    const {selected,install}=farmEdit;
+    if(!selected||!WorldScenes.movable[selected.id]) return;
+    if(!routes&&farmEdit.preview?.x===position.x&&farmEdit.preview?.y===position.y) return;
+    farmEdit.preview={...selected,...position,blocks:()=>true};
+    farmEdit.reason=editProblem(selected,position,install,routes);
+    updateFarmEdit();
+  }
+
+  function updateFarmEdit() {
+    if(!farmEdit) return;
+    const {selected,preview,reason,install}=farmEdit;
+    const movable=selected&&WorldScenes.movable[selected.id];
+    editStatus.textContent=!selected?'Select an object on the farm or choose one above.':
+      !movable?`${farmEditLabel(selected)} is fixed.`:reason||(!preview?'Tap a new spot or drag the object.':
+        install?'Ready to install.':'Ready to move.');
+    editStatus.dataset.invalid=String(!!reason);
+    editConfirm.textContent=install?'Install':'Confirm';
+    editConfirm.disabled=!preview||!!reason||!install&&selected.x===preview.x&&selected.y===preview.y;
+    editUndo.disabled=!farmUndo;
+  }
+
+  function commitFarmMove(item,point,install=false,undo=false) {
+    const reason=editProblem(item,point,install);
+    if(reason) {
+      farmEdit.reason=reason;
+      if(undo) editStatus.textContent=reason;
+      else updateFarmEdit();
+      return;
+    }
+    const previous={x:item.x,y:item.y};
+    const layout={positions:{...farmLayout.positions,[item.id]:{x:point.x,y:point.y}}};
+    const ledger=install?structuredClone(economy):economy;
+    if(install&&!Economy.installEquipment(ledger,item.equipment,routine.day)) return;
+    const yard=WorldScenes.farmNavigation(layout.positions,ledger,farm.terrain);
+    const moveSleeper=item.id==='doghouse'&&Lucky.insideDoghouse(lucky,Repair.doghouseReady(outdoors));
+    const newLucky=structuredClone(lucky);
+    if(moveSleeper) Object.assign(newLucky,WorldScenes.doghouseFoot({...item,...point}));
+    else if(Lucky.visible(lucky)) Object.assign(newLucky,FarmLayout.closest(yard,lucky)??Lucky.spots.porch);
+    if(!save(false,{farmLayout:layout,economy:ledger,lucky:newLucky})) {
+      editStatus.textContent='The layout could not be saved. Your original position is safe.';
+      return;
+    }
+    farmLayout=layout;
+    economy=ledger;
+    WorldScenes.setEquipment(economy);
+    WorldScenes.setFarmLayout(layout.positions);
+    HouseArt.refreshGardenDepth();
+    markerLayoutKey='';
+    lucky=newLucky;
+    luckyNavigation=Lucky.navigation();
+    for(const person of people.filter(entry=>entry.zone==='garden')) {
+      person.route=[];
+      person.quickTrip=null;
+      person.householdTrip=null;
+      if(!person.action) {person.intent=null;person.queued=null;}
+    }
+    if(!install) farmUndo=undo?null:{item,point:previous};
+    refreshEditChoices();
+    selectEditItem(item);
+    refresh();
+    save();
+    editStatus.textContent=install?`${farmEditLabel(item)} installed.`:undo?'Previous position restored.':`${farmEditLabel(item)} moved.`;
+    chime();
+  }
+
+  dom('farm-edit').addEventListener('click',openFarmEdit);
+  dom('farm-edit-cancel').addEventListener('click',()=>{closeFarmEdit();canvas.focus({preventScroll:true});});
+  editObject.addEventListener('change',()=>selectEditItem(editChoices().find(item=>item.id===editObject.value)??null));
+  editConfirm.addEventListener('click',()=>{
+    if(farmEdit&&!editConfirm.disabled) commitFarmMove(farmEdit.selected,farmEdit.preview,farmEdit.install);
+  });
+  editUndo.addEventListener('click',()=>{if(farmEdit&&farmUndo) commitFarmMove(farmUndo.item,farmUndo.point,false,true);});
+
+  const editArt=event=>viewport.toArt(event.clientX,event.clientY);
+  function hitFarmEdit(art) {
+    const choices=editChoices().filter(item=>!FarmLayout.isPending(item,economy));
+    const hit=WorldTargets.objectAt(art,maps.garden,choices.map(item=>({
+      id:item.id,target:maps.garden.byId[item.id]?item.id:undefined,x:item.x,y:item.y,
+    })))[0];
+    if(hit) return choices.find(item=>item.id===hit.id);
+    if(WorldScenes.isPondPoint(art)) return WorldScenes.pond;
+    const {x,y}=maps.garden.unproject(art.x,art.y);
+    const cell=FarmTerrain.targetAt(x,y);
+    return cell&&FarmTerrain.record(farm.terrain,cell.id)?.plot?{...cell,kind:'plot'}:null;
+  }
+
+  function farmEditClick(event) {
+    const art=editArt(event);
+    const item=hitFarmEdit(art);
+    const {selected}=farmEdit;
+    if(!selected||!WorldScenes.movable[selected.id]||item===selected) {
+      if(item) selectEditItem(item);
+      return;
+    }
+    const {x,y}=maps.garden.unproject(art.x,art.y);
+    previewFarmMove(FarmLayout.snap(x,y,selected));
+  }
+
+  canvas.addEventListener('pointerdown',event=>{
+    if(!farmEdit||event.button!==0||event.altKey||farmDrag) return;
+    const art=editArt(event);
+    const preview=farmEdit.preview;
+    const overPreview=preview&&WorldTargets.inFootprint(art,maps.garden.project,{
+      ...preview,z:WorldTargets.heights[preview.type]??35,
+    });
+    const item=overPreview?farmEdit.selected:hitFarmEdit(art);
+    if(!item||!WorldScenes.movable[item.id]) return;
+    event.stopPropagation();
+    canvas.setPointerCapture(event.pointerId);
+    farmDrag={id:event.pointerId,item,x:event.clientX,y:event.clientY,moved:false};
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if(!farmEdit||farmDrag?.id!==event.pointerId) return;
+    if(!farmDrag.moved&&Math.hypot(event.clientX-farmDrag.x,event.clientY-farmDrag.y)<6) return;
+    if(!farmDrag.moved&&farmEdit.selected!==farmDrag.item) selectEditItem(farmDrag.item);
+    farmDrag.moved=true;
+    const art=editArt(event);
+    const {x,y}=maps.garden.unproject(art.x,art.y);
+    previewFarmMove(FarmLayout.snap(x,y,farmDrag.item),false);
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type,event=>{
+    if(farmDrag?.id!==event.pointerId) return;
+    if(farmDrag.moved) {
+      farmDragClick=performance.now()+280;
+      if(farmEdit?.preview) previewFarmMove(farmEdit.preview);
+    }
+    farmDrag=null;
+  });
+
   function selectFieldTile(cell) {
+    if(cell&&FarmLayout.coversCell(cell,farmLayout.positions,economy)) {
+      speak(active,'Move the object off this tile in Edit Farm first.','puzzled');
+      return;
+    }
     if(!cell) {
       speak(active,'Choose a marked field tile. Paths, buildings and water are protected.','puzzled');
       return;
@@ -952,6 +1177,7 @@
     if(item.kind==='plot') return !!action&&FarmTerrain.open(farm.terrain,item.id);
     if(item.kind==='terrain-obstacle') return !FarmTerrain.open(farm.terrain,item.tile);
     if(item.kind==='production') return Economy.installed(economy,item.equipment);
+    if(item.kind==='merchant') return routine.merchant;
     if(item.kind==='plant-resource') return plantResources.entries[item.plant].phase===item.mode;
     if(item===fishingTarget) return !fishBlockReason(person);
     if(item===luckyTarget) return Lucky.visible(lucky);
@@ -1223,6 +1449,7 @@
   function switchTo(id) {
     const person=people.find(entry=>entry.id===id);
     if(person===active || overlayOpen()) return;
+    closeFarmEdit();
     const changesZone=active.zone!==person.zone;
     if(person.id==='juju') stopCompanion();
     dom('companion-reminder').hidden=true;
@@ -1268,6 +1495,7 @@
     return true;
   }
   function selectDaily(zone,task) {
+    closeFarmEdit();
     if(!task.manualClean&&quickInteraction(task)) return;
     if(ContextActions.plateAction(task)&&!Plates.canHandle(active.id)) {
       speak(active,'Switch to Juju to handle the plates.','puzzled');
@@ -1599,6 +1827,7 @@
   }
 
   function requestInteraction(item) {
+    if(farmEdit) return;
     if(overlayOpen()) return;
     if(!item.manualClean&&quickInteraction(item)) return;
     if(ContextActions.plateAction(item)&&!Plates.canHandle(active.id)) return;
@@ -1715,7 +1944,7 @@
     if(zone==='garden') ChapterStory.record(chapterProgress,'garden');
     setupWorld();
     renderTutorial(true);
-    speak(person,zone==='garden'?'Out in the farmyard.':zone==='road'?'We’re on the merchant road.':'Back inside.',null,2000);
+    speak(person,zone==='garden'?'Out in the farmyard.':zone==='road'?'We’re on the Village Road.':'Back inside.',null,2000);
     refresh();
     save();
   }
@@ -2237,8 +2466,8 @@
   }
 
   function showMerchant(person) {
-    if(Economy.market(routine.day,timeState.minutes,timeState.phase)?.phase!=='open') {
-      speak(person,'Uncle Ben opens his cart here in the afternoon.');
+    if(person.zone!=='garden'||!maps.garden.canInteract(person,merchantTarget)||!routine.merchant) {
+      speak(person,'Uncle Ben visits the farm in the afternoon.');
       return;
     }
     stopWalk();
@@ -2279,9 +2508,9 @@
   }
 
   function greetFromCart() {
-    if(active.zone!=='road'||!routine.merchant||overlayOpen()||mealBusy()||active.intent||
+    if(active.zone!=='garden'||!routine.merchant||overlayOpen()||mealBusy()||active.intent||
       economy.greeted.includes(active.id)||(active.notice?.until??0)>now) return;
-    if(maps.road.distance(active,merchantTarget)>1.95) return;
+    if(maps.garden.distance(active,merchantTarget)>1.95) return;
     economy.greeted.push(active.id);
     merchantWaveUntil=now+1800;
     speak(active,`Uncle Ben: ${MerchantNPC.greeting(routine.day,timeState.minutes-(routine.day-1)*1440)}`,'happy',3800);
@@ -2410,14 +2639,18 @@
   function routeToMerchant() {
     household.close();
     pauseQuickForControl(active);
-    selectDaily('road',merchantTarget);
+    if(!routine.merchant) {
+      speak(active,'Uncle Ben visits the farm in the afternoon.');
+      return;
+    }
+    selectDaily('garden',merchantTarget);
   }
 
   function equipmentModel(seller=null,back=null) {
     return {icon,data:()=>({economy,farm,upgrades,day:routine.day}),
       chooseGoal:id=>commitEconomy(({economy:ledger})=>Economy.selectGoal(ledger,id)),
       order:id=>{
-        if(!seller||seller!==active||seller.zone!=='road'||!maps.road.canInteract(seller,merchantTarget)||
+        if(!seller||seller!==active||seller.zone!=='garden'||!maps.garden.canInteract(seller,merchantTarget)||
             Economy.market(routine.day,timeState.minutes,timeState.phase)?.phase!=='open')
           return transferFailure('Order from Uncle Ben during afternoon trading.');
         return commitEconomy(state=>Economy.orderEquipment(state,id));
@@ -3618,7 +3851,7 @@
     } else if(item.kind==='merchant') {
       showMerchant(person);
     } else if(item.kind==='road-note') {
-      const text='This road leads to town. You can explore the village lane today. The town square and shops are still being built.';
+      const text='The Village Road leads past the neighboring houses. The village square is still being built.';
       speak(person,text,null,6200);
     } else if(item.kind==='plot') {
       usePlot(person,item);
@@ -3629,6 +3862,11 @@
   }
 
   function usePlot(person,item) {
+    const cell=FarmTerrain.cells[item.id];
+    if(cell&&FarmLayout.coversCell(cell,farmLayout.positions,economy)) {
+      speak(person,'Move the object off this tile in Edit Farm first.','puzzled');
+      return;
+    }
     const index=item.id;
     if(item.inspectPlot) {
       stopWalk();
@@ -4003,12 +4241,10 @@
     for(const item of CarryItems.onFloor(carriedItems,active.zone,fishing)) {
       drawables.push({id:item.id,x:item.x,y:item.y,draw:(_ctx,point)=>HouseArt.looseItem(item.kind==='basket'?{...item,full:people[0].basketFilled}:item,point.x,point.y)});
     }
-    if(['road','garden'].includes(active.zone)) {
+    if(active.zone==='garden') {
       const visit=MerchantNPC.visit(routine.day,timeState.minutes,timeState.phase);
-      if(visit) {
-        const {opacity,step}=visit;
-        const cart=active.zone==='garden'?WorldScenes.farmCart:visit.cart;
-        const seller=active.zone==='garden'?{x:cart.x+.75,y:cart.y+.54}:visit.person;
+      if(visit?.zone===active.zone) {
+        const {opacity,step,cart,person:seller}=visit;
         const draw=(art,arg)=> (ctx,point)=>{
           ctx.save();
           ctx.globalAlpha=opacity;
@@ -4034,8 +4270,8 @@
         const walking=cycle<.72&&!feeding&&!sleeping;
         const pose=feeding?'Eat':sleeping?'Sleep':walking?(Math.floor(ambientTime/215)%2?'Step':'Hen'):'Sit';
         const move=walking?Math.sin(cycle*Math.PI/.72):0;
-        const px=feeding?x+w+.48:x+.25+index%2*.78+move*.45+Math.floor(index/4)*.22;
-        const py=feeding?y+d+.34:y+d+.45+Math.floor(index/2)*.48;
+        const px=feeding?x+w+.48:x+.20+index%4*.52+move*.29;
+        const py=feeding?y+d+.34:y+d+.40+Math.floor(index/4)*.44;
         drawables.push({id:hen.id,x:px,y:py,
           draw:(ctx,point)=>ProductionArt.draw(ctx,color+pose,point.x,point.y,31,34,walking&&cycle>.36)});
       }
@@ -4072,6 +4308,7 @@
   }
 
   function requestPhaseAdvance() {
+    if(farmEdit) return;
     if(pause||overlayOpen()||bedtime.day!==null) return;
     const phase=timeState.phase;
     const moveOn=()=>{
@@ -4140,7 +4377,7 @@
     bedtime=Bedtime.initial();
     routine=DailyRoutine.morning(routine,Laundry.dirty(clothing).length,dishBacklog().total);
     PlantResources.morning(plantResources,routine.day);
-    Economy.advanceDay(economy,routine.day);
+    Economy.advanceDay(economy,routine.day,true);
     Lucky.worldMorning(lucky,routine.day);
     for(const job of Kitchen.jobs(kitchen)) job.meal=null;
     for(const batch of Kitchen.readyBatches(kitchen)) {
@@ -4508,13 +4745,13 @@
     if(!saveNotice.hidden&&time>=saveNoticeUntil) saveNotice.hidden=true;
     if(!marketNotice.hidden&&time>=marketNoticeUntil) marketNotice.hidden=true;
     effects=effects.filter(effect=>time-effect.start<(effect.duration??790));
-    if(active.moving&&!pause&&!overlayOpen()) viewport.follow(map().project(active.x,active.y,22),.24);
+    if(active.moving&&!farmEdit&&!pause&&!overlayOpen()) viewport.follow(map().project(active.x,active.y,22),.24);
     layoutMarkers();
     viewport.startFrame(context);
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
-    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecipe:routine.meals[routine.dining?.id]?.recipe,lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production},actors(),marker,
+    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecipe:routine.meals[routine.dining?.id]?.recipe,lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,farmEdit,active},actors(),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,light.windows,animated?ambientTime:0);
     hint();
     const cast=liveCast(active)?fishing.attempt:null;
@@ -4538,6 +4775,17 @@
   }
 
   window.addEventListener('keydown',event => {
+    if(farmEdit&&!overlayOpen()) {
+      if(event.code==='Escape'&&event.target.tagName!=='SELECT') {
+        event.preventDefault();
+        closeFarmEdit();
+        canvas.focus({preventScroll:true});
+        return;
+      }
+      if(event.target!==canvas) return;
+      if(event.code==='Enter') {event.preventDefault();editConfirm.click();return;}
+      if(!['Equal','Minus','Digit0','Numpad0','NumpadAdd','NumpadSubtract','KeyQ'].includes(event.code)) return;
+    }
     if(travelLoading.open) return;
     if(household.dialog.open&&household.dialog.dataset.mode==='storage'&&event.code==='KeyI'&&!event.repeat) {
       event.preventDefault();
@@ -4638,6 +4886,10 @@
   });
   canvas.addEventListener('click',event => {
     if(pause||overlayOpen()) return;
+    if(farmEdit) {
+      if(performance.now()>=farmDragClick) farmEditClick(event);
+      return;
+    }
     stopBrushGather();
     toggleTools(false);
     closeHouseGuide();
@@ -4667,7 +4919,7 @@
       selectFieldTile(FarmTerrain.targetAt(x,y));
       return;
     }
-    if(active.zone==='road'&&Economy.market(routine.day,timeState.minutes,timeState.phase)?.phase==='open') {
+    if(active.zone==='garden'&&routine.merchant) {
       const person=map().project(merchantTarget.x,merchantTarget.y);
       const cart=map().project(WorldScenes.cartRoute.bay.x,WorldScenes.cartRoute.bay.y);
       const overMerchant=Math.abs(art.x-person.x)<18&&art.y>=person.y-65&&art.y<=person.y+4;

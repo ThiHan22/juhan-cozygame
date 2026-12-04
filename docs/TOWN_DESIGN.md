@@ -2,7 +2,7 @@
 
 ## Current access
 
-The house, farmyard and merchant road are the three playable scenes. The road gate is accessible on Day 1 and the former town barrier has been removed. Follow the lane to the signed town approach. Travel retains the current phase. Uncle Ben’s cart handles equipment, livestock, crops and seed trade on Merchant Road during Afternoon from Day 1. The household finance preview shows the same equipment catalog.
+The house, farmyard and Village Road are the three playable scenes. The road gate is accessible on Day 1 and the former town barrier has been removed. Follow the lane to the signed village approach. Travel retains the current phase. Uncle Ben’s cart handles equipment, livestock, crops and seed trade at the farmyard pullout during Afternoon from Day 1. Neighboring houses line Village Road. The household finance preview shows the same equipment catalog.
 
 ## Phase 3 and beyond
 

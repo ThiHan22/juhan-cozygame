@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="bathroom.css?v=bed-care3">
   <link rel="stylesheet" href="sweet-home.css?v=bedtime1">
   <link rel="stylesheet" href="routine.css?v=upgrade24">
+  <link rel="stylesheet" href="farm-edit.css?v=farm25">
   <link rel="stylesheet" href="upgrades.css?v=upgrade24">
   <link rel="stylesheet" href="market.css?v=production23">
   <link rel="preload" as="image" href="assets/pets/lucky/sprites.png?v=lucky-assets1">
@@ -35,26 +36,27 @@
   <script defer src="src/systems/farm-terrain.js?v=production23"></script>
   <script defer src="src/systems/farm.js?v=upgrade24"></script>
   <script defer src="src/systems/actions.js?v=dynamic-farm1"></script>
-  <script defer src="src/systems/plant-resources.js?v=daily-plants1"></script>
+  <script defer src="src/systems/plant-resources.js?v=farm25"></script>
   <script defer src="src/systems/production.js?v=upgrade24"></script>
   <script defer src="src/systems/upgrades.js?v=upgrade24"></script>
   <script defer src="src/systems/kitchen.js?v=upgrade24"></script>
   <script defer src="src/systems/repair.js?v=lucky21"></script>
-  <script defer src="src/systems/merchant.js?v=v2phase1"></script>
-  <script defer src="src/systems/economy.js?v=upgrade24"></script>
+  <script defer src="src/systems/merchant.js?v=farm25"></script>
+  <script defer src="src/systems/economy.js?v=farm25"></script>
   <script defer src="src/systems/plates.js?v=quick1"></script>
   <script defer src="src/systems/routine.js?v=v2phase1"></script>
   <script defer src="src/systems/onboarding.js?v=v2phase1"></script>
-  <script defer src="src/systems/scenes.js?v=production23"></script>
-  <script defer src="src/systems/outdoors.js?v=repair1"></script>
-  <script defer src="src/systems/carry.js?v=dynamic-farm1"></script>
-  <script defer src="src/systems/lucky.js?v=lucky-assets1"></script>
+  <script defer src="src/systems/scenes.js?v=farm25"></script>
+  <script defer src="src/systems/outdoors.js?v=farm25"></script>
+  <script defer src="src/systems/carry.js?v=farm25"></script>
+  <script defer src="src/systems/lucky.js?v=farm25"></script>
   <script defer src="src/systems/chapter.js?v=lucky21"></script>
   <script defer src="src/systems/bedtime.js?v=living-together2"></script>
   <script defer src="src/systems/companion.js?v=upgrade24"></script>
   <script defer src="src/systems/relationships.js?v=gifts1"></script>
   <script defer src="src/systems/quick-housekeeping.js?v=upgrade24"></script>
-  <script defer src="src/systems/save.js?v=upgrade24"></script>
+  <script defer src="src/systems/farm-layout.js?v=farm25"></script>
+  <script defer src="src/systems/save.js?v=farm25"></script>
   <script defer src="src/scenes/depth.js?v=day1-6"></script>
   <script defer src="src/scenes/myanmar-materials.js?v=myanmar2"></script>
   <script defer src="src/scenes/myanmar-village.js?v=roof-vegetation3"></script>
@@ -62,10 +64,10 @@
   <script defer src="src/scenes/plant-resource-art.js?v=daily-plants1"></script>
   <script defer src="assets/production/manifest.js?v=production1"></script>
   <script defer src="src/scenes/production-art.js?v=production1"></script>
-  <script defer src="src/scenes/outdoor-art.js?v=upgrade24"></script>
+  <script defer src="src/scenes/outdoor-art.js?v=farm25"></script>
   <script defer src="src/scenes/crop-art.js?v=production23"></script>
   <script defer src="src/ui/progress.js?v=timing1"></script>
-  <script defer src="src/scenes/world-art.js?v=upgrade24"></script>
+  <script defer src="src/scenes/world-art.js?v=farm25"></script>
   <script defer src="src/entities/character-visuals.js?v=gifts1"></script>
   <script defer src="src/entities/characters.js?v=quick1"></script>
   <script defer src="src/scenes/dishes.js?v=plate-roles1"></script>
@@ -77,18 +79,18 @@
   <script defer src="src/ui/panels.js?v=dynamic-farm1"></script>
   <script defer src="src/ui/character-hud.js?v=upgrade24"></script>
   <script defer src="src/ui/pond.js?v=timing1"></script>
-  <script defer src="src/ui/world-targets.js?v=bathroom1"></script>
+  <script defer src="src/ui/world-targets.js?v=farm25"></script>
   <script defer src="src/scenes/cover.js?v=character-beta4"></script>
   <script defer src="src/ui/entry.js?v=dynamic-farm1"></script>
   <script defer src="src/ui/household.js?v=upgrade24"></script>
-  <script defer src="src/ui/market.js?v=upgrade24"></script>
+  <script defer src="src/ui/market.js?v=farm25"></script>
   <script defer src="src/scenes/chapter-art.js?v=chapter1"></script>
   <script defer src="src/ui/chapter.js?v=gifts1"></script>
-  <script defer src="src/ui/lucky.js?v=lucky-assets1"></script>
+  <script defer src="src/ui/lucky.js?v=farm25"></script>
   <script defer src="src/ui/bathroom.js?v=v2phase1"></script>
   <script defer src="src/ui/production.js?v=production1"></script>
   <script defer src="src/ui/upgrades.js?v=upgrade24"></script>
-  <script defer src="src/main.js?v=upgrade24"></script>
+  <script defer src="src/main.js?v=farm25"></script>
 </head>
 <body>
   <main id="home-screen" class="home-screen" aria-label="Sweet Home">
@@ -104,7 +106,7 @@
         <button id="load-game" type="button">Load Game</button>
         <button id="game-settings" type="button">Settings</button>
       </nav>
-      <p class="home-version">Version 2.4</p>
+      <p class="home-version">Version 2.5</p>
     </section>
     <section id="story-screen" class="story-screen" aria-labelledby="story-heading" hidden>
       <div class="story-caption">
@@ -248,6 +250,18 @@
       <p id="market-notice" role="status" aria-atomic="true" hidden></p>
 
       <section class="hotbar-area" aria-label="Tools and basket">
+        <section id="farm-edit-controls" class="farm-edit-controls hud-control" aria-label="Edit Farm" hidden>
+          <div class="farm-edit-heading">
+            <label for="farm-edit-object">Object</label>
+            <select id="farm-edit-object"></select>
+          </div>
+          <output id="farm-edit-status" role="status"></output>
+          <div class="farm-edit-actions">
+            <button id="farm-edit-confirm" class="action-button" type="button">Confirm</button>
+            <button id="farm-edit-undo" class="header-button" type="button">Undo</button>
+            <button id="farm-edit-cancel" class="header-button" type="button">Cancel</button>
+          </div>
+        </section>
         <p id="farm-build-help" class="farm-build-help" hidden>Choose a field tile. Clear obstacles, till grass, or manage an existing plot.</p>
         <div id="garden-readout" class="garden-readout" hidden>
           <span class="plot-readout-icon" aria-hidden="true"></span>
@@ -292,6 +306,7 @@
         </div>
         <div class="quick-actions">
           <button id="watering-status" class="hud-control header-button" type="button" hidden></button>
+          <button id="farm-edit" class="hud-control header-button" type="button" aria-pressed="false" hidden><span id="farm-edit-symbol" aria-hidden="true"></span>Edit Farm<span id="farm-edit-count" hidden></span></button>
           <button id="farm-build" class="hud-control header-button" type="button" aria-pressed="false" hidden>Build farmland</button>
           <button id="tools-toggle" class="hud-control header-button" type="button" aria-controls="tools-tray" aria-expanded="false"></button>
           <button id="inventory-button" class="hud-control header-button" type="button" aria-label="Open inventory (I)" aria-haspopup="dialog"></button>

@@ -1,5 +1,12 @@
 # Changelog
 
+## Sweet Home 2.5 · Farm Edit Mode and Village Road
+
+- Move neighboring houses to Village Road and keep Uncle Ben at a single farm pullout during Afternoon.
+- Reposition Lucky’s doghouse and protect entrances, cart access, fields and walking routes.
+- Add movable outdoor property, temporary placement previews, free movement, undo and paid equipment installation.
+- Save confirmed positions and pending deliveries with existing equipment, crop, pet and upgrade IDs in version 28.
+
 ## Sweet Home 2.4 · Unified Upgrade Center
 
 - Add a global hammer button, five upgrade categories, affordability badges and two concurrent paid upgrades.

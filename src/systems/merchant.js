@@ -44,7 +44,7 @@ const MerchantNPC = (() => {
     const cart=moving?paths[time.phase](time.progress):route.bay;
     const beside=time.phase==='arriving'?Math.min(1,(1-time.progress)*6):0;
     return {
-      phase:time.phase,cart,person:{x:cart.x-.32+beside*.76,y:cart.y+.68-beside*1.13},
+      zone:'garden',phase:time.phase,cart,person:{x:cart.x+.75-beside*.42,y:cart.y+.54+beside*.45},
       activity:moving?'push':GameTime.minuteOfDay(minutes)>=Economy.config.warns?'prepare':'idle',
       facing:time.phase==='arriving'?'left':time.phase==='leaving'?'right':'front',
       opacity:moving?Math.min(1,(time.phase==='leaving'?1-time.progress:time.progress)*5):1,

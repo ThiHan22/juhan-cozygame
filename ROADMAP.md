@@ -11,6 +11,7 @@
 | 6 | Chicken coop, chickens and eggs | Implemented |
 | 7 | Oil production and wholesale collection | Production implemented. Wholesale planned |
 | V2.4 | Global Upgrade Center, independent timers, character and tool efficiency, parallel production, livestock and home expansion | Implemented |
+| V2.5 | Farm layout, Village Road, single travelling merchant, free object relocation and paid equipment placement | Implemented |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |
 

@@ -53,7 +53,7 @@ const Economy = (() => {
   const initial=day=>({stockDay:day,stock:stock(),history:[],totals:{day,income:0,expenses:0},introStep:0,lifetimeIncome:0,greeted:[],rentReminded:false,goal:null,equipment:{},flock:[],henSerial:0});
   const integer=(value,max)=>Number.isSafeInteger(value)?Math.max(0,Math.min(max,value)):0;
 
-  function restore(raw,day,legacyIntro=false) {
+  function restore(raw,day,legacyIntro=false,awaitPlacement=false) {
     const state=initial(day);
     if(!raw) return state;
     if(raw.stockDay===day) for(const [id,item] of Object.entries(buy)) {
@@ -84,7 +84,8 @@ const Economy = (() => {
       const installedDay=Number.isSafeInteger(order.installedDay)&&order.installedDay>=order.orderedDay&&order.installedDay<=day?
         order.installedDay:null;
       return {orderedDay:order.orderedDay,dueDay,installedDay,
-        paid:integer(order.paid,config.walletLimit),noticePending:installedDay!==null&&order.noticePending===true};
+        paid:integer(order.paid,config.walletLimit),noticePending:order.noticePending===true,
+        placementPending:installedDay===null&&order.placementPending===true&&day>=dueDay};
     }
     for(const id of Object.keys(equipment)) {
       if(id==='chicken') continue;
@@ -100,12 +101,12 @@ const Economy = (() => {
       state.henSerial=Math.max(state.henSerial,Number(hen.id.slice(4)));
     }
     if(Object.hasOwn(equipment,raw.goal)&&!equipment[raw.goal].retired) state.goal=raw.goal;
-    deliver(state,day);
+    deliver(state,day,awaitPlacement);
     return state;
   }
 
-  function advanceDay(state,day) {
-    deliver(state,day);
+  function advanceDay(state,day,awaitPlacement=false) {
+    deliver(state,day,awaitPlacement);
     if(day<=state.stockDay) return;
     state.stockDay=day;
     state.stock=stock();
@@ -173,7 +174,7 @@ const Economy = (() => {
     if(item?.upgradeCenter) return 'Open the Upgrade Center';
     if(!item?.orderable) return 'Coming soon';
     if(id==='chicken'&&state.flock.length>=coopCapacity(upgrades)) return 'The coop is full';
-    if(id!=='chicken'&&state.equipment[id]) return 'Already ordered';
+    if(id!=='chicken'&&state.equipment[id]) return placementPending(state,id)?'Ready to place on the farm':'Already ordered';
     if(item.requires&&!installed(state,item.requires)) return `Requires an installed ${equipment[item.requires].name}`;
     return '';
   }
@@ -215,9 +216,20 @@ const Economy = (() => {
     return {ok:true,total,message:`Thanks! I’ll deliver your ${equipment[id].name} tomorrow morning.`};
   }
 
-  function deliver(state,day) {
+  const placementPending=(state,id)=>state.equipment[id]?.placementPending===true&&state.equipment[id].installedDay===null;
+  function installEquipment(state,id,day) {
+    if(!placementPending(state,id)) return false;
+    Object.assign(state.equipment[id],{installedDay:day,placementPending:false,noticePending:false});
+    return true;
+  }
+
+  function deliver(state,day,awaitPlacement) {
+    for(const [id,order] of Object.entries(state.equipment)) {
+      if(!awaitPlacement||!equipment[id].orderable||order.installedDay!==null||day<order.dueDay||order.placementPending) continue;
+      Object.assign(order,{placementPending:true,noticePending:true});
+    }
     for(const order of [...Object.values(state.equipment),...state.flock]) {
-      if(order.installedDay!==null||day<order.dueDay) continue;
+      if(order.installedDay!==null||order.placementPending||day<order.dueDay) continue;
       order.installedDay=day;
       order.noticePending=true;
     }
@@ -232,7 +244,8 @@ const Economy = (() => {
     const item=equipmentStock(state).find(entry=>entry.order?.noticePending);
     if(!item) return null;
     item.order.noticePending=false;
-    return `Your ${item.name} was delivered to the ${item.site.toLowerCase()}.`;
+    return item.order.placementPending?`Your ${item.name} has arrived. Choose a spot in Edit Farm.`:
+      `Your ${item.name} was delivered to the ${item.site.toLowerCase()}.`;
   }
 
   function trade({economy,farm,kitchen,context,story,day,minutes,phase},{kind,id,place,count,specimenId}) {
@@ -279,5 +292,5 @@ const Economy = (() => {
     return {ok:true,message:'Rent paid. The house is yours to enjoy for another month.'};
   }
 
-  return {config,buy,sell,recordUpgrade,equipment,installed,hens,coopCapacity,availability,equipmentStock,selectGoal,savings,orderEquipment,takeDeliveryNotice,speakers,marketHours,marketEvents,marketNotices,initial,restore,advanceDay,market,offers,saleRisksMeal,trade,payRent};
+  return {config,buy,sell,recordUpgrade,equipment,installed,hens,coopCapacity,availability,equipmentStock,selectGoal,savings,orderEquipment,placementPending,installEquipment,takeDeliveryNotice,speakers,marketHours,marketEvents,marketNotices,initial,restore,advanceDay,market,offers,saleRisksMeal,trade,payRent};
 })();

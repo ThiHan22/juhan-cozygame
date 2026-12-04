@@ -944,7 +944,7 @@ const HouseArt = (() => {
     ctx.lineJoin='round';
     ctx.lineCap='round';
     if(zone==='garden') outdoors.gardenBase(map);
-    else outdoors.roadBase(map,WorldScenes.cartRoute);
+    else outdoors.roadBase(map);
     // Blend the finite terrain canvas into the fullscreen field at camera limits.
     ctx.save();
     ctx.globalCompositeOperation='destination-out';
@@ -1198,12 +1198,83 @@ const HouseArt = (() => {
 
   const orders={
     house:IsometricDepth.prepare(House.furniture),
-    garden:IsometricDepth.prepare([
-      ...WorldScenes.maps.garden.furniture.filter(item=>item.type!=='plot').flatMap(segmentFences),
-      WorldScenes.gateOpening,...WorldScenes.debris.map(item=>({...item,w:.45,d:.38})),
-    ]),
     road:IsometricDepth.prepare([...WorldScenes.maps.road.furniture.flatMap(segmentFences),WorldScenes.roadGate]),
   };
+  function refreshGardenDepth() {
+    orders.garden=IsometricDepth.prepare([
+      ...WorldScenes.maps.garden.furniture.filter(item=>item.type!=='plot').flatMap(segmentFences),
+      WorldScenes.gateOpening,...WorldScenes.debris.map(item=>({...item,w:.45,d:.38})),
+    ]);
+  }
+  refreshGardenDepth();
+
+  function placementOutline(item,valid,dashed=false) {
+    const {x,y,w,d}=item;
+    const vertices=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([x,y])=>p(x,y,.8));
+    ctx.save();
+    if(dashed) ctx.setLineDash([5,4]);
+    shape(vertices,valid?'#75ab5c37':'#df77684f',valid?'#d2eea5':'#ffe2c6',2.1);
+    ctx.restore();
+  }
+
+  function farmPlacementGrid() {
+    const {width,depth}=WorldScenes.maps.garden;
+    ctx.save();
+    ctx.beginPath();
+    for(let x=0;x<=width;x+=FarmLayout.grid) {
+      const a=p(x,0,.28),b=p(x,depth,.28);
+      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+    }
+    for(let y=0;y<=depth;y+=FarmLayout.grid) {
+      const a=p(0,y,.28),b=p(width,y,.28);
+      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+    }
+    ctx.lineWidth=.65;
+    ctx.strokeStyle='#fff2c34a';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function farmPlacementGuide(state) {
+    const {selected,preview,reason}=state.farmEdit;
+    if(preview) {
+      placementOutline(FarmLayout.footprint(preview,preview),!reason);
+      ctx.save();
+      ctx.globalAlpha=.64;
+      outdoors.piece(preview,state.outdoors,0,state.plantResources,null,state.production);
+      ctx.restore();
+      return;
+    }
+    if(!selected) return;
+    const isMovable=!!WorldScenes.movable[selected.id];
+    const box=Number.isFinite(selected.w)?selected:{...selected,x:selected.x-.42,y:selected.y-.42,w:.84,d:.84};
+    placementOutline(box,true,!isMovable);
+    if(isMovable) return;
+    const q=p(box.x+box.w/2,box.y+box.d/2,(WorldTargets.heights[selected.type]??28)+9);
+    ellipse(q.x,q.y,11,11,'#fff0c9','#8b7650',1);
+    ctx.save();
+    ctx.fillStyle='#7c6844';
+    ctx.strokeStyle='#7c6844';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.arc(q.x,q.y-2.5,3.2,Math.PI,0);
+    ctx.stroke();
+    ctx.fillRect(q.x-4.5,q.y-2,9,7);
+    ctx.restore();
+  }
+
+  function foregroundObstruction(item,actor) {
+    if(!actor||!['cottage','village-house','tropical','landscape-plant','production','shed','doghouse'].includes(item.type)||
+      item.type==='production'&&!item.blocks()) return false;
+    const feet=p(actor.x,actor.y);
+    const front=p(item.x+item.w,item.y+item.d);
+    if(feet.y>=front.y-2) return false;
+    const crown=item.type==='tropical'||item.type==='landscape-plant';
+    const pad=crown?.72:.18;
+    const silhouette={x:item.x-pad,y:item.y-pad,w:item.w+2*pad,d:item.d+2*pad,
+      z:WorldTargets.heights[item.type]??106};
+    return [19,38].some(lift=>WorldTargets.inFootprint({x:feet.x,y:feet.y-lift},p,silhouette));
+  }
 
   function cleaningFloor(state,time) {
     for(const item of Housekeeping.floors) {
@@ -1305,8 +1376,22 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     if(zone==='house') cleaningFloor(state,time);
     if(zone==='garden'&&state.farm.terrain) actors.push(...farmTiles(state));
+    if(zone==='garden'&&state.farmEdit) {
+      farmPlacementGrid();
+      ctx.save();
+      ctx.globalAlpha=.46;
+      for(const item of Object.values(WorldScenes.movable)) {
+        if(item.type!=='production'||item.blocks()) placementOutline(item,true);
+      }
+      ctx.restore();
+    }
     if(marker&&(!marker.until||marker.until>time)) route(marker,time,ambientTime!==0);
-    for(const item of orders[zone](actors)) {
+    const drawables=orders[zone](actors);
+    const playerIndex=drawables.findIndex(item=>item.draw&&item.id===state.active?.id);
+    for(const [index,item] of drawables.entries()) {
+      const obscures=zone!=='house'&&index>playerIndex&&playerIndex>=0&&!item.draw&&foregroundObstruction(item,state.active);
+      const source=!!state.farmEdit?.preview&&state.farmEdit.selected?.id===item.id;
+      if(obscures||source) {ctx.save();ctx.globalAlpha=source?.43:.46;}
       if(item.draw) item.draw(ctx,p(item.x,item.y));
       else if(zone==='house') eachFurniture(item,state);
       else if(buildingImages.has(item.id)) {
@@ -1322,7 +1407,9 @@ const HouseArt = (() => {
         }
       } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
       else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
+      if(obscures||source) ctx.restore();
     }
+    if(zone==='garden'&&state.farmEdit) farmPlacementGuide(state);
     if(zone==='house'&&state.lamps) roomGlow();
     if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);
     if(zone==='garden') fishingLine(state,ambientTime);
@@ -1388,5 +1475,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,dynamic,carriedBasket,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
+  return {makeBase,makeOutdoorBase,refreshGardenDepth,dynamic,carriedBasket,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
 })();

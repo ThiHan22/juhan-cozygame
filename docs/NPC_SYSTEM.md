@@ -4,7 +4,7 @@ Uncle Ben, Lucky and Mr. Oliver are drawn separately from props and use stable a
 
 | Character | Schedule | Interaction | Save source |
 | --- | --- | --- | --- |
-| Uncle Ben | Merchant Road, Day 1 onward during Afternoon | Walk to Ben or his cart. Choose Buy, Sell, Talk or Leave. | Phase availability, daily event flags, greetings, introduction and shared stock |
+| Uncle Ben | Farmyard pullout, Day 1 onward during Afternoon | Walk to Ben or his cart. Choose Buy, Sell, Talk or Leave. | Phase availability, daily event flags, greetings, introduction and shared stock |
 | Lucky | Morning after reaching 1,000 coins, then lives in the farmyard | Rescue, adopt, feed, fill water, pet, play, follow or send home | Rescue milestone and stage, adoption, location, activity, needs, bowls, follow target, friendship and care timers |
 | Mr. Oliver | Archived V1 story | Historical rent dialogue | Prior ledger entries remain available in migrated saves |
 

@@ -1,4 +1,4 @@
-# Sweet Home 2.4
+# Sweet Home 2.5
 
 **Start small. Grow together.**
 
@@ -11,7 +11,7 @@ Grow crops and gather supplies, sell products, buy useful equipment, and expand 
 ## Phase 1 playable foundation
 
 - Start each day at 6 AM and use the phase button to choose Afternoon at noon, Evening at 5 PM, Night at 9 PM and the next morning. Walking or travelling changes location only. The afternoon cart closes through a confirmation.
-- The house, farmyard and village lane are accessible from Day 1. The lane reaches a signed town approach. Uncle Ben takes equipment orders on Merchant Road during Afternoon. The town square and its other shops are Phase 3.
+- The house, farmyard and village lane are accessible from Day 1. Village Road reaches a signed village approach. Uncle Ben takes orders at the farmyard pullout during Afternoon. The town square and its other shops are Phase 3.
 - Build farmland lets either character clear land and choose tiles in three connected fields. Till → plant → water → wait → harvest remains the crop loop. Each of the five initial crops allows eight active planted tiles. Existing cultivated plots migrate with their growth and water status.
 - Keep independent activity and recovery, with 30-second rest, real-time crop growth and fishing, and schedules tied to player-selected phases.
 - Breakfast, lunch and dinner are optional. Food can wait at the table. Select one diner or choose Eat together. Meals restore energy and use existing plates. Night sleep needs neither a meal nor household work.
@@ -39,6 +39,10 @@ The kitchen and machines share an illustrated recipe book and connected storage 
 ## V2.4 player progression
 
 The hammer HUD opens the Upgrade Center from any gameplay scene. Spend household coins on independent character energy and efficiency, tool improvements, production speed and parallel slots, larger flocks, faster eggs, pantry and refrigerator space, and kitchen slots. Two upgrades can run in parallel while characters work. Pause freezes the saved timers. Uncle Ben sells new equipment for next-morning delivery. Existing timed activities keep the settings they started with. See [upgrade levels, prices and timing](docs/UPGRADE_SYSTEM.md).
+
+## V2.5 farm layout and customization
+
+The farm contains the household property, pond, shed, fields, pet shelter, owned equipment and one farm trading pullout. Neighboring houses line Village Road. Edit Farm moves selected trees, decorations, Lucky’s doghouse, and installed equipment on a temporary grid. Confirmed positions preserve item identities and activity state. Newly delivered equipment waits for a valid farm placement. See [Farm Edit Mode](docs/FARM_EDIT_MODE.md).
 
 ## Lucky and friendship
 
