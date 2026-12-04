@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 26 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 27 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -18,17 +18,18 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Per-plant resource phase, last harvest and expiration days, along with the basket and storage quantities for gathered resources.
 - Shared relationship points and the most recent 60 confirmed gift receipts, including the recipient and household day.
 - Tutorial completion and the skipped flag.
-- Scheduled events, queued notices, independent meal attendance, the cooking timer and reservation ledger, the ready or carried batch, household stock and refrigerator portions.
+- Scheduled events, queued notices, individual meal attendance, cooking timers and ingredient reservations, ready or carried batches, household stock and refrigerator portions.
 - Wardrobe palettes, unique outfit IDs, wash and drying progress, skip counters and meal-generated dishes on the table, in a character’s hands, or at the sink.
 - Shared hammer ownership, free starter kit, wood and nail inventory, completed repairs, reserved materials and the remaining real seconds for each repair.
 - Market event flags, pending notices, stock and last restock day, daily income and expenses, recent transactions, merchant introduction progress and the rent reminder. Trading hours and crop yields are read from current game configuration on load. The existing story field records completed rent.
 - Equipment order records with original payment, order day, due morning, installation day and delivery notice. The optional savings goal is part of the household economy.
+- Completed upgrade levels, paid upgrade receipts and active job timers for the two Upgrade Center slots.
 - The merchant’s clock-derived activity and position, introduction and nearby greetings. Earlier completed four-line introductions remain completed.
 - Lucky’s first 1,000-coin achievement, due morning, saved rescue line and completion, adoption, position, activity and follow target. Friendship, care cooldowns, bowls, feeding history and timed care progress are saved.
 - Chapter event states, dialogue position, earned objective checkmarks, landlord visit and payment day, once-daily couple dialogue, timed shared activities, cumulative harvest and recipe counts, income and the saved final report.
 - The game-speed preference is shared across slots and the snapshot records the last played speed.
 
-The active slot auto-saves after about 30 seconds without another checkpoint during gameplay. Work completion, farming changes, cast results, new days, manual Save Game, and Save and Exit also checkpoint. Page hide attempts a final write. Each committed save replaces the whole slot snapshot in one write. Market trades and equipment orders check the saved revision and update the wallet, ledger, inventory, equipment and story as applicable in one snapshot. The open shop and unfinished quantity selection are transient. Rest, fishing and work resume from saved time. The clock stays still while the page is closed. Transient walking paths, the open display state of dialogs and rinse animations are transient. Pending chapter dialogues resume on the saved line.
+The active slot auto-saves after about 30 seconds without another checkpoint during gameplay. Work completion, farming changes, cast results, new days, manual Save Game, and Save and Exit also checkpoint. Page hide attempts a final write. Each committed save replaces the whole slot snapshot in one write. Market trades, equipment orders and upgrade transactions check the saved revision and update the wallet, ledger, inventory, equipment and story as applicable in one snapshot. The open shop and unfinished quantity selection are transient. Rest, fishing and work resume from saved time. The clock stays still while the page is closed. Transient walking paths, the open display state of dialogs and rinse animations are transient. Pending chapter dialogues resume on the saved line.
 
 ## Migration
 
@@ -60,11 +61,13 @@ Version 24 adds the equipment ledger and optional savings goal. Older saves keep
 
 Version 25 preserves a pending rescue, an active legacy care or naming scene, and an existing adoption. A previously paid serving standing in the food bowl still belongs to Lucky. Earlier saves keep their pet position and needs and begin friendship at zero unless the save already records points. New care timers save their duration, remaining seconds and assignee. Starting a timed feed writes the selected serving deduction and timer together. Existing in-progress doghouse repairs retain their original duration.
 
+Version 27 starts earlier saves at Level 1 and retains their existing stocks, wallets, birds and orders. Active upgrades resume from saved seconds with their original costs. Current cooking and production snapshots keep independent batch IDs, timers and reserved ingredients or output. Water remains at its saved amount under the current can capacity. A pending refill and rest retain the originally chosen water and energy targets. See [the Upgrade Center](UPGRADE_SYSTEM.md).
+
 Version 26 persists active production recipes, original charged inputs through the existing stock checkpoint, stored output quantities, remaining real-time seconds, paid chicken identities and pending deliveries. Current prices apply to new orders and unpurchased goals. Existing owners and pending orders retain their original receipt and charge. The older cooking IDs, Lucky state, inventory and daily progression carry forward.
 
 ## Farming and fish migration
 
-Version 12 stores elapsed crop seconds and whether the first watering happened. Earlier games resume at the same proportion of completion. It reconciles mirrored harvest counts, saves physical produce in hand, and assigns IDs and fixed weights to legacy fish stacks. New catches retain their individual weights, locations and catch times. A pending cast retains its timer, bite, reel progress and guaranteed-cast eligibility. Character IDs retain the same roles when a slot loads.
+Version 12 stores elapsed crop seconds and whether the first watering happened. Earlier games resume at the same proportion of completion. It reconciles mirrored harvest counts, saves physical produce in hand, and assigns IDs and fixed weights to legacy fish stacks. New catches retain their individual weights, locations and catch times. A pending cast retains its timer, bite and reel progress. V2.4 casts also preserve the rod probability in effect at the start. Character IDs retain the same roles when a slot loads.
 
 ## Bathroom and dinner plate tags
 

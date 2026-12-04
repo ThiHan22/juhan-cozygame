@@ -6,6 +6,6 @@ The market uses a warm illustrated counter, wooden shelves of seed packets and g
 
 Both tabs read the same household stock and wallet. The existing purchase caps, recipe reservations, partial sales and meal warning still apply. Shop and dialogue overlays pause game time.
 
-Choose **Equipment** at Uncle Ben’s cart to see the illustrated catalog, prices, owned counts, prerequisites and pending deliveries. Confirm a new order at the cart during Afternoon. **Household finances → Equipment catalog** previews the same cards and supports savings goals at any time.
+Choose **Equipment** at Uncle Ben’s cart to see the illustrated catalog, prices, owned counts, prerequisites and pending deliveries. Confirm a new order at the cart during Afternoon. **Household finances → Equipment catalog** previews the same cards and supports savings goals at any time. Upgrade installed equipment through the [global Upgrade Center](UPGRADE_SYSTEM.md).
 
 See [inventory and prices](SHOP_INVENTORY.md) and [trade rules](GAME_ECONOMY.md).

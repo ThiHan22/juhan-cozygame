@@ -576,11 +576,12 @@ const HouseArt = (() => {
         } else {
           for (const [dx,dy] of [[-6,-1],[3,2],[4,-4]]) ellipse(a.x+dx,a.y+dy,3.5,2.6,dx<0?'#b08a5d':'#b96f50','#8b5940',.7);
         }
-        if(state.kitchen?.ready?.place==='stove') {
-          const portion=p(x+w*.35,y+d*.75,32);
-          servingBowl(portion.x,portion.y,.7);
+        const ready=state.kitchen?Kitchen.readyBatches(state.kitchen).filter(batch=>batch.place==='stove'):[];
+        for(const [index] of ready.entries()) {
+          const portion=p(x+w*(.29+index*.17),y+d*.82,32);
+          servingBowl(portion.x,portion.y,.58);
         }
-        if(state.kitchen?.job) {
+        if(state.kitchen&&Kitchen.jobs(state.kitchen).some(job=>!job.paused)) {
           const steam=p(x+w*.66,y+d*.48,48);
           const wave=Math.sin((state.ambientTime??0)*.004)*2;
           bez(`M${steam.x} ${steam.y} q${wave} -5 0 -10 m5 7 q${-wave} -4 0 -8`,null,'#f3e8c9c0',1.4);

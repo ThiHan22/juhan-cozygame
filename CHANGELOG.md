@@ -1,5 +1,12 @@
 # Changelog
 
+## Sweet Home 2.4 · Unified Upgrade Center
+
+- Add a global hammer button, five upgrade categories, affordability badges and two concurrent paid upgrades.
+- Add separate energy, recovery and efficiency upgrades, larger watering cans, faster land clearing and upgradeable fishing odds.
+- Add independently upgradeable production speed and slots, coop capacity and egg speed, larger pantry and refrigerator capacity, and up to three cooking slots.
+- Save upgrades and independent cooking and machine batches in version 27. Preserve earlier purchase receipts, birds and pending deliveries.
+
 ## Sweet Home 2.3 · Myanmar production and Uncle Ben’s catalog
 
 - Add paddy milling, separate rice flour and noodle machines, oil pressing and chickpea processing.

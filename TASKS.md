@@ -17,6 +17,12 @@
 The sections below record historical development. V2 requirements and current status are defined in the roadmap.
 
 
+## Implemented · V2.4 upgrades
+
+- [x] A. Add the global Upgrade Center, saved progress, transactional costs and two active slots.
+- [x] B. Apply character energy and efficiency, tool capacity and clearing, and storage upgrades.
+- [x] C. Connect fishing odds, machine batches, coop and egg upgrades, and parallel cooking.
+
 ## Implemented · V2.2 and V2.3 production and catalog
 
 - [x] A. Paddy cultivation, Rice Mill and reusable machine batches.

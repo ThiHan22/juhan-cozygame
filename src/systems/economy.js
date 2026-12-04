@@ -13,7 +13,7 @@ const Economy = (() => {
     chickenCoop:{name:'Chicken Coop',orderable:true,requires:'riceMill',icon:'house',art:'chickenCoop',purpose:'Shelters the household flock.',product:'Eggs',site:'Stock meadow'},
     chicken:{name:'Chicken',orderable:true,requires:'chickenCoop',icon:'egg',art:'chicken',purpose:'Lay eggs after feeding.',product:'Eggs',site:'Chicken coop'},
     oilPress:{name:'Bean and Oil Machine',orderable:true,icon:'mill',art:'oilPress',purpose:'Grinds beans and presses peanuts or sesame.',product:'Flour, oil and press cakes',site:'Farm workyard'},
-    storageUpgrade:{name:'Storage Upgrade',icon:'chest',purpose:'Adds space for household goods.',product:'Larger storage',site:'Warehouse lot'},
+    storageUpgrade:{name:'Storage Upgrade',icon:'chest',upgradeCenter:true},
     riceGrinder:{name:'Rice Flour Grinder',orderable:true,requires:'riceMill',icon:'mill',art:'riceGrinder',purpose:'Grinds rice into flour.',product:'Rice flour',site:'Farm workyard'},
     noodlePress:{name:'Noodle Press',orderable:true,requires:'riceGrinder',icon:'mill',art:'noodlePress',purpose:'Presses rice flour into noodles.',product:'Rice noodles',site:'Farm workyard'},
     flourMill:{name:'Flour Mill',retired:true},
@@ -170,13 +170,14 @@ const Economy = (() => {
   const coopCapacity=upgrades=>Upgrades.value(upgrades,'coop-size');
   function availability(state,id,upgrades) {
     const item=Object.hasOwn(equipment,id)?equipment[id]:null;
+    if(item?.upgradeCenter) return 'Open the Upgrade Center';
     if(!item?.orderable) return 'Coming soon';
     if(id==='chicken'&&state.flock.length>=coopCapacity(upgrades)) return 'The coop is full';
     if(id!=='chicken'&&state.equipment[id]) return 'Already ordered';
     if(item.requires&&!installed(state,item.requires)) return `Requires an installed ${equipment[item.requires].name}`;
     return '';
   }
-  const equipmentStock=(state,upgrades)=>Object.entries(equipment).filter(([,item])=>!item.retired).map(([id,item])=>({
+  const equipmentStock=(state,upgrades)=>Object.entries(equipment).filter(([id,item])=>item.orderable||state.equipment[id]&&!item.retired).map(([id,item])=>({
     id,...item,price:price(id),order:id==='chicken'?null:state.equipment[id]??null,
     owned:id==='chicken'?hens(state).length:Number(installed(state,id)),
     pending:id==='chicken'?state.flock.length-hens(state).length:Number(!!state.equipment[id]&&!installed(state,id)),

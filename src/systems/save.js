@@ -79,13 +79,13 @@ const LocalGame = (() => {
       for(const [crop,count] of Object.entries(item.crops)) kitchen.stock.pantry[crop]=(kitchen.stock.pantry[crop]??0)+count;
       CarryItems.remove(carriedItems,item);
     }
-    const giftId=kitchen.gift??kitchen.job?.giftId;
-    if(giftId&&!CarryItems.isHeld(CarryItems.find(carriedItems,fishing,giftId),'juju')) {
-      kitchen.gift=null;
-      if(kitchen.job?.giftId) kitchen.job=null;
+    const heldByJuju=id=>CarryItems.isHeld(CarryItems.find(carriedItems,fishing,id),'juju');
+    if(kitchen.gift&&!heldByJuju(kitchen.gift)) kitchen.gift=null;
+    for(const job of Kitchen.jobs(kitchen)) {
+      if(job.giftId&&!heldByJuju(job.giftId)) Kitchen.cancel(kitchen,{fishing},'juju',job.id);
     }
     for(const item of Fishing.at(fishing,'cooking')) {
-      if(kitchen.job?.fishId!==item.id) Fishing.move(fishing,item.id,'cooking','fridge');
+      if(!Kitchen.jobs(kitchen).some(job=>job.fishId===item.id)) Fishing.move(fishing,item.id,'cooking','fridge');
     }
     if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
     const economy=Economy.restore(data.economy,time.lastOvernight,data.version<9);

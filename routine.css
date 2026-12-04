@@ -106,6 +106,9 @@
 
 .simple-cooking { display:grid; gap:10px; }
 .simple-cooking :is(h3,p) { margin:0; }
+.cooking-batch { display:grid; gap:6px; border:1px solid #dfcba3; border-radius:12px; padding:9px; }
+.cooking-batch progress { width:min(100%,360px); accent-color:#7c995d; }
+.cooking-batch > button { justify-self:start; }
 .simple-recipes { display:grid; gap:5px; }
 .simple-recipe { display:grid; grid-template-columns:minmax(100px,1fr) minmax(80px,1fr); gap:8px; align-items:center; }
 .simple-recipe button { justify-self:start; }

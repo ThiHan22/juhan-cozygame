@@ -16,7 +16,7 @@ Order equipment from Uncle Ben’s Afternoon cart. Each paid order is saved with
 | Bean and Oil Machine | 3 Sesame → 1 Sesame Oil and 1 Sesame Cake | 45 |
 | Chicken Coop | 1 Chicken Feed → 1 Egg per fed bird | 60 |
 
-Each chicken is purchased and delivered individually. The starting coop capacity is four. Chickens walk, peck, rest and sleep in the meadow without obstructing the player. Choosing **Feed** spends one real feed unit. An egg remains ready until collected. Uncle Ben sells feed and buys eggs. Press cakes remain inventory goods for later feed recipes.
+Each chicken is purchased and delivered individually. The starting coop capacity is three. The Upgrade Center raises the limit to six, nine or twelve and keeps any existing four-bird flock. Chickens walk, peck, rest and sleep in the meadow without obstructing the player. Choosing **Feed** spends one real feed unit. An egg remains ready until collected. Uncle Ben sells feed and buys eggs. Press cakes remain inventory goods for later feed recipes.
 
 ## Ingredients and storage
 
@@ -24,11 +24,13 @@ The illustrated recipe book shows bilingual recipe names, required and available
 
 Machines withdraw from the refrigerator, pantry and household basket and commit inputs and the batch together. Juju reserves ingredients during cooking, including the selected physical fish. A cancellation returns the fish and releases the reserved quantities. The character switch and scene transitions leave machine timers active. Pause freezes them and closed or hidden pages add zero offline time. Completed machine products and eggs remain at the station if main storage lacks room.
 
+Installed machines have separate speed and slot upgrades. A finished batch keeps its slot and output until collected. Each paid batch uses its own ingredients and keeps its original duration across saves. Egg speed upgrades apply to the next feeding. See [upgrade levels](UPGRADE_SYSTEM.md).
+
 ## Juju’s kitchen
 
 The home kitchen offers Steamed Rice, Potato Curry, Tomato Curry, Fried Fish, Vegetable Stir-fry, Mohinga, Fried Rice, Mont Lin Mayar, Rice Pancake, Chickpea Fritter and Shan Fish Rice. Each dish makes two portions through the existing serving and eating system. Choose **Store cooked rice** on a finished Steamed Rice batch to use it in Fried Rice or Shan Fish Rice. Pressed peanut and sesame oils substitute for cooking oil. Pond fish and merchant fish use the same identified inventory items. Basic rice, oil, fish and chickpea flour are available through Uncle Ben.
 
-The existing saved recipes and meal IDs remain readable. Future recipe entries are reserved for အုန်းနို့ခေါက်ဆွဲ, လက်ဖက်သုပ် and ရှမ်းခေါက်ဆွဲ. Restaurant ownership and wholesale remain later milestones.
+An upgraded kitchen can cook two or three recipes in parallel. Each batch reserves its own stock and fish and creates two portions once. Ready dishes keep their slot until collected and appear in the order they finished. The existing saved recipes and meal IDs remain readable. Future recipe entries are reserved for အုန်းနို့ခေါက်ဆွဲ, လက်ဖက်သုပ် and ရှမ်းခေါက်ဆွဲ. Restaurant ownership and wholesale remain later milestones.
 
 See [prices and prerequisites](GAME_ECONOMY.md), [save format](SAVE_SYSTEM.md) and [asset register](ASSET_REGISTER.md).
 

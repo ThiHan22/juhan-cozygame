@@ -1,4 +1,4 @@
-# Working on Sweet Home 2.3
+# Working on Sweet Home 2.4
 
 The [V2 vision](docs/GAME_VISION_V2.md) and [roadmap](ROADMAP.md) govern current development. Phase 1 is the foundation. Add later systems in their scheduled phases.
 
@@ -42,3 +42,5 @@ Keep the Day 1 work catalog and rubbish tracking in `src/systems/housekeeping.js
 - Keep quick housekeeping definitions, configurable durations, job state and the daily reminder in `src/systems/quick-housekeeping.js`. Keep legacy companion queues and cooking in `src/systems/companion.js`. Reuse existing navigation, energy and real plate and outfit states. Keep manual scenes available. Check character switching, paused and active assignment saves, timed work alongside manual mini-games, and Day 3 reminders in [regression tests](TEST_REPORT.md) when changing household coordination.
 
 - Keep machine and Myanmar kitchen recipes in `src/systems/production.js`. Use the shared ingredient allocator, revision-checked inventory and batch commits, and the ingredient UI in `src/ui/production.js`. Preserve previous paid equipment receipts and checkpoint new orders at Uncle Ben’s cart. See [production](docs/PRODUCTION_SYSTEM.md).
+
+- Keep upgrade costs, levels and elapsed-time rules in `src/systems/upgrades.js`. Use the shared revision-checked economy transaction for payment and completion, keep active timers independent of the world phase, and preserve the settings of work already in progress. Test parallel machine and cooking slots and the HUD across screen sizes. See [upgrade progression](docs/UPGRADE_SYSTEM.md).

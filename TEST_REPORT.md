@@ -185,3 +185,16 @@ All 113 automated tests passed. Touch devices were tested with browser emulation
 | Touch and layouts | Verified the illustrated shop and recipe cards on Chromium desktop, an emulated 390 × 844 phone and 1024 × 600 tablet. Mouse drag, emulated touch drag and tap-to-add advanced preparation. |
 
 The browser tests used isolated saves with purchased equipment, reserved positions and ingredients. Some production jobs were reloaded near completion to verify live completion and collection. Simulations of six-plot strategies project 150–228 minutes to the revised Rice Mill price. A full-length human session is a separate pacing check.
+
+## Sweet Home V2.4 · Upgrade Center
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Wallet, levels and availability | Pass | Tests cover 500 starting coins, insufficient balance, locked equipment, the two-job limit, duplicate starts, sequential levels and one receipt per purchase. |
+| Active timers and save/load | Pass | In Chrome, a paid Watering Can upgrade and Juju energy upgrade continued after switching to Thihan on the village road. Saves taken while paused recorded the same remaining time. Both jobs resumed after reload and ran to completion without further charges. |
+| Character and tool performance | Pass | Juju’s displayed capacity reached 120 while Thihan stayed at 100. The upgraded can retained its ten uses until refill. Tests cover new rest durations, farming and housekeeping modifiers, clearing speed, storage capacity and all four fishing odds. |
+| Production and kitchen | Pass | In Chrome, two Rice Mill batches processed six Paddy and each output was collected once. Two upgraded kitchen batches reserved their own ingredients, survived reload and became independent ready dishes. The automated suite checks three cooking slots, fish reservation and cancellation, chicken ownership and feed, and frozen timers on earlier work. |
+| Responsive layouts | Pass | Chrome covered desktop, tablet and phone layouts, including short landscape and touch emulation. Recorded screenshots show original portraits, active bars, readable cards and a scrollable panel. |
+| Physical phone and tablet hardware | Unverified | Responsive and input checks use browser emulation. |
+
+`node --test tests/*.cjs` passed **126 of 126** tests. Browser scenarios used isolated save slots with seeded equipment, positions and ingredients. The two paid upgrade timers ran normally. The machine and recipe end-state checks loaded saved timers close to completion.

@@ -1,6 +1,6 @@
 # Sweet Home
 
-**Start small. Grow together.** Version 2.3
+**Start small. Grow together.** Version 2.4
 
 A small browser life sim set in a hand-drawn, Myanmar-inspired house, farmyard and countryside road.
 
@@ -25,6 +25,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | Mouse wheel, two-finger scroll, or click and drag | Pan the world. Hold Shift while using a vertical wheel to pan sideways |
 | Pinch, Option/Alt + wheel, or + / − | Zoom in or out |
 | 0 or the camera reset button | Return to the full scene |
+| Upgrade Center (hammer) | Improve characters, tools, installed machines, livestock, kitchen and storage from any gameplay scene |
 | Housekeeping | Assign timed chores to Juju or Thihan, pause or resume a job, or choose a manual mini-game |
 | E or select a world marker | Interact with automatic tool selection. Selecting a marker walks you to it first |
 | Q or click the Juju or Thihan portrait | Switch characters |

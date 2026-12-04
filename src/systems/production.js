@@ -92,7 +92,7 @@ const Production = (() => {
       const spec=Object.hasOwn(machines,job?.id)?machines[job.id]:null;
       if(!spec) continue;
       const plain=key===spec.equipment;
-      const parallel=key.startsWith(`${spec.equipment}:`)&&/^[2-4]$/.test(key.split(':')[1]);
+      const parallel=key.startsWith(`${spec.equipment}:`)&&/^[2-4]$/.test(key.slice(spec.equipment.length+1));
       if((job.id==='eggs'?!/^hen-[1-9]\d{0,8}$/.test(key):!plain&&!parallel)||
         !Number.isFinite(job.remaining)||!Number.isFinite(job.total)||job.total<=0) continue;
       const outputs={};

@@ -2026,8 +2026,9 @@
 
   function planStatus(id) {
     if(routine.dining?.id===id) return routine.dining.phase==='eat'?'Eating':'Served';
-    if(kitchen.ready?.meal===id) return kitchen.ready.place==='hand'?'Carrying':'Food Ready';
-    if(kitchen.job?.meal===id) return 'Cooking';
+    const batch=Kitchen.readyBatches(kitchen).find(food=>food.meal===id);
+    if(batch) return batch.place==='hand'?'Carrying':'Food Ready';
+    if(Kitchen.jobs(kitchen).some(job=>job.meal===id)) return 'Cooking';
     return routine.meals[id].status;
   }
 
@@ -2073,14 +2074,14 @@
     return result.ok;
   }
 
-  function finishCooking() {
+  function finishCooking(jobId) {
     const result=commitEconomy(({kitchen:food,context})=>{
-      const batch=Kitchen.finish(food,context);
+      const batch=Kitchen.finish(food,context,jobId);
       return {ok:!!batch,batch};
     });
     if(!result.ok) return;
     const {batch}=result;
-    if(companion.mode==='cook') Companion.stop(companion);
+    if(batch.shared&&companion.mode==='cook') Companion.stop(companion);
     done.add('cook');
     Housekeeping.soilAfterUse(housekeeping,'wipe-stove',routine.day);
     const juju=people[0];
@@ -2110,13 +2111,17 @@
     },bring:()=>{
       household.close();
       bringFood(person);
+    },storeMeal:id=>{
+      const result=commitEconomy(({kitchen:food,context})=>({ok:Kitchen.storeMeal(food,context,id)}));
+      if(result.ok) openCooking(person);
+      else return 'Make room in the refrigerator for two portions.';
     },stored:()=>{
       if(!Kitchen.fromFridge(kitchen,mealForCooking())) return;
       refresh();
       save();
       openCooking(person);
-    },cancel:()=>{
-      if(!commitEconomy(({kitchen:food,context})=>({ok:!!Kitchen.cancel(food,context,person.id)})).ok) return;
+    },cancel:jobId=>{
+      if(!commitEconomy(({kitchen:food,context})=>({ok:!!Kitchen.cancel(food,context,person.id,jobId)})).ok) return;
       speak(person,'Cooking cancelled. The ingredients are still here.');
       refresh();
       save(true);
@@ -3093,7 +3098,7 @@
       if(!plate) return true;
       juju.householdPose='dishes';
       if(!CharacterEnergy.canSpend(juju,CharacterEnergy.costs.house.dishes)) return false;
-      const step=Companion.wash(companion,plates,plate,juju.id,seconds);
+      const step=Companion.wash(companion,plates,plate,juju.id,seconds,juju.houseReduction);
       if(step==='clean') {
         spendEnergy(juju,CharacterEnergy.costs.house.dishes);
         QuickHousekeeping.worked(quick,routine.day);
@@ -4137,11 +4142,11 @@
     PlantResources.morning(plantResources,routine.day);
     Economy.advanceDay(economy,routine.day);
     Lucky.worldMorning(lucky,routine.day);
-    if(kitchen.job) kitchen.job.meal=null;
-    if(kitchen.ready) {
-      kitchen.ready.meal=null;
-      kitchen.ready.delivery=false;
-      kitchen.ready.requested=false;
+    for(const job of Kitchen.jobs(kitchen)) job.meal=null;
+    for(const batch of Kitchen.readyBatches(kitchen)) {
+      batch.meal=null;
+      batch.delivery=false;
+      batch.requested=false;
     }
     for(const meal of Object.values(routine.meals)) if(meal.portions) {
       Kitchen.recoverPortions(kitchen,meal.recipe,null,meal.portions);
@@ -4232,16 +4237,23 @@
     save();
   }
 
-  function tickKitchen(seconds,dt) {
-    tickGiftErrand(dt);
-    if(kitchen.job&&!kitchen.job.paused) {
-      Kitchen.progress(kitchen.job,seconds);
-      people[0].activity='Cooking';
-      people[0].householdPose='cook';
+  function tickCookingBatches(seconds) {
+    const juju=people[0];
+    const jobs=Kitchen.jobs(kitchen).filter(job=>!job.paused);
+    for(const job of jobs) {
+      Kitchen.progress(job,seconds);
+      const bar=document.getElementById(job.id);
+      if(bar) bar.value=job.progress;
     }
-    if(kitchen.job&&!kitchen.job.paused&&Kitchen.finished(kitchen.job)) finishCooking();
-    const bar=dom('meal-progress');
-    if(bar&&kitchen.job&&household.dialog.open&&household.dialog.dataset.mode==='cook') bar.value=kitchen.job.progress;
+    if(jobs.length&&juju.scene==='house'&&!juju.action&&!juju.moving&&!juju.rest?.remaining&&!juju.sleeping&&
+      House.canInteract(juju,bringMeal)) {
+      juju.householdPose='cook';
+    }
+    for(const job of jobs.filter(Kitchen.finished)) finishCooking(job.id);
+  }
+
+  function tickKitchen(dt) {
+    tickGiftErrand(dt);
     if(!kitchen.ready||overlayOpen()) return;
     const juju=people[0];
     if(kitchen.ready.requested) {
@@ -4453,10 +4465,11 @@
         return;
       }
       if(bedtime.day===null) {
+        tickCookingBatches(seconds);
         if(brushGather) tickBrushGather(dt);
         if(chapterProgress.together&&!mealBusy()) tickTogether(seconds,dt);
         if(!mealBusy()&&!brushGather&&!bathroom.privacy&&
-          !(household.dialog.open&&household.dialog.dataset.mode==='brushing')) tickKitchen(seconds,dt);
+          !(household.dialog.open&&household.dialog.dataset.mode==='brushing')) tickKitchen(dt);
         if(!brushGather) tickMeals(dt);
         tickCompanion(seconds,dt);
         tickQuick(seconds,dt);

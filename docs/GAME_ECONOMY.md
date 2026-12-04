@@ -10,11 +10,12 @@ The household starts with 500 coins. Uncle Ben’s cart opens in the Afternoon f
 | Chicken Coop | 5,000 coins | Installed Rice Mill |
 | Chicken | 1,000 coins each | Installed coop and a free space |
 | Bean and Oil Machine | 10,000 coins | Sufficient funds |
-| Storage Upgrade | 3,000 coins | Preview |
 | Rice Flour Grinder | 4,500 coins | Installed Rice Mill |
 | Noodle Press | 6,500 coins | Installed Rice Flour Grinder |
 
-All cards are visible initially. They identify ownership, pending delivery, affordability and missing prerequisites. Selecting equipment as a goal is free. An unpurchased goal uses the current price. Old paid receipts keep the amount already charged. Deliveries arrive the following morning. Coop capacity counts paid pending birds as well as those already on the farm.
+The equipment cards are visible from Day 1. They identify ownership, pending delivery, affordability and missing prerequisites. Selecting equipment as a goal is free. An unpurchased goal uses the current price. Old paid receipts keep the amount already charged. Deliveries arrive the following morning. Coop capacity counts paid pending birds as well as those already on the farm.
+
+Owned equipment is upgraded through the hammer button. The shared wallet and finance ledger record upgrade payments, and storage capacity upgrades are in Home & Storage. Earlier Storage Upgrade goals can still appear in Household Finances. See [the Upgrade Center](UPGRADE_SYSTEM.md).
 
 ## Pacing model
 

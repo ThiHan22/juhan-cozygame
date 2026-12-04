@@ -1,4 +1,4 @@
-# Sweet Home 2.3
+# Sweet Home 2.4
 
 **Start small. Grow together.**
 
@@ -32,9 +32,13 @@ See [Quick Housekeeping](docs/HOUSEKEEPING_SYSTEM.md).
 
 ## V2.3 equipment and Myanmar production
 
-Uncle Ben’s equipment cards are visible from Day 1. The Rice Mill costs 10,000 coins and unlocks Paddy once installed. After that, a 5,000-coin Chicken Coop and 1,000-coin chickens add egg production. A Bean and Oil Machine costs 10,000 coins. Separate paid upgrades make rice flour and noodles. Orders retain their original receipts and arrive the following morning.
+Uncle Ben’s equipment cards are visible from Day 1. The Rice Mill costs 10,000 coins and unlocks Paddy once installed. After that, a 5,000-coin Chicken Coop and 1,000-coin chickens add egg production. A Bean and Oil Machine costs 10,000 coins. Separate equipment purchases make rice flour and noodles. Orders retain their original receipts and arrive the following morning.
 
 The kitchen and machines share an illustrated recipe book and connected storage for Quick Start and optional drag or tap preparation. Juju can cook Mohinga at home and serve it with the existing reusable plates. See [production and recipes](docs/PRODUCTION_SYSTEM.md) and [prices](docs/GAME_ECONOMY.md).
+
+## V2.4 player progression
+
+The hammer HUD opens the Upgrade Center from any gameplay scene. Spend household coins on independent character energy and efficiency, tool improvements, production speed and parallel slots, larger flocks, faster eggs, pantry and refrigerator space, and kitchen slots. Two upgrades can run in parallel while characters work. Pause freezes the saved timers. Uncle Ben sells new equipment for next-morning delivery. Existing timed activities keep the settings they started with. See [upgrade levels, prices and timing](docs/UPGRADE_SYSTEM.md).
 
 ## Lucky and friendship
 
@@ -42,6 +46,6 @@ The first 1,000-coin balance schedules Lucky’s one-time rescue for the followi
 
 ## Future and provisional
 
-Household appliances, the storage upgrade, town facilities, additional animals, wholesale orders and restaurant ownership are scheduled in the roadmap.
+Household appliances, town facilities, additional animals, wholesale orders and restaurant ownership are scheduled in the roadmap.
 
 See [farm layout](docs/FARM_LAYOUT.md), [dynamic farming](docs/DYNAMIC_FARMING_SYSTEM.md), [V2 vision](docs/GAME_VISION_V2.md), [roadmap](ROADMAP.md), [time management](docs/TIME_MANAGEMENT.md), [farming](docs/FARMING_SYSTEM.md), [story progression](docs/STORY_PROGRESSION.md) and [save rules](docs/SAVE_SYSTEM.md).

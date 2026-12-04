@@ -117,18 +117,21 @@ test('Day 1 seeds mature with a single pour over configured active seconds',()=>
   }
 });
 
-test('controlled casts guarantee a bite within three attempts and preserve a partially reeled fish',()=>{
+test('a V2.4 cast can miss repeatedly and a partially reeled fish survives reload',()=>{
   const {Fishing}=load();
   let fishing=Fishing.initial();
   fishing.rod=true;
   for(let cycle=0;cycle<5;cycle++) {
     assert(!Fishing.start(fishing,'juju'));
-    for(let index=0;index<3;index++) {
+    for(let index=0;index<4;index++) {
       assert(Fishing.start(fishing,'thithi',()=>.5));
       assert.equal(Fishing.tick(fishing,3,()=>.99),null);
-      assert.equal(Fishing.tick(fishing,.5,()=>.99),index===2?'bite':'empty');
+      assert.equal(Fishing.tick(fishing,.5,()=>.99),'empty');
       fishing=Fishing.restore(JSON.parse(JSON.stringify(fishing)));
     }
+    assert(Fishing.start(fishing,'thithi',()=>.5));
+    const rolls=[.59,.99,.99];
+    assert.equal(Fishing.tick(fishing,3.5,()=>rolls.shift()),'bite');
     const hooked=fishing.attempt.hooked;
     assert.equal(hooked.species,'rohu');
     assert.equal(hooked.weight,298);
@@ -245,11 +248,10 @@ test('legacy cast timing and stored counts migrate and misses show no bite',()=>
   assert.equal(Fishing.total(fishing),2);
   assert.equal(Fishing.at(fishing,'basket').length,2);
   assert.equal(fishing.misses,1);
+  const legacy=Fishing.restore({...fishing,misses:2,attempt:{owner:'thithi',phase:'waiting',wait:2,remaining:2}});
+  assert.equal(Fishing.tick(legacy,2,()=>.99),'bite');
   assert(Fishing.start(fishing,'thithi',()=>0));
-  assert.equal(Fishing.tick(fishing,2,()=>.60),'bite');
-  fishing.attempt=null;
-  assert(Fishing.start(fishing,'thithi',()=>0));
-  assert.equal(Fishing.tick(fishing,2,()=>.99),'bite');
+  assert.equal(Fishing.tick(fishing,2,()=>.60),'empty');
   assert.equal(Fishing.total(fishing),2);
 });
 
@@ -2207,7 +2209,7 @@ test('autonomous sink stages preserve partial scrubbing and use Juju’s plate p
   assert.equal(saved.items.length,4);
 });
 
-test('Lucky watches a live line from solid ground without changing the hooked fish or its guarantee',()=>{
+test('Lucky watches a live line from solid ground without changing the hooked fish',()=>{
   const {Lucky,Fishing,WorldScenes,LocalGame}=load();
   const pet=Lucky.restore(null,true),nav=Lucky.navigation(),fishing=Fishing.initial();
   const angler={id:'thithi',zone:'garden',x:7.25,y:17.6};
@@ -3156,6 +3158,7 @@ test('V2.3 equipment catalog charges once and delivers a Rice Mill on the very n
     assert(Economy.selectGoal(economy,id).ok);
     assert(!Economy.orderEquipment({economy,farm,day:1},id).ok);
   }
+  assert(!Economy.equipmentStock(economy).some(item=>item.id==='storageUpgrade'));
   assert(Economy.selectGoal(economy,'riceMill').ok);
   assert.equal(Object.keys(economy.equipment).length,0);
   farm.money=9999;
@@ -3532,4 +3535,163 @@ test('character, tool and storage stats apply independently and keep previously 
   const job=QuickHousekeeping.assign(QuickHousekeeping.initial(1),'juju','dishes',{reduction:juju.houseReduction});
   assert.equal(job.total,12.75);
   assert.equal(Upgrades.duration(4,Upgrades.reduction(upgrades,'hoe')),4);
+  upgrades.levels.hoe=4;
+  assert.equal(Upgrades.duration(4,Upgrades.reduction(upgrades,'hoe')),2);
+});
+
+test('V2.4 fishing thresholds are independent of previous misses and frozen per cast',()=>{
+  const {Fishing,Upgrades}=load();
+  const fishing=Fishing.initial();
+  fishing.rod=true;
+  for(const [level,chance] of [[1,.6],[2,.7],[3,.8],[4,.9]]) {
+    const upgrades={levels:{rod:level}};
+    for(const roll of [chance,.99]) {
+      assert(Fishing.start(fishing,'thithi',()=>0,Upgrades.reduction(upgrades,'rod')));
+      assert.equal(Fishing.tick(fishing,2,()=>roll),'empty');
+    }
+    assert(Fishing.start(fishing,'thithi',()=>0,Upgrades.reduction(upgrades,'rod')));
+    const saved=Fishing.restore(fishing);
+    assert.equal(saved.attempt.chance,chance);
+    assert.equal(Fishing.tick(saved,2,()=>chance-.01),'bite');
+    fishing.attempt=null;
+  }
+});
+
+test('machine slots keep separate inputs, frozen timers and outputs across reload',()=>{
+  const {Farm,Economy,Upgrades,Production,Kitchen,Fishing,LocalGame}=load();
+  const farm=Farm.initial(),economy=Economy.initial(2),kitchen=Kitchen.initial(),production=Production.initial();
+  const upgrades=Upgrades.initial(),fishing=Fishing.initial();
+  const context={farm,fishing,upgrades,connected:true};
+  const state={farm,economy,kitchen,production,upgrades,fishing,context,day:2};
+  for(const id of ['riceMill','chickenCoop','oilPress']) economy.equipment[id]={orderedDay:1,dueDay:2,installedDay:2,paid:5000};
+  assert(Kitchen.deposit(kitchen,context,'pantry','paddy',6));
+  assert(Production.start(production,'riceMill','mill',state).ok);
+  upgrades.levels['riceMill-slots']=2;
+  upgrades.levels['riceMill-speed']=2;
+  assert(Production.start(production,'riceMill','mill',state).ok);
+  assert(!Production.start(production,'riceMill','mill',state).ok);
+  assert.equal(Production.atStation(production,'riceMill').length,2);
+  assert.equal(production.jobs.riceMill.total,30);
+  assert.equal(production.jobs['riceMill:2'].total,25);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','paddy'),0);
+  assert(Production.tick(production,25));
+  const saved=LocalGame.decode({version:LocalGame.version,...state,time:{lastOvernight:2,minutes:1800}});
+  const stock={farm:saved.farm,fishing:saved.fishing,upgrades:saved.upgrades};
+  const collect=key=>Production.collect(saved.production,key,{kitchen:saved.kitchen,context:stock}).ok;
+  assert.equal(saved.production.jobs.riceMill.remaining,5);
+  assert(!collect('riceMill'));
+  assert(collect('riceMill:2'));
+  assert(!collect('riceMill:2'));
+  assert(Production.tick(saved.production,5));
+  assert(collect('riceMill'));
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','rice'),7);
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','broken-rice'),2);
+  assert.equal(Upgrades.machineSeconds({levels:{'oilPress-speed':4}},Production.machines.pressPeanuts),22.5);
+});
+
+test('coop upgrades preserve legacy birds and improve later egg batches without granting chickens',()=>{
+  const {Farm,Economy,Upgrades,Production,Kitchen,Fishing}=load();
+  const farm=Farm.initial(),economy=Economy.initial(2),kitchen=Kitchen.initial(),production=Production.initial();
+  const upgrades=Upgrades.initial(),context={farm,fishing:Fishing.initial(),upgrades};
+  const state={farm,economy,kitchen,context,upgrades,day:2};
+  economy.equipment.chickenCoop={orderedDay:1,dueDay:2,installedDay:2,paid:5000};
+  economy.flock=Array.from({length:4},(_,index)=>({id:`hen-${index+1}`,orderedDay:1,dueDay:2,installedDay:2,paid:1000}));
+  economy.henSerial=4;
+  farm.money=8000;
+  assert.equal(Economy.hens(Economy.restore(economy,2)).length,4);
+  assert(!Economy.orderEquipment(state,'chicken').ok);
+  assert(Kitchen.deposit(kitchen,context,'pantry','chicken-feed',2));
+  assert(Production.start(production,'hen-1','eggs',state).ok);
+  upgrades.levels['coop-size']=2;
+  upgrades.levels['egg-speed']=3;
+  assert.equal(Economy.hens(economy).length,4);
+  assert.equal(Economy.coopCapacity(upgrades),6);
+  assert(Economy.orderEquipment(state,'chicken').ok);
+  assert(Production.start(production,'hen-2','eggs',state).ok);
+  assert.equal(production.jobs['hen-1'].total,60);
+  assert.equal(production.jobs['hen-2'].total,40);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','chicken-feed'),0);
+});
+
+test('three kitchen slots reserve individual fish and shared stock, restore jobs and serve outputs once',()=>{
+  const {Farm,Kitchen,Fishing,Upgrades,LocalGame,DailyRoutine,Plates}=load();
+  const farm=Farm.initial(),kitchen=Kitchen.initial(),fishing=Fishing.initial(),upgrades=Upgrades.initial();
+  const context={farm,fishing,upgrades,connected:true};
+  assert(Kitchen.deposit(kitchen,context,'pantry','oil',2));
+  assert(Fishing.addLegacy(fishing,'common','basket',2));
+  const [first,second]=Fishing.at(fishing,'basket');
+  assert(Kitchen.start(kitchen,context,'friedFish','juju','lunch',first.id));
+  assert(!Kitchen.start(kitchen,context,'steamed','juju','dinner'));
+  upgrades.levels['kitchen-slots']=3;
+  upgrades.levels['juju-cooking']=2;
+  assert(!Kitchen.start(kitchen,context,'friedFish','juju','dinner',first.id));
+  assert(Kitchen.start(kitchen,context,'friedFish','juju','dinner',second.id));
+  assert(Kitchen.start(kitchen,context,'steamed','juju','dinner'));
+  const [a,b,c]=Kitchen.jobs(kitchen);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','oil'),0);
+  assert.equal(Kitchen.produceUsed(kitchen,context,'basket'),2);
+  assert.equal(a.duration,20);
+  assert.equal(b.duration,18);
+  assert(!Kitchen.start(kitchen,context,'steamed','juju','dinner'));
+  assert(Kitchen.cancel(kitchen,context,'juju',b.id));
+  assert.equal(second.place,'basket');
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','oil'),1);
+  assert(Kitchen.progress(c,c.duration));
+  assert.equal(Kitchen.finish(kitchen,context,c.id).recipe,'steamed');
+  assert(Kitchen.progress(a,10)===false);
+  const saved=LocalGame.decode({version:LocalGame.version,farm,kitchen,fishing,upgrades,time:{lastOvernight:1,minutes:720}});
+  const stock={farm:saved.farm,fishing:saved.fishing,upgrades:saved.upgrades,connected:true};
+  assert.equal(saved.kitchen.job.id,a.id);
+  assert.equal(saved.kitchen.job.progress,10);
+  assert.equal(saved.kitchen.ready.recipe,'steamed');
+  assert(Kitchen.progress(saved.kitchen.job,10));
+  assert.equal(Kitchen.finish(saved.kitchen,stock,a.id).recipe,'friedFish');
+  assert(!Kitchen.finish(saved.kitchen,stock,a.id));
+  assert.equal(Fishing.find(saved.fishing,first.id).place,'consumed');
+  assert.equal(Fishing.find(saved.fishing,second.id).place,'basket');
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','oil'),1);
+  const ready=Kitchen.restore(saved.kitchen);
+  assert.equal(Kitchen.readyBatches(ready).length,2);
+  const leftovers=Kitchen.restore(saved.kitchen);
+  const otherBatch=Kitchen.readyBatches(leftovers)[1];
+  assert(Kitchen.storeMeal(leftovers,stock,otherBatch.id));
+  assert(!Kitchen.storeMeal(leftovers,stock,otherBatch.id));
+  assert.equal(leftovers.stock.fridge['meal-friedFish'],2);
+  assert.equal(leftovers.ready.recipe,'steamed');
+  assert(Kitchen.storeCookedRice(ready,stock));
+  const routine=DailyRoutine.initial(1),plates=Plates.initial();
+  assert(Kitchen.collect(ready,'juju'));
+  assert(Kitchen.serve(ready,routine,plates,'lunch','juju'));
+  assert.equal(routine.meals.lunch.portions,2);
+  assert(!Kitchen.serve(ready,routine,plates,'lunch','juju'));
+  assert.equal(Kitchen.readyBatches(ready).length,0);
+});
+
+test('V2.3 saves retain paid deliveries, wallet and ongoing work under default V2.4 levels',()=>{
+  const {LocalGame,Upgrades,Kitchen}=load({
+    version:26,farm:{money:7132,water:4},time:{lastOvernight:4,minutes:5040,phase:'afternoon'},
+    economy:{equipment:{riceMill:{orderedDay:1,dueDay:2,installedDay:2,paid:5000},
+      oilPress:{orderedDay:4,dueDay:5,installedDay:null,paid:10000}}},
+    production:{jobs:{riceMill:{id:'mill',remaining:4,total:30,outputs:{rice:2,'broken-rice':1}}}},
+    kitchen:{stock:{pantry:{rice:3},fridge:{},basket:{}},job:{recipe:'steamed',progress:6,worker:'juju',
+      reserved:[{id:'rice',place:'pantry',count:1}]}},
+  });
+  const data=LocalGame.read(0);
+  assert.equal(data.farm.money,7132);
+  assert.equal(data.farm.water,4);
+  assert.equal(data.economy.equipment.riceMill.paid,5000);
+  assert.equal(data.economy.equipment.oilPress.dueDay,5);
+  assert.equal(data.economy.equipment.oilPress.installedDay,null);
+  assert.equal(data.production.jobs.riceMill.remaining,4);
+  assert.equal(Upgrades.level(data.upgrades,'storage'),1);
+  assert.equal(Upgrades.level(data.upgrades,'riceMill-speed'),1);
+  assert.equal(Kitchen.jobs(data.kitchen).length,1);
+  assert.equal(data.kitchen.job.progress,6);
+  assert.equal(Kitchen.jobDuration(data.kitchen.job),15);
+  assert(LocalGame.write(0,data));
+  const after=LocalGame.read(0);
+  assert.equal(after.version,27);
+  assert.equal(after.farm.money,7132);
+  assert.equal(after.kitchen.job.id,data.kitchen.job.id);
+  assert.equal(after.economy.equipment.riceMill.paid,5000);
 });

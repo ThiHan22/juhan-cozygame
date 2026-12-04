@@ -16,7 +16,7 @@ const Fishing = (() => {
   const fish={...species,...legacy};
   const sizeClicks={Small:3,Medium:5,Large:7};
   const duration={min:2,max:5};
-  const biteChance=[.40,.70,1];
+  const legacyBiteChance=[.40,.70,1];
   const places=['hands','basket','pantry','fridge','floor','cooking','sold','consumed'];
   const initial=()=>({rod:false,items:[],serial:0,totalCaught:0,xp:0,misses:0,attempt:null});
   const total=state=>state.totalCaught;
@@ -52,10 +52,10 @@ const Fishing = (() => {
     return true;
   }
 
-  function start(state,owner,random=Math.random,chance) {
+  function start(state,owner,random=Math.random,chance=.60) {
     if(!ContextActions.allowed(owner,'fish')||!state.rod||state.attempt||held(state,owner)) return false;
     const wait=duration.min+random()*(duration.max-duration.min);
-    state.attempt={owner,phase:'waiting',wait,remaining:wait,progress:0,...(chance===undefined?{}:{chance})};
+    state.attempt={owner,phase:'waiting',wait,remaining:wait,progress:0,chance};
     return true;
   }
 
@@ -64,9 +64,9 @@ const Fishing = (() => {
     if(!cast||cast.suspended||cast.phase!=='waiting') return null;
     cast.remaining=Math.max(0,cast.remaining-seconds);
     if(cast.remaining>0) return null;
-    const chance=cast.chance??biteChance[Math.min(state.misses,biteChance.length-1)];
+    const chance=cast.chance??legacyBiteChance[Math.min(state.misses,legacyBiteChance.length-1)];
     if(!cast.hooked&&chance<1&&random()>=chance) {
-      state.misses=Math.min(biteChance.length-1,state.misses+1);
+      state.misses=Math.min(legacyBiteChance.length-1,state.misses+1);
       state.attempt=null;
       return 'empty';
     }
@@ -76,8 +76,7 @@ const Fishing = (() => {
       const {min,max}=species[id];
       cast.hooked=details(id,Math.min(max,min+Math.floor(random()*(max-min+1))));
     }
-    // A hooked fish carries the guarantee forward until the player lands it.
-    state.misses=biteChance.length-1;
+    if(cast.chance===undefined) state.misses=legacyBiteChance.length-1;
     cast.phase='bite';
     return 'bite';
   }
@@ -134,7 +133,7 @@ const Fishing = (() => {
     } else for(const id of Object.keys(legacy)) addLegacy(state,id,'basket',Math.min(9999,integer(raw?.inventory?.[id])));
     state.totalCaught=Math.max(integer(raw?.totalCaught),state.items.filter(item=>item.day!==null).length,Array.isArray(raw?.items)?0:state.items.length);
     state.xp=integer(raw?.xp);
-    state.misses=Math.min(biteChance.length-1,integer(raw?.misses));
+    state.misses=Math.min(legacyBiteChance.length-1,integer(raw?.misses));
     const cast=raw?.attempt;
     if(!state.rod||cast?.owner!=='thithi'||!['waiting','bite'].includes(cast.phase)) return state;
     const hooked=validateSpecimen(cast.hooked)??(Object.hasOwn(legacy,cast.result)?details(cast.result,legacy[cast.result].min):null);
@@ -146,11 +145,11 @@ const Fishing = (() => {
     if(Number.isFinite(cast.chance)&&cast.chance>=0&&cast.chance<1) state.attempt.chance=cast.chance;
     if(hooked) state.attempt.hooked=hooked;
     if(bite) {
-      state.misses=biteChance.length-1;
+      state.misses=legacyBiteChance.length-1;
       state.attempt.progress=Math.min(effort(state.attempt)-1,integer(cast.progress));
     }
     return state;
   }
 
-  return {fish,species,legacy,duration,biteChance,initial,start,tick,reel,suspend,restore,total,addLegacy,at,held,find,move,describe,color,effort};
+  return {fish,species,legacy,duration,initial,start,tick,reel,suspend,restore,total,addLegacy,at,held,find,move,describe,color,effort};
 })();
