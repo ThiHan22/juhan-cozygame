@@ -17,6 +17,13 @@
 The sections below record historical development. V2 requirements and current status are defined in the roadmap.
 
 
+## Implemented · V2.5 living village
+
+- [x] Expand Village Road while preserving the gate and old save coordinates.
+- [x] Pack supplied architecture, scenery, residents, wildlife and horizon artwork.
+- [x] Add landmarks, stable residents, lightweight animal routines and phase lighting.
+- [x] Verify village navigation, camera gestures, responsive layouts and save compatibility.
+
 ## Implemented · V2.5 farm layout and editing
 
 - [x] Audit property access and move the two village residences across the gate.

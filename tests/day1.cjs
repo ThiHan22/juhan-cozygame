@@ -15,12 +15,12 @@ function load(save=null,{rejectWrite=()=>false}={}) {
     Date:{now:()=>now++},
   });
   const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/kitchen','systems/repair','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets'];
+    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/kitchen','systems/repair','systems/village-life','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({FarmLayout,QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
+  return vm.runInContext('({VillageLife,FarmLayout,QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
 }
 
 test('contextual house actions use concrete icons and check character and tool availability',()=>{
@@ -3815,4 +3815,87 @@ test('loading a different farm layout keeps the saved coordinates and identities
   assert.equal(saved.carriedItems.entries[0].count,2);
   assert.equal(saved.fishing.items[0].id,'fish-1');
   assert.equal(saved.fishing.items[0].x,x);
+});
+
+test('expanded Village Road connects all twelve homes and three village landmarks to the farm gate',()=>{
+  const {WorldScenes,MerchantNPC}=load();
+  const {road,garden}=WorldScenes.maps;
+  assert.equal(road.width*road.depth,30*22*2);
+  assert.equal(WorldScenes.villageHomes.length,12);
+  assert.equal(WorldScenes.villageStops.length,3);
+  assert.equal(new Set(WorldScenes.villageHomes.map(home=>home.id)).size,12);
+  const entrance=WorldScenes.arrival('road','farmGate');
+  assert(entrance&&road.canStand(entrance.x,entrance.y));
+  for(const home of WorldScenes.villageHomes) {
+    const door=WorldScenes.villageDoor(home);
+    const path=road.findPath(entrance,door,null,door);
+    assert(path,home.id);
+    assert(road.canInteract(path.at(-1)??entrance,door),home.id);
+  }
+  const stops=road.objects.filter(item=>['village-stop','road-note'].includes(item.kind));
+  for(const item of stops) {
+    const finish=road.findPath(entrance,road.center(item),null,item);
+    assert(finish,item.id);
+    assert(road.canInteract(finish.at(-1)??entrance,item),item.id);
+  }
+  assert(!garden.furniture.some(item=>item.type==='village-house'));
+  assert(!road.objects.some(item=>item.kind==='merchant'));
+  assert.equal(MerchantNPC.visit(2,2160,'afternoon').zone,'garden');
+});
+
+test('village residents keep stable homes and walk or work while decorative wildlife follows the phases',()=>{
+  const {WorldScenes,VillageLife}=load();
+  const {road}=WorldScenes.maps;
+  let seed=13;
+  const random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+  const state=VillageLife.create(road,WorldScenes.villageHomes,WorldScenes.villageDoor,random);
+  const positions=state.roster.map(actor=>({x:actor.x,y:actor.y}));
+  assert.equal(state.roster.length,4);
+  assert.equal(new Set(state.roster.map(actor=>actor.home)).size,4);
+  let sawWork=false;
+  for(let i=0;i<720;i++) {
+    VillageLife.tick(state,'afternoon',.08);
+    assert(state.roster.every(actor=>road.canStand(actor.x,actor.y)));
+    assert(state.animals.every(actor=>road.canStand(actor.x,actor.y)));
+    if(state.roster.some(actor=>actor.pose==='hammer'||actor.pose==='saw')) sawWork=true;
+  }
+  assert(sawWork,'carpenter reaches the bench');
+  assert(state.roster.some((actor,i)=>Math.hypot(actor.x-positions[i].x,actor.y-positions[i].y)>1));
+  assert(state.animals.filter(actor=>actor.kind==='chick').every(actor=>actor.follow.kind==='hen'));
+  const day=VillageLife.visibleActors(state,true);
+  assert(day.some(actor=>actor.kind==='butterfly')&&day.some(actor=>actor.kind==='bird'));
+  assert(!day.some(actor=>actor.kind==='firefly'));
+  VillageLife.tick(state,'night',.08);
+  const night=VillageLife.visibleActors(state,true);
+  assert(night.some(actor=>actor.kind==='firefly'));
+  assert(night.some(actor=>actor.frame==='cat-sleep'));
+  assert(!night.some(actor=>actor.kind==='butterfly'));
+});
+
+test('a V2.5 save resumes the expanded village edge and retains independent locations and farm state',()=>{
+  const {Farm,LocalGame,WorldScenes,Economy,Upgrades}=load();
+  const farm=Farm.initial();
+  Farm.convertTerrain(farm);
+  farm.money=8940;
+  const economy=Economy.initial(3);
+  economy.equipment.riceMill={orderedDay:1,dueDay:2,installedDay:2,paid:10000};
+  const upgrades=Upgrades.initial();
+  upgrades.levels['riceMill-speed']=2;
+  const source={farm,economy,upgrades,active:'juju',done:[],
+    people:{juju:{zone:'road',x:42.75,y:7.94,energy:64},thithi:{zone:'garden',x:9,y:23,energy:91}},
+    time:{lastOvernight:3,minutes:4140,phase:'night'},
+    farmLayout:{positions:{doghouse:{x:10,y:24}}},
+    production:{jobs:{riceMill:{id:'mill',total:25,remaining:7,outputs:{rice:2,'broken-rice':1}}}},
+  };
+  assert(LocalGame.write(0,source));
+  const saved=LocalGame.read(0);
+  assert.equal(saved.version,28);
+  assert.equal(saved.time.phase,'night');
+  assert.equal(saved.people.juju.zone,'road');
+  assert.equal(saved.people.thithi.zone,'garden');
+  assert.equal(WorldScenes.restorePoint('road',saved.people.juju).x,42.75);
+  assert.equal(saved.farm.money,8940);
+  assert.equal(saved.farmLayout.positions.doghouse.y,24);
+  assert.equal(saved.upgrades.levels['riceMill-speed'],2);
+  assert.equal(saved.production.jobs.riceMill.remaining,7);
 });

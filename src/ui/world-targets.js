@@ -4,7 +4,7 @@ const WorldTargets = (() => {
   // Art heights in canvas units for the visible faces over navigation footprints.
   const heights={bed:41,sofa:46,table:32,radio:41,wardrobe:89,pantry:93,sink:49,stove:58,
     dining:37,washstand:73,toilet:25,'bath-bucket':24,'privacy-door':48,chair:36,bin:28,wash:31,fold:36,chest:35,shed:84,storage:39,clothesline:51,
-    doghouse:61,'broken-fence':27,cottage:166,production:87,tropical:90,'landscape-plant':85,'outdoor-pot':19};
+    doghouse:61,'broken-fence':27,cottage:166,'village-house':120,'village-building':98,production:87,tropical:90,'landscape-plant':85,'outdoor-pot':19};
   function inFootprint(point,project,{x,y,w,d,z,base=0}) {
     const outline=[project(x,y+d,z),project(x,y,z),project(x+w,y,z),
       project(x+w,y,base),project(x+w,y+d,base),project(x,y+d,base)];

@@ -1,0 +1,44 @@
+.stage:is([data-zone=garden],[data-zone=road]) {
+  background:linear-gradient(177deg,#8a9d64,#a1ae6d 75%,#91a85f);
+}
+.stage:is([data-zone=garden],[data-zone=road])::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:max(49vh,328px);
+  background:url("assets/environment/village/horizon.webp?v=village25") center top / max(100vw,1030px) 100% no-repeat;
+  mask-image:linear-gradient(#000 0%,#000 46%,transparent 100%);
+  pointer-events:none;
+}
+#focus-character {
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  background:#fcf3dfec;
+}
+#focus-character svg { width:17px;height:17px; }
+@media (max-height:520px) and (min-width:600px) {
+  .stage[data-touch=true] .touch-camera:has(#focus-character:not([hidden])) {
+    bottom:calc(var(--bottom) + 42px);
+    gap:4px;
+  }
+  .stage[data-touch=true] .touch-camera:has(#focus-character:not([hidden])) .icon-button { width:36px;height:36px; }
+}
+.village-place { display:grid; justify-items:start; gap:8px; }
+.village-place canvas { justify-self:center; max-width:100%; height:auto; }
+.village-place p { margin:0; }
+.village-display { display:flex; gap:10px; flex-wrap:wrap; }
+.village-display figure { width:124px; margin:0; padding:7px; border-radius:9px; background:#edebd4; text-align:center; }
+.village-display canvas { display:block; width:87px; height:67px; object-fit:contain; margin:auto; }
+.village-display figcaption { font-size:12px; }
+@media (orientation:portrait) and (max-width:620px) {
+  .stage[data-zone=road][data-touch=true] .routine-shortcuts {
+    left:var(--left); right:var(--right); top:calc(var(--top) + 83px); gap:4px;
+  }
+  .stage[data-zone=road] .routine-shortcuts .header-button {
+    min-height:29px; padding-inline:5px; font-size:10px; white-space:nowrap;
+  }
+  .stage[data-zone=road] .routine-shortcuts #clock-mode { width:100%; font-size:10px; line-height:1.15; }
+  .stage[data-zone=road][data-touch=true] :is(.player-hud,.tasks-button) { top:calc(var(--top) + 134px); }
+  .stage[data-zone=road][data-touch=true] .hud .onboarding { top:calc(var(--top) + 242px); }
+}

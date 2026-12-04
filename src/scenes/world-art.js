@@ -960,7 +960,7 @@ const HouseArt = (() => {
       ctx.fillRect(x,y,length,breadth);
     }
     ctx.restore();
-    for(const item of map.furniture.filter(object=>object.type==='cottage'||object.type==='village-house')) {
+    for(const item of map.furniture.filter(object=>object.type==='cottage'||object.type==='village-house'&&!object.art)) {
       bakeBuilding(item,Math.min(2,scale*1.43));
     }
   }
@@ -1264,7 +1264,7 @@ const HouseArt = (() => {
   }
 
   function foregroundObstruction(item,actor) {
-    if(!actor||!['cottage','village-house','tropical','landscape-plant','production','shed','doghouse'].includes(item.type)||
+    if(!actor||!['cottage','village-house','village-building','tropical','landscape-plant','production','shed','doghouse'].includes(item.type)||
       item.type==='production'&&!item.blocks()) return false;
     const feet=p(actor.x,actor.y);
     const front=p(item.x+item.w,item.y+item.d);
@@ -1375,6 +1375,7 @@ const HouseArt = (() => {
     ctx.lineJoin='round';
     ctx.lineCap='round';
     if(zone==='house') cleaningFloor(state,time);
+    if(zone==='road') VillageArt.ground(ctx,p);
     if(zone==='garden'&&state.farm.terrain) actors.push(...farmTiles(state));
     if(zone==='garden'&&state.farmEdit) {
       farmPlacementGrid();
@@ -1389,6 +1390,10 @@ const HouseArt = (() => {
     const drawables=orders[zone](actors);
     const playerIndex=drawables.findIndex(item=>item.draw&&item.id===state.active?.id);
     for(const [index,item] of drawables.entries()) {
+      if(zone==='road'&&state.visible) {
+        const anchor=item.draw?p(item.x,item.y):p(item.x+item.w/2,item.y+item.d/2);
+        if(!state.visible(anchor,item.draw?85:220)) continue;
+      }
       const obscures=zone!=='house'&&index>playerIndex&&playerIndex>=0&&!item.draw&&foregroundObstruction(item,state.active);
       const source=!!state.farmEdit?.preview&&state.farmEdit.selected?.id===item.id;
       if(obscures||source) {ctx.save();ctx.globalAlpha=source?.43:.46;}
@@ -1406,7 +1411,7 @@ const HouseArt = (() => {
           ctx.restore();
         }
       } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
-      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
+      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,state.villageLight)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
       if(obscures||source) ctx.restore();
     }
     if(zone==='garden'&&state.farmEdit) farmPlacementGuide(state);

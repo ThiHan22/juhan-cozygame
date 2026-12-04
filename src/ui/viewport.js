@@ -229,7 +229,7 @@ const GameViewport = (() => {
       const unit=event.deltaMode===1?16:event.deltaMode===2?camera.height:1;
       const dx=clamp(event.deltaX*unit,-160,160);
       const dy=clamp(event.deltaY*unit,-160,160);
-      if(event.ctrlKey||event.altKey) {
+      if(event.ctrlKey||event.altKey||art.wheelZoom&&dy&&!event.shiftKey&&Math.abs(dx)<Math.abs(dy)) {
         zoomAt(zoom*Math.exp(-dy*(event.ctrlKey ? .008 : .0037)),event);
       } else {
         placeCamera(camera.scale,camera.x-dx-(event.shiftKey?dy:0),camera.y-(event.shiftKey?0:dy));
@@ -265,7 +265,17 @@ const GameViewport = (() => {
       return {x:(clientX-rect.left-camera.x)/camera.scale,y:(clientY-rect.top-camera.y)/camera.scale};
     }
     const toScreen=point=>({x:camera.x+point.x*camera.scale,y:camera.y+point.y*camera.scale});
-    return {startFrame,toArt,toScreen,reset,setView,zoomBy,follow,frameRoom,scale:()=>camera?.scale??1};
+    function focus(point) {
+      selectedFrame=null;
+      clearPointers();
+      placeCamera(camera.scale,camera.width/2-point.x*camera.scale,camera.height/2-point.y*camera.scale);
+    }
+    function visible(point,margin=0) {
+      const {x,y}=toScreen(point);
+      const padding=margin*camera.scale;
+      return x>=-padding&&y>=-padding&&x<=camera.width+padding&&y<=camera.height+padding;
+    }
+    return {startFrame,toArt,toScreen,reset,setView,zoomBy,follow,focus,visible,frameRoom,scale:()=>camera?.scale??1};
   }
 
   return {fit,attach};

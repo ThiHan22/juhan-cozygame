@@ -210,3 +210,16 @@ The browser tests used isolated saves with purchased equipment, reserved positio
 | Physical devices | Unverified | Touch input was tested with Chrome emulation. |
 
 `node --test tests/*.cjs` passed **130 of 130** tests. Browser playtests used isolated slots. The ordinary house exit, Village Road gate, merchant order, and placement controls were exercised directly. Saved positions, time and supplies shortened setup for targeted scenarios.
+
+## Sweet Home V2.5 · Living village
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Size and navigation | Pass | The 44 × 30 map doubles the old playable area. The pathfinder reaches all twelve residential doors, the workshop, tea shop, market, eastern road and farm gate. |
+| Village life and phase lighting | Pass | Seeded tests exercised resident routes, carpenter work, chick following, nocturnal cats and fireflies, and verified that ground actors stay on navigable tiles. Chrome showed the village by day and at Night with readable paths and markers. |
+| Merchant and gameplay separation | Pass | The browser visited the workshop, tea shop and market, verified the workshop samples grant no equipment, and confirmed that Village Road has no merchant target even during Afternoon. |
+| Camera and responsive controls | Pass | Chrome exercised desktop drag, wheel zoom and character focus. Touch emulation exercised drag, pinch, camera focus and the farm gate at 390 × 844, 820 × 1180, and 844 × 390. The narrow portrait HUD keeps the routine buttons clear of the character picker. |
+| Save compatibility | Pass | A remote village position survives reload with independent character locations, household funds, phase, farm layout, a running machine batch and its upgrade levels. Save version 28 is retained. |
+| Frame pacing | Pass | Short local Chrome samples measured frame intervals near 16.7 ms in the tested viewports. These samples reflect desktop Chrome and its touch emulation. |
+
+`node --test tests/*.cjs` passed **133 of 133** tests. The browser exercised normal world controls in an isolated slot. Physical phone and tablet hardware were outside these measurements.

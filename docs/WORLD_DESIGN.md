@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | House | Living room, bedroom, kitchen and restroom/laundry area on a 16 × 14 interior grid | Porch → farmyard |
 | Farmyard | 46 × 38 yard with a raised teak house, three buildable fields, lotus pond and fishing deck, clothesline, seed shed, doghouse and farm gate pullout | Cottage door → house, garden gate → Village Road |
-| Village Road | 30 × 22 village lane with dirt tracks, neighboring Myanmar houses, a bicycle and a signed village approach | Property gate → farmyard |
+| Village Road | 44 × 30 village with twelve homes, a workshop, a tea shop, a market and a signed eastern road | Property gate → farmyard |
 
 Scene coordinates, anchors, solid footprints, door and gate arrivals, and cart waypoints live in `src/systems/scenes.js`. The artwork and the walking surface use the same isometric axes. Shared navigation checks ground bounds, swept collision against obstacles, the other character when in the same scene, and clear access to interaction targets. Open gates provide a traversable channel between solid posts. The pond uses a conservative solid footprint.
 
@@ -26,4 +26,4 @@ The Home, East and South fields have 94 viable cells. Dirt paths connect the hom
 
 ## Planned
 
-The town square, shops, and expanded shed storage. Lucky’s adoption and care are playable.
+Future village commerce, customer orders and expanded shed storage. See [the living village](LIVING_VILLAGE.md).

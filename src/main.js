@@ -34,6 +34,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     minus: '<path d="M5 12h14"/>',
     overview: '<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="2"/>',
+    focus: '<path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M8 16c1-3 7-3 8 0"/><circle cx="12" cy="9" r="2.4"/>',
     pointer: '<path d="M5 3.5v15l4-4 3 6 2-1-3-6h6.4z"/>',
     bed: '<path d="M3 19v-8m18 8v-5a2 2 0 0 0-2-2H9v5m-6 0h18M5 12V8a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v4m-7 0h4"/>',
     pot: '<path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zm-3 2h3m14 0h3M4 11l2-3h12l2 3M10 8V5h4v3"/>',
@@ -106,6 +107,7 @@
   const touchLayout=matchMedia('(any-pointer: coarse), (max-width: 1050px) and (max-height: 520px) and (orientation: landscape), (max-width: 1050px) and (orientation: portrait)');
   const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout);
   let people, active, done, carriedItems, effects, now, marker, currentNearby, currentRoom, currentHint;
+  let villageLife=null;
   let upgrades, upgradeNoticeUntil=0, production, openStation, economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship;
   let bedtime, companion, quick, toolSet, farm, outdoors, plantResources, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
   let bathroom,brushGather,paintBrushing,brushOpened;
@@ -298,6 +300,7 @@
   for(const [id,symbol,action] of [
     ['zoom-in','plus',()=>viewport.zoomBy(1.25,map().project(active.x,active.y))],
     ['zoom-out','minus',()=>viewport.zoomBy(.8,map().project(active.x,active.y))],
+    ['focus-character','focus',()=>viewport.focus(map().project(active.x,active.y,23))],
     ['zoom-reset','overview',resetCamera],
   ]) {
     const button=dom(id);
@@ -306,7 +309,10 @@
   }
 
   function updateTouchLayout() {
-    touchCamera.hidden=!touchLayout.matches;
+    const outdoor=active?.zone==='garden'||active?.zone==='road';
+    touchCamera.hidden=!touchLayout.matches&&!outdoor;
+    dom('focus-character').hidden=!outdoor;
+    for(const id of ['zoom-in','zoom-out','zoom-reset']) dom(id).hidden=!touchLayout.matches;
     stage.dataset.touch=String(touchLayout.matches);
     currentHint=null;
   }
@@ -398,6 +404,7 @@
   }
 
   function reset(stored=null) {
+    villageLife=null;
     now=performance.now();
     previous=now;
     bathroom=stored?.bathroom??Bathroom.restore(null);
@@ -749,6 +756,7 @@
     const focused=document.activeElement;
     const focusWorld=dom('tools').contains(focused)||dom('markers').contains(focused);
     stage.dataset.zone=active.zone;
+    updateTouchLayout();
     dom('tools').replaceChildren();
     dom('markers').replaceChildren();
     toolButtons.clear();
@@ -768,7 +776,7 @@
     const descriptions={
       house:'Isometric house with a bedroom, living room, kitchen and laundry area',
       garden:'Myanmar homestead with a raised wooden house, expandable farm fields and a lotus pond',
-      road:'Myanmar village road with neighboring houses and a sign to the village',
+      road:'Walkable Myanmar village with residential lanes, a workshop, tea shop and market',
     };
     canvas.setAttribute('aria-label',descriptions[active.zone]);
     dom('markers').setAttribute('aria-label',`${names[active.zone]} interactions`);
@@ -1235,6 +1243,7 @@
       const productsReady=item.kind==='production'&&stationJobs(item.equipment).some(([,job])=>job.remaining===0);
       const markerCaption=item.kind==='portal'?names[item.to]:isPond?item.label:item.kind==='supplies'?'Storage shed':item.kind==='production'?(productsReady?(item.equipment==='chickenCoop'?'Egg ready':'Products ready'):Economy.equipment[item.equipment].name):
         item.kind==='merchant'?(routine.merchant?MerchantNPC.name:'Merchant cart'):
+        item.kind==='village-stop'?item.label:
         item===luckyTarget&&lucky.stage==='adopted'?'Lucky':'';
       const biting=isPond&&liveCast(active)&&fishing.attempt.phase==='bite';
       const label=productsReady?(item.equipment==='chickenCoop'?'Collect an egg':'Collect products'):biting?'Reel in at the pond':
@@ -3850,8 +3859,25 @@
       return;
     } else if(item.kind==='merchant') {
       showMerchant(person);
+    } else if(item.kind==='village-stop') {
+      const building=maps.road.byId[item.building];
+      const {node,button}=HouseholdUI;
+      const content=node('div','','village-place');
+      content.append(VillageArt.picture(building.art),node('p',building.description));
+      if(building.art==='workshop') {
+        const display=node('div','','village-display');
+        for(const equipment of ['riceMill','oilPress']) {
+          const sample=node('figure');
+          sample.append(ProductionArt.picture(equipment),node('figcaption',Economy.equipment[equipment].name));
+          display.append(sample);
+        }
+        content.append(display);
+      }
+      content.append(button('Back to the lane',household.close));
+      household.render('village-place',building.name,'Village Road',content,person);
+      return;
     } else if(item.kind==='road-note') {
-      const text='The Village Road leads past the neighboring houses. The village square is still being built.';
+      const text='The road carries on toward the limestone hills. The tea shop and market are back along the lane.';
       speak(person,text,null,6200);
     } else if(item.kind==='plot') {
       usePlot(person,item);
@@ -4228,6 +4254,13 @@
       return {id:person.id,...anchor,
         draw:(ctx,point)=>PeopleArt.draw(ctx,point,person,now,person===active,liveCast(person),{pose,seatHeight:anchor.seatHeight,tension})};
     });
+    if(active.zone==='road'&&villageLife) {
+      for(const actor of VillageLife.visibleActors(villageLife,settings.animations&&!reduced())) {
+        if(viewport.visible(map().project(actor.x,actor.y),78)) {
+          drawables.push({...actor,draw:(ctx,point)=>VillageArt.renderActor(ctx,point,actor)});
+        }
+      }
+    }
     for(const site of Object.values(WorldScenes.resourceSites[active.zone]??{})) {
       const phase=plantResources.entries[site.id].phase;
       if(site.fallen&&['fallen','expired'].includes(phase)) {
@@ -4304,7 +4337,7 @@
     light={...next,phase:phase.id};
     dom('next-phase').textContent=phase.action;
     dom('clock').textContent=`Day ${routine.day} · ${GameTime.format(minutes)}`;
-    worldLight.style.backgroundColor=light.color;
+    worldLight.style.backgroundColor=active.zone!=='house'&&phase.id==='night'?'rgba(39,69,92,.36)':light.color;
   }
 
   function requestPhaseAdvance() {
@@ -4670,6 +4703,10 @@
     if(clockNotice.textContent!==scheduledActivity) clockNotice.textContent=scheduledActivity;
     if(!pause) {
       const seconds=elapsed/1000;
+      if(active.zone==='road'&&!travelLoading.open) {
+        villageLife??=VillageLife.create(maps.road,WorldScenes.villageHomes,WorldScenes.villageDoor);
+        VillageLife.tick(villageLife,timeState.phase,dt);
+      }
       tickUpgrades(seconds);
       const passed=GameTime.activityMinutes(seconds);
       timeState.elapsed+=passed;
@@ -4751,7 +4788,7 @@
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
-    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecipe:routine.meals[routine.dining?.id]?.recipe,lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,farmEdit,active},actors(),marker,
+    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecipe:routine.meals[routine.dining?.id]?.recipe,lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,farmEdit,active,visible:viewport.visible,villageLight:light},actors(),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,light.windows,animated?ambientTime:0);
     hint();
     const cast=liveCast(active)?fishing.attempt:null;

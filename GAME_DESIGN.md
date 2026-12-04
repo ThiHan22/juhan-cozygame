@@ -11,7 +11,7 @@ Grow crops and gather supplies, sell products, buy useful equipment, and expand 
 ## Phase 1 playable foundation
 
 - Start each day at 6 AM and use the phase button to choose Afternoon at noon, Evening at 5 PM, Night at 9 PM and the next morning. Walking or travelling changes location only. The afternoon cart closes through a confirmation.
-- The house, farmyard and village lane are accessible from Day 1. Village Road reaches a signed village approach. Uncle Ben takes orders at the farmyard pullout during Afternoon. The town square and its other shops are Phase 3.
+- The house, farmyard and village lane are accessible from Day 1. Village Road reaches a signed village approach. Uncle Ben takes orders at the farmyard pullout during Afternoon. Village Road now includes homes, the carpenter workshop, a tea shop and a market. Dedicated village businesses remain on the roadmap.
 - Build farmland lets either character clear land and choose tiles in three connected fields. Till → plant → water → wait → harvest remains the crop loop. Each of the five initial crops allows eight active planted tiles. Existing cultivated plots migrate with their growth and water status.
 - Keep independent activity and recovery, with 30-second rest, real-time crop growth and fishing, and schedules tied to player-selected phases.
 - Breakfast, lunch and dinner are optional. Food can wait at the table. Select one diner or choose Eat together. Meals restore energy and use existing plates. Night sleep needs neither a meal nor household work.
@@ -43,6 +43,10 @@ The hammer HUD opens the Upgrade Center from any gameplay scene. Spend household
 ## V2.5 farm layout and customization
 
 The farm contains the household property, pond, shed, fields, pet shelter, owned equipment and one farm trading pullout. Neighboring houses line Village Road. Edit Farm moves selected trees, decorations, Lucky’s doghouse, and installed equipment on a temporary grid. Confirmed positions preserve item identities and activity state. Newly delivered equipment waits for a valid farm placement. See [Farm Edit Mode](docs/FARM_EDIT_MODE.md).
+
+## V2.5 living Myanmar village
+
+Village Road is a 44 × 30 walkable scene with twelve homes, gardens, connected lanes, workshop samples, a tea shop and a market stall. Named residents and ambient animals follow the existing world phases. The farm and village share a Hpa-an-inspired mountain horizon. See [the village design](docs/LIVING_VILLAGE.md).
 
 ## Lucky and friendship
 

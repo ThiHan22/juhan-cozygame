@@ -48,9 +48,10 @@ const OutdoorArt = (() => {
     function terrain(map,road) {
       const ctx=context();
       const color=ctx.createLinearGradient(0,0,map.view.width,map.view.height);
-      color.addColorStop(0,road?'#98a363':'#84995f');
-      color.addColorStop(.43,road?'#b2bd77':'#aab975');
-      color.addColorStop(1,road?'#98a363':'#8b9f51');
+      color.addColorStop(0,'#91a85f18');
+      color.addColorStop(.33,road?'#91a85f80':'#8fa46969');
+      color.addColorStop(.68,road?'#a5b978':'#a7b676');
+      color.addColorStop(1,road?'#91a85f':'#8b9f51');
       ctx.fillStyle=color;
       ctx.fillRect(0,0,map.view.width,map.view.height);
       const ground=[p(0,0),p(map.width,0),p(map.width,map.depth),p(0,map.depth)];
@@ -68,7 +69,7 @@ const OutdoorArt = (() => {
         ctx.fillRect(-94*scale,-94*scale,188*scale,188*scale);
         ctx.restore();
       }
-      for(let index=0;index<(road?660:2800);index++) {
+      for(let index=0;index<(road?1170:2800);index++) {
         const x=.12+hash(index*2+1530)*(map.width-.24);
         const y=.12+hash(index*2+1531)*(map.depth-.24);
         const q=p(x,y,.11), size=hash(index*17+57);
@@ -306,8 +307,17 @@ const OutdoorArt = (() => {
       ProductionArt.draw(context(),art,point.x,point.y,largest,largest);
     }
 
-    function piece(o,state,time,resources,lucky,production) {
+    function piece(o,state,time,resources,lucky,production,light) {
+      if(o.art&&['village-house','village-building','village-decor'].includes(o.type)) {
+        VillageArt.place(context(),p,o,time,light);
+        return true;
+      }
       switch(o.type) {
+        case 'village-display': {
+          const q=p(o.x+o.w/2,o.y+o.d/2);
+          ProductionArt.draw(context(),o.art,q.x,q.y,o.size,o.size);
+          return true;
+        }
         case 'pond': pond(o,time); return true;
         case 'production': machines(o,production); return true;
         case 'steps': village.stairs(o); return true;
@@ -358,13 +368,6 @@ const OutdoorArt = (() => {
       if(map===WorldScenes.maps.garden) {
         for(const o of [map.byId['porch-flowers'],map.byId['gate-flowers']]) {
           butterfly(p(o.x+o.w/2,o.y+o.d/2),time,o.x);
-        }
-      } else {
-        const q=p(6.46,10.18);
-        const offset=Math.sin(time*.00051)*25;
-        for(let i=0;i<2;i++) {
-          const x=q.x+offset+i*14, y=q.y-32-i*8;
-          bez(`M${x-5} ${y+2} q3 -5 5 0 q2 -5 5 -3`,null,'#7b805c',1.13);
         }
       }
     }

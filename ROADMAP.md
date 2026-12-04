@@ -5,7 +5,7 @@
 | 1 | Owned-home story, open-ended days, phase controller, save migration and accessible town approach | Implemented |
 | Farm environment and dynamic terrain | Expanded farm, persistent clearing, player-created plots, eight active tiles per crop and save migration | Implemented |
 | 2 | Household Quick Mode, timed assignments for either character, optional manual mini-games and a Day 3 reminder | Implemented |
-| 3 | Town map, portals, shopkeepers and stock inspection | Planned |
+| 3 | Expanded village, connected lanes, scenery, residents, animals and landmark interactions | Implemented in V2.5. Carpenter commerce and town services remain planned |
 | 4 | Merchant economy, optional saving goals and Lucky milestone integration | Implemented in V2.1. Lucky’s trigger started in Phase 1 |
 | 5 | Rice Mill purchase, delivery, installation and production | Implemented in V2.2, with V2.3 shop prices |
 | 6 | Chicken coop, chickens and eggs | Implemented |

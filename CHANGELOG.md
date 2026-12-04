@@ -1,5 +1,11 @@
 # Changelog
 
+## Sweet Home 2.5 · Living Myanmar village
+
+- Double the Village Road area and add twelve homes, connected village paths, a carpenter workshop, tea shop and produce stall.
+- Add four residents, ambient animals, mountain scenery, evening lanterns and nighttime fireflies.
+- Add outdoor character focus and standard wheel zoom on Village Road. Keep the existing farm merchant and save format.
+
 ## Sweet Home 2.5 · Farm Edit Mode and Village Road
 
 - Move neighboring houses to Village Road and keep Uncle Ben at a single farm pullout during Afternoon.
