@@ -7,8 +7,6 @@ The Animation Pack manifest matches the supplied ZIP and defines 37 clips each f
 | Juju and Thihan | Bag-free walk | SW, SE, NW, NE | 6 each | Indoor | Existing bag-free rig with approved head artwork and distance-based steps |
 | Juju and Thihan | Bag-free directional idle | SW, SE, NW, NE | 1 each | Indoor | Approved straight-on bag-free pose for south-facing idle and the original rear rig for north-facing idle |
 | Juju and Thihan | Bagged right-side idle with the correct strap side | SE, NE | 1 each | Outdoor | Mirror the approved left-side idle as specified by the pack |
-| Juju and Thihan | Alternate wardrobe locomotion | SW, SE, NW, NE | 6 walk and 1 idle each | Indoor and outdoor | Existing rig with the selected wardrobe palette and the outdoor bag attachment |
-| Juju and Thihan | Alternate wardrobe priority chores and farming | SW, SE and NW, NE where a rear pose is needed | 4 per action | Indoor and outdoor | Existing rig and the action-specific tools. Default outfit artwork is available for the supported actions below |
 | Juju and Thihan | Walk or stand carrying a loose item | SW, SE, NW, NE | 6 walk and 1 idle each | Indoor and outdoor | Current carrying rig attaches the actual plate, meal, laundry or loose item to the hand |
 | Juju and Thihan | Sweep, mop, handwash clothes or quick-wash dishes at a rear-facing station | NW, NE | 4 per action | Indoor | Available bag-free four-frame activity in front three-quarter view, with the task tool visible |
 | Juju and Thihan | Cloth dusting and surface wiping | SW, SE, NW, NE | 4 each | Indoor | Existing rig with the cloth and normal reach motion. Floor dusting already uses the illustrated broom sequence |

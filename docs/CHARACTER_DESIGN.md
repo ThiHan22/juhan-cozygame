@@ -11,7 +11,7 @@ The neutral image cutouts retain the original contours and colors. The rear Thih
 
 ## Phase 5.2 world artwork
 
-Juju and Thihan use six-frame outdoor walking sequences in all four isometric directions. The bag is part of those illustrations. The outdoor idle art uses the exact front and rear views and reflects the supplied three-quarter idle where the opposite view is absent. The existing bag-free indoor gait and alternate outfits use the original rig.
+Juju and Thihan use six-frame outdoor walking sequences in all four isometric directions. The bag is part of those illustrations. The outdoor idle art uses the exact front and rear views and reflects the supplied three-quarter idle where the opposite view is absent. The existing bag-free indoor gait uses the original rig.
 
 Sweeping, mopping, doing dishes, washing laundry, hoeing, planting, watering, refilling and tomato harvesting use reviewed authored frames where available. Rear hoeing and watering and directional collection have still poses. Cooking, seated dining, sitting, sleeping and reactions use the supplied single poses. The active fishing sequence chooses artwork for cast, wait and bite or reel. The live line and bobber attach to the rendered rod tip. Seated and sleeping illustrations are clipped around the body so the existing chairs, sofa, pillows and bed retain their positions and depth.
 
@@ -19,7 +19,7 @@ The game continues to select visual poses from its existing activities. Privacy,
 
 ## Phase 5.3 live animation
 
-The live resolver switches between idle, walking, working, carrying, sitting, sleeping, eating and reactions. Outdoor walking selects one of four supplied six-frame clips from actual displacement. At normal walk speed the clip plays at 8 fps, with one scale per character and each frame's feet aligned to the ground. The supplied bag-free standing pose is used for south-facing indoor idle. North-facing indoor idle, indoor locomotion and alternate outfits use the existing rig.
+The live resolver switches between idle, walking, working, carrying, sitting, sleeping, eating and reactions. Outdoor walking selects one of four supplied six-frame clips from actual displacement. At normal walk speed the clip plays at 8 fps, with one scale per character and each frame's feet aligned to the ground. The supplied bag-free standing pose is used for south-facing indoor idle. North-facing indoor idle and indoor locomotion use the existing rig. Alternate wardrobe palettes use the same supplied clips with garment-only tint masks.
 
 Quick housekeeping uses the same activity elapsed time as its progress indicator, including pause and save restoration. The four-frame farm actions fit the completed interaction window. Tools are drawn as part of the supplied frame or by the fallback rig. The original household and farm rules still determine the tool, result and work duration. Tea has a prepared seated visual state for a future interaction.
 

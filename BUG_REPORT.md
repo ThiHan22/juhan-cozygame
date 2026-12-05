@@ -1,5 +1,13 @@
 # Sweet Home bug report
 
+## Illustrated animations after the first morning
+
+**Root cause.** Normal sleep changed both characters to a clean wardrobe outfit. The character resolver treated every nonzero outfit ID as a reason to skip the supplied animation clips and use the procedural rig. Chrome showed outfit 0 using the illustrated idle on Day 1 and outfit 2 falling back immediately after normal sleep. Reloading restored the same valid outfit ID and reproduced the same rendering choice.
+
+**Fix.** Clip selection depends on activity, location and direction. The renderer applies the saved palette through garment-only masks over the same artwork. Player initialization and the morning transition share fresh motion state, and save/load still validates and restores active work or rest when appropriate. Each character starts the morning with a fresh stride and no temporary pose, action or route. The existing animation loop continues to draw both characters.
+
+See the [playthrough and regression results](TEST_REPORT.md).
+
 ## Phases 17–20 · Companion play and shared bedtime
 
 | Problem | Root cause | Fix |

@@ -5,6 +5,8 @@ const VisualPacks = (() => {
   const images=new Map();
   const warmed=new WeakSet();
   const readyClips=new WeakSet();
+  const tinted=new Map();
+  const maskAtlas={path:'assets/characters/wardrobe-masks.png'};
   function load({path}) {
     if(!images.has(path)) {
       const image=new Image();
@@ -22,7 +24,47 @@ const VisualPacks = (() => {
     const image=art&&load(art);
     return !!(image?.complete&&image.naturalWidth);
   }
-  function draw(ctx,art,x,y,{scale,anchor=art.anchor,flip=false,mask}={}) {
+  function warmWardrobe() {
+    load(maskAtlas);
+  }
+  function wardrobeImage(art,image,fabric) {
+    const index=WardrobeMasks.paths[art.path];
+    if(index==null||!ready(maskAtlas)) return image;
+    const key=`${art.path}|${fabric.shirt}|${fabric.skirt}`;
+    const previous=tinted.get(key);
+    if(previous) return previous;
+
+    const output=document.createElement('canvas');
+    const layer=document.createElement('canvas');
+    const width=output.width=layer.width=image.naturalWidth;
+    const height=output.height=layer.height=image.naturalHeight;
+    const ctx=output.getContext('2d');
+    const tint=layer.getContext('2d');
+    const {cell,columns}=WardrobeMasks;
+    ctx.drawImage(image,0,0);
+    for(const [offset,color] of [fabric.shirt,fabric.skirt].entries()) {
+      const tile=index+offset;
+      tint.globalCompositeOperation='source-over';
+      tint.clearRect(0,0,width,height);
+      tint.drawImage(load(maskAtlas),tile%columns*cell+1,Math.floor(tile/columns)*cell+1,
+        cell-2,cell-2,0,0,width,height);
+      tint.globalCompositeOperation='source-in';
+      tint.fillStyle=color;
+      tint.fillRect(0,0,width,height);
+      tint.globalCompositeOperation='destination-in';
+      tint.drawImage(image,0,0);
+      ctx.globalCompositeOperation='color';
+      ctx.drawImage(layer,0,0);
+      ctx.globalCompositeOperation='source-atop';
+      ctx.globalAlpha=.28;
+      ctx.drawImage(layer,0,0);
+      ctx.globalAlpha=1;
+    }
+    if(tinted.size>=96) tinted.delete(tinted.keys().next().value);
+    tinted.set(key,output);
+    return output;
+  }
+  function draw(ctx,art,x,y,{scale,anchor=art.anchor,flip=false,mask,fabric}={}) {
     const image=load(art);
     if(!image.complete||!image.naturalWidth) return false;
     ctx.save();
@@ -30,7 +72,7 @@ const VisualPacks = (() => {
     ctx.scale(flip?-scale:scale,scale);
     ctx.translate(-anchor[0],-anchor[1]);
     if(mask) ctx.clip(mask);
-    ctx.drawImage(image,0,0);
+    ctx.drawImage(fabric?wardrobeImage(art,image,fabric):image,0,0);
     ctx.restore();
     return true;
   }
@@ -52,5 +94,5 @@ const VisualPacks = (() => {
     readyClips.add(frames);
     return true;
   }
-  return {get,clip,draw,ready,warm,clipReady};
+  return {get,clip,draw,ready,warm,clipReady,warmWardrobe};
 })();

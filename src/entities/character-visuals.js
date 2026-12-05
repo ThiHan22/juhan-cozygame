@@ -22,7 +22,7 @@ const CharacterAssets = (() => {
     'give-gift':['Offering a gift',8,120,false],'receive-gift':['Receiving a gift',8,120,false],celebrate:['Celebrating',8,95,false],
   };
   const missing=[
-    'Bag-free indoor walking cycles and full alternate-outfit sprite sets',
+    'Bag-free indoor walking cycles',
     'Additional directional angles for tools and furniture poses',
     'Animated cooking, seated eating, sleeping, repairs and shared interactions',
     'Multi-frame Lucky movement in the supplied hand-drawn style',
@@ -101,6 +101,15 @@ const CharacterVisual = (() => {
   const directions={x:['nw','se'],y:['ne','sw']};
   const onePassWork=new Set(['till','plant','water','harvest']);
 
+  function freshMotion() {
+    return {
+      action:null,rest:null,sleeping:false,moving:false,stride:0,route:[],intent:null,queued:null,
+      followTask:null,householdTrip:null,quickTrip:null,replanned:false,activity:null,householdPose:null,
+      gesture:null,notice:null,energyNotice:null,workProgress:null,workCheckUntil:0,
+      switchAt:-Infinity,castAt:-Infinity,reelAt:-Infinity,
+    };
+  }
+
   function movementFacing(dx,dy,previous) {
     const x=Math.abs(dx),y=Math.abs(dy);
     const alongX=directions.x[Number(dx>0)],alongY=directions.y[Number(dy>0)];
@@ -139,7 +148,7 @@ const CharacterVisual = (() => {
     const mood=pose==='sleep'||person.cover?.blink?'asleep':
       previewMood??(person.cover?.emotion?Feelings.normalize(person.cover.emotion):Feelings.get(person,now));
     const outfitId=person.outfitId??0;
-    const useRig=outfitId!==0||!!person.cover||carrying&&['carry','ingredients'].includes(pose);
+    const useRig=!!person.cover||carrying&&['carry','ingredients'].includes(pose);
     const animation=CharacterAssets.animation(person.id,pose,facing,{
       outdoor:wearBag,mood,forceRig:forceRig||(!sourceFrames&&useRig),sourceFrames,
       refilling:action?.item?.id==='pond-refill',crop:action?.artCrop,bite:tension>0,
@@ -167,5 +176,5 @@ const CharacterVisual = (() => {
       progress:timed?progress:Math.min(1,elapsed/cycle),clock,
       head:CharacterAssets.head(person.id,view,mood)};
   }
-  return {resolve,movementFacing,walkSpeed,carrySpeed};
+  return {resolve,freshMotion,movementFacing,walkSpeed,carrySpeed};
 })();

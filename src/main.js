@@ -482,8 +482,8 @@
       const action=resume?{item,pose:item.pose,duration,start:now+timeLeft-duration,end:now+timeLeft,
         farmingReduction,waterLimit:refill?record.action.waterLimit??Farm.watering.capacity:undefined,
         companion:record?.action?.companion===true}:null;
-      return {...profile,...position,...stats,zone,facing,energy,needs,stride:0,moving:false,carried:[],action,rest,sleeping,route:[],intent:null,queued:null,followTask:null,
-        notice:null,energyNotice:null,switchAt:-Infinity,replanned:false};
+      return {...profile,...position,...stats,...CharacterVisual.freshMotion(),zone,facing,energy,needs,
+        carried:[],action,rest,sleeping};
     });
     const [first,second]=people;
     if(first.zone===second.zone && !first.rest && !second.rest && !first.sleeping && !second.sleeping && !map(second).canStand(second.x,second.y,first)) {
@@ -560,6 +560,7 @@
     for(const person of people) {
       const {name,...fabric}=Laundry.palette(person.id,clothing.outfits[person.id]);
       Object.assign(person,fabric,{outfitId:clothing.outfits[person.id]});
+      if(person.outfitId) VisualPacks.warmWardrobe();
     }
   }
 
@@ -4386,20 +4387,7 @@
     washOwner=null;
     pause=false;
     effects=[];
-    for(const person of people) {
-      person.sleeping=true;
-      person.energyNotice=null;
-      person.notice=null;
-      person.gesture=null;
-      person.moving=false;
-      person.route=[];
-      person.intent=null;
-      person.queued=null;
-      person.followTask=null;
-      person.householdTrip=null;
-      person.activity=null;
-      person.householdPose=null;
-    }
+    Feelings.clear();
     front.overnight(completedDay,()=>{
       front.game();
       canvas.focus({preventScroll:true});
@@ -4429,6 +4417,7 @@
     refreshOutfits();
     // Keep interrupted work at its saved location and separate manual sleepers at the shared bed.
     for(const person of sleepers) {
+      Object.assign(person,CharacterVisual.freshMotion());
       const peer=collisionPeer(person);
       const point=nearbyStandingPoint(person,peer)??starts.find(start=>map(person).canStand(start.x,start.y,peer));
       if(point) Object.assign(person,point);

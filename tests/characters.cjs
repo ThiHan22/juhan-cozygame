@@ -7,11 +7,11 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 function load() {
   const context=vm.createContext({});
-  for(const module of ['assets/packs/catalog','src/scenes/visual-packs','src/systems/energy',
+  for(const module of ['assets/packs/catalog','assets/characters/wardrobe-masks','src/scenes/visual-packs','src/systems/energy','src/systems/laundry',
     'src/entities/character-pack-poses','src/entities/character-visuals']) {
     vm.runInContext(fs.readFileSync(path.join(root,module+'.js'),'utf8'),context);
   }
-  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy,SweetHomePackData,VisualPacks})',context);
+  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy,SweetHomePackData,VisualPacks,WardrobeMasks,Laundry})',context);
 }
 
 test('both actors have all twelve expression portraits and transparent registered cutouts',()=>{
@@ -142,8 +142,59 @@ test('outdoor gait uses four authored directions and rooms retain their own furn
     assert.match(rear.sprite.art.path,/farm_rear\/water_left/);
     const gather=CharacterVisual.resolve(walking,1300,{pose:'pick',facing:'se'});
     assert.match(gather.sprite.art.path,/farm_directional\/collect_right/);
-    assert.equal(CharacterVisual.resolve({...inside,outfitId:1},1000,{pose:'eat'}).sprite,null);
+    assert.match(CharacterVisual.resolve({...inside,outfitId:1},1000,{pose:'eat'}).sprite.art.path,/eat_stool/);
   }
+});
+
+test('morning wardrobe rotation and saved outfits retain the same clips, frame timing and pivots',()=>{
+  const {CharacterVisual,Laundry,WardrobeMasks}=load();
+  let laundry=Laundry.restore(null,1);
+  const samples=[
+    {zone:'garden',facing:'se',moving:true,stride:1.1},{zone:'garden',facing:'sw',moving:true,stride:1.6},
+    {zone:'garden',facing:'ne',moving:true,stride:.9},{zone:'garden',facing:'nw',moving:true,stride:.4},
+    {zone:'house',facing:'se'},{zone:'house',facing:'sw',action:{pose:'sweep',start:650}},
+    {zone:'garden',facing:'se',action:{pose:'water',start:500,end:1120,targetId:'field-1-1'}},
+  ];
+  const shape=(id,outfitId,sample)=>{
+    const {sprite,frame,animation}=CharacterVisual.resolve({id,outfitId,energy:100,...sample},1000);
+    assert(Number.isInteger(WardrobeMasks.paths[sprite.art.path]),sprite.art.path);
+    return [sprite.art.path,frame,animation.frameDuration,sprite.scale,sprite.anchor[0],sprite.anchor[1]];
+  };
+  for(let day=1;day<=10;day++) {
+    Laundry.change(laundry,day);
+    laundry=Laundry.restore(JSON.parse(JSON.stringify(laundry)),day);
+    for(const id of ['juju','thithi']) {
+      assert.equal(laundry.outfits[id],day===1?0:2);
+      for(const sample of samples) {
+        const original=shape(id,0,sample);
+        assert.deepEqual(shape(id,laundry.outfits[id],sample),original);
+        assert.deepEqual(shape(id,1,sample),original);
+      }
+    }
+  }
+});
+
+test('a fresh morning drops temporary motion and leaves persistent state on the actor',()=>{
+  const {CharacterVisual}=load();
+  const inventory=[{id:'story-fish'}];
+  const sleeping={
+    id:'juju',energy:100,outfitId:2,zone:'house',facing:'se',needs:{energy:100},carried:inventory,
+    sleeping:true,moving:true,stride:43,rest:{item:{pose:'sleep'}},action:{pose:'water',end:44000},
+    gesture:{pose:'repair',until:45000},queued:{},quickTrip:{},workProgress:{},workCheckUntil:45000,
+  };
+  const awake=Object.assign(sleeping,CharacterVisual.freshMotion());
+  assert.equal(CharacterVisual.resolve(awake,41000).pose,'carry');
+  assert.equal(awake.carried,inventory);
+  assert.equal(awake.outfitId,2);
+  assert.equal(awake.action,null);
+  assert.equal(awake.quickTrip,null);
+  assert.equal(awake.queued,null);
+  assert.equal(awake.workProgress,null);
+  const free={...awake,carried:[]};
+  const idle=CharacterVisual.resolve(free,41000);
+  assert.equal(idle.pose,'idle');
+  assert.equal(idle.frame,0);
+  assert.equal(CharacterVisual.resolve({...free,zone:'garden',moving:true},41010).frame,0);
 });
 
 test('outdoor walking samples the eight-fps gait by distance with a fixed scale and foot contact',()=>{

@@ -298,6 +298,7 @@ const PeopleArt = (() => {
     const ready=sprite&&(state.animation.frameCount===1||VisualPacks.clipReady(state.animation.selection.clip.frames));
     if(ready&&VisualPacks.draw(ctx,sprite.art,x,y,{
       ...sprite,anchor:pillow?sprite.head:sprite.anchor,mask:CharacterPackPoses.mask(sprite.mask),
+      fabric:state.outfitId&&!visual.sourceFrames?person:null,
     })) {
       if(bag&&!sprite.bakedBag) ShoulderBag.draw(ctx,state.facing,state.steps);
       if(!visual.sourceFrames&&pose!=='sleep') {

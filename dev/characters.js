@@ -39,7 +39,7 @@
     const showCutout=controls.reference.checked;
     const options={pose,facing,mood,sourceFrames:showCutout,wearBag:!showCutout};
     const animation=CharacterAssets.animation(profile.id,pose,facing,{
-      outdoor:options.wearBag,mood,sourceFrames:showCutout,forceRig:!showCutout&&outfitId!==0,
+      outdoor:options.wearBag,mood,sourceFrames:showCutout,
     });
     const interval=animation.frameCount*animation.frameDuration+400;
     const elapsed=(now-started)%interval;
