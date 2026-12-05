@@ -2,7 +2,7 @@
 
 ## Equipment and farming
 
-Order equipment from Uncle Ben’s Afternoon cart. Each paid order is saved with the wallet deduction and delivered the next morning. New buildings wait in Edit Farm for placement, with suggested sites in the workyard and stock meadow. The Rice Mill unlocks Paddy seed purchases. The Bean and Oil Machine unlocks Peanut, Chickpea and Sesame seed purchases. The crops reuse the existing till, plant, water and harvest actions. Move available produce to the shared basket or storage before starting a recipe.
+Order equipment from Uncle Ben’s Afternoon cart. Each paid order is saved with the wallet deduction and delivered the next morning. New buildings wait in Edit Farm for placement, with suggested sites in the workyard and stock meadow. The Rice Mill unlocks Paddy seed purchases. The Bean and Oil Machine unlocks Peanut, Chickpea and Sesame seed purchases. The crops reuse the existing till, plant, water and harvest actions. Available produce in the working character’s bag and Main Storage is ready to use in recipes.
 
 ## Configured batches
 
@@ -22,7 +22,7 @@ Each chicken is purchased and delivered individually. The starting coop capacity
 
 The illustrated recipe book shows bilingual recipe names, required and available ingredients, product quantities and active seconds. Use **Quick Start**, or choose **Prepare ingredients** to drag or tap the ingredients into the preparation area. Preparation is temporary. Starting is the transaction boundary.
 
-Machines withdraw from the refrigerator, pantry and household basket and commit inputs and the batch together. Juju reserves ingredients during cooking, including the selected physical fish. A cancellation returns the fish and releases the reserved quantities. The character switch and scene transitions leave machine timers active. Pause freezes them and closed or hidden pages add zero offline time. Completed machine products and eggs remain at the station if main storage lacks room.
+Machines withdraw from the working character’s shoulder bag and Main Storage and commit inputs and the batch together. Juju moves ingredients into escrow at the start of cooking, including the selected physical fish. A cancellation refunds the original sources. The character switch and scene transitions leave machine timers active. Pause freezes them and closed or hidden pages add zero offline time. Completed machine products and eggs remain at the station if the collector’s bag lacks room.
 
 Installed machines have separate speed and slot upgrades. A finished batch keeps its slot and output until collected. Each paid batch uses its own ingredients and keeps its original duration across saves. Egg speed upgrades apply to the next feeding. See [upgrade levels](UPGRADE_SYSTEM.md).
 

@@ -153,7 +153,7 @@ const MarketUI = (() => {
         confirm.setAttribute('aria-describedby',guidance.id);
         const description=node('div','','market-order');
         description.append(node('strong',selected.specimen?Fishing.describe(selected.specimen):name(selected.id,kind)),
-          node('small',kind==='buy'?(selected.id==='hammer'?'To shared outdoor gear':'To household basket'):`From ${source(selected.place)}`));
+          node('small',kind==='buy'?(selected.id==='hammer'?'To shared outdoor gear':'To your shoulder bag'):`From ${source(selected.place)}`));
 
         function quote() {
           count=Number(input.value);

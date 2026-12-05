@@ -76,12 +76,13 @@ const HomeEntry = (() => {
     }
     function backup(index,version='current') {
       const data=version==='plates'?LocalGame.exportBeforePlates(index):
-        version==='v1'?LocalGame.exportBeforeV2(index):version==='field'?LocalGame.exportBeforeTerrain(index):LocalGame.exportSlot(index);
+        version==='v1'?LocalGame.exportBeforeV2(index):version==='field'?LocalGame.exportBeforeTerrain(index):
+        version==='inventory'?LocalGame.exportBeforeInventory(index):LocalGame.exportSlot(index);
       if(!data) { message.textContent='This save is unavailable.';return; }
       const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
       const link=document.createElement('a');
       link.href=url;
-      link.download=`sweet-home-slot-${index+1}${version==='current'?'':version==='plates'?'-before-plates':version==='field'?'-before-dynamic-farm':'-v1'}.json`;
+      link.download=`sweet-home-slot-${index+1}${version==='current'?'':version==='plates'?'-before-plates':version==='field'?'-before-dynamic-farm':version==='inventory'?'-before-shoulder-bags':'-v1'}.json`;
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       message.textContent='Save backup downloaded.';
@@ -128,6 +129,7 @@ const HomeEntry = (() => {
               {aria:`Export original Slot ${index+1} before plate migration`}));
             if(entry.fieldBackup) actions.append(button('Export farm backup',()=>backup(index,'field'),
               {aria:`Export Slot ${index+1} before dynamic farm migration`}));
+            if(entry.inventoryBackup) actions.append(button('Export inventory backup',()=>backup(index,'inventory')));
             if(entry.v1Backup) actions.append(button('Export V1 backup',()=>backup(index,'v1'),
               {aria:`Export V1 backup for Slot ${index+1}`}));
           }

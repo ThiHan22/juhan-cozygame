@@ -32,11 +32,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | E or select a world marker | Interact with automatic tool selection. Selecting a marker walks you to it first |
 | Q or click the Juju or Thihan portrait | Switch characters |
 | C or select the other character in the world | Open the relationship menu when both are in the same area |
-| T or Tools | Open quick equipment. Use 1–9 for garden tools, 4 for the watering can and its meter, or B for the basket |
+| T or Tools | Open quick equipment. Use 1–9 for garden tools, and 4 for the watering can and its meter |
 | Build farmland | Show available field tiles and prepare new soil |
 | Tab from the world or the Tasks button | Open the task drawer. Tab moves between controls once the drawer is open |
-| I or Basket | Open your inventory and see seeds, harvests and water |
-| G or Put down | Place the loose item or basket nearby. Select its pickup marker to retrieve it |
+| I, B, or Inventory | Open your shoulder bag and check Main Storage |
+| G or Put down | Place a loose item nearby. Select its pickup marker to collect it |
 | Esc | Pause from the world or close the open drawer or overlay |
 
 ## A day at Sweet Home
@@ -45,6 +45,6 @@ The couple own their house and start on Day 1 with 500 coins. Grow and gather pr
 
 Juju and Thihan can clear and farm across three fields. Use **Build farmland** to choose a tile, clear any obstacle, till, plant, water and harvest the ripe crop. Each of the five initial crops can occupy eight tiles at once. Thihan can discover the free rod at the shed, and Juju handles the existing manual sink, washing and cooking activities. Version 21 migrates previously cultivated plots and keeps the original save available to export.
 
-On phones and tablets, tap the ground or a marker to walk, drag to pan, and pinch to zoom. The world and HUD support portrait and landscape.
+On phones and tablets, tap the ground or a marker to walk, drag with two fingers to pan, and pinch to zoom. The world and HUD support portrait and landscape.
 
 Run regression tests with `node --test tests/*.cjs`. See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md), [controls and time](docs/TIME_MANAGEMENT.md) and [test report](TEST_REPORT.md).

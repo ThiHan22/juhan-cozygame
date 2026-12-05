@@ -1,5 +1,12 @@
 # Changelog
 
+## Sweet Home 2.5 · Shoulder bags and camera controls
+
+- Add two-finger pan and pinch locking while keeping the Hpa-an backdrop and HUD fixed.
+- Collect crops, fish and materials directly into Juju’s and Thihan’s shoulder bags.
+- Link Main Storage access points, add a filtered refrigerator view, and upgrade capacities with the hammer.
+- Save version 29 retains over-capacity inventory, individually weighted fish, pending rewards, and a pre-migration backup.
+
 ## Sweet Home 2.5 · Living Myanmar village
 
 - Double the Village Road area and add twelve homes, connected village paths, a carpenter workshop, tea shop and produce stall.

@@ -69,6 +69,7 @@ const LocalGame = (() => {
     const farmLayout=FarmLayout.restore(data.farmLayout,{...farm,cleared:data.outdoors?.cleared},economy);
     const garden=WorldScenes.farmNavigation(farmLayout.positions,economy,farm.terrain);
     const fishing=Fishing.restore(data.fishing,garden);
+    if(kitchen.bags) for(const item of Fishing.at(fishing,'basket')) Fishing.move(fishing,item.id,'basket','pantry');
     const carriedItems=CarryItems.restore({...data,legacyGarden:data.version===1},new Set(done),garden);
     if(data.version<12) {
       CarryItems.reconcileLegacy(carriedItems,farm);
@@ -144,7 +145,7 @@ const LocalGame = (() => {
       if(!decoded) return {index,occupied:!!entry,valid:false};
       const world=GameTime.world(decoded.time);
       return {index,occupied:true,valid:true,day:decoded.time.lastOvernight,time:GameTime.format(world.minutes),
-        money:decoded.farm.money,plateBackup:valid(entry.plateBackup?.data),v1Backup:valid(entry.v1Backup?.data),fieldBackup:valid(entry.fieldBackup?.data),savedAt:Number.isFinite(entry.savedAt)?entry.savedAt:0};
+        money:decoded.farm.money,plateBackup:valid(entry.plateBackup?.data),v1Backup:valid(entry.v1Backup?.data),fieldBackup:valid(entry.fieldBackup?.data),inventoryBackup:valid(entry.inventoryBackup?.data),savedAt:Number.isFinite(entry.savedAt)?entry.savedAt:0};
     });
   }
   function read(index) {
@@ -170,6 +171,9 @@ const LocalGame = (() => {
     if(!fresh&&data.farm?.terrain&&valid(previous?.data)&&!previous.data.farm.terrain) {
       record.fieldBackup={data:previous.data,savedAt:previous.savedAt,revision:previous.revision};
     } else if(!fresh&&valid(previous?.fieldBackup?.data)) record.fieldBackup=previous.fieldBackup;
+    if(!fresh&&data.kitchen?.bags&&valid(previous?.data)&&!previous.data.kitchen?.bags) {
+      record.inventoryBackup={data:previous.data,savedAt:previous.savedAt,revision:previous.revision};
+    } else if(!fresh&&valid(previous?.inventoryBackup?.data)) record.inventoryBackup=previous.inventoryBackup;
     slots[index]=record;
     return persist(slots)?token:null;
   }
@@ -196,6 +200,7 @@ const LocalGame = (() => {
   function exportBeforeTerrain(index) {
     return pack(validSlot(index)?loadStorage()[index]?.fieldBackup:null);
   }
+  const exportBeforeInventory=index=>pack(validSlot(index)?loadStorage()[index]?.inventoryBackup:null);
   function pack(entry) {
     return valid(entry?.data)?JSON.stringify({game:'Sweet Home',format:1,savedAt:entry.savedAt,data:entry.data},null,2):null;
   }
@@ -213,5 +218,5 @@ const LocalGame = (() => {
     slots[index]={data,savedAt:Date.now(),revision:nextRevision()};
     return persist(slots);
   }
-  return {version,list,read,write,revision,commit,decode,latest,remove,exportSlot,exportBeforePlates,exportBeforeV2,exportBeforeTerrain,parseImport,importSlot};
+  return {version,list,read,write,revision,commit,decode,latest,remove,exportSlot,exportBeforePlates,exportBeforeV2,exportBeforeTerrain,exportBeforeInventory,parseImport,importSlot};
 })();

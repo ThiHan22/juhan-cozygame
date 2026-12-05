@@ -35,13 +35,13 @@ const Repair = (() => {
 
   function start(state,pantry,id,person,inventory=null) {
     if(!ContextActions.allowed(person.id,'repair')) return {ok:false,message:ContextActions.hint('repair','repair this structure')};
-    const sources=inventory&&Kitchen.connectedSources(inventory.context);
-    const stock=inventory&&Object.fromEntries(Object.keys(facilities[id].materials).map(material=>[material,
+    const sources=inventory?.context&&Kitchen.connectedSources(inventory.context);
+    const stock=inventory?.context&&Object.fromEntries(Object.keys(facilities[id].materials).map(material=>[material,
       Kitchen.recipeStock(inventory.kitchen,inventory.context,material)]));
     const {site,reason}=inspect(state,id,person,stock||undefined);
     if(reason) return {ok:false,message:reason};
     if(jobFor(state,person.id)) return {ok:false,message:'Finish the current repair first.'};
-    if(inventory) {
+    if(inventory?.context) {
       const {kitchen,context}=inventory;
       const entries=Production.allocate(site.materials,()=>sources,(place,material)=>Kitchen.amount(kitchen,context,place,material));
       for(const entry of entries) Kitchen.withdraw(kitchen,context,entry.place,entry.id,entry.count);

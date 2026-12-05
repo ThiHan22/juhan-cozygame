@@ -67,7 +67,10 @@ const Upgrades = (() => {
     else if(!prerequisite(spec,economy,fishing)) {
       status='Prerequisite required';
       reason=spec.rod?'Find the fishing rod in the storage shed.':`Install the ${Economy.equipment[spec.requires].name} first.`;
-    } else if(farm.money<cost) status='Insufficient coins';
+    } else if(farm.money<cost) {
+      status='Insufficient coins';
+      if(spec.inventoryArt) reason=`${(cost-farm.money).toLocaleString('en-US')} more coins needed`;
+    }
     const affordable=status==='Available';
     if(affordable&&Object.keys(state.jobs).length>=config.limit) status='Upgrade slots full';
     return {...spec,id,current,next,cost,seconds:config.seconds[next],job,status,reason,affordable};

@@ -1089,7 +1089,7 @@ const HouseArt = (() => {
     return layers;
   }
 
-  function gardenPiece(o, state, time, repairedShed=false) {
+  function gardenPiece(o, state, time, repairedShed=false,upgrades) {
     const {x,y,w,d}=o;
     const center=(z=0)=>p(x+w/2,y+d/2,z);
     if(o.type==='plot') {
@@ -1175,6 +1175,8 @@ const HouseArt = (() => {
       return;
     }
     if(o.type==='storage'){
+      const q=center();
+      if(InventoryArt.draw(ctx,'storage',Upgrades.level(upgrades,'storage'),q.x,q.y+8,58)) return;
       box(x+.14,y+.24,.84,.79,10,wood,0,2.5);
       box(x+.20,y+.23,.77,.72,5,teak,10,1.7);
       return;
@@ -1411,7 +1413,7 @@ const HouseArt = (() => {
           ctx.restore();
         }
       } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
-      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,state.villageLight)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed);
+      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,state.villageLight)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed,state.upgrades);
       if(obscures||source) ctx.restore();
     }
     if(zone==='garden'&&state.farmEdit) farmPlacementGuide(state);

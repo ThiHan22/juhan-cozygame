@@ -55,7 +55,7 @@ const ChapterStory = (() => {
     laundryStart:'Start washing an outfit',laundry:'Wash and hang the laundry',merchant:'Meet Uncle Ben',
     cook:'Cook a homemade meal',sale:'Make a sale and earn kyat',storage:'Transfer an item into home storage',
     routine:'Share lunch and dinner',doghouse:'Repair the doghouse',rescue:'Help the terrier at the gate',
-    lucky:'Adopt Lucky',harvest:'Harvest a ripe crop',stockProduce:'Store vegetables in the fridge or pantry',
+    lucky:'Adopt Lucky',harvest:'Harvest a ripe crop',stockProduce:'Deposit vegetables in Main Storage',
     petCare:'Feed or play with Lucky',rentSaved:'Save 700 kyat for rent',landlord:'Meet Mr. Oliver',
     rent:'Pay 700 kyat rent',ending:'Watch the evening celebration',
   };

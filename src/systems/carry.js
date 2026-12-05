@@ -138,8 +138,7 @@ const CarryItems = (() => {
     if(!item||item.kind==='laundry') return false;
     if(specimen(item)) return Kitchen.moveFish(kitchen,context,item.id,'hands',place);
     const contents=item.kind==='harvest'?item.crops:{[item.stockId]:item.count};
-    if(!Object.entries(contents).every(([id,count])=>Kitchen.canDeposit(kitchen,context,place,id,count))) return false;
-    if(item.kind==='harvest'&&!Kitchen.produceRoom(kitchen,context,place,units(item))) return false;
+    if(!Kitchen.fitsBatch(kitchen,context,place,Object.entries(contents))) return false;
     for(const [id,count] of Object.entries(contents)) Kitchen.deposit(kitchen,context,place,id,count);
     remove(state,item);
     return true;

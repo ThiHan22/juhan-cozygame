@@ -91,14 +91,14 @@ const FarmTerrain = (() => {
     return terrain;
   }
 
-  function clear(terrain,id,tool,energy,deposit,reduction=0) {
+  function clear(terrain,id,tool,energy,deposit,reduction=0,fullMessage='Make space in the basket first.') {
     const cell=cells[id];
     if(!cell?.obstacle||terrain[id]?.cleared) return {ok:false,message:'This tile is already clear.'};
     const obstacle=obstacles[cell.cover];
     if(tool!==obstacle.tool) return {ok:false,message:'Equip the right tool for this obstacle.'};
     const cost=CharacterEnergy.farmCost(obstacle.energy,reduction);
     if(energy<cost) return {ok:false,message:'Rest before clearing this tile.'};
-    if(!deposit(obstacle.material,obstacle.count)) return {ok:false,message:'Make space in the basket first.'};
+    if(!deposit(obstacle.material,obstacle.count)) return {ok:false,message:fullMessage};
     terrain[id]={cleared:true};
     return {ok:true,energy:cost,material:obstacle.material,count:obstacle.count};
   }

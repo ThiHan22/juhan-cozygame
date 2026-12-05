@@ -223,3 +223,10 @@ The browser tests used isolated saves with purchased equipment, reserved positio
 | Frame pacing | Pass | Short local Chrome samples measured frame intervals near 16.7 ms in the tested viewports. These samples reflect desktop Chrome and its touch emulation. |
 
 `node --test tests/*.cjs` passed **133 of 133** tests. The browser exercised normal world controls in an isolated slot. Physical phone and tablet hardware were outside these measurements.
+
+## Sweet Home V2.5 shoulder bags and camera
+
+- All 139 Node tests passed. New regression cases cover v28 migration with overflow and individual fish weights, partial deposits, food filtering, source ownership, ingredient escrow, full bags, and independent upgrade payment and completion.
+- Local Chrome playtests used a 1,440 × 900 desktop viewport and touch emulation at 390 × 844, 844 × 390 and 820 × 1,180. Two-finger drag panned at constant zoom, pinch changed zoom, and the scenic layer stayed fixed without moving the character. The Inventory dialog fit all four viewports.
+- Desktop playtests loaded v28 stock above capacity, kept a ripe crop on its plot, completed a bag upgrade, collected the full crop yield, partially deposited at the outdoor box, and reloaded the retained quantities. The upgraded artwork appeared in Inventory.
+- A second desktop run placed and picked up a crop, switched bag owners, verified the refrigerator filter, cancelled cooking and recovered its ingredients, and completed a machine batch sourced from both inventories. A full bag kept the output at the station until the player deposited items.

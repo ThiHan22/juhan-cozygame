@@ -13,7 +13,7 @@ Visit the workshop, tea shop and market through the contextual markers or click 
 
 ## Camera and atmosphere
 
-On Village Road, mouse wheel zooms around the cursor. Mouse dragging and touch dragging pan. Pinching zooms on touch screens. A completed pan or pinch suppresses click-to-move. The **Focus Character** button centers the camera on the active character at the current scale, within the map bounds. It is available outdoors. The farm retains its wheel-to-pan controls. The same one-second gate transition and independent character positions apply.
+On Village Road, mouse wheel zooms around the cursor. Mouse dragging and two-finger touch dragging pan. Pinching zooms on touch screens. A completed pan or pinch suppresses click-to-move. The **Focus Character** button centers the camera on the active character at the current scale, within the map bounds. It is available outdoors. The farm retains its wheel-to-pan controls. The same one-second gate transition and independent character positions apply.
 
 The misty Hpa-an-inspired limestone panorama sits behind the farm and village terrain. The supplied buildings and scenery are separate ground-anchored sprites. The existing phase controller supplies sunrise warmth, afternoon light, amber evening lanterns and teal-blue Night tint with warm windows. Foliage, kettle steam, birds and insects animate locally and respect animation settings. Decorative sprites outside the camera view are skipped.
 

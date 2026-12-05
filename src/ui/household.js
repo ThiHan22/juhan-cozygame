@@ -192,63 +192,6 @@ const HouseholdUI = (() => {
       };
     }
 
-    function storage({title,kicker,person,slots,held,basket,capacity,notice,icon}) {
-      const content=node('div','','physical-storage');
-      if(capacity) content.append(node('p',capacity,'stock-capacity'));
-      if(basket) {
-        const header=node('section','','stock-basket');
-        header.append(node('strong',basket.label));
-        for(const action of basket.actions) header.append(button(action.label,action.run,{disabled:action.disabled}));
-        content.append(header);
-      }
-      const status=node('p',notice,'stock-message');
-      status.setAttribute('role','status');
-      content.append(status);
-      function slot(item) {
-        const card=node('li','','stock-slot');
-        if(item.art) card.append(ProductionArt.picture(item.art,'stock-illustration'));
-        else if(item.resource||item.ingredient&&Object.hasOwn(Farm.catalog,item.ingredient)||item.species) {
-          const art=node('canvas','','stock-illustration');
-          art.width=54;
-          art.height=42;
-          art.setAttribute('aria-hidden','true');
-          if(item.resource) PlantResourceArt.icon(art,item.resource);
-          else if(item.species) HouseArt.fishIcon(art,item.species);
-          else HouseArt.cropIcon(art,item.ingredient);
-          card.append(art);
-        } else {
-          const picture=node('span','','stock-illustration stock-icon');
-          picture.setAttribute('aria-hidden','true');
-          picture.innerHTML=icon(item.symbol??'basket');
-          card.append(picture);
-        }
-        card.append(node('strong',item.label),node('small',item.detail));
-        if(item.take) {
-          const action=button('Take One',()=>item.take(1),{disabled:item.disabled});
-          action.setAttribute('aria-label',`Take one ${item.label}${item.species?' · '+item.detail:''}`);
-          card.append(action);
-        }
-        return card;
-      }
-      if(held.length) {
-        content.append(node('h3','In hand'));
-        const list=node('ul','','stock-grid');
-        for(const item of held) {
-          const card=slot(item);
-          for(const action of item.actions) card.append(button(action.label,action.run,{disabled:action.disabled,primary:action.primary}));
-          list.append(card);
-        }
-        content.append(list);
-      }
-      content.append(node('h3','Contents'));
-      if(slots.length) {
-        const list=node('ul','','stock-grid');
-        for(const item of slots) list.append(slot(item));
-        content.append(list);
-      } else content.append(node('p','Empty','stock-empty'));
-      render('storage',title,kicker,content,person);
-    }
-
     function cooking({kitchen,context,person,start,bring,stored,cancel,storeRice,storeMeal,hints}) {
       const content=node('div','','simple-cooking');
       const controls=node('div','','routine-actions');
@@ -307,7 +250,7 @@ const HouseholdUI = (() => {
       render('cook','Cook a meal','Kitchen',content,person);
     }
 
-    return {dialog,close,render,schedule,plateCupboard,washLaundry,storage,cooking,owner:()=>owner,manual:()=>dialog.open&&['laundry','cook','bathroom','brushing'].includes(dialog.dataset.mode)};
+    return {dialog,close,render,schedule,plateCupboard,washLaundry,cooking,owner:()=>owner,manual:()=>dialog.open&&['laundry','cook','bathroom','brushing'].includes(dialog.dataset.mode)};
   }
   return {build,node,button};
 })();

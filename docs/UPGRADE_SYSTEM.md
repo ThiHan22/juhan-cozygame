@@ -1,6 +1,6 @@
-# V2.4 Upgrade Center
+# Upgrade Center
 
-Open the hammer button from the house, farm or village road. Its badge counts upgrades the household can afford with the current coins and prerequisites. The green accent indicates a running upgrade. The center shows active jobs above the Characters, Farming Tools, Machines, Livestock, and Home & Storage categories.
+Open the hammer button from the house, farm or village road. Its badge counts upgrades the household can afford with the current coins and prerequisites. The green accent indicates a running upgrade. The center shows active jobs above the Characters, Farming Tools, Machines, Livestock, Home & Storage, and Inventory & Storage categories.
 
 Upgrades are sequential and shared through the household wallet. Up to two can run at once. Levels 2, 3 and 4 take 20, 40 and 60 active seconds respectively. A single save checkpoint records the cost, receipt and timed job. Closing the panel, switching characters, travelling or changing the world phase leaves jobs running. Pause, a hidden tab and time away freeze progression. Completion saves the new level and shows a notification. Actions already underway keep their original timer, capacity or cost snapshot where the upgrade would affect it.
 
@@ -28,10 +28,19 @@ An energy capacity upgrade preserves the current energy. The next rest or overni
 | Production slots, each implemented machine | 1 / 2 / 3 / 4 | 2,500 / 5,000 / 10,000 |
 | Coop capacity | 3 / 6 / 9 / 12 chickens | 3,500 / 7,000 / 14,000 |
 | Egg speed | 60 / 50 / 40 / 30 seconds | 2,500 / 5,000 / 10,000 |
-| Storage capacity relative to baseline | 100 / 150 / 200 / 300% | 3,000 / 6,000 / 12,000 |
 | Kitchen slots | 1 / 2 / 3 | 4,000 / 8,000 |
 
-Only installed equipment qualifies. Every machine slot takes a separate set of ingredients and keeps its output until collected. Coop capacity includes ordered birds and preserves existing flocks. Each chicken needs its own feed. The storage upgrade scales produce and fish space in both the pantry and refrigerator from 20 to 30, 40 and 60 units each. Portable basket capacity is ten.
+Only installed equipment qualifies. Every machine slot takes a separate set of ingredients and keeps its output until collected. Coop capacity includes ordered birds and preserves existing flocks. Each chicken needs its own feed. The refrigerator shares Main Storage capacity.
+
+## Inventory & Storage
+
+| Upgrade | Capacity levels | Coin costs for levels 2 through 4 |
+| --- | --- | --- |
+| Thihan’s Shoulder Bag | 30 / 50 / 80 / 120 items | 800 / 2,000 / 5,000 |
+| Juju’s Shoulder Bag | 30 / 50 / 80 / 120 items | 800 / 2,000 / 5,000 |
+| Main Storage | 100 / 150 / 250 / 400 items | 3,000 / 6,000 / 12,000 |
+
+Each card shows the current artwork, upcoming capacities, time, price and any missing coins. A completed upgrade updates the Inventory artwork and capacity. Main Storage also changes the garden box artwork on the original footprint. Existing levels and paid jobs keep their recorded progress.
 
 Kitchen slots reserve ingredients independently and let batches finish in parallel. A cooking or ready dish occupies a slot. Bring serves dishes in completion order. Store portions puts any ready dish in the refrigerator for a later meal and frees its slot. The refrigerator and pantry remain connected ingredient sources. Washing machines and future kitchen appliances are previews.
 

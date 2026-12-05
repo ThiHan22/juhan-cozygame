@@ -4,7 +4,7 @@
 
 WASD or arrows move, ground clicks route around obstacles, and E uses the nearest reachable interaction. Clicking a marker walks the active character to its target and interacts. Q and the portraits select Juju or Thihan. Both characters retain their world locations, energy, equipment and carried items. Timed house actions continue for the character who started them while the player switches or travels with the other character. An in-progress timed house action saves its remaining duration. The sink view saves each dish and scrub mark separately.
 
-On phones and tablets, tap the floor, a prop, an entrance or the other avatar to walk, interact, travel or open the relationship menu. Tap a portrait to switch control. The selected character routes around obstacles. The HUD uses compact portrait meters and drawers for Tasks and Basket. Drag and pinch move the camera. Close-up chores handle their own swipe gestures.
+On phones and tablets, tap the floor, a prop, an entrance or the other avatar to walk, interact, travel or open the relationship menu. Tap a portrait to switch control. The selected character routes around obstacles. The HUD uses compact portrait meters and drawers for Tasks and Inventory. Two fingers pan the camera or pinch to zoom. Close-up chores handle their own swipe gestures.
 
 ## Work
 
@@ -14,7 +14,7 @@ The ten farm plots support tomato, potato, carrot, cucumber and chilli, with leg
 
 Use Hands to pull two patches of weeds or collect four wood from two branch piles and three stone from two stone piles. Inspect the fence, shed and doghouse to see their wood, nail, hammer and energy requirements. Doghouse repair is available once the fence and both weed patches are finished. The inventory excludes reserved materials while work is underway. See [repair rules](REPAIR_SYSTEM.md).
 
-Carried laundry and harvest baskets can be dropped on valid ground with G or stashed in the house chest or farmyard basket. Either character can pick up a dropped item.
+Carried laundry and loose items can be dropped on valid ground with G. Either character can pick up a permitted loose item. The house chest, outdoor box and shed share Main Storage.
 
 ## Clock and saves
 

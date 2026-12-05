@@ -249,3 +249,9 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Expand Lucky’s autonomous garden behavior, care menu and feeding choices.
 - [x] Replace automatic midnight rollover with shared bedtime, late dinner and living-room relaxation.
 - [x] Exercise the three new systems in the browser and run a 30-night household regression. See [TEST_REPORT.md](TEST_REPORT.md).
+
+## V2.5 · Camera and inventory
+
+- [x] Separate two-finger pan and pinch while keeping distant scenery fixed.
+- [x] Route collections into independent shoulder bags and link existing storage access points.
+- [x] Integrate capacity upgrades, food filtering, legacy migration and connected recipe inputs.

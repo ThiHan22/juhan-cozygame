@@ -7,7 +7,8 @@ const UpgradeUI = (() => {
   const format=(amount,unit='')=>`${Number(amount.toFixed(1))}${unit}`;
   let category='Characters';
 
-  function artwork(spec,icon) {
+  function artwork(spec,icon,level=1) {
+    if(spec.inventoryArt) return InventoryArt.picture(spec.inventoryArt,level);
     if(spec.owner) {
       const portrait=node('img');
       portrait.src=`assets/characters/${labels[spec.owner]}/emotions/neutral.png`;
@@ -40,7 +41,7 @@ const UpgradeUI = (() => {
       bar.max=job.total;
       bar.setAttribute('aria-label',`${spec.name} progress`);
       info.append(node('strong',spec.name),node('p',`Level ${job.target-1} → ${job.target}`),bar,timer);
-      row.append(artwork(spec,icon),info);
+      row.append(artwork(spec,icon,job.target),info);
       active.append(row);
     }
     const tabs=node('div','','upgrade-tabs');
@@ -62,7 +63,7 @@ const UpgradeUI = (() => {
       const card=node('article','','upgrade-card');
       card.dataset.upgrade=offer.id;
       const header=node('div','','upgrade-card-heading');
-      header.append(artwork(offer,icon),node('h3',offer.name));
+      header.append(artwork(offer,icon,offer.current),node('h3',offer.name));
       card.append(header);
       if(!offer.future) {
         const next=offer.values[offer.next-1];
@@ -70,6 +71,15 @@ const UpgradeUI = (() => {
         const stat=node('p',`${offer.stat} · ${format(offer.values[offer.current-1],offer.unit)}`,'upgrade-stat');
         if(next!==undefined) stat.append(node('strong',` → ${format(next,offer.unit)}`));
         card.append(stat);
+        if(offer.inventoryArt) {
+          const tiers=node('div','','upgrade-artwork-tiers');
+          for(const [index,value] of offer.values.entries()) {
+            const tier=node('span');
+            tier.append(InventoryArt.picture(offer.inventoryArt,index+1),node('small',`L${index+1} · ${value}`));
+            tiers.append(tier);
+          }
+          card.append(tiers);
+        }
         if(offer.cost) card.append(node('p',`${coins(offer.cost)} · ${offer.seconds}s`,'upgrade-cost'));
       }
       const status=node('p',offer.reason?`${offer.status} · ${offer.reason}`:offer.status,'upgrade-card-status');

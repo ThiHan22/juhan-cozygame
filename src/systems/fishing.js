@@ -54,7 +54,7 @@ const Fishing = (() => {
   }
 
   function start(state,owner,random=Math.random,chance=.60) {
-    if(!ContextActions.allowed(owner,'fish')||!state.rod||state.attempt||held(state,owner)) return false;
+    if(!ContextActions.allowed(owner,'fish')||!state.rod||state.attempt||held(state,owner)||pending(state,owner)) return false;
     const wait=duration.min+random()*(duration.max-duration.min);
     state.attempt={owner,phase:'waiting',wait,remaining:wait,progress:0,chance};
     return true;
@@ -89,7 +89,7 @@ const Fishing = (() => {
   const effort=cast=>sizeClicks[cast.hooked.size];
   function reel(state,owner,day,minutes,destination='hands') {
     const cast=state.attempt;
-    if(!ContextActions.allowed(owner,'fish')||cast?.owner!==owner||cast.suspended||cast.phase!=='bite'||held(state,owner)) return null;
+    if(!['hands','pending',owner].includes(destination)||!ContextActions.allowed(owner,'fish')||cast?.owner!==owner||cast.suspended||cast.phase!=='bite'||held(state,owner)) return null;
     cast.progress++;
     if(cast.progress<effort(cast)) return {progress:cast.progress};
     const item=add(state,cast.hooked,destination,['hands','pending'].includes(destination)?owner:null,day,minutes);
@@ -123,7 +123,8 @@ const Fishing = (() => {
         if(!specimen||!/^fish-[1-9]\d{0,13}$/.test(item.id)||ids.has(item.id)||!places.includes(item.place)) continue;
         const validHand=['juju','thithi'].includes(item.owner)&&!held(state,item.owner);
         const point=item.place==='floor'&&Object.hasOwn(WorldScenes.maps,item.zone)?WorldScenes.restorePoint(item.zone,item,false,null,item.zone==='garden'?garden:undefined):null;
-        const place=item.place==='floor'&&!point?'pantry':item.place==='hands'&&!validHand?'basket':item.place;
+        const place=item.place==='floor'&&!point?'pantry':item.place==='hands'&&!validHand?'basket':
+          item.place==='pending'&&(!['juju','thithi'].includes(item.owner)||pending(state,item.owner))?'pantry':item.place;
         ids.add(item.id);
         state.serial=Math.max(state.serial,Number(item.id.slice(5)));
         state.items.push({id:item.id,...specimen,place,owner:['hands','floor','pending'].includes(place)?item.owner:null,

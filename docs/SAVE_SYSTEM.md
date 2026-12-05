@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 28 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 29 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -15,7 +15,7 @@ Load Game can download a plain JSON backup and import a selected local file. Imp
 - Cleaning, rubbish disposition, carried and stored items, dish states and scrub progress, crops and remaining moisture, harvests, seeds, money, repair materials, outdoor discoveries and the current fishing cast.
 - Per-character quick housekeeping assignments, reserved item IDs, remaining real seconds, paused state and timed laundry follow-up. Daily cleaning state includes per-surface change dates, skipped days and the reminder latch.
 - Stable farm tile IDs, cleared cover, prepared and harvested soil, crop identity, moisture and growth. The remaining watering uses and any active pond refill age are saved.
-- Per-plant resource phase, last harvest and expiration days, along with the basket and storage quantities for gathered resources.
+- Per-plant resource phase, last harvest and expiration days, along with personal bags and shared storage quantities for gathered resources.
 - Shared relationship points and the most recent 60 confirmed gift receipts, including the recipient and household day.
 - Tutorial completion and the skipped flag.
 - Scheduled events, queued notices, individual meal attendance, cooking timers and ingredient reservations, ready or carried batches, household stock and refrigerator portions.
@@ -75,3 +75,5 @@ Version 12 stores elapsed crop seconds and whether the first watering happened. 
 ## Bathroom and dinner plate tags
 
 Version 14 stores personal needs, digestion and drinking timestamps, separate bathroom visits, evening care times, toothbrush phases and brush progress. The privacy door opens on reload and the visit can be resumed. The reusable plates carry meal provenance until cupboard return. Legacy saves with a completed dinner treat outstanding unlabelled plates as dinner plates. A legacy meal already underway uses its saved meal ID for the active place settings.
+
+Version 29 consolidates pantry and refrigerator balances, migrates basket inventory into personal shoulder bags, and preserves individual fish, unfinished production, paid upgrades and starter supplies. The first migrated write keeps the previous save for export. Over-capacity stacks remain intact, and reloading a migrated slot does not carry items forward a second time. Waiting fish and cooking escrow are saved with their source and owner.

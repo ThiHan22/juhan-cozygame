@@ -1,6 +1,6 @@
 # Shop inventory
 
-Stock refreshes once per game day and persists within that day. Prices are provisional and use kyat. Purchases use the shared basket and storage rules. A purchased hammer equips the household’s shared outdoor gear.
+Stock refreshes once per game day and persists within that day. Prices are provisional and use kyat. Purchases enter the active character’s shoulder bag when the full quantity fits. A purchased hammer equips the household’s shared outdoor gear.
 
 | Buy item | Price | Daily stock |
 | --- | ---: | ---: |

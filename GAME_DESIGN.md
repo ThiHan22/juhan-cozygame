@@ -38,7 +38,7 @@ The kitchen and machines share an illustrated recipe book and connected storage 
 
 ## V2.4 player progression
 
-The hammer HUD opens the Upgrade Center from any gameplay scene. Spend household coins on independent character energy and efficiency, tool improvements, production speed and parallel slots, larger flocks, faster eggs, pantry and refrigerator space, and kitchen slots. Two upgrades can run in parallel while characters work. Pause freezes the saved timers. Uncle Ben sells new equipment for next-morning delivery. Existing timed activities keep the settings they started with. See [upgrade levels, prices and timing](docs/UPGRADE_SYSTEM.md).
+The hammer HUD opens the Upgrade Center from any gameplay scene. Spend household coins on independent character energy and efficiency, tool improvements, production speed and parallel slots, larger flocks, faster eggs, independent shoulder-bag and Main Storage capacity, and kitchen slots. Two upgrades can run in parallel while characters work. Pause freezes the saved timers. Uncle Ben sells new equipment for next-morning delivery. Existing timed activities keep the settings they started with. See [upgrade levels, prices and timing](docs/UPGRADE_SYSTEM.md).
 
 ## V2.5 farm layout and customization
 
@@ -47,6 +47,10 @@ The farm contains the household property, pond, shed, fields, pet shelter, owned
 ## V2.5 living Myanmar village
 
 Village Road is a 44 × 30 walkable scene with twelve homes, gardens, connected lanes, workshop samples, a tea shop and a market stall. Named residents and ambient animals follow the existing world phases. The farm and village share a Hpa-an-inspired mountain horizon. See [the village design](docs/LIVING_VILLAGE.md).
+
+## V2.5 shoulder bags and shared storage
+
+Juju and Thihan collect harvests, fish, eggs and materials into independent 30-item shoulder bags. The outdoor box and shed open the same 100-item Main Storage as the indoor chest. The refrigerator shows its food subset. Transfers, cooking and production use the saved inventory, including waiting fish and uncollected outputs. The hammer upgrades both bags and storage independently. See [inventory and migration](docs/INVENTORY_SYSTEM.md) and [touch controls](docs/CAMERA_SYSTEM.md).
 
 ## Lucky and friendship
 

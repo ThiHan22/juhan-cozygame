@@ -159,9 +159,9 @@ const GamePanels = (() => {
       controls.className='pause-controls';
       const touchControls=[['Tap ground','Walk'],['Tap an object, marker or doorway','Approach and interact'],
         ['Tap a portrait','Switch character'],['Tap the other character','Open relationship actions'],['Tools','Optional manual selection'],['Pinch / + and −','Zoom the camera'],
-        ['Drag the scenery','Pan the camera'],['Tasks / Basket','Open chores or inventory']];
+        ['Two fingers','Drag to pan or pinch to zoom'],['Tasks / Inventory','Open chores or inventory']];
       for(const [key,action] of (touch?touchControls:[['WASD / Arrows','Walk'],['E','Use nearby action'],['Q','Switch character'],['C','Open relationship actions'],
-        ['T / 1–6','Open tools or equip manually'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open basket'],['Esc','Pause or close overlay']])) {
+        ['T / 1–6','Open tools or equip manually'],['G','Set down a carried item'],['0','Reset zoom'],['Tab','Open tasks'],['I','Open inventory'],['Esc','Pause or close overlay']])) {
         controls.append(textElement(key,'dt'),textElement(action,'dd'));
       }
       contents.append(controls);

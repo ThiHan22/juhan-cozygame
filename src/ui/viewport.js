@@ -192,6 +192,7 @@ const GameViewport = (() => {
       suppressClick=null;
       if(event.pointerType==='touch') {
         if(!contacts.size) blockTouchClick=false;
+        gestureZoom=undefined;
         contacts.set(event.pointerId,{...point,start:point});
         if(contacts.size===2) {
           gesture={mode:null,position:measure([...contacts.values()])};
@@ -274,13 +275,15 @@ const GameViewport = (() => {
       if(!contacts.size) gestureZoom=zoom;
     },{passive:false});
     stage.addEventListener('gesturechange',event=>{
-      if(gestureZoom===undefined) return;
+      if(gestureZoom===undefined&&contacts.size===0) return;
       event.preventDefault();
+      if(contacts.size) return;
       if(Number.isFinite(event.scale)&&event.scale>0) zoomAt(gestureZoom*event.scale,event);
     },{passive:false});
     stage.addEventListener('gestureend',event=>{
-      if(gestureZoom===undefined) return;
+      if(gestureZoom===undefined&&contacts.size===0) return;
       event.preventDefault();
+      if(contacts.size) return;
       gestureZoom=undefined;
     },{passive:false});
 
