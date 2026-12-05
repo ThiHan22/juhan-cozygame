@@ -309,7 +309,11 @@ const GameViewport = (() => {
       const padding=margin*camera.scale;
       return x>=-padding&&y>=-padding&&x<=camera.width+padding&&y<=camera.height+padding;
     }
-    return {startFrame,toArt,toScreen,reset,setView,zoomBy,follow,focus,visible,frameRoom,scale:()=>camera?.scale??1};
+    function worldFrame() {
+      const {x,y,width,height,scale}=camera;
+      return {x:-x/scale,y:-y/scale,width:width/scale,height:height/scale};
+    }
+    return {worldFrame,startFrame,toArt,toScreen,reset,setView,zoomBy,follow,focus,visible,frameRoom,scale:()=>camera?.scale??1};
   }
 
   return {fit,attach};

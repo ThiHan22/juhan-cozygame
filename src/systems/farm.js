@@ -134,7 +134,7 @@ const Farm = (() => {
     const advice=ready?'Ready to harvest.':remaining!==null?`${crop.name} — Ready in ${remaining}s`:
       soil==='dry'?'Water once to start growth.':phase==='untilled'?
         'Break up the soil with the hoe.':'Choose a seed to plant.';
-    const symbol=ready?'basket':soil==='dry'?'water':soil==='damp'?'inspect':phase==='untilled'?'hoe':'seed';
+    const symbol=ready?'hands':soil==='dry'?'water':soil==='damp'?'inspect':phase==='untilled'?'hoe':'seed';
     return {phase,soil,title,advice,symbol,ready,remaining,percentage:crop?Math.min(100,Math.floor(plot.growth/duration(plot.crop)*100)):0};
   }
   function tick(state, seconds) {

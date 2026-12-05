@@ -6,7 +6,7 @@
 | Kitchen | Trash bin | Dispose of rubbish carried by the active character. Each item remains disposed. |
 | Kitchen and laundry | Sink, stove, wash tub, folding table | Wash dishes, cook, wash clothing and fold it. Four plate IDs, their wash stages and locations, and the laundry basket persist. |
 | Living room, kitchen and bedroom | Daybed, dining chair, bed | Rest, sit or nap. The save records furniture, remaining time and character energy. The bed also has a make-bed chore. |
-| House and farmyard | Main storage chest, garden shelf and shared harvest basket | Store and take individual items. The basket, loose produce and fish can be placed on the ground and picked up. |
+| House and farmyard | Main Storage chest, outdoor storage box and storage shed | Transfer personal items into shared storage. Loose produce and fish can still be placed on the ground and picked up. |
 | House, farmyard, Village Road | Porch, house door and property gates | Change the active character's scene. Each character's location persists separately. |
 | Farmyard and Village Road | 22 mango, banana, coconut, padauk, bamboo and hibiscus plants | Collect the visible yield or pick up the following morning’s fallen pile. Each plant retains its map ID, resource state and harvest and expiration days. |
 | Farmyard | Eight starter plots with expansion space | Tend five vegetables. Soil, watering, growth and harvest persist. |

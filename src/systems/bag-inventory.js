@@ -4,7 +4,7 @@ const BagInventory = (() => {
   const owners=['juju','thithi'];
   const storage='pantry';
   const places=[...owners,storage];
-  const place=(value,owner)=>value==='fridge'?storage:value==='basket'?owner:value;
+  const formerPlace=(value,owner)=>value==='fridge'?storage:value==='basket'?owner:value;
   const capacity=(place,upgrades)=>Upgrades.value(upgrades,place===storage?'storage':`${place}-bag`);
   const full='Your bag is full. Deposit some items or upgrade your bag.';
   const noRoom=place=>place===storage?'Main Storage is full.':full;
@@ -14,50 +14,57 @@ const BagInventory = (() => {
     if(count(amount)) target[id]=(target[id]??0)+amount;
   };
 
-  function migrate(kitchen,farm,fishing,outdoors,carried,active) {
-    if(kitchen.bags) return false;
-    const owner=owners.includes(carried.basketOwner)?carried.basketOwner:
-      owners.includes(active)?active:'thithi';
-    const banks=bank();
-    for(const oldPlace of ['basket','pantry','fridge']) {
-      const destination=banks[place(oldPlace,owner)];
-      for(const [id,amount] of Object.entries(kitchen.stock[oldPlace]??{})) {
-        // Legacy wood, stone and nails were tracked by the outdoor ledger.
-        if(!['wood','stone','nails'].includes(id)) add(destination,id,amount);
+  function legacyOwner(raw,active) {
+    return !raw?.basketGround&&owners.includes(raw?.basketOwner)?raw.basketOwner:
+      owners.includes(active)?active:'juju';
+  }
+
+  // Only the save reader accepts old portable and storage layouts.
+  function migrate(raw,{farm,fishing,outdoors,carried,owner}) {
+    const stock=bank();
+    const old=raw?.stock??Kitchen.initial().stock;
+    const separateMaterials=raw?.bags!==true;
+    for(const [source,items] of Object.entries(old)) {
+      const destination=formerPlace(source,owner);
+      if(!places.includes(destination)||!items||typeof items!=='object') continue;
+      const target=stock[destination];
+      for(const [id,quantity] of Object.entries(items)) {
+        if(Object.hasOwn(Fishing.legacy,id)) {
+          const units=count(quantity);
+          if(units) Fishing.addLegacy(fishing,id,formerPlace(source,owner),Math.min(9999,units));
+        } else if(!separateMaterials||!['wood','stone','nails'].includes(id)) add(target,id,quantity);
       }
     }
-    for(const [id,amount] of Object.entries(farm.seeds)) add(banks[owner],`seed-${id}`,amount);
-    for(const [id,amount] of Object.entries(farm.harvest)) add(banks[owner],id,amount);
-    for(const [id,total] of Object.entries(OutdoorProgress.materials(outdoors))) {
-      const stored=Math.min(total,count(kitchen.stock.pantry[id]));
-      add(banks.pantry,id,stored);
-      add(banks[owner],id,total-stored);
-    }
-    for(const item of fishing.items) {
-      if(['basket','fridge'].includes(item.place)) {
-        item.place=place(item.place,owner);
-        item.owner=null;
-      } else if(item.place==='hands'&&owners.includes(item.owner)&&!Kitchen.reservedGift(kitchen,item.id)) {
-        item.place=item.owner;
-        item.owner=null;
+    for(const [id,amount] of Object.entries(farm.seeds)) add(stock[owner],`seed-${id}`,amount);
+    for(const [id,amount] of Object.entries(farm.harvest)) add(stock[owner],id,amount);
+    if(separateMaterials) {
+      for(const [id,total] of Object.entries(OutdoorProgress.materials(outdoors))) {
+        const stored=count(old.pantry?.[id])+count(old.fridge?.[id]);
+        const carried=count(old.basket?.[id]);
+        add(stock.pantry,id,stored);
+        add(stock[owner],id,Math.max(carried,total-stored));
+        for(const who of owners) add(stock[who],id,old[who]?.[id]);
+      }
+      const reserved=new Set([raw?.gift,raw?.job?.giftId,...(Array.isArray(raw?.extraJobs)?raw.extraJobs.map(job=>job?.giftId):[])]);
+      for(const item of fishing.items) {
+        if(item.place==='hands'&&owners.includes(item.owner)&&!reserved.has(item.id)) {
+          Fishing.move(fishing,item.id,'hands',item.owner);
+        }
+      }
+      for(const item of [...carried.entries]) {
+        if(item.kind==='laundry'||item.place==='floor'||reserved.has(item.id)) continue;
+        const destination=stock[item.place==='hand'&&owners.includes(item.owner)?item.owner:storage];
+        if(item.kind==='goods') add(destination,item.stockId,item.count);
+        else for(const [id,amount] of Object.entries(item.crops)) add(destination,id,amount);
+        CarryItems.remove(carried,item);
       }
     }
-    for(const item of [...carried.entries]) {
-      if(item.kind==='laundry'||item.place==='floor'||Kitchen.reservedGift(kitchen,item.id)) continue;
-      const destination=banks[item.place==='hand'&&owners.includes(item.owner)?item.owner:storage];
-      if(item.kind==='goods') add(destination,item.stockId,item.count);
-      else for(const [id,amount] of Object.entries(item.crops)) add(destination,id,amount);
-      CarryItems.remove(carried,item);
-    }
-    for(const job of Kitchen.jobs(kitchen)) for(const entry of job.reserved) entry.place=place(entry.place,owner);
-    carried.basketOwner=null;
-    carried.basketGround=null;
-    carried.basketStowed=true;
     for(const id of Object.keys(farm.seeds)) farm.seeds[id]=0;
     for(const id of Object.keys(farm.harvest)) farm.harvest[id]=0;
-    kitchen.stock=banks;
-    kitchen.bags=true;
-    return true;
+    const migrateJob=job=>job&&({...job,reserved:Array.isArray(job.reserved)?
+      job.reserved.map(entry=>entry&&({...entry,place:formerPlace(entry.place,owner)})):[]});
+    return {...raw,stock,bags:true,job:migrateJob(raw?.job),
+      extraJobs:Array.isArray(raw?.extraJobs)?raw.extraJobs.map(migrateJob):[]};
   }
 
   function total(kitchen,context,place) {
@@ -94,5 +101,5 @@ const BagInventory = (() => {
     return 'Ingredients';
   }
 
-  return {owners,storage,places,place,capacity,full,noRoom,count,bank,migrate,total,room,transferAll,category};
+  return {owners,storage,places,legacyOwner,capacity,full,noRoom,count,bank,migrate,total,room,transferAll,category};
 })();

@@ -26,7 +26,7 @@ const ContextActions = (() => {
   }
   const itemIcons={bedmake:'bed',cook:'pot',fold:'folded',pillows:'folded','collect-clean-plates':'plates'};
   const kindIcons={
-    pickup:'basket',storage:'basket',chest:'chest',fridge:'chest',wardrobe:'folded','plate-cupboard':'chest',
+    pickup:'hands',storage:'chest',chest:'chest',fridge:'chest',wardrobe:'folded','plate-cupboard':'chest',
     'meal-table':'heart','meal-dishes':'plates',dispose:'bin',supplies:'seed',repair:'hammer',clothesline:'cloth',
     'seed-discovery':'seed',merchant:'cart','road-note':'lock',pet:'paw',landlord:'house',couple:'heart',
   };
@@ -42,7 +42,7 @@ const ContextActions = (() => {
     const step=Farm.plotAction(plot);
     const crop=plot.crop?Farm.catalog[plot.crop].name.toLowerCase():'';
     const labels={till:'Till the soil',plant:'Plant a seed',water:`Water ${crop}`,harvest:`Harvest ${crop}`};
-    const icons={till:'hoe',plant:'seed',water:'water',harvest:'basket'};
+    const icons={till:'hoe',plant:'seed',water:'water',harvest:'hands'};
     if(!step) return null;
     return {id:step.id,icon:icons[step.id],label:labels[step.id],tool:step.tool,ability:dynamic?null:step.id,role:dynamic?null:required(step.id),
       category:step.id==='water'?'water':'farm',pose:step.id,duration:620};

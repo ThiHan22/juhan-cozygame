@@ -255,3 +255,9 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Separate two-finger pan and pinch while keeping distant scenery fixed.
 - [x] Route collections into independent shoulder bags and link existing storage access points.
 - [x] Integrate capacity upgrades, food filtering, legacy migration and connected recipe inputs.
+
+## V2.6.1 · Farm scenery and shoulder bags
+
+- [x] Draw the panorama in the farm’s world canvas and keep Village Road on green terrain.
+- [x] Preserve inventory through legacy migration and retire harvest basket equipment, actions and visuals.
+- [x] Add a directional shoulder-bag overlay for both characters.

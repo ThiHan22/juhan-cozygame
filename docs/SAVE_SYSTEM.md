@@ -1,6 +1,6 @@
 # Save system
 
-Sweet Home uses three local save slots and the version 29 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
+Sweet Home uses three local save slots and the version 30 snapshot schema. Each slot has its own world snapshot and last-saved timestamp. The same browser and exact launch address share the slot list. Preferences are written under a separate key.
 
 ## Entry and backup
 
@@ -77,3 +77,5 @@ Version 12 stores elapsed crop seconds and whether the first watering happened. 
 Version 14 stores personal needs, digestion and drinking timestamps, separate bathroom visits, evening care times, toothbrush phases and brush progress. The privacy door opens on reload and the visit can be resumed. The reusable plates carry meal provenance until cupboard return. Legacy saves with a completed dinner treat outstanding unlabelled plates as dinner plates. A legacy meal already underway uses its saved meal ID for the active place settings.
 
 Version 29 consolidates pantry and refrigerator balances, migrates basket inventory into personal shoulder bags, and preserves individual fish, unfinished production, paid upgrades and starter supplies. The first migrated write keeps the previous save for export. Over-capacity stacks remain intact, and reloading a migrated slot does not carry items forward a second time. Waiting fish and cooking escrow are saved with their source and owner.
+
+Version 30 normalizes old bag and fridge locations during save decoding. Equipped basket values become Hands, obsolete world objects are discarded, and the next save writes only the shoulder-bag model. The original basket owner receives its stock when available. An unassigned basket uses the saved active character. Migration preserves excess quantities, individual fish, pending recipe reservations, and all paid equipment.

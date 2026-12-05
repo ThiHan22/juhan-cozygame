@@ -49,7 +49,7 @@
     const state=CharacterVisual.resolve(person,now,{pose,facing,mood});
     const showCutout=controls.reference.checked&&(facing==='front'||facing==='back');
     PeopleArt.draw(ctx,point,person,now,!showCutout,false,
-      {pose:showCutout?'idle':pose,facing,mood,sourceFrames:showCutout,forceRig:!showCutout});
+      {pose:showCutout?'idle':pose,facing,mood,sourceFrames:showCutout,wearBag:!showCutout,forceRig:!showCutout});
     if(controls.anchor.checked) {
       ctx.beginPath();
       ctx.moveTo(-19,0);ctx.lineTo(19,0);

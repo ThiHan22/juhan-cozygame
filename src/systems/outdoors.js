@@ -7,7 +7,7 @@ const OutdoorProgress = (() => {
     cleared:[],repaired:{fence:false,shed:false,doghouse:false},repairs:{},hammer:false,
     shed:{restocked:false,starterKit:false},supplies:emptyStock(),spent:emptyStock(),visited:[],
   });
-  const visits=['refill','supplies','basket-storage','repair-doghouse','farm-market','town-entrance'];
+  const visits=['refill','supplies','farm-storage','repair-doghouse','farm-market','town-entrance'];
   const count=value=>Number.isSafeInteger(value)?Math.min(9999,Math.max(0,value)):0;
 
   function restore(raw) {
@@ -28,7 +28,7 @@ const OutdoorProgress = (() => {
       state.spent.stone=Number(state.repaired.fence)+2*Number(state.repaired.doghouse);
     }
     state.repairs=Repair.restoreJobs(raw?.repairs,state);
-    if(Array.isArray(raw?.visited)) state.visited=visits.filter(id=>raw.visited.includes(id)||id==='farm-market'&&raw.visited.includes('merchant-bay'));
+    if(Array.isArray(raw?.visited)) state.visited=visits.filter(id=>raw.visited.includes(id)||id==='farm-storage'&&raw.visited.includes('basket-storage')||id==='farm-market'&&raw.visited.includes('merchant-bay'));
     return state;
   }
 

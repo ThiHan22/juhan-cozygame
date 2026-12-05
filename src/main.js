@@ -80,7 +80,7 @@
   const luckyTarget={id:'lucky',kind:'pet',label:'Approach the terrier',bubble:42,symbol:'paw',reach:1.05,...Lucky.spots.gate};
   const choreById = Object.fromEntries(Housekeeping.work.map(task => [task.id, task]));
   const restById = Object.fromEntries([...House.rests,...Object.values(House.sharedRests)].map(item=>[item.id,item]));
-  const pickup = { id:'basket', label:'Pick up clean laundry', target:'wash-tub', bubble:35, kind:'pickup' };
+  const pickup = { id:'pickup-clean-laundry', label:'Pick up clean laundry', target:'wash-tub', bubble:35, kind:'pickup' };
   const chest = { id:'house-storage', label:'Open Main Storage', target:'house-storage', bubble:41, kind:'chest' };
   const nightBed={id:'overnight-bed',label:'Sleep Together',target:'bed',kind:'night',marker:[.90,-.43,67],symbol:'sleep'};
   const mealTable={id:'eat-at-table',target:'dining-table',label:'Dining table',kind:'meal-table',bubble:67,symbol:'heart'};
@@ -516,7 +516,6 @@
     relationship=stored?.relationship??Relationships.restore(null,routine.day);
     clothing=stored?.laundryState??Laundry.restore(null,routine.day);
     kitchen=stored?.kitchen??Kitchen.initial();
-    BagInventory.migrate(kitchen,farm,fishing,outdoors,carriedItems,active.id);
     refreshOutfits();
     tutorial=stored?.tutorial??Onboarding.initial();
     story={introSeen:true,luckyAdopted:false};
@@ -715,7 +714,7 @@
     }
     if(item.id==='bedmake') return House.project(center.x+.29,center.y-.34,51);
     if(item.id==='wipe') return House.project(center.x+.16,center.y-.42,34);
-    if(item.id==='basket') return House.project(center.x+.55,center.y+.76,item.bubble);
+    if(item===pickup) return House.project(center.x+.55,center.y+.76,item.bubble);
     if(item===mealDishes) return House.project(center.x+.60,center.y+.38,item.bubble);
     if(item===cleanRack) return House.project(center.x+.95,center.y-.14,item.bubble);
     if(item===plateCupboard) return House.project(center.x+.59,center.y+.53,item.bubble);
@@ -2383,8 +2382,7 @@
   }
 
   function foodContext(source={farm,fishing,outdoors,carriedItems,upgrades,kitchen},owner=active?.id??'juju') {
-    return {bags:source.kitchen?.bags===true,owner,farm:source.farm,fishing:source.fishing,carriedItems:source.carriedItems,upgrades:source.upgrades,connected:true,materials:()=>OutdoorProgress.materials(source.outdoors),
-      addMaterial:(id,count)=>OutdoorProgress.addMaterial(source.outdoors,id,count),
+    return {owner,farm:source.farm,fishing:source.fishing,carriedItems:source.carriedItems,upgrades:source.upgrades,connected:true,
       addHammer:count=>OutdoorProgress.addHammer(source.outdoors,count),hasHammer:()=>source.outdoors.hammer};
   }
 
@@ -3950,11 +3948,7 @@
   function applyFarm(person,index,tool,crop) {
     const harvested=Farm.plotAt(farm,index)?.crop;
     const result=commitEconomy(({farm:yard,kitchen:food,context})=>{
-      const seeds={
-        amount:id=>Kitchen.recipeStock(food,context,`seed-${id}`),
-        spend:id=>Kitchen.connectedSources(context).some(place=>Kitchen.withdraw(food,context,place,`seed-${id}`,1)),
-      };
-      const change=Farm.apply(yard,index,tool,crop,person.energy,person.id,person.farmingReduction,seeds);
+      const change=Farm.apply(yard,index,tool,crop,person.energy,person.id,person.farmingReduction,Kitchen.seeds(food,context));
       if(change.yield) {
         if(!Kitchen.deposit(food,context,person.id,harvested,change.yield)) return transferFailure(BagInventory.full);
         change.text=`${change.yield} × ${Farm.catalog[harvested].name} added to your bag.`;
@@ -4007,7 +4001,7 @@
         return {ok:false,message:'This tile still needs the right tool.'};
       }
       return FarmTerrain.clear(yard.terrain,item.tile,item.tool,person.energy,
-        (material,count)=>Kitchen.deposit(food,context,person.id,material,count),reduction,BagInventory.full);
+        (material,count)=>Kitchen.deposit(food,context,person.id,material,count),reduction);
     },person);
     if(result.ok) {
       const {count,material}=result;
@@ -4252,7 +4246,7 @@
       const anchor=characterAnchor(person);
       const tension=liveCast(person)&&fishing.attempt.phase==='bite'?1.15:0;
       return {id:person.id,...anchor,
-        draw:(ctx,point)=>PeopleArt.draw(ctx,point,person,now,person===active,liveCast(person),{pose,seatHeight:anchor.seatHeight,tension,bagLevel:Upgrades.level(upgrades,`${person.id}-bag`)})};
+        draw:(ctx,point)=>PeopleArt.draw(ctx,point,person,now,person===active,liveCast(person),{pose,seatHeight:anchor.seatHeight,tension,wearBag:true})};
     });
     if(active.zone==='road'&&villageLife) {
       for(const actor of VillageLife.visibleActors(villageLife,settings.animations&&!reduced())) {
@@ -4785,6 +4779,7 @@
     if(active.moving&&!farmEdit&&!pause&&!overlayOpen()) viewport.follow(map().project(active.x,active.y,22),.24);
     layoutMarkers();
     viewport.startFrame(context);
+    if(active.zone==='garden') FarmScenery.draw(context,viewport.worldFrame());
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
@@ -4824,7 +4819,7 @@
       if(!['Equal','Minus','Digit0','Numpad0','NumpadAdd','NumpadSubtract','KeyQ'].includes(event.code)) return;
     }
     if(travelLoading.open) return;
-    if(household.dialog.open&&household.dialog.dataset.mode==='inventory'&&['KeyI','KeyB'].includes(event.code)&&!event.repeat) {
+    if(household.dialog.open&&household.dialog.dataset.mode==='inventory'&&event.code==='KeyI'&&!event.repeat) {
       event.preventDefault();
       household.close();
       return;
@@ -4876,7 +4871,7 @@
       if(tool) chooseTool(tool.id);
     }
     else if(event.code==='KeyT') toggleTools(toolsTray.hidden,true);
-    else if(['KeyI','KeyB'].includes(event.code)) inventory();
+    else if(event.code==='KeyI') inventory();
     else if(event.code==='KeyG') dropShortcut();
     else if(event.code==='Digit0'||event.code==='Numpad0') resetCamera();
     else if(['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(event.code)) {

@@ -242,7 +242,7 @@ const HouseholdUI = (() => {
           blocked:person.energy<Kitchen.config.energy?'Rest to recover enough energy.':'',
           specimens:()=>Kitchen.storedFish(context),
         }));
-        if(!jobs.length&&!ready.length&&Object.entries(kitchen.stock[kitchen.bags?'pantry':'fridge']).some(([id,count])=>id.startsWith('meal-')&&count>=Kitchen.config.portions)) {
+        if(!jobs.length&&!ready.length&&Object.entries(kitchen.stock.pantry).some(([id,count])=>id.startsWith('meal-')&&count>=Kitchen.config.portions)) {
           controls.append(button('Use prepared food from the fridge',stored));
         }
       }

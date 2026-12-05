@@ -110,7 +110,7 @@ const Production = (() => {
     const job=state.jobs[key];
     if(!job||job.remaining>0) return failure('The batch is still processing.');
     const entries=Object.entries(job.outputs);
-    const destination=context.bags?Kitchen.destination(context):'pantry';
+    const destination=Kitchen.destination(context);
     if(!Kitchen.fitsBatch(kitchen,context,destination,entries)) return failure(`${BagInventory.noRoom(destination)} Your products will be here when you’re ready.`);
     for(const [id,count] of entries) Kitchen.deposit(kitchen,context,destination,id,count);
     delete state.jobs[key];

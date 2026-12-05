@@ -813,12 +813,8 @@ const HouseArt = (() => {
     }
   }
 
-  function carriedBasket(x,y,scale,item) {
-    basket(x,y,scale,item.kind==='laundry'||item.full);
-    if(item.kind!=='harvest') return;
-    Object.keys(item.crops).forEach((crop,index)=>{
-      ellipse(x+(index-1)*6*scale,y-11*scale,3.6*scale,2.45*scale,Farm.catalog[crop].color,ink,.65);
-    });
+  function carriedLaundry(x,y,scale) {
+    basket(x,y,scale,true);
   }
   function carriedProduce(item,x,y) {
     const id=Object.keys(item.crops)[0];
@@ -837,7 +833,7 @@ const HouseArt = (() => {
       trace([[-5,-11],[5,-11]],'#9f704f',1.2);
       bez('M-3 -8 Q0 -5 3 -8',null,'#f1e0b9',1.1);
       ctx.restore();
-    } else carriedBasket(x,y,.76,item);
+    } else if(item.kind==='laundry') carriedLaundry(x,y,.76);
   }
 
   function drawFish(x,y,id,scale=1) {
@@ -1482,5 +1478,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,refreshGardenDepth,dynamic,carriedBasket,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
+  return {makeBase,makeOutdoorBase,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
 })();

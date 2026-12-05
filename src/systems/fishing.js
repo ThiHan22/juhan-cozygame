@@ -17,7 +17,7 @@ const Fishing = (() => {
   const sizeClicks={Small:3,Medium:5,Large:7};
   const duration={min:2,max:5};
   const legacyBiteChance=[.40,.70,1];
-  const places=['hands','basket','pantry','fridge','floor','cooking','sold','consumed','juju','thithi','pending'];
+  const places=['hands','pantry','floor','cooking','sold','consumed','juju','thithi','pending'];
   const initial=()=>({rod:false,items:[],serial:0,totalCaught:0,xp:0,misses:0,attempt:null});
   const total=state=>state.totalCaught;
   const find=(state,id)=>state.items.find(item=>item.id===id);
@@ -112,7 +112,7 @@ const Fishing = (() => {
     return details(raw.species,raw.weight);
   }
 
-  function restore(raw,garden) {
+  function restore(raw,garden,legacyOwner='juju') {
     const state=initial();
     state.rod=raw?.rod===true;
     const integer=value=>Number.isSafeInteger(value)&&value>=0?value:0;
@@ -120,11 +120,14 @@ const Fishing = (() => {
       const ids=new Set();
       for(const item of raw.items) {
         const specimen=validateSpecimen(item);
-        if(!specimen||!/^fish-[1-9]\d{0,13}$/.test(item.id)||ids.has(item.id)||!places.includes(item.place)) continue;
+        if(!specimen||!/^fish-[1-9]\d{0,13}$/.test(item.id)||ids.has(item.id)||!places.includes(item.place)&&!['basket','fridge'].includes(item.place)) continue;
         const validHand=['juju','thithi'].includes(item.owner)&&!held(state,item.owner);
         const point=item.place==='floor'&&Object.hasOwn(WorldScenes.maps,item.zone)?WorldScenes.restorePoint(item.zone,item,false,null,item.zone==='garden'?garden:undefined):null;
-        const place=item.place==='floor'&&!point?'pantry':item.place==='hands'&&!validHand?'basket':
-          item.place==='pending'&&(!['juju','thithi'].includes(item.owner)||pending(state,item.owner))?'pantry':item.place;
+        let place=item.place;
+        if(place==='basket') place=legacyOwner;
+        else if(place==='fridge'||place==='floor'&&!point) place='pantry';
+        else if(place==='hands'&&!validHand) place=['juju','thithi'].includes(item.owner)?item.owner:legacyOwner;
+        else if(place==='pending'&&(!['juju','thithi'].includes(item.owner)||pending(state,item.owner))) place='pantry';
         ids.add(item.id);
         state.serial=Math.max(state.serial,Number(item.id.slice(5)));
         state.items.push({id:item.id,...specimen,place,owner:['hands','floor','pending'].includes(place)?item.owner:null,
@@ -132,7 +135,7 @@ const Fishing = (() => {
           day:integer(item.day)||null,minutes:Number.isFinite(item.minutes)?Math.max(0,item.minutes):null});
       }
       state.serial=Math.max(state.serial,Math.min(1e14-1,integer(raw.serial)));
-    } else for(const id of Object.keys(legacy)) addLegacy(state,id,'basket',Math.min(9999,integer(raw?.inventory?.[id])));
+    } else for(const id of Object.keys(legacy)) addLegacy(state,id,legacyOwner,Math.min(9999,integer(raw?.inventory?.[id])));
     state.totalCaught=Math.max(integer(raw?.totalCaught),state.items.filter(item=>item.day!==null).length,Array.isArray(raw?.items)?0:state.items.length);
     state.xp=integer(raw?.xp);
     state.misses=Math.min(legacyBiteChance.length-1,integer(raw?.misses));

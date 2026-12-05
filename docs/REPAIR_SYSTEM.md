@@ -8,7 +8,7 @@ Click or tap a damaged site or its hammer marker. The repair panel shows conditi
 | Storage shed · `repair-shed` | 5 | 4 | 15 | 8 seconds | Day 1 |
 | Doghouse · `repair-doghouse` | 4 | 4 | 15 | 15 seconds | After both weed patches are clear and the fence is repaired |
 
-The storage shed stays accessible while damaged. Pick up the free shared hammer and two nails inside. Either character can take the kit. Two branch piles supply four wood. Uncle Ben sells wood for 10 kyat, nails for 2 kyat, and an optional hammer for 30 kyat. Nails and wood can be moved between general storage and the basket. Repairs draw from the basket first and use general storage for any shortfall.
+The storage shed stays accessible while damaged. Pick up the free shared hammer and two nails inside. Either character can take the kit. Two branch piles supply four wood. Uncle Ben sells wood for 10 kyat, nails for 2 kyat, and an optional hammer for 30 kyat. Nails and wood can be moved between shoulder bags and Main Storage. Repairs draw from the working character’s bag first and use Main Storage for any shortfall.
 
 On arrival, the game checks requirements again. Energy is charged once in the same save that reserves the materials and records who is doing the work. A second character can work on a different site independently. Clock speed does not change the repair duration. Switching characters or scenes leaves the work going. Blocking overlays and pausing follow the standard activity pause rules. The usual 30-second rest is available once the repair ends.
 

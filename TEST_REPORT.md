@@ -230,3 +230,11 @@ The browser tests used isolated saves with purchased equipment, reserved positio
 - Local Chrome playtests used a 1,440 × 900 desktop viewport and touch emulation at 390 × 844, 844 × 390 and 820 × 1,180. Two-finger drag panned at constant zoom, pinch changed zoom, and the scenic layer stayed fixed without moving the character. The Inventory dialog fit all four viewports.
 - Desktop playtests loaded v28 stock above capacity, kept a ripe crop on its plot, completed a bag upgrade, collected the full crop yield, partially deposited at the outdoor box, and reloaded the retained quantities. The upgraded artwork appeared in Inventory.
 - A second desktop run placed and picked up a crop, switched bag owners, verified the refrigerator filter, cancelled cooking and recovered its ingredients, and completed a machine batch sourced from both inventories. A full bag kept the output at the station until the player deposited items.
+
+## Sweet Home V2.6.1 world scenery and shoulder bags
+
+- All 140 automated tests passed. The suite covers camera transforms, old inventory migration, per-character stock, cooking, production, tool permissions and saved household activity.
+- Local Chrome checks confirmed that the scenery and farm terrain use identical transforms during horizontal and vertical panning and zooming. The HUD stayed fixed. At minimum zoom, the panorama blended into the green terrain without the earlier rectangular edge.
+- Village Road rendered its green terrain without the panorama. Returning through the farm gate restored the panorama at its original world coordinates. Emulated touch dragging kept the scale, and pinching changed the scale without moving the character.
+- A v28 fixture with an equipped harvest basket, obsolete world object, seeds, goods and an individual fish loaded without restoring the basket. Harvesting added the full yield to Thihan’s own bag. Depositing, switching to Juju and reloading preserved the shared stock, independent bags and fish identity.
+- The character preview rendered Juju and Thihan with one shoulder bag in all eight walking facings, plus watering, harvesting, fishing and pickup. Sleeping hid the bag.

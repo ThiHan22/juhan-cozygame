@@ -178,3 +178,21 @@ test('two-finger centroid panning locks scale through later finger drift and con
   end({pointerId:2,clientX:492,clientY:185});
   assert(touch('click',1,396,185).stopped);
 });
+
+test('world frame follows the same translation and zoom as ground and markers',()=>{
+  const {stage,canvas,view,position}=camera();
+  const get=()=>view.worldFrame();
+  const before=get();
+  stage.fire('wheel',{target:canvas,deltaX:20,deltaY:12,deltaMode:0});
+  const panned=get();
+  assert.notEqual(panned.x,before.x);
+  assert.notEqual(panned.y,before.y);
+  assert.equal(panned.width,before.width);
+  view.zoomBy(1.2);
+  const zoomed=get();
+  assert(zoomed.width<panned.width);
+  assert(zoomed.height<panned.height);
+  const scale=parseFloat(position().width)/900;
+  assert(Math.abs(zoomed.x*scale+parseFloat(position().left))<.01);
+  assert(Math.abs(zoomed.y*scale+parseFloat(position().top))<.01);
+});

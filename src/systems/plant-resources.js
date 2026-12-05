@@ -35,7 +35,7 @@ const PlantResources = (() => {
   }
   function sitesFor(map) {
     return Object.fromEntries(map.furniture.filter(prop=>prop.type==='tropical'&&Object.hasOwn(species,prop.species)).map(prop=>{
-      const base={kind:'plant-resource',plant:prop.id,symbol:'basket',pose:'pick',ms:760};
+      const base={kind:'plant-resource',plant:prop.id,symbol:'hands',pose:'pick',ms:760};
       const {contents}=species[prop.species];
       const names=Object.entries(contents).map(([id,count])=>items[id][count===1?'name':'plural'].toLowerCase()).join(' and ');
       const ready={...base,id:`gather-${prop.id}`,mode:'ready',target:prop.id,bubble:45,label:`Collect ${names}`};
@@ -78,10 +78,9 @@ const PlantResources = (() => {
     if(state.day!==day||record?.phase!==mode||!['ready','fallen'].includes(mode)||record.lastHarvestDay===day)
       return {ok:false,message:'The resources are no longer here.'};
     const contents=Object.entries(site.contents);
-    const count=contents.reduce((sum,[,quantity])=>sum+quantity,0);
     const destination=Kitchen.destination(context);
     if(!Kitchen.fitsBatch(kitchen,context,destination,contents)) {
-      return {ok:false,message:context.bags?BagInventory.full:`The basket needs room for ${count} items. Make some space and try again.`};
+      return {ok:false,message:BagInventory.full};
     }
     for(const [id,quantity] of contents) Kitchen.deposit(kitchen,context,destination,id,quantity);
     Object.assign(record,{phase:'harvested',lastHarvestDay:day});

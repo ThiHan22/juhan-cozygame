@@ -126,7 +126,7 @@ const Economy = (() => {
     return null;
   }
 
-  const tradePlaces=context=>context.bags?Kitchen.connectedSources(context):['basket','pantry','fridge'];
+  const tradePlaces=Kitchen.connectedSources;
 
   function offers(state,kitchen,context,lucky,kind) {
     if(kind==='buy') return Object.entries(buy).filter(([,item])=>(!item.lucky||lucky)&&(!item.requires||installed(state,item.requires)))
@@ -267,7 +267,7 @@ const Economy = (() => {
       if(id==='hammer'&&context.hasHammer?.()) return failure('The household already has a hammer.');
       if(economy.stock[id]<count) return failure('I don’t have that many left today.');
       if(farm.money<total) return failure('You don’t have enough coins for that quantity.');
-      if(!Kitchen.deposit(kitchen,context,place,id,count)) return failure(context.bags?BagInventory.full:'There isn’t enough room in your basket.');
+      if(!Kitchen.deposit(kitchen,context,place,id,count)) return failure(BagInventory.full);
       economy.stock[id]-=count;
       farm.money-=total;
     } else {
@@ -281,7 +281,7 @@ const Economy = (() => {
       farm.money+=total;
     }
     record(economy,{kind,id,place,count,total,day});
-    return {ok:true,total,message:kind==='buy'?`Thank you! ${context.bags?'Your purchase is in your bag.':'Your purchase is in the basket.'} Paid ${total} coins.`:
+    return {ok:true,total,message:kind==='buy'?`Thank you! Your purchase is in your bag. Paid ${total} coins.`:
       `Thank you! I’ve added ${total} coins to your household wallet.`};
   }
 

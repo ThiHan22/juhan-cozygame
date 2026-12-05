@@ -240,7 +240,7 @@ const PeopleArt = (() => {
     const bob=still?0:state.moving?Math.abs(walk)*1.02:Math.sin((now+(juju?0:534))*.003)*.42;
     const timed=pose==='cast'||pose==='reel'||pose==='pick'||pose==='hang'||pose==='harvest'||pose==='repair'||pose==='clear';
     const phase=still?0:pose==='fish'?now*.003:timed?frame/state.animation.frameCount*Math.PI*2:now*.010;
-    const bag=visual.bagLevel&&['idle','walk','talk','carry','celebrate'].includes(pose);
+    const bag=visual.wearBag&&!seated&&pose!=='sleep';
     const cycle=elapsed/(state.animation.frameCount*state.animation.frameDuration);
     const progress=still?.55:person.action?.quick?cycle%1:Math.min(1,cycle);
 
@@ -264,7 +264,7 @@ const PeopleArt = (() => {
     }
     if(state.frameAsset&&(visual.sourceFrames||(!visual.forceRig&&state.outfitId===0&&mood==='neutral'))&&
       imageAt(ctx,state.frameAsset,0,0,imageAnchors.full)) {
-      if(bag) InventoryArt.draw(ctx,'bag',visual.bagLevel,mirror*7,-8-bob,9);
+      if(bag) ShoulderBag.draw(ctx,state.facing);
       ctx.restore();
       return state;
     }
@@ -281,6 +281,12 @@ const PeopleArt = (() => {
     arm(ctx,person,-1,far);
     const cuff=arm(ctx,person,1,near);
     costume(ctx,person,view,seated,walk,state.facing);
+    if(bag) {
+      ctx.save();
+      ctx.scale(mirror,1);
+      ShoulderBag.draw(ctx,state.facing,state.steps);
+      ctx.restore();
+    }
     if(useTool) drawProp(ctx,pose,near,phase,visual.tension,person.action?.item?.tool);
     if(useTool||pose==='carry'||pose==='ingredients') {
       path(ctx,`M${cuff.x} ${cuff.y} Q${near.x+1} ${near.y-1} ${near.x} ${near.y}`,null,skin,3.5);
@@ -293,12 +299,11 @@ const PeopleArt = (() => {
       if(!imageAt(ctx,CharacterAssets.head(person.id,view,'neutral'),0,-31.75,imageAnchors.head)) sideHead(ctx,juju,mood);
     }
     const carried=pose==='fold'?(person.carried??[]).filter(item=>item.kind!=='laundry'):person.carried??[];
-    if(person.dampCarry) HouseArt.carriedBasket(4,-10,.66,{kind:'laundry'});
-    if(bag) InventoryArt.draw(ctx,'bag',visual.bagLevel,-7,-7,9);
+    if(person.dampCarry) HouseArt.carriedLaundry(4,-10,.66);
     for(const [index,item] of carried.entries()) {
       if(item.kind==='harvest') HouseArt.carriedProduce(item,near.x+2,near.y);
       else if(item.kind==='goods') HouseArt.looseItem(item,near.x+2,near.y+5);
-      else HouseArt.carriedBasket(5-index*12,-10+index*2,.66,item);
+      else if(item.kind==='laundry') HouseArt.carriedLaundry(5-index*12,-10+index*2,.66);
     }
     if(person.action?.gift&&((pose==='give-gift'&&progress<.5)||(pose==='receive-gift'&&progress>=.5))) {
       PlantResourceArt.draw(ctx,person.action.gift,near.x+2,near.y-3,17);

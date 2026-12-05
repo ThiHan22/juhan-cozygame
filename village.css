@@ -1,16 +1,6 @@
 .stage:is([data-zone=garden],[data-zone=road]) {
   background:linear-gradient(177deg,#8a9d64,#a1ae6d 75%,#91a85f);
 }
-#scenic-background { display:none; }
-.stage:is([data-zone=garden],[data-zone=road]) #scenic-background {
-  display:block;
-  position:absolute;
-  inset:0 0 auto;
-  height:max(49vh,328px);
-  background:url("assets/environment/village/horizon.webp?v=village25") center top / max(100vw,1030px) 100% no-repeat;
-  mask-image:linear-gradient(#000 0%,#000 46%,transparent 100%);
-  pointer-events:none;
-}
 #focus-character {
   width:40px;
   height:40px;

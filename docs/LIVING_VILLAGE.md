@@ -15,7 +15,7 @@ Visit the workshop, tea shop and market through the contextual markers or click 
 
 On Village Road, mouse wheel zooms around the cursor. Mouse dragging and two-finger touch dragging pan. Pinching zooms on touch screens. A completed pan or pinch suppresses click-to-move. The **Focus Character** button centers the camera on the active character at the current scale, within the map bounds. It is available outdoors. The farm retains its wheel-to-pan controls. The same one-second gate transition and independent character positions apply.
 
-The misty Hpa-an-inspired limestone panorama sits behind the farm and village terrain. The supplied buildings and scenery are separate ground-anchored sprites. The existing phase controller supplies sunrise warmth, afternoon light, amber evening lanterns and teal-blue Night tint with warm windows. Foliage, kettle steam, birds and insects animate locally and respect animation settings. Decorative sprites outside the camera view are skipped.
+Village Road uses green terrain. The Hpa-an-inspired limestone panorama belongs to the Home Farm. The supplied buildings and scenery are separate ground-anchored sprites. The existing phase controller supplies sunrise warmth, afternoon light, amber evening lanterns and teal-blue Night tint with warm windows. Foliage, kettle steam, birds and insects animate locally and respect animation settings. Decorative sprites outside the camera view are skipped.
 
 ## Residents and wildlife
 
@@ -25,4 +25,4 @@ Cats roam, rest and curl up at night. Hens peck around gardens, chicks follow ne
 
 ## Supplied artwork
 
-All six original references are archived in `assets/references/village/`. The village concept is layout guidance. Architecture and scenery are packed into `assets/environment/village/environment.webp`. Resident and wildlife frames use `life.webp`. The distant background uses `horizon.webp`. `manifest.js` maps individual rectangles, and `dev/tools/extract-village.py` reproduces the crops, foreground transparency and packing. The original portraits, farm assets and cream HUD stay in use.
+All six original references are archived in `assets/references/village/`. The village concept is layout guidance. Architecture and scenery are packed into `assets/environment/village/environment.webp`. Resident and wildlife frames use `life.webp`. The Home Farm uses the supplied `horizon.webp` panorama. `manifest.js` maps individual rectangles, and `dev/tools/extract-village.py` reproduces the crops, foreground transparency and packing. The original portraits, farm assets and cream HUD stay in use.

@@ -1,6 +1,6 @@
 # Shoulder bags and Main Storage
 
-Press **I** or choose **Inventory** to open the active character’s shoulder bag. Juju and Thihan each start with space for 30 items. Each unit, including each seed and individually weighted fish, uses one space. Category filters help find seeds, crops, fish, animal products, ingredients, cooked food and materials.
+Press **I** or choose **Inventory** to open the active character’s shoulder bag. The wearable bag follows the character automatically. Juju and Thihan each start with space for 30 items. Each unit, including each seed and individually weighted fish, uses one space. Category filters help find seeds, crops, fish, animal products, ingredients, cooked food and materials.
 
 Harvesting, gathering, buying and picking up loose items put the result directly into the acting character’s bag. A harvest or collection that cannot fit leaves the entire yield at its source. Finished machines and eggs stay at their station until collected. A fish landed with a full bag waits for the angler in Inventory with its original weight and ID.
 
@@ -20,4 +20,4 @@ Purchases, deposits, pickups, rewards and recipe inputs use revision-checked sav
 
 Use **Upgrade Center → Inventory & Storage** to upgrade either bag or Main Storage independently. Bags hold 30, 50, 80 or 120 items. Shared storage holds 100, 150, 250 or 400. See [upgrade prices and timing](UPGRADE_SYSTEM.md).
 
-On first opening an older save, the two previous household storage locations merge into Main Storage. Old basket stock and shared crop counts go to the previous basket carrier, or to the selected character when the basket had no owner. Loose inventory in hand goes to its owner unless it is reserved for gifted cooking. Ground items and fish IDs survive. Over-capacity inventories remain available for withdrawals and selling. The original version can be exported through **Load Game → Export inventory backup**.
+On first opening an older save, the two previous household storage locations merge into Main Storage. Old basket stock and shared crop counts go to the previous basket carrier, or to the selected character when the basket had no owner. Loose inventory in hand goes to its owner unless it is reserved for gifted cooking. Ground items and fish IDs survive. Over-capacity inventories remain available for withdrawals and selling. The original pre-inventory version can be exported through **Load Game → Export inventory backup**. The migration clears old equipped or ground basket records and restores unsupported tool selections to Hands.

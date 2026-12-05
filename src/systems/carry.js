@@ -2,21 +2,18 @@
 
 const CarryItems = (() => {
   const actors=['juju','thithi'];
-  const basketId='shared-harvest-basket';
   const held=(state,owner)=>state.entries.filter(item=>item.place==='hand'&&item.owner===owner);
   const at=(state,place)=>state.entries.filter(item=>item.place===place);
   const laundry=state=>state.entries.find(item=>item.kind==='laundry');
   const get=(state,id)=>state.entries.find(item=>item.id===id);
   const specimen=item=>Object.hasOwn(Fishing.fish,item?.species);
   const edible=item=>item?.kind==='harvest'||specimen(item);
-  const basket=state=>({id:basketId,kind:'basket',...state.basketGround,owner:state.basketOwner??state.basketGround?.owner});
-  const visibleBasket=(state,owner)=>state.basketOwner===owner&&!state.basketStowed;
-  const find=(state,fishing,id)=>id===basketId?basket(state):get(state,id)??Fishing.find(fishing,id);
-  const onFloor=(state,zone,fishing)=>[...at(state,'floor'),...(fishing?Fishing.at(fishing,'floor'):[]),
-    ...(state.basketGround?[basket(state)]:[])].filter(item=>item.zone===zone);
+  const find=(state,fishing,id)=>get(state,id)??Fishing.find(fishing,id);
+  const onFloor=(state,zone,fishing)=>[...at(state,'floor'),...(fishing?Fishing.at(fishing,'floor'):[])]
+    .filter(item=>item.zone===zone);
   const label=item=>specimen(item)?item.name:item.kind==='harvest'?
     (Object.keys(item.crops).length===1?Farm.catalog[Object.keys(item.crops)[0]].name:'Mixed vegetables'):
-    item.kind==='goods'?Kitchen.items[item.stockId].name:item.kind==='basket'?'Harvest basket':'Clean laundry';
+    item.kind==='goods'?Kitchen.items[item.stockId].name:'Clean laundry';
   const units=item=>item.kind==='harvest'?Object.values(item.crops).reduce((total,count)=>total+count,0):item.count??1;
 
   function add(state,kind,position,details={}) {
@@ -59,20 +56,6 @@ const CarryItems = (() => {
   const isHeld=(item,owner)=>item?.place===handle(item)&&item.owner===owner;
   const registered=(state,fishing,item)=>specimen(item)?Fishing.find(fishing,item.id)===item:state.entries.includes(item);
 
-  function basketNearby(state,person,people) {
-    const carrier=people.find(entry=>entry.id===state.basketOwner);
-    const position=state.basketGround??carrier;
-    return !position||position===person||position.zone===person.zone&&Math.hypot(position.x-person.x,position.y-person.y)<=2.3;
-  }
-  function equipBasket(state,owner) {
-    if(!actors.includes(owner)||state.basketGround||state.basketOwner&&state.basketOwner!==owner) return false;
-    state.basketOwner=owner;
-    state.basketStowed=false;
-    return true;
-  }
-  function stowBasket(state,owner) {
-    if(state.basketOwner===owner) state.basketStowed=true;
-  }
   function dropPoint(map,from,peer,existing,facing) {
     const angle={ne:-Math.PI/2,se:0,sw:Math.PI/2,nw:Math.PI}[facing]??0;
     for(const turn of [0,1,-1,2,-2,3,-3,4]) {
@@ -86,13 +69,6 @@ const CarryItems = (() => {
   function drop(state,fishing,item,owner,zone,point) {
     if(!Object.hasOwn(WorldScenes.maps,zone)||!point||!WorldScenes.maps[zone].canStand(point.x,point.y)) return false;
     const position={place:'floor',zone,...point,owner};
-    if(item.kind==='basket') {
-      if(state.basketOwner!==owner||state.basketGround) return false;
-      state.basketOwner=null;
-      state.basketGround=position;
-      state.basketStowed=true;
-      return true;
-    }
     if(!isHeld(item,owner)||!registered(state,fishing,item)) return false;
     if(specimen(item)) return Fishing.move(fishing,item.id,'hands','floor',owner,position);
     move(state,item,position);
@@ -100,37 +76,15 @@ const CarryItems = (() => {
   }
   function takePhysical(state,fishing,item,owner,source) {
     if(!item||!actors.includes(owner)) return false;
-    if(item.kind==='basket') {
-      if(source!=='floor'||!state.basketGround||state.basketOwner) return false;
-      state.basketGround=null;
-      state.basketOwner=owner;
-      state.basketStowed=true;
-      return true;
-    }
     if(item.place!==source||!registered(state,fishing,item)||inHands(state,fishing,owner).length) return false;
     if(specimen(item)) {
       if(!Fishing.move(fishing,item.id,source,'hands',owner)) return false;
     } else move(state,item,{place:'hand',owner});
-    stowBasket(state,owner);
     return true;
   }
   function give(state,fishing,item,from,to) {
     if(from===to||!actors.includes(to)) return false;
-    if(item.kind==='basket') {
-      if(state.basketOwner!==from) return false;
-      state.basketOwner=to;
-      state.basketStowed=true;
-      return true;
-    }
     return isHeld(item,from)&&takePhysical(state,fishing,item,to,handle(item));
-  }
-
-  function harvest(state,farm,index,person,otherHandItems=false) {
-    if(otherHandItems||held(state,person.id).length) return {error:true,text:'Free your hands before harvesting.'};
-    const crop=Farm.plotAt(farm,index)?.crop;
-    const result=Farm.apply(farm,index,'hands',crop,person.energy,person.id,person.farmingReduction);
-    if(result.yield) addHarvest(state,person.id,crop,result.yield);
-    return result;
   }
 
   function store(state,kitchen,context,owner,place,id=null) {
@@ -147,24 +101,12 @@ const CarryItems = (() => {
   function takeStock(state,kitchen,context,owner,place,id,count=1) {
     if(!actors.includes(owner)||inHands(state,context.fishing,owner).length) return false;
     const fish=Fishing.find(context.fishing,id);
-    if(fish) return count===1&&takePhysical(state,context.fishing,fish,owner,place);
+    if(fish) return count===1&&takePhysical(state,context.fishing,fish,owner,place==='fridge'?'pantry':place);
     if(!Kitchen.portable(id)||!Kitchen.withdraw(kitchen,context,place,id,count)) return false;
     const position={place:'hand',owner};
     if(Object.hasOwn(Farm.catalog,id)) addHarvest(state,owner,id,count);
     else add(state,'goods',position,{stockId:id,count});
-    stowBasket(state,owner);
     return true;
-  }
-
-  function pack(state,kitchen,context,owner,id=null) {
-    if(!inHands(state,context.fishing,owner).length) return {ok:false,message:'Your hands are free.'};
-    if(!store(state,kitchen,context,owner,'basket',id))
-      return {ok:false,message:'This item cannot fit in the basket. Try the Main storage chest.'};
-    if(!state.basketOwner&&!state.basketGround) {
-      state.basketOwner=owner;
-      state.basketStowed=true;
-    }
-    return {ok:true,message:'Packed in the basket.'};
   }
 
   function spendGoods(state,item,count) {
@@ -201,14 +143,9 @@ const CarryItems = (() => {
   }
 
   function restore(stored,done,garden) {
-    const state={entries:[],serial:0,basketOwner:null,basketGround:null,basketStowed:true};
+    const state={entries:[],serial:0};
     const raw=stored?.carriedItems;
     const washed=done.has('laundry')&&!done.has('fold');
-    state.basketGround=floorPosition(raw?.basketGround,stored?.legacyGarden,garden);
-    if(!state.basketGround&&actors.includes(raw?.basketOwner)) {
-      state.basketOwner=raw.basketOwner;
-      state.basketStowed=raw.basketStowed===true;
-    }
     if(Array.isArray(raw?.entries)) {
       const ids=new Set();
       for(const item of raw.entries) {
@@ -236,6 +173,6 @@ const CarryItems = (() => {
   }
 
   return {restore,held,at,onFloor,laundry,get,label,description,move,remove,putLaundryAtTub,addHarvest,hasHarvest,consumeHarvest,bulky,
-    basketNearby,harvest,pack,reconcileLegacy,basketId,basket,visibleBasket,equipBasket,stowBasket,dropPoint,drop,takePhysical,give,
+    reconcileLegacy,dropPoint,drop,takePhysical,give,
     find,inHands,isHeld,units,store,takeStock,edible,specimen,spendGoods};
 })();

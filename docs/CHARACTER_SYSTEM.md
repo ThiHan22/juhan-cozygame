@@ -20,3 +20,7 @@ House chores save their remaining time. Seated and sleeping poses use existing p
 The centralized resolver in `src/entities/character-visuals.js` reads each character's own movement, activity, direction, reaction and outfit. The renderer uses their existing collision and furniture anchors. The dialogue portrait and the selected gameplay pose can change independently. Thihan keeps the internal ID `thithi` in saves and the artist-facing folder name `thihan`.
 
 See [design](CHARACTER_DESIGN.md), [animation](CHARACTER_ANIMATION.md) and [emotions](CHARACTER_EMOTION_SYSTEM.md).
+
+## Shoulder bag
+
+`src/entities/shoulder-bag.js` draws the cream woven pouch and red geometric trim from [the supplied turnaround](../assets/references/characters/shoulder-bag-turnaround.png). Directional attachment points keep the strap on the chest or back and the pouch on the same hip. The overlay draws on the original character before working hands and carried props. It follows body bob and stride, and it is hidden during seated, sleeping and private scenes. Upgrade artwork and capacity remain in the Inventory and Upgrade Center.

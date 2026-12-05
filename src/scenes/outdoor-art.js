@@ -47,11 +47,20 @@ const OutdoorArt = (() => {
 
     function terrain(map,road) {
       const ctx=context();
-      const color=ctx.createLinearGradient(0,0,map.view.width,map.view.height);
-      color.addColorStop(0,'#91a85f18');
-      color.addColorStop(.33,road?'#91a85f80':'#8fa46969');
-      color.addColorStop(.68,road?'#a5b978':'#a7b676');
-      color.addColorStop(1,road?'#91a85f':'#8b9f51');
+      const color=ctx.createLinearGradient(0,0,road?map.view.width:0,map.view.height);
+      if(road) {
+        color.addColorStop(0,'#91a85f18');
+        color.addColorStop(.33,'#91a85f80');
+        color.addColorStop(.68,'#a5b978');
+        color.addColorStop(1,'#91a85f');
+      } else {
+        color.addColorStop(0,'#a7b67600');
+        color.addColorStop(.12,'#a7b67600');
+        color.addColorStop(.28,'#a7b6765c');
+        color.addColorStop(.54,'#a7b676cf');
+        color.addColorStop(.75,'#a7b676');
+        color.addColorStop(1,'#8b9f51');
+      }
       ctx.fillStyle=color;
       ctx.fillRect(0,0,map.view.width,map.view.height);
       const ground=[p(0,0),p(map.width,0),p(map.width,map.depth),p(0,map.depth)];

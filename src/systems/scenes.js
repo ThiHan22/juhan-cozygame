@@ -252,7 +252,7 @@ const WorldScenes = (() => {
       {id:'yard-laundry',target:'yard-clothesline',label:'Use the clothesline',bubble:57,kind:'clothesline',symbol:'cloth'},
       {id:'seed-discovery',x:16.11,y:13.38,label:'Search the seed pouch',bubble:19,kind:'seed-discovery',symbol:'seed'},
       {id:'supplies',target:'tool-rack',label:'Open the seed shed',bubble:63,kind:'supplies'},
-      {id:'basket-storage',target:'storage',label:'Open Main Storage',bubble:48,kind:'storage'},
+      {id:'farm-storage',target:'storage',label:'Open Main Storage',bubble:48,kind:'storage'},
       ...debris.map(item=>({...item,bubble:24,kind:'debris'})),
       ...Object.values(stations).map(({id,equipment})=>({id:`installed-${id}`,kind:'production',
         label:`Use ${Economy.equipment[equipment].name}`,target:id,equipment,bubble:68,symbol:equipment==='chickenCoop'?'egg':'mill'})),

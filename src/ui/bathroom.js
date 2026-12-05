@@ -95,7 +95,7 @@ const BathroomUI = (() => {
       ctx.save();
       ctx.translate(x,y);
       ctx.scale(2.35,2.35);
-      PeopleArt.draw(ctx,{x:0,y:0},{...person,carried:[],plateCarry:[],heldFish:null,basketCarry:false,dampCarry:false,
+      PeopleArt.draw(ctx,{x:0,y:0},{...person,carried:[],plateCarry:[],heldFish:null,dampCarry:false,
         still:!time,moving:false},time,false,false,{forceRig:true,facing,pose:'idle',mood});
       ctx.restore();
     }

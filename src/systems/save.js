@@ -3,8 +3,8 @@
 const LocalGame = (() => {
   const legacyKey='juju-thithi-home-garden-v1';
   const key='sweet-home-save-slots-v1';
-  const version=29;
-  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,version];
+  const version=30;
+  const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,version];
   const slotCount=3;
   const integer=(value,maximum,fallback=0) => Number.isInteger(value)&&value>=0 ? Math.min(value,maximum) : fallback;
   const number=(value,maximum) => Number.isFinite(value) ? Math.min(Math.max(0,value),maximum) : 0;
@@ -44,7 +44,16 @@ const LocalGame = (() => {
       if(plate.location==='table'&&Plates.clean(plate)&&routine.dining?.phase==='eat') plate.meal=routine.dining.id;
       else if(plate.location!=='cupboard'&&routine.meals.dinner.status==='completed') plate.meal='dinner';
     }
-    const kitchen=Kitchen.restore(data.kitchen,data.version<12,data.version<15);
+    const economy=Economy.restore(data.economy,time.lastOvernight,data.version<9,data.version>=28);
+    const farmLayout=FarmLayout.restore(data.farmLayout,{...farm,cleared:data.outdoors?.cleared},economy);
+    const garden=WorldScenes.farmNavigation(farmLayout.positions,economy,farm.terrain);
+    const owner=BagInventory.legacyOwner(data.carriedItems,data.active);
+    const fishing=Fishing.restore(data.fishing,garden,owner);
+    const carriedItems=CarryItems.restore({...data,legacyGarden:data.version===1},new Set(done),garden);
+    if(data.version<12) CarryItems.reconcileLegacy(carriedItems,farm);
+    const outdoors=OutdoorProgress.restore(data.outdoors);
+    const stock=BagInventory.migrate(data.kitchen,{farm,fishing,outdoors,carried:carriedItems,owner});
+    const kitchen=Kitchen.restore(stock,data.version<12,data.version<15);
     if(data.version<15) {
       for(const id of ['breakfast',...DailyRoutine.mealIds]) {
         const previous=data.routine?.meals?.[id];
@@ -65,31 +74,13 @@ const LocalGame = (() => {
       routine.dining=null;
       Plates.returnSetting(plates);
     }
-    const economy=Economy.restore(data.economy,time.lastOvernight,data.version<9,data.version>=28);
-    const farmLayout=FarmLayout.restore(data.farmLayout,{...farm,cleared:data.outdoors?.cleared},economy);
-    const garden=WorldScenes.farmNavigation(farmLayout.positions,economy,farm.terrain);
-    const fishing=Fishing.restore(data.fishing,garden);
-    if(kitchen.bags) for(const item of Fishing.at(fishing,'basket')) Fishing.move(fishing,item.id,'basket','pantry');
-    const carriedItems=CarryItems.restore({...data,legacyGarden:data.version===1},new Set(done),garden);
-    if(data.version<12) {
-      CarryItems.reconcileLegacy(carriedItems,farm);
-      for(const place of ['basket','pantry','fridge']) for(const id of Object.keys(Fishing.legacy)) {
-        Fishing.addLegacy(fishing,id,place,kitchen.stock[place][id]??0);
-        delete kitchen.stock[place][id];
-      }
-    }
-    if(data.version<16) for(const item of carriedItems.entries.filter(entry=>
-      entry.kind==='harvest'&&['chest','garden-cache'].includes(entry.place))) {
-      for(const [crop,count] of Object.entries(item.crops)) kitchen.stock.pantry[crop]=(kitchen.stock.pantry[crop]??0)+count;
-      CarryItems.remove(carriedItems,item);
-    }
     const heldByJuju=id=>CarryItems.isHeld(CarryItems.find(carriedItems,fishing,id),'juju');
     if(kitchen.gift&&!heldByJuju(kitchen.gift)) kitchen.gift=null;
     for(const job of Kitchen.jobs(kitchen)) {
       if(job.giftId&&!heldByJuju(job.giftId)) Kitchen.cancel(kitchen,{fishing},'juju',job.id);
     }
     for(const item of Fishing.at(fishing,'cooking')) {
-      if(!Kitchen.jobs(kitchen).some(job=>job.fishId===item.id)) Fishing.move(fishing,item.id,'cooking',kitchen.bags?'pantry':'fridge');
+      if(!Kitchen.jobs(kitchen).some(job=>job.fishId===item.id)) Fishing.move(fishing,item.id,'cooking','pantry');
     }
     if(data.version<10&&done.includes('cook')) kitchen.cooked=Math.max(1,kitchen.cooked);
     const upgrades=Upgrades.restore(data.upgrades,economy,fishing);
@@ -98,7 +89,7 @@ const LocalGame = (() => {
     const lucky=Lucky.restore(data.lucky,data.story?.luckyAdopted===true,data.version);
     if(lucky.stage==='waiting') Lucky.worldMorning(lucky,time.lastOvernight);
     return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes,time.phase),version:data.version,farm,
-      outdoors:OutdoorProgress.restore(data.outdoors),legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
+      outdoors,legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
       fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight,data.version),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
       chapter:1,time,farmLayout,production:Production.restore(data.production),economy,upgrades,routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
@@ -107,8 +98,16 @@ const LocalGame = (() => {
       tutorial:Onboarding.restore(data.tutorial,data.version<5),
       story:{introSeen:data.version<5||data.story?.introSeen===true,
         rentPaid:data.story?.rentPaid===true,luckyAdopted:lucky.stage==='adopted',morning:integer(data.story?.morning,100_001,1),statsPartial:data.version<10||data.story?.statsPartial===true},
-      seed:data.seed, toolSet:data.toolSet };
+      seed:data.seed, toolSet:restoreTools(data.toolSet) };
   }
+  function restoreTools(saved) {
+    const zones=Object.entries(WorldScenes.maps);
+    return Object.fromEntries(BagInventory.owners.map(owner=>[owner,Object.fromEntries(zones.map(([zone,map])=>{
+      const tool=saved?.[owner]?.[zone]??saved?.[zone];
+      return [zone,map.tools.some(entry=>entry.id===tool)?tool:'hands'];
+    }))]));
+  }
+
   function valid(data) {
     return object(data)&&supported.includes(data.version)&&object(data.farm)&&object(data.people)&&
       object(data.people.juju)&&object(data.people.thithi)&&Array.isArray(data.done)&&

@@ -1,5 +1,11 @@
 # Changelog
 
+## Sweet Home 2.6.1 · World scenery and shoulder-bag fixes
+
+- Anchor the Hpa-an panorama to the Home Farm canvas. Village Road uses green terrain.
+- Draw one traditional shoulder bag per character across movement and work poses.
+- Retire the old harvest basket and migrate its stock, fish and equipment state on load.
+
 ## Sweet Home 2.5 · Shoulder bags and camera controls
 
 - Add two-finger pan and pinch locking while keeping the Hpa-an backdrop and HUD fixed.

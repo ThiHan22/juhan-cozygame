@@ -35,7 +35,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | T or Tools | Open quick equipment. Use 1–9 for garden tools, and 4 for the watering can and its meter |
 | Build farmland | Show available field tiles and prepare new soil |
 | Tab from the world or the Tasks button | Open the task drawer. Tab moves between controls once the drawer is open |
-| I, B, or Inventory | Open your shoulder bag and check Main Storage |
+| I or Inventory | Open your shoulder bag and check Main Storage |
 | G or Put down | Place a loose item nearby. Select its pickup marker to collect it |
 | Esc | Pause from the world or close the open drawer or overlay |
 
