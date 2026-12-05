@@ -1,0 +1,1588 @@
+[
+  {
+    "id": "round_low_table",
+    "file": "interior/round_low_table.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      0,
+      0,
+      512,
+      341
+    ],
+    "size": [
+      336,
+      241
+    ],
+    "anchor_hint": [
+      168,
+      236
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "eat",
+    "edge_review": false
+  },
+  {
+    "id": "woven_mat",
+    "file": "interior/woven_mat.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      512,
+      0,
+      1024,
+      341
+    ],
+    "size": [
+      466,
+      258
+    ],
+    "anchor_hint": [
+      233,
+      253
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "meal_set",
+    "file": "interior/meal_set.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      1024,
+      0,
+      1536,
+      341
+    ],
+    "size": [
+      341,
+      244
+    ],
+    "anchor_hint": [
+      170,
+      239
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "clay_stove",
+    "file": "interior/clay_stove.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      0,
+      341,
+      512,
+      683
+    ],
+    "size": [
+      325,
+      283
+    ],
+    "anchor_hint": [
+      162,
+      278
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "cook",
+    "edge_review": false
+  },
+  {
+    "id": "prep_counter",
+    "file": "interior/prep_counter.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      512,
+      341,
+      1024,
+      683
+    ],
+    "size": [
+      435,
+      328
+    ],
+    "anchor_hint": [
+      217,
+      323
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "prepare",
+    "edge_review": false
+  },
+  {
+    "id": "water_jar",
+    "file": "interior/water_jar.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      1024,
+      341,
+      1536,
+      683
+    ],
+    "size": [
+      255,
+      248
+    ],
+    "anchor_hint": [
+      127,
+      243
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "fetch_water",
+    "edge_review": false
+  },
+  {
+    "id": "bath_basin",
+    "file": "interior/bath_basin.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      0,
+      683,
+      512,
+      1024
+    ],
+    "size": [
+      309,
+      233
+    ],
+    "anchor_hint": [
+      154,
+      228
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "bathe",
+    "edge_review": false
+  },
+  {
+    "id": "wooden_settee",
+    "file": "interior/wooden_settee.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      512,
+      683,
+      1024,
+      1024
+    ],
+    "size": [
+      429,
+      302
+    ],
+    "anchor_hint": [
+      214,
+      297
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "sit",
+    "edge_review": true
+  },
+  {
+    "id": "tea_table",
+    "file": "interior/tea_table.png",
+    "source": "A06_home_furniture",
+    "source_cell": [
+      1024,
+      683,
+      1536,
+      1024
+    ],
+    "size": [
+      319,
+      266
+    ],
+    "anchor_hint": [
+      159,
+      261
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "house_teal_garden",
+    "file": "village/house_teal_garden.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      0,
+      0,
+      512,
+      341
+    ],
+    "size": [
+      428,
+      313
+    ],
+    "anchor_hint": [
+      214,
+      308
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "house_red_garden",
+    "file": "village/house_red_garden.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      512,
+      0,
+      1024,
+      341
+    ],
+    "size": [
+      412,
+      316
+    ],
+    "anchor_hint": [
+      206,
+      311
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "house_grey",
+    "file": "village/house_grey.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      1024,
+      0,
+      1536,
+      341
+    ],
+    "size": [
+      371,
+      315
+    ],
+    "anchor_hint": [
+      185,
+      310
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "house_teal_flowers",
+    "file": "village/house_teal_flowers.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      0,
+      341,
+      512,
+      683
+    ],
+    "size": [
+      414,
+      309
+    ],
+    "anchor_hint": [
+      207,
+      304
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "house_grey_lean_to",
+    "file": "village/house_grey_lean_to.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      512,
+      341,
+      1024,
+      683
+    ],
+    "size": [
+      392,
+      320
+    ],
+    "anchor_hint": [
+      196,
+      315
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "house_red_banana",
+    "file": "village/house_red_banana.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      1024,
+      341,
+      1536,
+      683
+    ],
+    "size": [
+      401,
+      318
+    ],
+    "anchor_hint": [
+      200,
+      313
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "carpenter_workshop",
+    "file": "village/carpenter_workshop.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      0,
+      683,
+      512,
+      1024
+    ],
+    "size": [
+      445,
+      315
+    ],
+    "anchor_hint": [
+      222,
+      310
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "equipment_shop",
+    "edge_review": true
+  },
+  {
+    "id": "tea_stall",
+    "file": "village/tea_stall.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      512,
+      683,
+      1024,
+      1024
+    ],
+    "size": [
+      317,
+      276
+    ],
+    "anchor_hint": [
+      158,
+      271
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "tea_shop",
+    "edge_review": false
+  },
+  {
+    "id": "market_stall",
+    "file": "village/market_stall.png",
+    "source": "existing village sheet",
+    "source_cell": [
+      1024,
+      683,
+      1536,
+      1024
+    ],
+    "size": [
+      355,
+      260
+    ],
+    "anchor_hint": [
+      177,
+      255
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "market",
+    "edge_review": false
+  },
+  {
+    "id": "house_stilt",
+    "file": "village/house_stilt.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      0,
+      0,
+      444,
+      444
+    ],
+    "size": [
+      425,
+      400
+    ],
+    "anchor_hint": [
+      212,
+      395
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "carpenter_open",
+    "file": "village/carpenter_open.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      444,
+      0,
+      887,
+      444
+    ],
+    "size": [
+      443,
+      387
+    ],
+    "anchor_hint": [
+      221,
+      382
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "equipment_shop",
+    "edge_review": true
+  },
+  {
+    "id": "grocery",
+    "file": "village/grocery.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      887,
+      0,
+      1330,
+      444
+    ],
+    "size": [
+      432,
+      380
+    ],
+    "anchor_hint": [
+      216,
+      375
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "groceries",
+    "edge_review": false
+  },
+  {
+    "id": "rice_restaurant",
+    "file": "village/rice_restaurant.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      1330,
+      0,
+      1774,
+      444
+    ],
+    "size": [
+      441,
+      376
+    ],
+    "anchor_hint": [
+      220,
+      371
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "food_orders",
+    "edge_review": true
+  },
+  {
+    "id": "mohinga_shop",
+    "file": "village/mohinga_shop.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      0,
+      444,
+      444,
+      887
+    ],
+    "size": [
+      412,
+      380
+    ],
+    "anchor_hint": [
+      206,
+      375
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "food_orders",
+    "edge_review": false
+  },
+  {
+    "id": "tea_shop",
+    "file": "village/tea_shop.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      444,
+      444,
+      887,
+      887
+    ],
+    "size": [
+      434,
+      387
+    ],
+    "anchor_hint": [
+      217,
+      382
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "food_orders",
+    "edge_review": true
+  },
+  {
+    "id": "school",
+    "file": "village/school.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      887,
+      444,
+      1330,
+      887
+    ],
+    "size": [
+      438,
+      367
+    ],
+    "anchor_hint": [
+      219,
+      362
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "visit",
+    "edge_review": true
+  },
+  {
+    "id": "monastery",
+    "file": "village/monastery.png",
+    "source": "existing village services sheet",
+    "source_cell": [
+      1330,
+      444,
+      1774,
+      887
+    ],
+    "size": [
+      440,
+      413
+    ],
+    "anchor_hint": [
+      220,
+      408
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      3,
+      3
+    ],
+    "interaction": "visit",
+    "edge_review": true
+  },
+  {
+    "id": "mango",
+    "file": "nature/mango.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      0,
+      0,
+      461,
+      342
+    ],
+    "size": [
+      396,
+      335
+    ],
+    "anchor_hint": [
+      198,
+      330
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "coconut",
+    "file": "nature/coconut.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      461,
+      0,
+      828,
+      342
+    ],
+    "size": [
+      302,
+      333
+    ],
+    "anchor_hint": [
+      151,
+      328
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "banana",
+    "file": "nature/banana.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      828,
+      0,
+      1212,
+      342
+    ],
+    "size": [
+      334,
+      321
+    ],
+    "anchor_hint": [
+      167,
+      316
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "bamboo",
+    "file": "nature/bamboo.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1212,
+      0,
+      1774,
+      342
+    ],
+    "size": [
+      402,
+      339
+    ],
+    "anchor_hint": [
+      201,
+      334
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": true
+  },
+  {
+    "id": "pink_bush",
+    "file": "nature/pink_bush.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      0,
+      342,
+      284,
+      502
+    ],
+    "size": [
+      239,
+      160
+    ],
+    "anchor_hint": [
+      119,
+      155
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": true
+  },
+  {
+    "id": "white_bush",
+    "file": "nature/white_bush.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      284,
+      342,
+      568,
+      502
+    ],
+    "size": [
+      229,
+      160
+    ],
+    "anchor_hint": [
+      114,
+      155
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": true
+  },
+  {
+    "id": "tall_grass",
+    "file": "nature/tall_grass.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      568,
+      342,
+      786,
+      502
+    ],
+    "size": [
+      163,
+      116
+    ],
+    "anchor_hint": [
+      81,
+      111
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "leafy_grass",
+    "file": "nature/leafy_grass.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      786,
+      342,
+      935,
+      502
+    ],
+    "size": [
+      136,
+      96
+    ],
+    "anchor_hint": [
+      68,
+      91
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "small_grass",
+    "file": "nature/small_grass.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      935,
+      342,
+      1061,
+      502
+    ],
+    "size": [
+      101,
+      71
+    ],
+    "anchor_hint": [
+      50,
+      66
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "groundcover",
+    "file": "nature/groundcover.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1061,
+      342,
+      1197,
+      502
+    ],
+    "size": [
+      94,
+      51
+    ],
+    "anchor_hint": [
+      47,
+      46
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "rock",
+    "file": "nature/rock.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1197,
+      342,
+      1371,
+      502
+    ],
+    "size": [
+      119,
+      68
+    ],
+    "anchor_hint": [
+      59,
+      63
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "rock_cluster",
+    "file": "nature/rock_cluster.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1371,
+      342,
+      1540,
+      502
+    ],
+    "size": [
+      134,
+      72
+    ],
+    "anchor_hint": [
+      67,
+      67
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "large_rock_cluster",
+    "file": "nature/large_rock_cluster.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1540,
+      342,
+      1774,
+      502
+    ],
+    "size": [
+      197,
+      109
+    ],
+    "anchor_hint": [
+      98,
+      104
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "bamboo_fence",
+    "file": "outdoor/bamboo_fence.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      0,
+      502,
+      305,
+      711
+    ],
+    "size": [
+      279,
+      176
+    ],
+    "anchor_hint": [
+      139,
+      171
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "fence_corner",
+    "file": "outdoor/fence_corner.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      305,
+      502,
+      553,
+      711
+    ],
+    "size": [
+      238,
+      161
+    ],
+    "anchor_hint": [
+      119,
+      156
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "gate",
+    "file": "outdoor/gate.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      553,
+      502,
+      747,
+      711
+    ],
+    "size": [
+      178,
+      169
+    ],
+    "anchor_hint": [
+      89,
+      164
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "bench",
+    "file": "outdoor/bench.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      747,
+      502,
+      985,
+      711
+    ],
+    "size": [
+      218,
+      140
+    ],
+    "anchor_hint": [
+      109,
+      135
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "water_jar_stand",
+    "file": "outdoor/water_jar_stand.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      985,
+      502,
+      1180,
+      711
+    ],
+    "size": [
+      163,
+      197
+    ],
+    "anchor_hint": [
+      81,
+      192
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "clothesline",
+    "file": "outdoor/clothesline.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1180,
+      502,
+      1448,
+      711
+    ],
+    "size": [
+      265,
+      194
+    ],
+    "anchor_hint": [
+      132,
+      189
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": true
+  },
+  {
+    "id": "lantern_lit",
+    "file": "outdoor/lantern_lit.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1448,
+      502,
+      1621,
+      711
+    ],
+    "size": [
+      145,
+      202
+    ],
+    "anchor_hint": [
+      72,
+      197
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "lantern_unlit",
+    "file": "outdoor/lantern_unlit.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1621,
+      502,
+      1774,
+      711
+    ],
+    "size": [
+      130,
+      196
+    ],
+    "anchor_hint": [
+      65,
+      191
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "path_short",
+    "file": "paths/path_short.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      0,
+      711,
+      339,
+      887
+    ],
+    "size": [
+      287,
+      100
+    ],
+    "anchor_hint": [
+      143,
+      95
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "path_long",
+    "file": "paths/path_long.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      339,
+      711,
+      883,
+      887
+    ],
+    "size": [
+      489,
+      108
+    ],
+    "anchor_hint": [
+      244,
+      103
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "path_curve_left",
+    "file": "paths/path_curve_left.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      883,
+      711,
+      1199,
+      887
+    ],
+    "size": [
+      267,
+      167
+    ],
+    "anchor_hint": [
+      133,
+      162
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "path_curve_right",
+    "file": "paths/path_curve_right.png",
+    "source": "existing vegetation sheet",
+    "source_cell": [
+      1199,
+      711,
+      1774,
+      887
+    ],
+    "size": [
+      381,
+      167
+    ],
+    "anchor_hint": [
+      190,
+      162
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "doghouse_damaged",
+    "file": "pet/doghouse_damaged.png",
+    "source": "existing pet props",
+    "source_cell": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "size": [
+      431,
+      371
+    ],
+    "anchor_hint": [
+      215,
+      366
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "doghouse_repaired",
+    "file": "pet/doghouse_repaired.png",
+    "source": "existing pet props",
+    "source_cell": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "size": [
+      455,
+      365
+    ],
+    "anchor_hint": [
+      227,
+      360
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "bowl_empty",
+    "file": "pet/bowl_empty.png",
+    "source": "existing pet props",
+    "source_cell": [
+      1024,
+      0,
+      1536,
+      512
+    ],
+    "size": [
+      361,
+      219
+    ],
+    "anchor_hint": [
+      180,
+      214
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "bowl_food",
+    "file": "pet/bowl_food.png",
+    "source": "existing pet props",
+    "source_cell": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "size": [
+      361,
+      235
+    ],
+    "anchor_hint": [
+      180,
+      230
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "bowl_water",
+    "file": "pet/bowl_water.png",
+    "source": "existing pet props",
+    "source_cell": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "size": [
+      372,
+      231
+    ],
+    "anchor_hint": [
+      186,
+      226
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "ball",
+    "file": "pet/ball.png",
+    "source": "existing pet props",
+    "source_cell": [
+      1024,
+      512,
+      1536,
+      1024
+    ],
+    "size": [
+      240,
+      243
+    ],
+    "anchor_hint": [
+      120,
+      238
+    ],
+    "movable": true,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": null,
+    "edge_review": false
+  },
+  {
+    "id": "storage_woven",
+    "file": "storage/storage_woven.png",
+    "source": "existing storage sheet",
+    "source_cell": [
+      0,
+      483,
+      390,
+      887
+    ],
+    "size": [
+      259,
+      222
+    ],
+    "anchor_hint": [
+      129,
+      217
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "shared_storage",
+    "edge_review": false
+  },
+  {
+    "id": "storage_wood",
+    "file": "storage/storage_wood.png",
+    "source": "existing storage sheet",
+    "source_cell": [
+      390,
+      483,
+      807,
+      887
+    ],
+    "size": [
+      346,
+      274
+    ],
+    "anchor_hint": [
+      173,
+      269
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "shared_storage",
+    "edge_review": false
+  },
+  {
+    "id": "storage_large",
+    "file": "storage/storage_large.png",
+    "source": "existing storage sheet",
+    "source_cell": [
+      807,
+      483,
+      1286,
+      887
+    ],
+    "size": [
+      417,
+      317
+    ],
+    "anchor_hint": [
+      208,
+      312
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "shared_storage",
+    "edge_review": false
+  },
+  {
+    "id": "storage_cabinet",
+    "file": "storage/storage_cabinet.png",
+    "source": "existing storage sheet",
+    "source_cell": [
+      1286,
+      483,
+      1774,
+      887
+    ],
+    "size": [
+      455,
+      393
+    ],
+    "anchor_hint": [
+      227,
+      388
+    ],
+    "movable": false,
+    "footprint_tiles_hint": [
+      1,
+      1
+    ],
+    "interaction": "shared_storage",
+    "edge_review": true
+  }
+]

@@ -1,0 +1,5458 @@
+[
+  {
+    "file": "Thihan/idle/front.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      116,
+      47,
+      342,
+      480
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      226,
+      433
+    ],
+    "anchor_hint": [
+      113,
+      430
+    ]
+  },
+  {
+    "file": "Thihan/idle/front_left.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      478,
+      45,
+      684,
+      483
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      206,
+      438
+    ],
+    "anchor_hint": [
+      103,
+      435
+    ]
+  },
+  {
+    "file": "Thihan/idle/rear_left.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      842,
+      47,
+      1040,
+      479
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      198,
+      432
+    ],
+    "anchor_hint": [
+      99,
+      429
+    ]
+  },
+  {
+    "file": "Thihan/idle/back.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1189,
+      47,
+      1407,
+      478
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      218,
+      431
+    ],
+    "anchor_hint": [
+      109,
+      428
+    ]
+  },
+  {
+    "file": "Juju/idle/front.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      65,
+      534,
+      384,
+      976
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      319,
+      442
+    ],
+    "anchor_hint": [
+      159,
+      439
+    ]
+  },
+  {
+    "file": "Juju/idle/front_left.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      444,
+      532,
+      745,
+      977
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      301,
+      445
+    ],
+    "anchor_hint": [
+      150,
+      442
+    ]
+  },
+  {
+    "file": "Juju/idle/rear_left.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      806,
+      539,
+      1101,
+      975
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      295,
+      436
+    ],
+    "anchor_hint": [
+      147,
+      433
+    ]
+  },
+  {
+    "file": "Juju/idle/back.png",
+    "source": "A01/A01_character_turnaround.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1146,
+      536,
+      1470,
+      974
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      324,
+      438
+    ],
+    "anchor_hint": [
+      162,
+      435
+    ]
+  },
+  {
+    "file": "Thihan/emotions/smile.png",
+    "source": "A02/A02_emotions.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      197,
+      21,
+      341,
+      332
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      144,
+      311
+    ],
+    "anchor_hint": [
+      72,
+      308
+    ]
+  },
+  {
+    "file": "Thihan/emotions/happy.png",
+    "source": "A02/A02_emotions.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      462,
+      22,
+      699,
+      329
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      237,
+      307
+    ],
+    "anchor_hint": [
+      118,
+      304
+    ]
+  },
+  {
+    "file": "Thihan/emotions/mad.png",
+    "source": "A02/A02_emotions.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      844,
+      23,
+      985,
+      327
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      141,
+      304
+    ],
+    "anchor_hint": [
+      70,
+      301
+    ]
+  },
+  {
+    "file": "Thihan/emotions/angry.png",
+    "source": "A02/A02_emotions.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1166,
+      24,
+      1336,
+      327
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      170,
+      303
+    ],
+    "anchor_hint": [
+      85,
+      300
+    ]
+  },
+  {
+    "file": "Thihan/emotions/sad.png",
+    "source": "A02/A02_emotions.png",
+    "row": 1,
+    "column": 5,
+    "source_box": [
+      1487,
+      28,
+      1649,
+      327
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      162,
+      299
+    ],
+    "anchor_hint": [
+      81,
+      296
+    ]
+  },
+  {
+    "file": "Thihan/emotions/confused.png",
+    "source": "A02/A02_emotions.png",
+    "row": 1,
+    "column": 6,
+    "source_box": [
+      1835,
+      25,
+      2007,
+      327
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      172,
+      302
+    ],
+    "anchor_hint": [
+      86,
+      299
+    ]
+  },
+  {
+    "file": "Juju/emotions/smile.png",
+    "source": "A02/A02_emotions.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      160,
+      376,
+      379,
+      699
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      219,
+      323
+    ],
+    "anchor_hint": [
+      109,
+      320
+    ]
+  },
+  {
+    "file": "Juju/emotions/happy.png",
+    "source": "A02/A02_emotions.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      461,
+      379,
+      698,
+      696
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      237,
+      317
+    ],
+    "anchor_hint": [
+      118,
+      314
+    ]
+  },
+  {
+    "file": "Juju/emotions/mad.png",
+    "source": "A02/A02_emotions.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      808,
+      377,
+      1029,
+      696
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      221,
+      319
+    ],
+    "anchor_hint": [
+      110,
+      316
+    ]
+  },
+  {
+    "file": "Juju/emotions/angry.png",
+    "source": "A02/A02_emotions.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1144,
+      377,
+      1365,
+      696
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      221,
+      319
+    ],
+    "anchor_hint": [
+      110,
+      316
+    ]
+  },
+  {
+    "file": "Juju/emotions/sad.png",
+    "source": "A02/A02_emotions.png",
+    "row": 2,
+    "column": 5,
+    "source_box": [
+      1477,
+      382,
+      1707,
+      696
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      230,
+      314
+    ],
+    "anchor_hint": [
+      115,
+      311
+    ]
+  },
+  {
+    "file": "Juju/emotions/confused.png",
+    "source": "A02/A02_emotions.png",
+    "row": 2,
+    "column": 6,
+    "source_box": [
+      1810,
+      377,
+      2032,
+      696
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      222,
+      319
+    ],
+    "anchor_hint": [
+      111,
+      316
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_left_01.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      123,
+      16,
+      260,
+      247
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_left_02.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      382,
+      21,
+      512,
+      247
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_left_03.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      621,
+      18,
+      741,
+      251
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_left_04.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      843,
+      19,
+      987,
+      247
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_left_05.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 1,
+    "column": 5,
+    "source_box": [
+      1091,
+      21,
+      1210,
+      246
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_left_06.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 1,
+    "column": 6,
+    "source_box": [
+      1328,
+      18,
+      1440,
+      250
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_right_01.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      111,
+      269,
+      255,
+      497
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_right_02.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      381,
+      273,
+      500,
+      496
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_right_03.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      620,
+      270,
+      742,
+      497
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_right_04.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      854,
+      270,
+      987,
+      496
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_right_05.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 2,
+    "column": 5,
+    "source_box": [
+      1097,
+      272,
+      1212,
+      496
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/front_right_06.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 2,
+    "column": 6,
+    "source_box": [
+      1326,
+      268,
+      1438,
+      500
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_left_01.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 3,
+    "column": 1,
+    "source_box": [
+      110,
+      523,
+      256,
+      748
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_left_02.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 3,
+    "column": 2,
+    "source_box": [
+      370,
+      525,
+      499,
+      747
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_left_03.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 3,
+    "column": 3,
+    "source_box": [
+      611,
+      522,
+      740,
+      752
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_left_04.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 3,
+    "column": 4,
+    "source_box": [
+      832,
+      524,
+      978,
+      753
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_left_05.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 3,
+    "column": 5,
+    "source_box": [
+      1083,
+      527,
+      1206,
+      748
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_left_06.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 3,
+    "column": 6,
+    "source_box": [
+      1314,
+      525,
+      1442,
+      753
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_right_01.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 4,
+    "column": 1,
+    "source_box": [
+      116,
+      777,
+      269,
+      1006
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_right_02.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 4,
+    "column": 2,
+    "source_box": [
+      376,
+      782,
+      502,
+      1000
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_right_03.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 4,
+    "column": 3,
+    "source_box": [
+      612,
+      778,
+      748,
+      1005
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_right_04.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 4,
+    "column": 4,
+    "source_box": [
+      845,
+      778,
+      991,
+      1005
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_right_05.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 4,
+    "column": 5,
+    "source_box": [
+      1087,
+      780,
+      1212,
+      999
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Thihan/walk/rear_right_06.png",
+    "source": "A03/A03_thihan_walk.png",
+    "row": 4,
+    "column": 6,
+    "source_box": [
+      1320,
+      778,
+      1459,
+      1005
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      165,
+      245
+    ],
+    "anchor_hint": [
+      82,
+      239
+    ]
+  },
+  {
+    "file": "Juju/walk/front_left_01.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      125,
+      21,
+      287,
+      237
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_left_02.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      368,
+      22,
+      529,
+      237
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_left_03.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      598,
+      20,
+      756,
+      235
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_left_04.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      818,
+      19,
+      980,
+      237
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_left_05.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 1,
+    "column": 5,
+    "source_box": [
+      1045,
+      21,
+      1205,
+      239
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_left_06.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 1,
+    "column": 6,
+    "source_box": [
+      1278,
+      18,
+      1431,
+      238
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_right_01.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      115,
+      273,
+      272,
+      494
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_right_02.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      354,
+      273,
+      511,
+      495
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_right_03.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      585,
+      270,
+      740,
+      489
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_right_04.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      805,
+      272,
+      959,
+      494
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_right_05.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 2,
+    "column": 5,
+    "source_box": [
+      1032,
+      272,
+      1188,
+      495
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/front_right_06.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 2,
+    "column": 6,
+    "source_box": [
+      1262,
+      269,
+      1417,
+      495
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_left_01.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 3,
+    "column": 1,
+    "source_box": [
+      129,
+      530,
+      274,
+      748
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_left_02.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 3,
+    "column": 2,
+    "source_box": [
+      359,
+      531,
+      512,
+      743
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_left_03.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 3,
+    "column": 3,
+    "source_box": [
+      592,
+      528,
+      740,
+      743
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_left_04.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 3,
+    "column": 4,
+    "source_box": [
+      813,
+      535,
+      962,
+      748
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_left_05.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 3,
+    "column": 5,
+    "source_box": [
+      1037,
+      533,
+      1188,
+      744
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_left_06.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 3,
+    "column": 6,
+    "source_box": [
+      1265,
+      530,
+      1410,
+      743
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_right_01.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 4,
+    "column": 1,
+    "source_box": [
+      125,
+      780,
+      274,
+      998
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_right_02.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 4,
+    "column": 2,
+    "source_box": [
+      365,
+      785,
+      512,
+      995
+    ],
+    "walking": true,
+    "edge_review": true,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_right_03.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 4,
+    "column": 3,
+    "source_box": [
+      586,
+      784,
+      735,
+      995
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_right_04.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 4,
+    "column": 4,
+    "source_box": [
+      816,
+      785,
+      961,
+      998
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_right_05.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 4,
+    "column": 5,
+    "source_box": [
+      1036,
+      786,
+      1183,
+      994
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Juju/walk/rear_right_06.png",
+    "source": "A03/A03_juju_walk.png",
+    "row": 4,
+    "column": 6,
+    "source_box": [
+      1265,
+      784,
+      1413,
+      994
+    ],
+    "walking": true,
+    "edge_review": false,
+    "size": [
+      174,
+      238
+    ],
+    "anchor_hint": [
+      87,
+      232
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/sweep_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      32,
+      24,
+      195,
+      247
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      163,
+      223
+    ],
+    "anchor_hint": [
+      81,
+      220
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/sweep_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      198,
+      22,
+      367,
+      247
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      169,
+      225
+    ],
+    "anchor_hint": [
+      84,
+      222
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/sweep_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      452,
+      24,
+      576,
+      247
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      124,
+      223
+    ],
+    "anchor_hint": [
+      62,
+      220
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/sweep_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      585,
+      23,
+      743,
+      247
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      158,
+      224
+    ],
+    "anchor_hint": [
+      79,
+      221
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/sweep_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 5,
+    "source_box": [
+      845,
+      24,
+      979,
+      248
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      134,
+      224
+    ],
+    "anchor_hint": [
+      67,
+      221
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/sweep_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 6,
+    "source_box": [
+      979,
+      22,
+      1142,
+      247
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      163,
+      225
+    ],
+    "anchor_hint": [
+      81,
+      222
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/sweep_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 7,
+    "source_box": [
+      1228,
+      22,
+      1330,
+      242
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      102,
+      220
+    ],
+    "anchor_hint": [
+      51,
+      217
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/sweep_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 1,
+    "column": 8,
+    "source_box": [
+      1344,
+      20,
+      1501,
+      242
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      157,
+      222
+    ],
+    "anchor_hint": [
+      78,
+      219
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/mop_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      34,
+      280,
+      192,
+      501
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      158,
+      221
+    ],
+    "anchor_hint": [
+      79,
+      218
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/mop_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      192,
+      288,
+      360,
+      502
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      168,
+      214
+    ],
+    "anchor_hint": [
+      84,
+      211
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/mop_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      430,
+      278,
+      572,
+      500
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      142,
+      222
+    ],
+    "anchor_hint": [
+      71,
+      219
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/mop_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      587,
+      288,
+      744,
+      501
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      157,
+      213
+    ],
+    "anchor_hint": [
+      78,
+      210
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/mop_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 5,
+    "source_box": [
+      794,
+      283,
+      958,
+      502
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      164,
+      219
+    ],
+    "anchor_hint": [
+      82,
+      216
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/mop_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 6,
+    "source_box": [
+      958,
+      291,
+      1131,
+      503
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      173,
+      212
+    ],
+    "anchor_hint": [
+      86,
+      209
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/mop_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 7,
+    "source_box": [
+      1226,
+      278,
+      1332,
+      502
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      106,
+      224
+    ],
+    "anchor_hint": [
+      53,
+      221
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/mop_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 2,
+    "column": 8,
+    "source_box": [
+      1348,
+      284,
+      1499,
+      502
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      151,
+      218
+    ],
+    "anchor_hint": [
+      75,
+      215
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/laundry_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 1,
+    "source_box": [
+      45,
+      537,
+      179,
+      760
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      134,
+      223
+    ],
+    "anchor_hint": [
+      67,
+      220
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/laundry_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 2,
+    "source_box": [
+      196,
+      548,
+      349,
+      760
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      153,
+      212
+    ],
+    "anchor_hint": [
+      76,
+      209
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/laundry_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 3,
+    "source_box": [
+      440,
+      533,
+      557,
+      760
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      117,
+      227
+    ],
+    "anchor_hint": [
+      58,
+      224
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/laundry_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 4,
+    "source_box": [
+      576,
+      543,
+      731,
+      759
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      155,
+      216
+    ],
+    "anchor_hint": [
+      77,
+      213
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/laundry_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 5,
+    "source_box": [
+      808,
+      543,
+      964,
+      758
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      156,
+      215
+    ],
+    "anchor_hint": [
+      78,
+      212
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/laundry_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 6,
+    "source_box": [
+      964,
+      548,
+      1122,
+      757
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      158,
+      209
+    ],
+    "anchor_hint": [
+      79,
+      206
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/laundry_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 7,
+    "source_box": [
+      1205,
+      533,
+      1323,
+      760
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      118,
+      227
+    ],
+    "anchor_hint": [
+      59,
+      224
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/laundry_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 3,
+    "column": 8,
+    "source_box": [
+      1341,
+      543,
+      1494,
+      760
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      153,
+      217
+    ],
+    "anchor_hint": [
+      76,
+      214
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/dishes_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 1,
+    "source_box": [
+      31,
+      795,
+      190,
+      1006
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      159,
+      211
+    ],
+    "anchor_hint": [
+      79,
+      208
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/dishes_01.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 2,
+    "source_box": [
+      190,
+      804,
+      358,
+      1006
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      168,
+      202
+    ],
+    "anchor_hint": [
+      84,
+      199
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/dishes_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 3,
+    "source_box": [
+      417,
+      795,
+      574,
+      1006
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      157,
+      211
+    ],
+    "anchor_hint": [
+      78,
+      208
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/dishes_02.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 4,
+    "source_box": [
+      576,
+      801,
+      743,
+      1006
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      205
+    ],
+    "anchor_hint": [
+      83,
+      202
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/dishes_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 5,
+    "source_box": [
+      786,
+      798,
+      953,
+      1006
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      167,
+      208
+    ],
+    "anchor_hint": [
+      83,
+      205
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/dishes_03.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 6,
+    "source_box": [
+      953,
+      805,
+      1125,
+      1006
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      172,
+      201
+    ],
+    "anchor_hint": [
+      86,
+      198
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_frames/dishes_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 7,
+    "source_box": [
+      1173,
+      796,
+      1340,
+      1006
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      210
+    ],
+    "anchor_hint": [
+      83,
+      207
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_frames/dishes_04.png",
+    "source": "A04/A04_housekeeping_frames.png",
+    "row": 4,
+    "column": 8,
+    "source_box": [
+      1340,
+      802,
+      1516,
+      1006
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      176,
+      204
+    ],
+    "anchor_hint": [
+      88,
+      201
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/pick_up_01.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      34,
+      92,
+      173,
+      336
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      139,
+      244
+    ],
+    "anchor_hint": [
+      69,
+      241
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/pick_up_02.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      224,
+      158,
+      371,
+      337
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      147,
+      179
+    ],
+    "anchor_hint": [
+      73,
+      176
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/pick_up_03.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      424,
+      145,
+      576,
+      336
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      152,
+      191
+    ],
+    "anchor_hint": [
+      76,
+      188
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/pick_up_04.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      623,
+      84,
+      734,
+      335
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      111,
+      251
+    ],
+    "anchor_hint": [
+      55,
+      248
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/pick_up_01.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 5,
+    "source_box": [
+      794,
+      85,
+      967,
+      335
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      173,
+      250
+    ],
+    "anchor_hint": [
+      86,
+      247
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/pick_up_02.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 6,
+    "source_box": [
+      972,
+      148,
+      1139,
+      336
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      188
+    ],
+    "anchor_hint": [
+      83,
+      185
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/pick_up_03.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 7,
+    "source_box": [
+      1157,
+      138,
+      1324,
+      335
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      197
+    ],
+    "anchor_hint": [
+      83,
+      194
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/pick_up_04.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 1,
+    "column": 8,
+    "source_box": [
+      1348,
+      77,
+      1520,
+      334
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      172,
+      257
+    ],
+    "anchor_hint": [
+      86,
+      254
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fill_water_01.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      15,
+      401,
+      166,
+      655
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      151,
+      254
+    ],
+    "anchor_hint": [
+      75,
+      251
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fill_water_02.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      198,
+      460,
+      380,
+      672
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      182,
+      212
+    ],
+    "anchor_hint": [
+      91,
+      209
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fill_water_03.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      415,
+      422,
+      566,
+      669
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      151,
+      247
+    ],
+    "anchor_hint": [
+      75,
+      244
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fill_water_04.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      588,
+      398,
+      734,
+      655
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      146,
+      257
+    ],
+    "anchor_hint": [
+      73,
+      254
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fill_water_01.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 5,
+    "source_box": [
+      779,
+      398,
+      961,
+      654
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      182,
+      256
+    ],
+    "anchor_hint": [
+      91,
+      253
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fill_water_02.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 6,
+    "source_box": [
+      973,
+      454,
+      1140,
+      672
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      218
+    ],
+    "anchor_hint": [
+      83,
+      215
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fill_water_03.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 7,
+    "source_box": [
+      1160,
+      427,
+      1327,
+      668
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      241
+    ],
+    "anchor_hint": [
+      83,
+      238
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fill_water_04.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 2,
+    "column": 8,
+    "source_box": [
+      1349,
+      392,
+      1521,
+      655
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      172,
+      263
+    ],
+    "anchor_hint": [
+      86,
+      260
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fish_01.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 1,
+    "source_box": [
+      8,
+      723,
+      191,
+      955
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      183,
+      232
+    ],
+    "anchor_hint": [
+      91,
+      229
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fish_02.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 2,
+    "source_box": [
+      219,
+      748,
+      397,
+      959
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      178,
+      211
+    ],
+    "anchor_hint": [
+      89,
+      208
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fish_03.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 3,
+    "source_box": [
+      397,
+      753,
+      578,
+      959
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      181,
+      206
+    ],
+    "anchor_hint": [
+      90,
+      203
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_frames/fish_04.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 4,
+    "source_box": [
+      580,
+      740,
+      747,
+      956
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      216
+    ],
+    "anchor_hint": [
+      83,
+      213
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fish_01.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 5,
+    "source_box": [
+      747,
+      723,
+      946,
+      956
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      199,
+      233
+    ],
+    "anchor_hint": [
+      99,
+      230
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fish_02.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 6,
+    "source_box": [
+      946,
+      728,
+      1128,
+      959
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      182,
+      231
+    ],
+    "anchor_hint": [
+      91,
+      228
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fish_03.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 7,
+    "source_box": [
+      1128,
+      753,
+      1326,
+      959
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      198,
+      206
+    ],
+    "anchor_hint": [
+      99,
+      203
+    ]
+  },
+  {
+    "file": "Juju/outdoor_frames/fish_04.png",
+    "source": "A04/A04_housekeeping_sequences.png",
+    "row": 3,
+    "column": 8,
+    "source_box": [
+      1326,
+      747,
+      1518,
+      956
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      192,
+      209
+    ],
+    "anchor_hint": [
+      96,
+      206
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/hoe_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      49,
+      10,
+      186,
+      253
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      137,
+      243
+    ],
+    "anchor_hint": [
+      68,
+      240
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/hoe_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      208,
+      41,
+      368,
+      253
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      160,
+      212
+    ],
+    "anchor_hint": [
+      80,
+      209
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/hoe_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      400,
+      48,
+      553,
+      254
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      153,
+      206
+    ],
+    "anchor_hint": [
+      76,
+      203
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/hoe_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      581,
+      45,
+      748,
+      256
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      211
+    ],
+    "anchor_hint": [
+      83,
+      208
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/hoe_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 5,
+    "source_box": [
+      777,
+      59,
+      934,
+      257
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      157,
+      198
+    ],
+    "anchor_hint": [
+      78,
+      195
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/hoe_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 6,
+    "source_box": [
+      960,
+      56,
+      1125,
+      257
+    ],
+    "walking": false,
+    "edge_review": true,
+    "size": [
+      165,
+      201
+    ],
+    "anchor_hint": [
+      82,
+      198
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/hoe_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 7,
+    "source_box": [
+      1167,
+      47,
+      1315,
+      254
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      148,
+      207
+    ],
+    "anchor_hint": [
+      74,
+      204
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/hoe_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 1,
+    "column": 8,
+    "source_box": [
+      1345,
+      47,
+      1511,
+      253
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      166,
+      206
+    ],
+    "anchor_hint": [
+      83,
+      203
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/plant_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      36,
+      312,
+      185,
+      497
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      149,
+      185
+    ],
+    "anchor_hint": [
+      74,
+      182
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/plant_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      202,
+      312,
+      362,
+      497
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      160,
+      185
+    ],
+    "anchor_hint": [
+      80,
+      182
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/plant_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      407,
+      313,
+      565,
+      498
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      158,
+      185
+    ],
+    "anchor_hint": [
+      79,
+      182
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/plant_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      588,
+      311,
+      749,
+      497
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      161,
+      186
+    ],
+    "anchor_hint": [
+      80,
+      183
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/plant_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 5,
+    "source_box": [
+      799,
+      329,
+      954,
+      498
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      155,
+      169
+    ],
+    "anchor_hint": [
+      77,
+      166
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/plant_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 6,
+    "source_box": [
+      969,
+      327,
+      1129,
+      498
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      160,
+      171
+    ],
+    "anchor_hint": [
+      80,
+      168
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/plant_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 7,
+    "source_box": [
+      1195,
+      300,
+      1318,
+      498
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      123,
+      198
+    ],
+    "anchor_hint": [
+      61,
+      195
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/plant_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 2,
+    "column": 8,
+    "source_box": [
+      1355,
+      301,
+      1516,
+      498
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      161,
+      197
+    ],
+    "anchor_hint": [
+      80,
+      194
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/water_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 1,
+    "source_box": [
+      27,
+      529,
+      162,
+      755
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      135,
+      226
+    ],
+    "anchor_hint": [
+      67,
+      223
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/water_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 2,
+    "source_box": [
+      211,
+      538,
+      368,
+      755
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      157,
+      217
+    ],
+    "anchor_hint": [
+      78,
+      214
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/water_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 3,
+    "source_box": [
+      415,
+      529,
+      561,
+      757
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      146,
+      228
+    ],
+    "anchor_hint": [
+      73,
+      225
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/water_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 4,
+    "source_box": [
+      590,
+      538,
+      749,
+      757
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      159,
+      219
+    ],
+    "anchor_hint": [
+      79,
+      216
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/water_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 5,
+    "source_box": [
+      772,
+      538,
+      945,
+      757
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      173,
+      219
+    ],
+    "anchor_hint": [
+      86,
+      216
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/water_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 6,
+    "source_box": [
+      963,
+      544,
+      1130,
+      759
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      167,
+      215
+    ],
+    "anchor_hint": [
+      83,
+      212
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/water_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 7,
+    "source_box": [
+      1179,
+      528,
+      1304,
+      757
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      125,
+      229
+    ],
+    "anchor_hint": [
+      62,
+      226
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/water_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 3,
+    "column": 8,
+    "source_box": [
+      1354,
+      538,
+      1513,
+      756
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      159,
+      218
+    ],
+    "anchor_hint": [
+      79,
+      215
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/harvest_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 1,
+    "source_box": [
+      6,
+      798,
+      163,
+      1014
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      157,
+      216
+    ],
+    "anchor_hint": [
+      78,
+      213
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/harvest_01.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 2,
+    "source_box": [
+      194,
+      800,
+      368,
+      1014
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      174,
+      214
+    ],
+    "anchor_hint": [
+      87,
+      211
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/harvest_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 3,
+    "source_box": [
+      401,
+      804,
+      550,
+      1014
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      149,
+      210
+    ],
+    "anchor_hint": [
+      74,
+      207
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/harvest_02.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 4,
+    "source_box": [
+      588,
+      805,
+      751,
+      1014
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      163,
+      209
+    ],
+    "anchor_hint": [
+      81,
+      206
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/harvest_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 5,
+    "source_box": [
+      779,
+      796,
+      926,
+      1015
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      147,
+      219
+    ],
+    "anchor_hint": [
+      73,
+      216
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/harvest_03.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 6,
+    "source_box": [
+      968,
+      800,
+      1141,
+      1014
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      173,
+      214
+    ],
+    "anchor_hint": [
+      86,
+      211
+    ]
+  },
+  {
+    "file": "Thihan/farm_frames/harvest_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 7,
+    "source_box": [
+      1190,
+      796,
+      1307,
+      1014
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      117,
+      218
+    ],
+    "anchor_hint": [
+      58,
+      215
+    ]
+  },
+  {
+    "file": "Juju/farm_frames/harvest_04.png",
+    "source": "A05/A05_activity_sequences.png",
+    "row": 4,
+    "column": 8,
+    "source_box": [
+      1358,
+      799,
+      1520,
+      1014
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      162,
+      215
+    ],
+    "anchor_hint": [
+      81,
+      212
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/hoe_right.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      124,
+      30,
+      385,
+      423
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      261,
+      393
+    ],
+    "anchor_hint": [
+      130,
+      390
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/plant_right.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      536,
+      85,
+      813,
+      410
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      277,
+      325
+    ],
+    "anchor_hint": [
+      138,
+      322
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/water_right.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      959,
+      21,
+      1229,
+      409
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      270,
+      388
+    ],
+    "anchor_hint": [
+      135,
+      385
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/collect_right.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1412,
+      55,
+      1691,
+      409
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      279,
+      354
+    ],
+    "anchor_hint": [
+      139,
+      351
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/hoe_left.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      112,
+      472,
+      379,
+      858
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      267,
+      386
+    ],
+    "anchor_hint": [
+      133,
+      383
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/plant_left.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      523,
+      516,
+      801,
+      841
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      278,
+      325
+    ],
+    "anchor_hint": [
+      139,
+      322
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/water_left.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      968,
+      461,
+      1226,
+      845
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      258,
+      384
+    ],
+    "anchor_hint": [
+      129,
+      381
+    ]
+  },
+  {
+    "file": "Juju/farm_directional/collect_left.png",
+    "source": "A04/A04_juju_outdoor_poses.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1390,
+      495,
+      1662,
+      846
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      272,
+      351
+    ],
+    "anchor_hint": [
+      136,
+      348
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/hoe_right.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      123,
+      30,
+      379,
+      424
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      256,
+      394
+    ],
+    "anchor_hint": [
+      128,
+      391
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/plant_right.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      534,
+      78,
+      777,
+      406
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      243,
+      328
+    ],
+    "anchor_hint": [
+      121,
+      325
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/water_right.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      964,
+      26,
+      1263,
+      417
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      299,
+      391
+    ],
+    "anchor_hint": [
+      149,
+      388
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/collect_right.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1418,
+      53,
+      1667,
+      415
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      249,
+      362
+    ],
+    "anchor_hint": [
+      124,
+      359
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/hoe_left.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      99,
+      473,
+      371,
+      867
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      272,
+      394
+    ],
+    "anchor_hint": [
+      136,
+      391
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/plant_left.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      557,
+      521,
+      800,
+      847
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      243,
+      326
+    ],
+    "anchor_hint": [
+      121,
+      323
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/water_left.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      925,
+      471,
+      1237,
+      862
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      312,
+      391
+    ],
+    "anchor_hint": [
+      156,
+      388
+    ]
+  },
+  {
+    "file": "Thihan/farm_directional/collect_left.png",
+    "source": "A05/A05_thihan_farming.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1420,
+      497,
+      1687,
+      854
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      267,
+      357
+    ],
+    "anchor_hint": [
+      133,
+      354
+    ]
+  },
+  {
+    "file": "Thihan/farm_rear/water_left.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      70,
+      42,
+      373,
+      405
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      303,
+      363
+    ],
+    "anchor_hint": [
+      151,
+      360
+    ]
+  },
+  {
+    "file": "Thihan/farm_rear/water_right.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      545,
+      42,
+      839,
+      405
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      294,
+      363
+    ],
+    "anchor_hint": [
+      147,
+      360
+    ]
+  },
+  {
+    "file": "Thihan/farm_rear/hoe_left.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      938,
+      42,
+      1204,
+      405
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      266,
+      363
+    ],
+    "anchor_hint": [
+      133,
+      360
+    ]
+  },
+  {
+    "file": "Thihan/farm_rear/hoe_right.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1396,
+      42,
+      1668,
+      405
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      272,
+      363
+    ],
+    "anchor_hint": [
+      136,
+      360
+    ]
+  },
+  {
+    "file": "Juju/farm_rear/water_left.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      72,
+      466,
+      377,
+      843
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      305,
+      377
+    ],
+    "anchor_hint": [
+      152,
+      374
+    ]
+  },
+  {
+    "file": "Juju/farm_rear/water_right.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      532,
+      469,
+      846,
+      843
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      314,
+      374
+    ],
+    "anchor_hint": [
+      157,
+      371
+    ]
+  },
+  {
+    "file": "Juju/farm_rear/hoe_left.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      944,
+      466,
+      1228,
+      843
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      284,
+      377
+    ],
+    "anchor_hint": [
+      142,
+      374
+    ]
+  },
+  {
+    "file": "Juju/farm_rear/hoe_right.png",
+    "source": "A05/A05_rear_farming_poses.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1394,
+      465,
+      1671,
+      845
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      277,
+      380
+    ],
+    "anchor_hint": [
+      138,
+      377
+    ]
+  },
+  {
+    "file": "Thihan/foraging/collect_stone.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      86,
+      77,
+      341,
+      419
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      255,
+      342
+    ],
+    "anchor_hint": [
+      127,
+      339
+    ]
+  },
+  {
+    "file": "Thihan/foraging/pond_water_scene.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      426,
+      51,
+      841,
+      430
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      415,
+      379
+    ],
+    "anchor_hint": [
+      207,
+      376
+    ]
+  },
+  {
+    "file": "Thihan/foraging/fishing_scene.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      893,
+      48,
+      1327,
+      418
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      434,
+      370
+    ],
+    "anchor_hint": [
+      217,
+      367
+    ]
+  },
+  {
+    "file": "Thihan/foraging/hold_fish.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1460,
+      33,
+      1632,
+      424
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      172,
+      391
+    ],
+    "anchor_hint": [
+      86,
+      388
+    ]
+  },
+  {
+    "file": "Juju/foraging/collect_stone.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      84,
+      499,
+      354,
+      851
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      270,
+      352
+    ],
+    "anchor_hint": [
+      135,
+      349
+    ]
+  },
+  {
+    "file": "Juju/foraging/pond_water_scene.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      426,
+      466,
+      841,
+      859
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      415,
+      393
+    ],
+    "anchor_hint": [
+      207,
+      390
+    ]
+  },
+  {
+    "file": "Juju/foraging/fishing_scene.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      895,
+      480,
+      1329,
+      850
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      434,
+      370
+    ],
+    "anchor_hint": [
+      217,
+      367
+    ]
+  },
+  {
+    "file": "Juju/foraging/hold_fish.png",
+    "source": "A05/A05_fishing_foraging.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1429,
+      466,
+      1686,
+      854
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      257,
+      388
+    ],
+    "anchor_hint": [
+      128,
+      385
+    ]
+  },
+  {
+    "file": "Thihan/farm_scenes/hoe_soil.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      35,
+      31,
+      411,
+      427
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      376,
+      396
+    ],
+    "anchor_hint": [
+      188,
+      393
+    ]
+  },
+  {
+    "file": "Thihan/farm_scenes/seed_soil.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      508,
+      72,
+      828,
+      427
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      320,
+      355
+    ],
+    "anchor_hint": [
+      160,
+      352
+    ]
+  },
+  {
+    "file": "Thihan/farm_scenes/water_plant.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      912,
+      27,
+      1259,
+      430
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      347,
+      403
+    ],
+    "anchor_hint": [
+      173,
+      400
+    ]
+  },
+  {
+    "file": "Thihan/farm_scenes/harvest_tomato.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1366,
+      37,
+      1705,
+      431
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      339,
+      394
+    ],
+    "anchor_hint": [
+      169,
+      391
+    ]
+  },
+  {
+    "file": "Juju/farm_scenes/hoe_soil.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      50,
+      479,
+      405,
+      857
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      355,
+      378
+    ],
+    "anchor_hint": [
+      177,
+      375
+    ]
+  },
+  {
+    "file": "Juju/farm_scenes/seed_soil.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      519,
+      511,
+      819,
+      852
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      300,
+      341
+    ],
+    "anchor_hint": [
+      150,
+      338
+    ]
+  },
+  {
+    "file": "Juju/farm_scenes/water_plant.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      919,
+      482,
+      1280,
+      857
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      361,
+      375
+    ],
+    "anchor_hint": [
+      180,
+      372
+    ]
+  },
+  {
+    "file": "Juju/farm_scenes/harvest_tomato.png",
+    "source": "A05/A05_farming_poses.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1362,
+      482,
+      1734,
+      858
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      372,
+      376
+    ],
+    "anchor_hint": [
+      186,
+      373
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_poses/pick_stone.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      89,
+      64,
+      368,
+      423
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      279,
+      359
+    ],
+    "anchor_hint": [
+      139,
+      356
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_poses/fill_can.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      481,
+      48,
+      782,
+      430
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      301,
+      382
+    ],
+    "anchor_hint": [
+      150,
+      379
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_poses/fish_seated.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      937,
+      77,
+      1275,
+      422
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      338,
+      345
+    ],
+    "anchor_hint": [
+      169,
+      342
+    ]
+  },
+  {
+    "file": "Thihan/outdoor_poses/fish_caught.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1445,
+      21,
+      1699,
+      422
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      254,
+      401
+    ],
+    "anchor_hint": [
+      127,
+      398
+    ]
+  },
+  {
+    "file": "Juju/outdoor_poses/pick_stone.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      68,
+      495,
+      375,
+      849
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      307,
+      354
+    ],
+    "anchor_hint": [
+      153,
+      351
+    ]
+  },
+  {
+    "file": "Juju/outdoor_poses/fill_can.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      498,
+      476,
+      788,
+      860
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      290,
+      384
+    ],
+    "anchor_hint": [
+      145,
+      381
+    ]
+  },
+  {
+    "file": "Juju/outdoor_poses/fish_seated.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      891,
+      504,
+      1282,
+      849
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      391,
+      345
+    ],
+    "anchor_hint": [
+      195,
+      342
+    ]
+  },
+  {
+    "file": "Juju/outdoor_poses/fish_caught.png",
+    "source": "A05/A05_fishing_watering.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1411,
+      450,
+      1704,
+      861
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      293,
+      411
+    ],
+    "anchor_hint": [
+      146,
+      408
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_poses/sweep.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      72,
+      18,
+      394,
+      430
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      322,
+      412
+    ],
+    "anchor_hint": [
+      161,
+      409
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_poses/mop.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      509,
+      21,
+      816,
+      434
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      307,
+      413
+    ],
+    "anchor_hint": [
+      153,
+      410
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_poses/laundry.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      940,
+      58,
+      1243,
+      423
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      303,
+      365
+    ],
+    "anchor_hint": [
+      151,
+      362
+    ]
+  },
+  {
+    "file": "Juju/housekeeping_poses/dishes.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1358,
+      50,
+      1643,
+      424
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      285,
+      374
+    ],
+    "anchor_hint": [
+      142,
+      371
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_poses/sweep.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      67,
+      458,
+      377,
+      853
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      310,
+      395
+    ],
+    "anchor_hint": [
+      155,
+      392
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_poses/mop.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      492,
+      458,
+      776,
+      859
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      284,
+      401
+    ],
+    "anchor_hint": [
+      142,
+      398
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_poses/laundry.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      918,
+      490,
+      1206,
+      850
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      288,
+      360
+    ],
+    "anchor_hint": [
+      144,
+      357
+    ]
+  },
+  {
+    "file": "Thihan/housekeeping_poses/dishes.png",
+    "source": "A04/A04_cleaning_laundry.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1356,
+      490,
+      1639,
+      851
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      283,
+      361
+    ],
+    "anchor_hint": [
+      141,
+      358
+    ]
+  },
+  {
+    "file": "Juju/daily/stir_pot.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      151,
+      35,
+      432,
+      418
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      281,
+      383
+    ],
+    "anchor_hint": [
+      140,
+      380
+    ]
+  },
+  {
+    "file": "Juju/daily/chop.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      562,
+      49,
+      816,
+      413
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      254,
+      364
+    ],
+    "anchor_hint": [
+      127,
+      361
+    ]
+  },
+  {
+    "file": "Juju/daily/wash_dish.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      935,
+      68,
+      1215,
+      398
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      280,
+      330
+    ],
+    "anchor_hint": [
+      140,
+      327
+    ]
+  },
+  {
+    "file": "Juju/daily/bathe.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1373,
+      30,
+      1617,
+      423
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      244,
+      393
+    ],
+    "anchor_hint": [
+      122,
+      390
+    ]
+  },
+  {
+    "file": "Thihan/daily/stir_pot.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      151,
+      471,
+      367,
+      843
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      216,
+      372
+    ],
+    "anchor_hint": [
+      108,
+      369
+    ]
+  },
+  {
+    "file": "Thihan/daily/chop.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      566,
+      488,
+      762,
+      828
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      196,
+      340
+    ],
+    "anchor_hint": [
+      98,
+      337
+    ]
+  },
+  {
+    "file": "Thihan/daily/wash_dish.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      928,
+      495,
+      1165,
+      821
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      237,
+      326
+    ],
+    "anchor_hint": [
+      118,
+      323
+    ]
+  },
+  {
+    "file": "Thihan/daily/bathe.png",
+    "source": "A06/A06_daily_activities.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1386,
+      467,
+      1608,
+      855
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      222,
+      388
+    ],
+    "anchor_hint": [
+      111,
+      385
+    ]
+  },
+  {
+    "file": "Juju/home_poses/prep_food.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      59,
+      31,
+      399,
+      410
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      340,
+      379
+    ],
+    "anchor_hint": [
+      170,
+      376
+    ]
+  },
+  {
+    "file": "Juju/home_poses/cook_stove.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      514,
+      21,
+      850,
+      422
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      336,
+      401
+    ],
+    "anchor_hint": [
+      168,
+      398
+    ]
+  },
+  {
+    "file": "Juju/home_poses/eat_stool.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      1014,
+      27,
+      1286,
+      413
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      272,
+      386
+    ],
+    "anchor_hint": [
+      136,
+      383
+    ]
+  },
+  {
+    "file": "Juju/home_poses/sit_chair.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1413,
+      25,
+      1745,
+      419
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      332,
+      394
+    ],
+    "anchor_hint": [
+      166,
+      391
+    ]
+  },
+  {
+    "file": "Thihan/home_poses/prep_food.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      48,
+      478,
+      377,
+      854
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      329,
+      376
+    ],
+    "anchor_hint": [
+      164,
+      373
+    ]
+  },
+  {
+    "file": "Thihan/home_poses/cook_stove.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      512,
+      457,
+      808,
+      861
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      296,
+      404
+    ],
+    "anchor_hint": [
+      148,
+      401
+    ]
+  },
+  {
+    "file": "Thihan/home_poses/eat_stool.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      1009,
+      465,
+      1223,
+      856
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      214,
+      391
+    ],
+    "anchor_hint": [
+      107,
+      388
+    ]
+  },
+  {
+    "file": "Thihan/home_poses/sit_chair.png",
+    "source": "A06/A06_cooking_eating.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1413,
+      467,
+      1671,
+      863
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      258,
+      396
+    ],
+    "anchor_hint": [
+      129,
+      393
+    ]
+  },
+  {
+    "file": "Thihan/rest/talk.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      94,
+      21,
+      335,
+      411
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      241,
+      390
+    ],
+    "anchor_hint": [
+      120,
+      387
+    ]
+  },
+  {
+    "file": "Thihan/rest/sit.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      538,
+      20,
+      736,
+      418
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      198,
+      398
+    ],
+    "anchor_hint": [
+      99,
+      395
+    ]
+  },
+  {
+    "file": "Thihan/rest/doze.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      921,
+      34,
+      1186,
+      414
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      265,
+      380
+    ],
+    "anchor_hint": [
+      132,
+      377
+    ]
+  },
+  {
+    "file": "Thihan/rest/sleep_mat.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1244,
+      114,
+      1736,
+      392
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      492,
+      278
+    ],
+    "anchor_hint": [
+      246,
+      275
+    ]
+  },
+  {
+    "file": "Juju/rest/talk.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      89,
+      453,
+      384,
+      867
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      295,
+      414
+    ],
+    "anchor_hint": [
+      147,
+      411
+    ]
+  },
+  {
+    "file": "Juju/rest/sit.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      505,
+      454,
+      763,
+      868
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      258,
+      414
+    ],
+    "anchor_hint": [
+      129,
+      411
+    ]
+  },
+  {
+    "file": "Juju/rest/doze.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      895,
+      461,
+      1185,
+      869
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      290,
+      408
+    ],
+    "anchor_hint": [
+      145,
+      405
+    ]
+  },
+  {
+    "file": "Juju/rest/sleep_mat.png",
+    "source": "A06/A06_rest_sleep.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1229,
+      513,
+      1726,
+      843
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      497,
+      330
+    ],
+    "anchor_hint": [
+      248,
+      327
+    ]
+  },
+  {
+    "file": "Lucky/poses/idle_front.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      58,
+      133,
+      326,
+      468
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      268,
+      335
+    ],
+    "anchor_hint": [
+      134,
+      332
+    ]
+  },
+  {
+    "file": "Lucky/poses/idle_back.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      442,
+      125,
+      646,
+      484
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      204,
+      359
+    ],
+    "anchor_hint": [
+      102,
+      356
+    ]
+  },
+  {
+    "file": "Lucky/poses/walk.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      768,
+      154,
+      1064,
+      468
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      296,
+      314
+    ],
+    "anchor_hint": [
+      148,
+      311
+    ]
+  },
+  {
+    "file": "Lucky/poses/run.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1151,
+      155,
+      1494,
+      436
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      343,
+      281
+    ],
+    "anchor_hint": [
+      171,
+      278
+    ]
+  },
+  {
+    "file": "Lucky/poses/sit.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 2,
+    "column": 1,
+    "source_box": [
+      59,
+      572,
+      298,
+      906
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      239,
+      334
+    ],
+    "anchor_hint": [
+      119,
+      331
+    ]
+  },
+  {
+    "file": "Lucky/poses/sleep.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 2,
+    "column": 2,
+    "source_box": [
+      381,
+      700,
+      684,
+      888
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      303,
+      188
+    ],
+    "anchor_hint": [
+      151,
+      185
+    ]
+  },
+  {
+    "file": "Lucky/poses/eat.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 2,
+    "column": 3,
+    "source_box": [
+      768,
+      619,
+      1053,
+      910
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      285,
+      291
+    ],
+    "anchor_hint": [
+      142,
+      288
+    ]
+  },
+  {
+    "file": "Lucky/poses/wag.png",
+    "source": "A08/A08_lucky_final_white_terrier.png",
+    "row": 2,
+    "column": 4,
+    "source_box": [
+      1146,
+      573,
+      1459,
+      905
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      313,
+      332
+    ],
+    "anchor_hint": [
+      156,
+      329
+    ]
+  },
+  {
+    "file": "Thihan/reference/idle_no_bag.png",
+    "source": "A01/A01_character_activity_reference.png",
+    "row": 1,
+    "column": 1,
+    "source_box": [
+      112,
+      66,
+      395,
+      678
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      283,
+      612
+    ],
+    "anchor_hint": [
+      141,
+      609
+    ]
+  },
+  {
+    "file": "Thihan/reference/water.png",
+    "source": "A01/A01_character_activity_reference.png",
+    "row": 1,
+    "column": 2,
+    "source_box": [
+      444,
+      61,
+      955,
+      682
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      511,
+      621
+    ],
+    "anchor_hint": [
+      255,
+      618
+    ]
+  },
+  {
+    "file": "Juju/reference/idle_no_bag.png",
+    "source": "A01/A01_character_activity_reference.png",
+    "row": 1,
+    "column": 3,
+    "source_box": [
+      1111,
+      65,
+      1530,
+      671
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      419,
+      606
+    ],
+    "anchor_hint": [
+      209,
+      603
+    ]
+  },
+  {
+    "file": "Juju/reference/sweep.png",
+    "source": "A01/A01_character_activity_reference.png",
+    "row": 1,
+    "column": 4,
+    "source_box": [
+      1590,
+      55,
+      2072,
+      681
+    ],
+    "walking": false,
+    "edge_review": false,
+    "size": [
+      482,
+      626
+    ],
+    "anchor_hint": [
+      241,
+      623
+    ]
+  }
+]

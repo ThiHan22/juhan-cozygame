@@ -727,6 +727,7 @@
     return map().project(center.x,center.y,item.bubble);
   }
   function setupWorld() {
+    CharacterPackPoses.warmScene(active.zone);
     viewport.setView(map().view);
     if(map().view.bounds) viewport.follow(map().project(active.x,active.y,20));
     setRoomView();
@@ -3968,7 +3969,7 @@
     const plot=maps.garden.center(Farm.target(index));
     if(!panels.dialog.open) person.action={
       targetId:index,pose:result.milestone==='harvest'?'celebrate':result.milestone,
-      artPose:result.milestone,start:now,end:now+620,
+      artPose:result.milestone,artCrop:result.yield?harvested:undefined,start:now,end:now+620,
     };
     effects.push({...plot,z:10,start:now,zone:'garden',
       ...(result.yield?{crop:harvested,count:result.yield,duration:1500}:{})});
@@ -4092,7 +4093,7 @@
   function steer(person,dx,dy,dt) {
     const length=Math.hypot(dx,dy);
     if(length===0) return;
-    const speed=person.carried.length||person.mealCarry?3.22:3.88;
+    const speed=person.carried.length||person.mealCarry?CharacterVisual.carrySpeed:CharacterVisual.walkSpeed;
     const amount=Math.min(length,speed*dt);
     const moveX=dx/length*amount;
     const moveY=dy/length*amount;
@@ -4110,7 +4111,7 @@
     if(moved>.0001){
       person.moving=true;
       person.stride+=moved;
-      face(person,person.x-x,person.y-y);
+      person.facing=CharacterVisual.movementFacing(person.x-x,person.y-y,person.facing);
       noteTutorial('move');
       ChapterStory.record(chapterProgress,'move');
     }
@@ -4148,9 +4149,7 @@
     }
     const next=person.route[0];
     if(next) {
-      if(Math.hypot(next.x-person.x,next.y-person.y)<.001) {
-        person.route.shift();
-      } else {
+      if(Math.hypot(next.x-person.x,next.y-person.y)>=.001) {
         steer(person,next.x-person.x,next.y-person.y,dt);
         if(!person.moving && dt>.0001) {
           const goal=person.intent;
@@ -4161,6 +4160,14 @@
           person.followTask=null;
           marker=null;
           speak(person,'There’s something in the way.','puzzled',2800);
+          return;
+        }
+      }
+      if(Math.hypot(next.x-person.x,next.y-person.y)<.001) {
+        person.route.shift();
+        if(!person.route.length) {
+          person.moving=false;
+          if(person.intent&&map(person).canInteract(person,person.intent)) begin(person,person.intent);
         }
       }
     } else if(person.intent) {
@@ -4236,7 +4243,7 @@
 
   function actors() {
     const drawables=people.filter(person=>person.zone===active.zone&&bathroom.privacy?.owner!==person.id).map(person => {
-      person.still=reduced();
+      person.still=!settings.animations||reduced();
       person.dampCarry=Laundry.held(clothing,person.id).length;
       const householdPose=household.owner()===person&&household.dialog.open?
         ({laundry:'wash',cook:kitchen.job?'cook':null})[household.dialog.dataset.mode]:null;
@@ -4246,7 +4253,8 @@
       const anchor=characterAnchor(person);
       const tension=liveCast(person)&&fishing.attempt.phase==='bite'?1.15:0;
       return {id:person.id,...anchor,
-        draw:(ctx,point)=>PeopleArt.draw(ctx,point,person,now,person===active,liveCast(person),{pose,seatHeight:anchor.seatHeight,tension,wearBag:true})};
+        draw:(ctx,point,pillow)=>PeopleArt.draw(ctx,point,person,now,person===active,liveCast(person),
+          {pose,seatHeight:anchor.seatHeight,pillow,tension,wearBag:person.zone!=='house',clock:ambientTime})};
     });
     if(active.zone==='road'&&villageLife) {
       for(const actor of VillageLife.visibleActors(villageLife,settings.animations&&!reduced())) {
@@ -4509,7 +4517,7 @@
       const bar=document.getElementById(job.id);
       if(bar) bar.value=job.progress;
     }
-    if(jobs.length&&juju.scene==='house'&&!juju.action&&!juju.moving&&!juju.rest?.remaining&&!juju.sleeping&&
+    if(jobs.length&&juju.zone==='house'&&!juju.action&&!juju.moving&&!juju.rest?.remaining&&!juju.sleeping&&
       House.canInteract(juju,bringMeal)) {
       juju.householdPose='cook';
     }
@@ -4683,7 +4691,11 @@
     }
     LuckyUI.tick(animated?time:0);
     ChapterUI.tick(animated?ambientTime:0);
-    for(const person of people) { person.activity=null; person.householdPose=null; }
+    for(const person of people) {
+      person.activity=null;
+      person.householdPose=null;
+      if(!pause) person.moving=false;
+    }
     suspendConflictingQuickWork();
     tickEating(elapsed/1000);
     const diningPhase=mealBusy(active)?routine.dining.phase:'';

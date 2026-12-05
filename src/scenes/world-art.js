@@ -385,6 +385,13 @@ const HouseArt = (() => {
     }
   }
 
+  function bedPillows({x,y},made) {
+    return {
+      juju:{x:x+.38,y:y+.24},
+      thithi:{x:x+(made?.38:.68),y:y+(made?1.55:1.41)},
+    };
+  }
+
   function eachFurniture(o, state) {
     const {x,y,w,d} = o;
     const {done, carriedItems, plates} = state;
@@ -411,11 +418,10 @@ const HouseArt = (() => {
           trace([[q.x-19,q.y+13],[q.x-5,q.y+9],[q.x+13,q.y+12]],'#a76052',1.7);
         }
         for (const j of [.18,d-.18]) line([p(x+.15,y+j,33),p(x+.15,y+j,39)],'#f2cb97',1.3);
-        const made=done.has('bedmake');
         interior.net(o);
-        for(const [j,offset,turn] of [[.24,0,0],[1.55,made?0:.30,made?0:-.14]]) {
-          box(x+.38+offset,y+j+turn,.72,1.05,5,['#faf0d5','#e9d5b5','#d8b591'],31,7);
-          line([p(x+.48+offset,y+j+.88+turn,36.12),p(x+.96+offset,y+j+.88+turn,36.12)],'#c7ac84',.8);
+        for(const pillow of Object.values(bedPillows(o,done.has('bedmake')))) {
+          box(pillow.x,pillow.y,.72,1.05,5,['#faf0d5','#e9d5b5','#d8b591'],31,7);
+          line([p(pillow.x+.10,pillow.y+.88,36.12),p(pillow.x+.58,pillow.y+.88,36.12)],'#c7ac84',.8);
         }
       },
       bedside() {
@@ -1298,7 +1304,7 @@ const HouseArt = (() => {
     }
   }
 
-  function fishingLine(state,time) {
+  function fishingLine(state,time,rodTip) {
     const cast=state.fishing.attempt;
     const person=state.people.find(person=>person.id===cast?.owner);
     if(!person||cast.suspended||person.zone!=='garden') return;
@@ -1310,7 +1316,8 @@ const HouseArt = (() => {
     const tension=biting?2+cast.progress*.5:0;
     const bobberY=water.y+pulse*(cast.phase==='bite'?3:1);
     const direction=person.facing==='sw'||person.facing==='nw'?-1:1;
-    bez(`M${at.x+direction*20} ${at.y-50} Q${(at.x+water.x)/2} ${Math.min(at.y,water.y)-38-tension} ${water.x} ${bobberY}`,
+    const tip=rodTip??{x:direction*20,y:-50};
+    bez(`M${at.x+tip.x} ${at.y+tip.y} Q${(at.x+water.x)/2} ${Math.min(at.y,water.y)-38-tension} ${water.x} ${bobberY}`,
       null,'#e9debf',1.2);
     ellipse(water.x,bobberY+2,9+Math.abs(pulse)*3.8,2.5,null,'#d9e6c68f',1);
     ellipse(water.x,bobberY-1,3.8,3,'#d78367','#845c49',.8);
@@ -1387,6 +1394,8 @@ const HouseArt = (() => {
     if(marker&&(!marker.until||marker.until>time)) route(marker,time,ambientTime!==0);
     const drawables=orders[zone](actors);
     const playerIndex=drawables.findIndex(item=>item.draw&&item.id===state.active?.id);
+    const pillows=zone==='house'?bedPillows(House.byId.bed,state.done.has('bedmake')):null;
+    let rodTip=null;
     for(const [index,item] of drawables.entries()) {
       if(zone==='road'&&state.visible) {
         const anchor=item.draw?p(item.x,item.y):p(item.x+item.w/2,item.y+item.d/2);
@@ -1395,7 +1404,11 @@ const HouseArt = (() => {
       const obscures=zone!=='house'&&index>playerIndex&&playerIndex>=0&&!item.draw&&foregroundObstruction(item,state.active);
       const source=!!state.farmEdit?.preview&&state.farmEdit.selected?.id===item.id;
       if(obscures||source) {ctx.save();ctx.globalAlpha=source?.43:.46;}
-      if(item.draw) item.draw(ctx,p(item.x,item.y));
+      if(item.draw) {
+        const pillow=item.pose==='sleep'&&item.on==='bed'?pillows?.[item.id]:null;
+        const visual=item.draw(ctx,p(item.x,item.y),pillow?p(pillow.x+.36,pillow.y+.52,36):null);
+        if(item.id===state.fishing?.attempt?.owner) rodTip=visual?.tip;
+      }
       else if(zone==='house') eachFurniture(item,state);
       else if(buildingImages.has(item.id)) {
         const {canvas,left,top,width,height,pixelWidth,pixelHeight,lighting}=buildingImages.get(item.id);
@@ -1415,7 +1428,7 @@ const HouseArt = (() => {
     if(zone==='garden'&&state.farmEdit) farmPlacementGuide(state);
     if(zone==='house'&&state.lamps) roomGlow();
     if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);
-    if(zone==='garden') fishingLine(state,ambientTime);
+    if(zone==='garden') fishingLine(state,ambientTime,rodTip);
     for(const effect of effects) {
       if(time<effect.start) continue;
       const progress=(time-effect.start)/(effect.duration??790);

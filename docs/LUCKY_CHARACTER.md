@@ -1,6 +1,8 @@
 # Lucky and the pet sprite atlases
 
-Lucky is a white terrier with a teal collar. The supplied sprite sheets now draw Lucky in the farmyard, cutscene and profile, and draw the brown stray during the rescue. The two unmodified dog sheets and the prop sheet are archived in `assets/references/pets/`.
+Lucky is a small cream-white terrier. Phase 5.2 uses the supplied hand-drawn character sprites in the farmyard, rescue and pet profile. The pack provides eight individual poses for front and rear idle, walk, run, sit, sleep, eat and wag. The existing movement simulation slides the grounded pose along the route, with a small bounce during motion. Walk and run each have one drawing. The pet's play, worry and friendship states select from the supplied poses.
+
+The older sheets are archived in `assets/references/pets/`. The brown stray and pet props still use their original atlases. The previous Lucky atlas provides a visual fallback while the new pack images load.
 
 | Source sheet | Original dimensions | Runtime frames | Atlas |
 | --- | --- | ---: | --- |
@@ -10,7 +12,7 @@ Lucky is a white terrier with a teal collar. The supplied sprite sheets now draw
 
 The extractor measures explicit silhouettes and foot anchors in the supplied images. It removes near-transparent matte pixels using the source alpha, preserving the white and cream fur. Every packed frame has transparent space around its edges. In the drinking variant, the embedded food bowl is removed to make room for the supplied water-bowl sprite.
 
-`assets/pets/animations/manifest.js` defines the texture cells, anchors, scales, native facing and clip speeds. The renderer reuses four RGBA textures. Lucky’s front and rear walks are mirrored horizontally for four world directions. The rescue uses the stray’s charge, halt, bark, turn and retreat poses. The red ball appears during an active Play interaction. At three friendship hearts, Lucky shows his supplied joyful expression and a stronger play bounce.
+`assets/packs/catalog.js` defines the new Lucky image paths, anchor coordinates and scales. `assets/pets/animations/manifest.js` defines the legacy texture cells and clip speeds. The rescue uses the stray’s charge, halt, bark, turn and retreat poses. The red ball appears during an active Play interaction. At three friendship hearts, Lucky shows the wag pose and a stronger play bounce.
 
 The two doghouse art states share a footprint, and the curl-up sprite is clipped to the repaired doorway at Lucky’s usual resting point. Bowls on the farm reflect the saved food and water states. The portrait uses Lucky’s sitting or joyful frame and displays mood, current activity and friendship.
 

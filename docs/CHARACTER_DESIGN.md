@@ -9,6 +9,14 @@ Image 1 is authoritative for identity. Image 2 guides activity poses and express
 
 The neutral image cutouts retain the original contours and colors. The rear Thihan cutout corrects the waist knot repeated in the source turnaround. The in-world rig uses the same front and rear heads, a drawn side silhouette, and joined illustrated sleeves. Juju and Thihan keep their original gameplay and save IDs `juju` and `thithi`.
 
+## Phase 5.2 world artwork
+
+Juju and Thihan use six-frame outdoor walking sequences in all four isometric directions. The bag is part of those illustrations. The outdoor idle art uses the exact front and rear views and reflects the supplied three-quarter idle where the opposite view is absent. The existing bag-free indoor gait and alternate outfits use the original rig.
+
+Sweeping, mopping, doing dishes, washing laundry, hoeing, planting, watering, refilling and tomato harvesting use reviewed authored frames where available. Rear hoeing and watering and directional collection have still poses. Cooking, seated dining, sitting, sleeping and reactions use the supplied single poses. The active fishing sequence chooses artwork for cast, wait and bite or reel. The live line and bobber attach to the rendered rod tip. Seated and sleeping illustrations are clipped around the body so the existing chairs, sofa, pillows and bed retain their positions and depth.
+
+The game continues to select visual poses from its existing activities. Privacy, routing and occlusion use the original scene rules. Open `dev/characters.html` with the local game server to inspect the source pose, applied frame and ground anchor.
+
 ## Runtime files
 
 | Path under `assets/characters/{juju,thihan}/` | Contents |

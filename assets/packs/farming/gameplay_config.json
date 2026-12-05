@@ -1,0 +1,192 @@
+{
+  "status": "proposed balance defaults except confirmed prices and starting storage",
+  "main_storage_capacity": 100,
+  "bag_capacity_proposed": 20,
+  "housekeeping_max_seconds": 20,
+  "crop_growth_seconds": {
+    "paddy": 60,
+    "peanut": 50,
+    "sesame": 50,
+    "mung_bean": 40,
+    "chickpea": 45,
+    "tomato": 45,
+    "chili": 35,
+    "onion": 40,
+    "cabbage": 30
+  },
+  "shop": {
+    "seller": "U Htun workshop",
+    "equipment": [
+      {
+        "id": "rice_mill",
+        "price": 10000,
+        "requires": []
+      },
+      {
+        "id": "chicken_coop",
+        "price": 5000,
+        "requires": [
+          "rice_mill"
+        ]
+      },
+      {
+        "id": "chicken",
+        "price": 1000,
+        "requires": [
+          "chicken_coop"
+        ]
+      },
+      {
+        "id": "bean_oil_machine",
+        "price": 10000,
+        "requires": []
+      },
+      {
+        "id": "rice_flour_grinder",
+        "price": 4500,
+        "requires": [
+          "rice_mill"
+        ]
+      },
+      {
+        "id": "noodle_press",
+        "price": 6500,
+        "requires": [
+          "rice_flour_grinder"
+        ]
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "id": "mill",
+      "station": "rice_mill",
+      "inputs": {
+        "paddy": 3
+      },
+      "outputs": {
+        "rice": 2,
+        "broken_rice": 1
+      },
+      "seconds": 40
+    },
+    {
+      "id": "grind_rice",
+      "station": "rice_flour_grinder",
+      "inputs": {
+        "rice": 2
+      },
+      "outputs": {
+        "rice_flour": 1
+      },
+      "seconds": 30
+    },
+    {
+      "id": "press_noodles",
+      "station": "noodle_press",
+      "inputs": {
+        "rice_flour": 1
+      },
+      "outputs": {
+        "rice_noodles": 2
+      },
+      "seconds": 30
+    },
+    {
+      "id": "press_peanut",
+      "station": "bean_oil_machine",
+      "inputs": {
+        "peanut": 3
+      },
+      "outputs": {
+        "peanut_oil": 1,
+        "peanut_cake": 1
+      },
+      "seconds": 45
+    },
+    {
+      "id": "grind_chickpea",
+      "station": "bean_oil_machine",
+      "inputs": {
+        "chickpea": 2
+      },
+      "outputs": {
+        "chickpea_flour": 1
+      },
+      "seconds": 35
+    },
+    {
+      "id": "press_sesame",
+      "station": "bean_oil_machine",
+      "inputs": {
+        "sesame": 3
+      },
+      "outputs": {
+        "sesame_oil": 1
+      },
+      "seconds": 45
+    },
+    {
+      "id": "mohinga",
+      "station": "home_kitchen",
+      "inputs": {
+        "fish": 1,
+        "chickpea_flour": 1,
+        "rice_noodles": 1
+      },
+      "outputs": {
+        "mohinga": 1
+      },
+      "seconds": 60
+    },
+    {
+      "id": "steam_rice",
+      "station": "home_kitchen",
+      "inputs": {
+        "rice": 1,
+        "water": 1
+      },
+      "outputs": {
+        "steamed_rice": 1
+      },
+      "seconds": 30
+    },
+    {
+      "id": "fish_curry",
+      "station": "home_kitchen",
+      "inputs": {
+        "fish": 1,
+        "onion": 1,
+        "peanut_oil": 1
+      },
+      "outputs": {
+        "fish_curry": 1
+      },
+      "seconds": 45
+    },
+    {
+      "id": "chickpea_curry",
+      "station": "home_kitchen",
+      "inputs": {
+        "chickpea": 2,
+        "onion": 1,
+        "peanut_oil": 1
+      },
+      "outputs": {
+        "chickpea_curry": 1
+      },
+      "seconds": 45
+    },
+    {
+      "id": "feed_chicken",
+      "station": "chicken_coop",
+      "inputs": {
+        "broken_rice": 2
+      },
+      "outputs": {
+        "egg": 1
+      },
+      "seconds": 60
+    }
+  ]
+}

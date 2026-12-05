@@ -15,6 +15,9 @@
 | V2.5 | Mobile camera, personal shoulder bags, shared storage and independent capacity upgrades | Implemented |
 | V2.6.1 | Home Farm world-space panorama, directional shoulder bags and legacy basket retirement | Implemented |
 | V2.6.2 | Village world-space panorama and shared scroll, pinch and touch camera controls | Implemented |
+| 5.1 | Import all four original art packs, index assets and review isometric sprite geometry | Implemented |
+| 5.2 | Integrate Juju, Thihan and Lucky artwork into existing activity and position states | Implemented |
+| After 5.2 | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |
 

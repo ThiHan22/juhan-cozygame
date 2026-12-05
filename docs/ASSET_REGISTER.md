@@ -1,5 +1,13 @@
 # Asset register
 
+## Phase 5.1 artwork packs
+
+The four supplied Character, Animation, Environment and Farming packs are indexed by `assets/packs/catalog.js`. The catalog contains 695 artwork entries backed by 506 distinct original image files. The 184 animation-pack PNGs reuse their byte-identical Character-pack files. The original manifests, clip timings, pivot hints, source coordinates and review flags are available alongside the assets. Crop, equipment and recipe proposals are stored in `assets/packs/farming/gameplay_config.json` for their later phases.
+
+Regenerate the catalog from a directory containing the four original ZIPs with `python3 dev/tools/import-visual-packs.py /path/to/packs` using Pillow. The importer verifies source dimensions and measures each image’s visible bounds. Renderer pivots are relative to the visible character or object. Legacy village resident art is indexed alongside the new categories because the four packs have no resident character sprites.
+
+Browsers load sprites when they’re used. The renderer accepts transparent sprite entries. Concept sheets, catalogs and opaque panoramas are classified for reference or scenery use. Buildings, furniture, props, crop stages, production, food and icon artwork are indexed for later placement. Their collision footprints and installed dimensions require review in those phases.
+
 | Asset | File path | Scene | Purpose | Interaction | Visual states | Animation | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Myanmar art references | `assets/references/myanmar/` | All | House exterior is the master reference, supported by eight detail sheets | Reference | Architecture, materials, rooms and landscapes | None | Archived |
@@ -8,7 +16,7 @@
 | Earlier photographic foliage | `assets/environment/tropical-atlas.png` | Art archive | Prior image comparison | Reference | Transparent sprite atlas | None | Archived |
 | Material and architecture modules | `src/scenes/myanmar-materials.js`, `myanmar-village.js`, `myanmar-interior.js` | House / farmyard / road | Teak, bamboo, fabric, concrete, zinc roofs, veranda, rooms and props | Existing gameplay footprints | Lit and shaded surfaces, shutters and furniture | Existing lighting and room poses | Implemented |
 | Character references | `assets/references/characters/01-original-character-design.png`, `02-emotion-and-activity-sheet.png`, `03-rendering-reference.png` | Design | Primary identity, activity guide, and comparison reference | Reference | Original PNGs | Archived | Supplied |
-| Juju and Thihan | `assets/characters/{juju,thihan}/idle/`, `emotions/`, `activities/` | All | Standalone cutouts, raster heads and 12 portraits per character | Playable | Individual transparent PNGs | Existing canvas rig uses procedural motion | See [character design](CHARACTER_DESIGN.md) |
+| Juju and Thihan | `assets/packs/character/`, `assets/characters/{juju,thihan}/` | House, farmyard and village | Playable actors and portraits | Existing activities | Transparent directional and activity sprites with shared world anchors | Authored outdoor walks and activity frames, still poses and compatible fallbacks | See [character design](CHARACTER_DESIGN.md) |
 | Isometric interior and furniture | `src/scenes/world-art.js` | House | Four-room home, chores and storage | Mixed | Cluttered, partly clean and clean | Existing task effects | Existing |
 | Animated Sweet Home cover | `src/scenes/cover.js`, `src/entities/characters.js` | Title screen | Existing cottage and couple | Main menu | Hand-holding, leaning and embrace | Procedural blink, breathing and flowers | Temporary affection poses |
 | Opening illustrations | `src/scenes/cover.js` | Story | Wedding, road, arrival and shared dream | Next or Skip | Four scenes and a chapter card | Procedural arch, costumes and luggage | Dedicated cutscene illustrations pending |
@@ -30,7 +38,7 @@
 | Day 1 cleaning objects | `src/scenes/world-art.js` | House | Rubbish, bin, dust, stains, furniture | Clean or dispose | Dirty, clean, disorganized, arranged | Fade, particles, sparkles | Implemented prototype |
 | Fullscreen sink, reusable plates and tools | `index.html`, `styles.css`, `src/scenes/dishes.js` | Kitchen close-up | Interactive washing | Select, soap, scrub, rinse, rack | Plate colors, per-plate stain and soap layers | Bubbles, water, rack bounce | Implemented prototype |
 | Fishing rod and fish | `src/entities/characters.js`, `src/scenes/world-art.js`, `src/ui/pond.js`, `src/ui/panels.js` | Farmyard and shoulder bags | Rod drawing, shed discovery icon and cast feedback | Discover, cast and reel | Undiscovered, casting, waiting, bite, catch or empty hook | Cast pose, line, bobber, splash and progress bar | Implemented prototype |
-| Lucky, brown stray and pet props | `assets/pets/{lucky,stray-dog,doghouse,accessories}/sprites.png` | Farmyard, rescue and pet profile | Original supplied pet art | Rescue, pet, feed, play, follow and repair | 16 Lucky poses, drinking variant, eight stray poses, damaged and repaired house, three bowls and ball | Atlas clips with shared foot anchors | See [Lucky’s asset notes](LUCKY_CHARACTER.md) |
+| Lucky, brown stray and pet props | `assets/packs/character/Lucky/poses/`, `assets/pets/` | Farmyard, rescue and pet profile | Original supplied pet art | Rescue, pet, feed, play, follow and repair | Eight new Lucky poses, existing stray and prop atlases | Ground-anchored poses with scene motion. The stray retains its authored clips | See [Lucky’s asset notes](LUCKY_CHARACTER.md) |
 | Pet source sprites | `assets/references/pets/` | Art archive | Three original RGBA sheets preserved byte for byte | Reference | Lucky, stray and prop sheets | Atlas extraction via `dev/tools/extract-lucky-sprites.py` | Archived |
 | Living village | `assets/environment/village/manifest.js` | Village Road | Ground-anchored building, scenery, resident and wildlife frames | Three landmark actions | Phase-based window and lantern light | Ambient route and pose changes | Supplied artwork integrated |
 | Limestone horizon | `assets/environment/village/horizon.webp` | Home Farm | Hpa-An-inspired painted scenery | None | Existing world tint | Anchored in the shared world canvas | Supplied artwork integrated |

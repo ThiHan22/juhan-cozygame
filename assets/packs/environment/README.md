@@ -1,0 +1,9 @@
+# Sweet Home Environment V1
+Original approved artwork sliced from existing transparent sheets. No new illustration or game changes.
+- All positions/footprints/anchors are provisional; test against actual isometric projection and collision grid. Bottom-center is only a starting point; buildings need footprint-specific anchors. Review edge flags.
+- Fixed: main house, village buildings, interior furniture, storage and paths. Movable: farm trees and doghouse (edit mode), not interior or village buildings. Machines and animal pens handled in Phase 4.
+- Home mountains and village meadow are opaque scenery images, not overlays. Render scenery as world-coordinate layers under terrain, use the same pan/zoom transform as the house/terrain; blend margins, clip to map bounds. Never screen-fixed or independent parallax. UI remains screen-fixed. Single-finger/mouse drag or two-finger translation pans; pinch changes scale only on distance change; prevent accidental wheel zoom during scroll.
+- Village target: 3x existing map area, preserve road entry, carpenter near farm gate; grocery, rice restaurant, mohinga shop, tea shop, school, monastery, residential houses. Keep paths open. Uncle Ben visits farm only; no duplicate roadside merchant. Residents may request goods and one random morning customer may visit farm. City not yet.
+- Low round table on woven mat, Juju/Thihan seated on floor; meal_set is a composite. Use existing bed + mosquito net until a separate asset is available. Bath basin + scoop, clay stove + pot, bench, tea table. Composite props should not be drawn twice. Retain existing house and bed geometry, no new asset available for them.
+- Storage variants are artwork, not new independent inventories. Starting main storage 100; upgrades through hammer menu. Bag handled separately.
+- Reference scenes are visual guidance only, never clickable baked backgrounds. School/monastery exterior only in this phase.

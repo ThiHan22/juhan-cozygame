@@ -22,10 +22,13 @@ const LuckyArt = (() => {
     image.src=`${meta.file}?v=lucky-assets1`;
     return [name,{...meta,image}];
   }));
-  const portraitReady=()=>{
-    const image=atlases.lucky.image;
-    return image.complete&&image.naturalWidth>0;
-  };
+  const poses=Object.fromEntries(['idle_front','idle_back','walk','run','sit','sleep','eat','wag'].map(name=>{
+    const clip=VisualPacks.clip('Lucky',name);
+    const [frame]=clip.frames;
+    VisualPacks.warm(clip.frames);
+    return [name,{art:VisualPacks.get(frame.id),anchor:frame.anchor,scale:clip.scale}];
+  }));
+  const portraitReady=()=>VisualPacks.ready(poses.sit.art)&&VisualPacks.ready(poses.wag.art);
 
   function sprite(ctx,atlas,index,x=0,y=0,flip=false,zoom=1) {
     const {image,columns,cell:[w,h],anchor:[ax,ay],scale}=atlases[atlas];
@@ -101,9 +104,19 @@ const LuckyArt = (() => {
       const bounce=time?Math.abs(Math.sin(time*.008))*(-5):0;
       sprite(ctx,'accessories',PetSpriteManifest.accessories.ball,left?-24:24,3+bounce);
     }
-    const movement=pose==='sleep'?breath*.45:pose==='eat'||pose==='drink'?breath*.55:lift;
+    const walking=['walkFront','walkBack','run'].includes(pose)&&time;
+    const stride=walking?-Math.abs(Math.sin(time*(pose==='run'?.023:.014)))*(pose==='run'?2.2:1.1):0;
+    const movement=pose==='sleep'?breath*.45:pose==='eat'||pose==='drink'?breath*.55:lift+stride;
+    const name={
+      idle:['ne','nw','back'].includes(state.facing)?'idle_back':'idle_front',walkBack:'idle_back',
+      walkFront:'walk',run:'run',play:'run',sleep:'sleep',drink:'idle_front',
+      eat:'eat',wary:'sit',sit:'sit',happy:'wag',bark:'wag',
+    }[pose];
+    const supplied=poses[name];
+    const x=pose==='wary'&&time?Math.sin(time*.022)*.6:0;
     const strideTime=pose==='walkBack'&&state.activity==='run'?time*11/7:time;
-    sprite(ctx,'lucky',frame(clip,strideTime),0,movement,flip);
+    if(!VisualPacks.draw(ctx,supplied.art,x,movement,{...supplied,flip:!left}))
+      sprite(ctx,'lucky',frame(clip,strideTime),0,movement,flip);
     ctx.restore();
   }
 
@@ -171,7 +184,7 @@ const LuckyArt = (() => {
         ctx.scale(1.65,1.65);
         PeopleArt.draw(ctx,{x:0,y:0},{...person,energy:95,facing:i===0?'se':protecting?'ne':'sw',still:!t,stride:t/95,
           moving:protecting&&part<1,carried:[]},t,false,false,
-          {pose:index===3&&i===0&&!welcome?'sit':undefined});
+          {pose:index===3&&i===0&&!welcome?'sit':undefined,wearBag:true});
         ctx.restore();
       }
     }

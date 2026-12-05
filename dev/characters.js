@@ -36,7 +36,11 @@
     const outfitId=Number(controls.outfit.value);
     const scale=Number(controls.scale.value);
     const moving=['walk','carry','ingredients'].includes(pose);
-    const animation=CharacterAssets.animation(profile.id,pose,facing);
+    const showCutout=controls.reference.checked;
+    const options={pose,facing,mood,sourceFrames:showCutout,wearBag:!showCutout};
+    const animation=CharacterAssets.animation(profile.id,pose,facing,{
+      outdoor:options.wearBag,mood,sourceFrames:showCutout,forceRig:!showCutout&&outfitId!==0,
+    });
     const interval=animation.frameCount*animation.frameDuration+400;
     const elapsed=(now-started)%interval;
     const person={...profile,...Laundry.palette(profile.id,outfitId),outfitId,energy:100,facing,moving,
@@ -46,10 +50,7 @@
     ctx.translate(ground.x,ground.y);
     ctx.scale(scale,scale);
     const point={x:0,y:0};
-    const state=CharacterVisual.resolve(person,now,{pose,facing,mood});
-    const showCutout=controls.reference.checked&&(facing==='front'||facing==='back');
-    PeopleArt.draw(ctx,point,person,now,!showCutout,false,
-      {pose:showCutout?'idle':pose,facing,mood,sourceFrames:showCutout,wearBag:!showCutout,forceRig:!showCutout});
+    const state=PeopleArt.draw(ctx,point,person,now,!showCutout,false,options);
     if(controls.anchor.checked) {
       ctx.beginPath();
       ctx.moveTo(-19,0);ctx.lineTo(19,0);
@@ -59,8 +60,7 @@
       ctx.stroke();
     }
     ctx.restore();
-    const value=showCutout?`${profile.name} · original ${facing} cutout · 512 × 512`:
-      `${profile.name} · ${animation.label} · procedural frame ${state.frame+1} / ${animation.frameCount} · ${scale.toFixed(1)}×`;
+    const value=`${profile.name} · ${animation.label} · ${animation.mode} · frame ${state.frame+1} / ${animation.frameCount} · ${scale.toFixed(1)}×`;
     if(byId('sprite-state').textContent!==value) byId('sprite-state').textContent=value;
     const picture=byId('portrait');
     const src=CharacterAssets.portrait(profile.id,mood);
@@ -69,7 +69,6 @@
       picture.alt=`${profile.name}, ${emotions[mood].toLowerCase()}`;
       byId('portrait-label').textContent=`${profile.name} · ${emotions[mood]}`;
     }
-    if(controls.reference.disabled!==!(facing==='front'||facing==='back')) controls.reference.disabled=!(facing==='front'||facing==='back');
     requestAnimationFrame(paint);
   }
   requestAnimationFrame(paint);

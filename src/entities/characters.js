@@ -87,6 +87,10 @@ const PeopleArt = (() => {
         const lift=(sway+1)/2;
         return reach(11-lift*5,-12-lift*10,-10,-14);
       }
+      case 'tea': {
+        const lift=(sway+1)/2;
+        return reach(11-lift*6,-13-lift*13,-9,-12);
+      }
       case 'sit': return reach(10,-10,-10,-10);
       case 'celebrate': return reach(16,-31+sway*2,-16,-31-sway*2);
       case 'give-gift': return reach(12+9*Math.sin(progress*Math.PI),-19-3*Math.sin(progress*Math.PI));
@@ -161,9 +165,15 @@ const PeopleArt = (() => {
     const {x,y}=hand;
     if(pose==='fish'||pose==='reel'||pose==='cast') {
       const lift=pose==='reel'||pose==='cast'?Math.sin(Math.min(1,clock/5)*Math.PI)*9:0;
-      path(ctx,`M${x-7} ${y+12} Q${x+4} ${y-15-lift-tension*3} ${x+11+tension*2} ${y-23-lift+tension}`,null,'#775844',1.75);
+      const tip={x:x+11+tension*2,y:y-23-lift+tension};
+      path(ctx,`M${x-7} ${y+12} Q${x+4} ${y-15-lift-tension*3} ${tip.x} ${tip.y}`,null,'#775844',1.75);
       path(ctx,`M${x-3} ${y+4} l4 -8`,null,'#b68e65',2.6);
       oval(ctx,x+2,y-1,2.45,2.2,'#b6b39b','#75634d',.75);
+      return tip;
+    }
+    if(pose==='tea') {
+      path(ctx,`M${x-3.5} ${y-7}h7l-1 5h-5z`,'#f1dfbd',outline,.75);
+      oval(ctx,x,y-7,3.5,1,'#bd8054',outline,.65);
     }
     if(pose==='wipe') {
       path(ctx,`M${x-4} ${y-1} q5 -3 9 0 l3 4 q-5 3 -10 1Z`,'#d5ad80','#896746',.84);
@@ -230,6 +240,23 @@ const PeopleArt = (() => {
     }
   }
 
+  function drawHeld(ctx,person,pose,near,progress) {
+    const carried=pose==='fold'?(person.carried??[]).filter(item=>item.kind!=='laundry'):person.carried??[];
+    if(person.dampCarry) HouseArt.carriedLaundry(4,-10,.66);
+    for(const [index,item] of carried.entries()) {
+      if(item.kind==='harvest') HouseArt.carriedProduce(item,near.x+2,near.y);
+      else if(item.kind==='goods') HouseArt.looseItem(item,near.x+2,near.y+5);
+      else if(item.kind==='laundry') HouseArt.carriedLaundry(5-index*12,-10+index*2,.66);
+    }
+    if(person.action?.gift&&((pose==='give-gift'&&progress<.5)||(pose==='receive-gift'&&progress>=.5))) {
+      PlantResourceArt.draw(ctx,person.action.gift,near.x+2,near.y-3,17);
+    }
+    if(person.heldFish) HouseArt.drawFish(near.x+4,near.y-1,person.heldFish.species,
+      person.heldFish.size==='Large'?.85:person.heldFish.size==='Medium'?.73:.60);
+    if(person.mealCarry) HouseArt.servingBowl(near.x+1,near.y-1,.78);
+    if(person.plateCarry?.length) HouseArt.carriedPlates(person.plateCarry,near.x,near.y+1);
+  }
+
   function draw(ctx,point,person,now,active,fishing=false,visual={}) {
     const still=person.still||preferStill.matches;
     const state=CharacterVisual.resolve(still&&!person.still?{...person,still}:person,now,{...visual,fishing});
@@ -237,12 +264,13 @@ const PeopleArt = (() => {
     const juju=person.id==='juju';
     const walk=Math.sin(state.steps);
     const pop=pose==='celebrate'&&!still?Math.sin(Math.min(1,elapsed/760)*Math.PI)*3.5:0;
-    const bob=still?0:state.moving?Math.abs(walk)*1.02:Math.sin((now+(juju?0:534))*.003)*.42;
+    const bob=still?0:state.moving?Math.abs(walk)*1.02:Math.sin((state.clock+(juju?0:534))*.003)*.42;
     const timed=pose==='cast'||pose==='reel'||pose==='pick'||pose==='hang'||pose==='harvest'||pose==='repair'||pose==='clear';
-    const phase=still?0:pose==='fish'?now*.003:timed?frame/state.animation.frameCount*Math.PI*2:now*.010;
-    const bag=visual.wearBag&&!seated&&pose!=='sleep';
+    const phase=still?0:pose==='fish'?state.clock*.003:timed?frame/state.animation.frameCount*Math.PI*2:state.elapsed*.010;
+    const bag=(visual.wearBag??(person.zone!=='house'))&&!seated&&pose!=='sleep';
+    const seatLift=seated?Math.max(0,(visual.seatHeight??15)-13):0;
     const cycle=elapsed/(state.animation.frameCount*state.animation.frameDuration);
-    const progress=still?.55:person.action?.quick?cycle%1:Math.min(1,cycle);
+    const progress=still?.55:person.action?.quick?cycle%1:state.progress;
 
     ctx.save();
     ctx.translate(point.x,point.y);
@@ -262,18 +290,32 @@ const PeopleArt = (() => {
         }
       }
     }
-    if(state.frameAsset&&(visual.sourceFrames||(!visual.forceRig&&state.outfitId===0&&mood==='neutral'))&&
-      imageAt(ctx,state.frameAsset,0,0,imageAnchors.full)) {
-      if(bag) ShoulderBag.draw(ctx,state.facing);
+    const sprite=state.sprite;
+    const height=pose==='sleep'&&!visual.sourceFrames?18:seatLift;
+    const pillow=sprite?.head&&visual.pillow;
+    const x=pillow?pillow.x-point.x:0;
+    const y=pillow?pillow.y-point.y-3:-height;
+    const ready=sprite&&(state.animation.frameCount===1||VisualPacks.clipReady(state.animation.selection.clip.frames));
+    if(ready&&VisualPacks.draw(ctx,sprite.art,x,y,{
+      ...sprite,anchor:pillow?sprite.head:sprite.anchor,mask:CharacterPackPoses.mask(sprite.mask),
+    })) {
+      if(bag&&!sprite.bakedBag) ShoulderBag.draw(ctx,state.facing,state.steps);
+      if(!visual.sourceFrames&&pose!=='sleep') {
+        ctx.save();
+        ctx.translate(0,-height);
+        ctx.scale(mirror,1);
+        const [,near]=handPositions(pose,phase,walk,progress);
+        drawHeld(ctx,person,pose,near,progress);
+        ctx.restore();
+      }
       ctx.restore();
-      return state;
+      return {...state,tip:sprite.tip};
     }
     if(pose==='sleep') {
       sleep(ctx,person,state);
       ctx.restore();
       return state;
     }
-    const seatLift=seated?Math.max(0,(visual.seatHeight??15)-13):0;
     ctx.translate(0,-seatLift-bob-pop);
     ctx.scale(mirror,1);
     const [far,near]=handPositions(pose,phase,walk,progress);
@@ -287,7 +329,7 @@ const PeopleArt = (() => {
       ShoulderBag.draw(ctx,state.facing,state.steps);
       ctx.restore();
     }
-    if(useTool) drawProp(ctx,pose,near,phase,visual.tension,person.action?.item?.tool);
+    const tip=useTool?drawProp(ctx,pose,near,phase,visual.tension,person.action?.item?.tool):null;
     if(useTool||pose==='carry'||pose==='ingredients') {
       path(ctx,`M${cuff.x} ${cuff.y} Q${near.x+1} ${near.y-1} ${near.x} ${near.y}`,null,skin,3.5);
       oval(ctx,near.x,near.y,2.6,2.63,skin,outline,.7);
@@ -298,22 +340,9 @@ const PeopleArt = (() => {
     else if(!imageAt(ctx,state.head,caring*2.3+bow,-31.75+bow,imageAnchors.head)) {
       if(!imageAt(ctx,CharacterAssets.head(person.id,view,'neutral'),0,-31.75,imageAnchors.head)) sideHead(ctx,juju,mood);
     }
-    const carried=pose==='fold'?(person.carried??[]).filter(item=>item.kind!=='laundry'):person.carried??[];
-    if(person.dampCarry) HouseArt.carriedLaundry(4,-10,.66);
-    for(const [index,item] of carried.entries()) {
-      if(item.kind==='harvest') HouseArt.carriedProduce(item,near.x+2,near.y);
-      else if(item.kind==='goods') HouseArt.looseItem(item,near.x+2,near.y+5);
-      else if(item.kind==='laundry') HouseArt.carriedLaundry(5-index*12,-10+index*2,.66);
-    }
-    if(person.action?.gift&&((pose==='give-gift'&&progress<.5)||(pose==='receive-gift'&&progress>=.5))) {
-      PlantResourceArt.draw(ctx,person.action.gift,near.x+2,near.y-3,17);
-    }
-    if(person.heldFish) HouseArt.drawFish(near.x+4,near.y-1,person.heldFish.species,
-      person.heldFish.size==='Large'?.85:person.heldFish.size==='Medium'?.73:.60);
-    if(person.mealCarry) HouseArt.servingBowl(near.x+1,near.y-1,.78);
-    if(person.plateCarry?.length) HouseArt.carriedPlates(person.plateCarry,near.x,near.y+1);
+    drawHeld(ctx,person,pose,near,progress);
     ctx.restore();
-    return state;
+    return tip?{...state,tip:{x:tip.x*mirror,y:tip.y-seatLift-bob-pop}}:state;
   }
 
   return {profiles,draw};

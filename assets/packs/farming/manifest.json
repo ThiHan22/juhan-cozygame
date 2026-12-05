@@ -1,0 +1,3882 @@
+[
+  {
+    "id": "mung_bean_planted",
+    "path": "crops/mung_bean_planted.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      177,
+      0,
+      444,
+      296
+    ],
+    "size": [
+      259,
+      185
+    ],
+    "anchor_hint": [
+      129,
+      182
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "mung_bean_sprout",
+    "path": "crops/mung_bean_sprout.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      444,
+      0,
+      710,
+      296
+    ],
+    "size": [
+      254,
+      183
+    ],
+    "anchor_hint": [
+      127,
+      180
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "mung_bean_young",
+    "path": "crops/mung_bean_young.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      710,
+      0,
+      976,
+      296
+    ],
+    "size": [
+      246,
+      207
+    ],
+    "anchor_hint": [
+      123,
+      204
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "mung_bean_flower",
+    "path": "crops/mung_bean_flower.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      976,
+      0,
+      1242,
+      296
+    ],
+    "size": [
+      245,
+      233
+    ],
+    "anchor_hint": [
+      122,
+      230
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "mung_bean_ripe",
+    "path": "crops/mung_bean_ripe.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      1242,
+      0,
+      1508,
+      296
+    ],
+    "size": [
+      253,
+      256
+    ],
+    "anchor_hint": [
+      126,
+      253
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "mung_bean_harvested",
+    "path": "crops/mung_bean_harvested.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      1508,
+      0,
+      1774,
+      296
+    ],
+    "size": [
+      253,
+      182
+    ],
+    "anchor_hint": [
+      126,
+      179
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chickpea_planted",
+    "path": "crops/chickpea_planted.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      177,
+      296,
+      444,
+      591
+    ],
+    "size": [
+      259,
+      184
+    ],
+    "anchor_hint": [
+      129,
+      181
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chickpea_sprout",
+    "path": "crops/chickpea_sprout.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      444,
+      296,
+      710,
+      591
+    ],
+    "size": [
+      254,
+      197
+    ],
+    "anchor_hint": [
+      127,
+      194
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chickpea_young",
+    "path": "crops/chickpea_young.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      710,
+      296,
+      976,
+      591
+    ],
+    "size": [
+      246,
+      222
+    ],
+    "anchor_hint": [
+      123,
+      219
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chickpea_flower",
+    "path": "crops/chickpea_flower.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      976,
+      296,
+      1242,
+      591
+    ],
+    "size": [
+      245,
+      249
+    ],
+    "anchor_hint": [
+      122,
+      246
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chickpea_ripe",
+    "path": "crops/chickpea_ripe.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      1242,
+      296,
+      1508,
+      591
+    ],
+    "size": [
+      251,
+      262
+    ],
+    "anchor_hint": [
+      125,
+      259
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chickpea_harvested",
+    "path": "crops/chickpea_harvested.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      1508,
+      296,
+      1774,
+      591
+    ],
+    "size": [
+      253,
+      179
+    ],
+    "anchor_hint": [
+      126,
+      176
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "tomato_planted",
+    "path": "crops/tomato_planted.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      177,
+      591,
+      444,
+      887
+    ],
+    "size": [
+      260,
+      185
+    ],
+    "anchor_hint": [
+      130,
+      182
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "tomato_sprout",
+    "path": "crops/tomato_sprout.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      444,
+      591,
+      710,
+      887
+    ],
+    "size": [
+      254,
+      191
+    ],
+    "anchor_hint": [
+      127,
+      188
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "tomato_young",
+    "path": "crops/tomato_young.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      710,
+      591,
+      976,
+      887
+    ],
+    "size": [
+      246,
+      232
+    ],
+    "anchor_hint": [
+      123,
+      229
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "tomato_flower",
+    "path": "crops/tomato_flower.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      976,
+      591,
+      1242,
+      887
+    ],
+    "size": [
+      245,
+      250
+    ],
+    "anchor_hint": [
+      122,
+      247
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "tomato_ripe",
+    "path": "crops/tomato_ripe.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      1242,
+      591,
+      1508,
+      887
+    ],
+    "size": [
+      253,
+      256
+    ],
+    "anchor_hint": [
+      126,
+      253
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "tomato_harvested",
+    "path": "crops/tomato_harvested.png",
+    "source": "A09_beans_tomato",
+    "source_box": [
+      1508,
+      591,
+      1774,
+      887
+    ],
+    "size": [
+      253,
+      182
+    ],
+    "anchor_hint": [
+      126,
+      179
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chili_planted",
+    "path": "crops/chili_planted.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      177,
+      0,
+      444,
+      296
+    ],
+    "size": [
+      249,
+      178
+    ],
+    "anchor_hint": [
+      124,
+      175
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chili_sprout",
+    "path": "crops/chili_sprout.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      444,
+      0,
+      710,
+      296
+    ],
+    "size": [
+      250,
+      177
+    ],
+    "anchor_hint": [
+      125,
+      174
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chili_young",
+    "path": "crops/chili_young.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      710,
+      0,
+      976,
+      296
+    ],
+    "size": [
+      247,
+      207
+    ],
+    "anchor_hint": [
+      123,
+      204
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chili_flower",
+    "path": "crops/chili_flower.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      976,
+      0,
+      1242,
+      296
+    ],
+    "size": [
+      245,
+      213
+    ],
+    "anchor_hint": [
+      122,
+      210
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chili_ripe",
+    "path": "crops/chili_ripe.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      1242,
+      0,
+      1508,
+      296
+    ],
+    "size": [
+      244,
+      217
+    ],
+    "anchor_hint": [
+      122,
+      214
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chili_harvested",
+    "path": "crops/chili_harvested.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      1508,
+      0,
+      1774,
+      296
+    ],
+    "size": [
+      248,
+      181
+    ],
+    "anchor_hint": [
+      124,
+      178
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "onion_planted",
+    "path": "crops/onion_planted.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      177,
+      296,
+      444,
+      591
+    ],
+    "size": [
+      249,
+      182
+    ],
+    "anchor_hint": [
+      124,
+      179
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "onion_sprout",
+    "path": "crops/onion_sprout.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      444,
+      296,
+      710,
+      591
+    ],
+    "size": [
+      250,
+      197
+    ],
+    "anchor_hint": [
+      125,
+      194
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "onion_young",
+    "path": "crops/onion_young.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      710,
+      296,
+      976,
+      591
+    ],
+    "size": [
+      245,
+      228
+    ],
+    "anchor_hint": [
+      122,
+      225
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "onion_flower",
+    "path": "crops/onion_flower.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      976,
+      296,
+      1242,
+      591
+    ],
+    "size": [
+      245,
+      237
+    ],
+    "anchor_hint": [
+      122,
+      234
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "onion_ripe",
+    "path": "crops/onion_ripe.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      1242,
+      296,
+      1508,
+      591
+    ],
+    "size": [
+      244,
+      236
+    ],
+    "anchor_hint": [
+      122,
+      233
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "onion_harvested",
+    "path": "crops/onion_harvested.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      1508,
+      296,
+      1774,
+      591
+    ],
+    "size": [
+      248,
+      180
+    ],
+    "anchor_hint": [
+      124,
+      177
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "cabbage_planted",
+    "path": "crops/cabbage_planted.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      177,
+      591,
+      444,
+      887
+    ],
+    "size": [
+      250,
+      182
+    ],
+    "anchor_hint": [
+      125,
+      179
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cabbage_sprout",
+    "path": "crops/cabbage_sprout.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      444,
+      591,
+      710,
+      887
+    ],
+    "size": [
+      250,
+      181
+    ],
+    "anchor_hint": [
+      125,
+      178
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cabbage_young",
+    "path": "crops/cabbage_young.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      710,
+      591,
+      976,
+      887
+    ],
+    "size": [
+      245,
+      205
+    ],
+    "anchor_hint": [
+      122,
+      202
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "cabbage_flower",
+    "path": "crops/cabbage_flower.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      976,
+      591,
+      1242,
+      887
+    ],
+    "size": [
+      245,
+      207
+    ],
+    "anchor_hint": [
+      122,
+      204
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "cabbage_ripe",
+    "path": "crops/cabbage_ripe.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      1242,
+      591,
+      1508,
+      887
+    ],
+    "size": [
+      253,
+      209
+    ],
+    "anchor_hint": [
+      126,
+      206
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "cabbage_harvested",
+    "path": "crops/cabbage_harvested.png",
+    "source": "A09_chili_onion_cabbage",
+    "source_box": [
+      1508,
+      591,
+      1774,
+      887
+    ],
+    "size": [
+      248,
+      182
+    ],
+    "anchor_hint": [
+      124,
+      179
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "paddy_planted",
+    "path": "crops/paddy_planted.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      177,
+      0,
+      444,
+      296
+    ],
+    "size": [
+      255,
+      182
+    ],
+    "anchor_hint": [
+      127,
+      179
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "paddy_sprout",
+    "path": "crops/paddy_sprout.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      444,
+      0,
+      710,
+      296
+    ],
+    "size": [
+      253,
+      179
+    ],
+    "anchor_hint": [
+      126,
+      176
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "paddy_young",
+    "path": "crops/paddy_young.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      710,
+      0,
+      976,
+      296
+    ],
+    "size": [
+      254,
+      217
+    ],
+    "anchor_hint": [
+      127,
+      214
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "paddy_flower",
+    "path": "crops/paddy_flower.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      976,
+      0,
+      1242,
+      296
+    ],
+    "size": [
+      255,
+      253
+    ],
+    "anchor_hint": [
+      127,
+      250
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "paddy_ripe",
+    "path": "crops/paddy_ripe.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      1242,
+      0,
+      1508,
+      296
+    ],
+    "size": [
+      264,
+      264
+    ],
+    "anchor_hint": [
+      132,
+      261
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "paddy_harvested",
+    "path": "crops/paddy_harvested.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      1508,
+      0,
+      1774,
+      296
+    ],
+    "size": [
+      260,
+      181
+    ],
+    "anchor_hint": [
+      130,
+      178
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "peanut_planted",
+    "path": "crops/peanut_planted.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      177,
+      296,
+      444,
+      591
+    ],
+    "size": [
+      253,
+      183
+    ],
+    "anchor_hint": [
+      126,
+      180
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "peanut_sprout",
+    "path": "crops/peanut_sprout.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      444,
+      296,
+      710,
+      591
+    ],
+    "size": [
+      253,
+      181
+    ],
+    "anchor_hint": [
+      126,
+      178
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "peanut_young",
+    "path": "crops/peanut_young.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      710,
+      296,
+      976,
+      591
+    ],
+    "size": [
+      254,
+      194
+    ],
+    "anchor_hint": [
+      127,
+      191
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "peanut_flower",
+    "path": "crops/peanut_flower.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      976,
+      296,
+      1242,
+      591
+    ],
+    "size": [
+      255,
+      199
+    ],
+    "anchor_hint": [
+      127,
+      196
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "peanut_ripe",
+    "path": "crops/peanut_ripe.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      1242,
+      296,
+      1508,
+      591
+    ],
+    "size": [
+      258,
+      256
+    ],
+    "anchor_hint": [
+      129,
+      253
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "peanut_harvested",
+    "path": "crops/peanut_harvested.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      1508,
+      296,
+      1774,
+      591
+    ],
+    "size": [
+      262,
+      186
+    ],
+    "anchor_hint": [
+      131,
+      183
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sesame_planted",
+    "path": "crops/sesame_planted.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      177,
+      591,
+      444,
+      887
+    ],
+    "size": [
+      255,
+      187
+    ],
+    "anchor_hint": [
+      127,
+      184
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "sesame_sprout",
+    "path": "crops/sesame_sprout.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      444,
+      591,
+      710,
+      887
+    ],
+    "size": [
+      253,
+      185
+    ],
+    "anchor_hint": [
+      126,
+      182
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "sesame_young",
+    "path": "crops/sesame_young.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      710,
+      591,
+      976,
+      887
+    ],
+    "size": [
+      254,
+      243
+    ],
+    "anchor_hint": [
+      127,
+      240
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "sesame_flower",
+    "path": "crops/sesame_flower.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      976,
+      591,
+      1242,
+      887
+    ],
+    "size": [
+      255,
+      250
+    ],
+    "anchor_hint": [
+      127,
+      247
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "sesame_ripe",
+    "path": "crops/sesame_ripe.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      1242,
+      591,
+      1508,
+      887
+    ],
+    "size": [
+      257,
+      249
+    ],
+    "anchor_hint": [
+      128,
+      246
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "sesame_harvested",
+    "path": "crops/sesame_harvested.png",
+    "source": "A09_rice_peanut_sesame",
+    "source_box": [
+      1508,
+      591,
+      1774,
+      887
+    ],
+    "size": [
+      261,
+      182
+    ],
+    "anchor_hint": [
+      130,
+      179
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "rice_flour_grinder_idle",
+    "path": "machines/rice_flour_grinder_idle.png",
+    "source": "A10_flour_noodle_machines",
+    "source_box": [
+      230,
+      92,
+      676,
+      543
+    ],
+    "size": [
+      389,
+      437
+    ],
+    "anchor_hint": [
+      194,
+      434
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "rice_flour_grinder_processing",
+    "path": "machines/rice_flour_grinder_processing.png",
+    "source": "A10_flour_noodle_machines",
+    "source_box": [
+      676,
+      92,
+      1106,
+      543
+    ],
+    "size": [
+      389,
+      436
+    ],
+    "anchor_hint": [
+      194,
+      433
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "rice_flour_grinder_completed",
+    "path": "machines/rice_flour_grinder_completed.png",
+    "source": "A10_flour_noodle_machines",
+    "source_box": [
+      1106,
+      92,
+      1536,
+      543
+    ],
+    "size": [
+      387,
+      437
+    ],
+    "anchor_hint": [
+      193,
+      434
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "noodle_press_idle",
+    "path": "machines/noodle_press_idle.png",
+    "source": "A10_flour_noodle_machines",
+    "source_box": [
+      230,
+      543,
+      676,
+      1024
+    ],
+    "size": [
+      402,
+      475
+    ],
+    "anchor_hint": [
+      201,
+      472
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "noodle_press_processing",
+    "path": "machines/noodle_press_processing.png",
+    "source": "A10_flour_noodle_machines",
+    "source_box": [
+      676,
+      543,
+      1106,
+      1024
+    ],
+    "size": [
+      395,
+      472
+    ],
+    "anchor_hint": [
+      197,
+      469
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "noodle_press_completed",
+    "path": "machines/noodle_press_completed.png",
+    "source": "A10_flour_noodle_machines",
+    "source_box": [
+      1106,
+      543,
+      1536,
+      1024
+    ],
+    "size": [
+      409,
+      474
+    ],
+    "anchor_hint": [
+      204,
+      471
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "rice_mill_idle",
+    "path": "machines/rice_mill_idle.png",
+    "source": "A10_rice_oil_machines",
+    "source_box": [
+      119,
+      68,
+      571,
+      531
+    ],
+    "size": [
+      460,
+      471
+    ],
+    "anchor_hint": [
+      230,
+      468
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "rice_mill_processing",
+    "path": "machines/rice_mill_processing.png",
+    "source": "A10_rice_oil_machines",
+    "source_box": [
+      598,
+      68,
+      1050,
+      531
+    ],
+    "size": [
+      460,
+      471
+    ],
+    "anchor_hint": [
+      230,
+      468
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "rice_mill_completed",
+    "path": "machines/rice_mill_completed.png",
+    "source": "A10_rice_oil_machines",
+    "source_box": [
+      1076,
+      68,
+      1530,
+      530
+    ],
+    "size": [
+      462,
+      470
+    ],
+    "anchor_hint": [
+      231,
+      467
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "bean_oil_machine_idle",
+    "path": "machines/bean_oil_machine_idle.png",
+    "source": "A10_rice_oil_machines",
+    "source_box": [
+      119,
+      547,
+      571,
+      1011
+    ],
+    "size": [
+      460,
+      472
+    ],
+    "anchor_hint": [
+      230,
+      469
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "bean_oil_machine_processing",
+    "path": "machines/bean_oil_machine_processing.png",
+    "source": "A10_rice_oil_machines",
+    "source_box": [
+      598,
+      547,
+      1051,
+      1011
+    ],
+    "size": [
+      461,
+      472
+    ],
+    "anchor_hint": [
+      230,
+      469
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "bean_oil_machine_completed",
+    "path": "machines/bean_oil_machine_completed.png",
+    "source": "A10_rice_oil_machines",
+    "source_box": [
+      1078,
+      547,
+      1530,
+      1010
+    ],
+    "size": [
+      460,
+      471
+    ],
+    "anchor_hint": [
+      230,
+      468
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "paddy",
+    "path": "items/paddy.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      0,
+      43,
+      362,
+      337
+    ],
+    "size": [
+      341,
+      294
+    ],
+    "anchor_hint": [
+      170,
+      291
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "peanut",
+    "path": "items/peanut.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      362,
+      43,
+      724,
+      337
+    ],
+    "size": [
+      362,
+      291
+    ],
+    "anchor_hint": [
+      181,
+      288
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "sesame",
+    "path": "items/sesame.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      724,
+      43,
+      1086,
+      337
+    ],
+    "size": [
+      362,
+      288
+    ],
+    "anchor_hint": [
+      181,
+      285
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "mung_bean",
+    "path": "items/mung_bean.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      1086,
+      43,
+      1448,
+      337
+    ],
+    "size": [
+      345,
+      293
+    ],
+    "anchor_hint": [
+      172,
+      290
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chickpea",
+    "path": "items/chickpea.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      0,
+      391,
+      362,
+      662
+    ],
+    "size": [
+      346,
+      271
+    ],
+    "anchor_hint": [
+      173,
+      268
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "tomato",
+    "path": "items/tomato.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      362,
+      391,
+      724,
+      662
+    ],
+    "size": [
+      353,
+      269
+    ],
+    "anchor_hint": [
+      176,
+      266
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chili",
+    "path": "items/chili.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      724,
+      391,
+      1086,
+      662
+    ],
+    "size": [
+      351,
+      271
+    ],
+    "anchor_hint": [
+      175,
+      268
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "onion",
+    "path": "items/onion.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      1086,
+      391,
+      1448,
+      662
+    ],
+    "size": [
+      331,
+      258
+    ],
+    "anchor_hint": [
+      165,
+      255
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cabbage",
+    "path": "items/cabbage.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      0,
+      706,
+      362,
+      967
+    ],
+    "size": [
+      362,
+      261
+    ],
+    "anchor_hint": [
+      181,
+      258
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "fish",
+    "path": "items/fish.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      362,
+      706,
+      724,
+      967
+    ],
+    "size": [
+      362,
+      261
+    ],
+    "anchor_hint": [
+      181,
+      258
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "egg",
+    "path": "items/egg.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      724,
+      706,
+      1086,
+      967
+    ],
+    "size": [
+      361,
+      261
+    ],
+    "anchor_hint": [
+      180,
+      258
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "coriander",
+    "path": "items/coriander.png",
+    "source": "A11_raw_ingredients",
+    "source_box": [
+      1086,
+      706,
+      1448,
+      967
+    ],
+    "size": [
+      342,
+      261
+    ],
+    "anchor_hint": [
+      171,
+      258
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "rice",
+    "path": "items/rice.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      0,
+      0,
+      362,
+      308
+    ],
+    "size": [
+      317,
+      284
+    ],
+    "anchor_hint": [
+      158,
+      281
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "broken_rice",
+    "path": "items/broken_rice.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      362,
+      0,
+      724,
+      308
+    ],
+    "size": [
+      307,
+      237
+    ],
+    "anchor_hint": [
+      153,
+      234
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "rice_flour",
+    "path": "items/rice_flour.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      724,
+      0,
+      1086,
+      308
+    ],
+    "size": [
+      299,
+      242
+    ],
+    "anchor_hint": [
+      149,
+      239
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "rice_noodles",
+    "path": "items/rice_noodles.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      1086,
+      0,
+      1448,
+      308
+    ],
+    "size": [
+      326,
+      234
+    ],
+    "anchor_hint": [
+      163,
+      231
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "peanut_oil",
+    "path": "items/peanut_oil.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      0,
+      362,
+      362,
+      670
+    ],
+    "size": [
+      182,
+      286
+    ],
+    "anchor_hint": [
+      91,
+      283
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sesame_oil",
+    "path": "items/sesame_oil.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      362,
+      362,
+      724,
+      670
+    ],
+    "size": [
+      252,
+      279
+    ],
+    "anchor_hint": [
+      126,
+      276
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "peanut_cake",
+    "path": "items/peanut_cake.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      724,
+      362,
+      1086,
+      670
+    ],
+    "size": [
+      314,
+      249
+    ],
+    "anchor_hint": [
+      157,
+      246
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chickpea_flour",
+    "path": "items/chickpea_flour.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      1086,
+      362,
+      1448,
+      670
+    ],
+    "size": [
+      299,
+      260
+    ],
+    "anchor_hint": [
+      149,
+      257
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "dried_fish",
+    "path": "items/dried_fish.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      0,
+      724,
+      362,
+      1032
+    ],
+    "size": [
+      320,
+      279
+    ],
+    "anchor_hint": [
+      160,
+      276
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "milk",
+    "path": "items/milk.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      362,
+      724,
+      724,
+      1032
+    ],
+    "size": [
+      147,
+      306
+    ],
+    "anchor_hint": [
+      73,
+      303
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chicken_feed",
+    "path": "items/chicken_feed.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      724,
+      724,
+      1086,
+      1032
+    ],
+    "size": [
+      312,
+      301
+    ],
+    "anchor_hint": [
+      156,
+      298
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "water",
+    "path": "items/water.png",
+    "source": "A11_processed_goods",
+    "source_box": [
+      1086,
+      724,
+      1448,
+      1032
+    ],
+    "size": [
+      226,
+      286
+    ],
+    "anchor_hint": [
+      113,
+      283
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "mohinga",
+    "path": "food/mohinga.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      0,
+      0,
+      362,
+      308
+    ],
+    "size": [
+      332,
+      280
+    ],
+    "anchor_hint": [
+      166,
+      277
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "rice_and_curry",
+    "path": "food/rice_and_curry.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      362,
+      0,
+      724,
+      308
+    ],
+    "size": [
+      361,
+      287
+    ],
+    "anchor_hint": [
+      180,
+      284
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "fish_curry",
+    "path": "food/fish_curry.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      724,
+      0,
+      1086,
+      308
+    ],
+    "size": [
+      338,
+      262
+    ],
+    "anchor_hint": [
+      169,
+      259
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chickpea_curry",
+    "path": "food/chickpea_curry.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      1086,
+      0,
+      1448,
+      308
+    ],
+    "size": [
+      319,
+      257
+    ],
+    "anchor_hint": [
+      159,
+      254
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "laphet_thoke",
+    "path": "food/laphet_thoke.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      0,
+      362,
+      362,
+      670
+    ],
+    "size": [
+      337,
+      263
+    ],
+    "anchor_hint": [
+      168,
+      260
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "nan_gyi_thoke",
+    "path": "food/nan_gyi_thoke.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      362,
+      362,
+      724,
+      670
+    ],
+    "size": [
+      346,
+      266
+    ],
+    "anchor_hint": [
+      173,
+      263
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "fritters",
+    "path": "food/fritters.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      724,
+      362,
+      1086,
+      670
+    ],
+    "size": [
+      362,
+      264
+    ],
+    "anchor_hint": [
+      181,
+      261
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "milk_tea",
+    "path": "food/milk_tea.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      1086,
+      362,
+      1448,
+      670
+    ],
+    "size": [
+      288,
+      265
+    ],
+    "anchor_hint": [
+      144,
+      262
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "mont_lone_yay_paw",
+    "path": "food/mont_lone_yay_paw.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      0,
+      724,
+      362,
+      1032
+    ],
+    "size": [
+      333,
+      271
+    ],
+    "anchor_hint": [
+      166,
+      268
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "shwe_yin_aye",
+    "path": "food/shwe_yin_aye.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      362,
+      724,
+      724,
+      1032
+    ],
+    "size": [
+      327,
+      291
+    ],
+    "anchor_hint": [
+      163,
+      288
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "steamed_rice",
+    "path": "food/steamed_rice.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      724,
+      724,
+      1086,
+      1032
+    ],
+    "size": [
+      320,
+      282
+    ],
+    "anchor_hint": [
+      160,
+      279
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "steamed_beans",
+    "path": "food/steamed_beans.png",
+    "source": "A11_cooked_myanmar_food",
+    "source_box": [
+      1086,
+      724,
+      1448,
+      1032
+    ],
+    "size": [
+      327,
+      285
+    ],
+    "anchor_hint": [
+      163,
+      282
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "hammer",
+    "path": "icons/hammer.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      61,
+      33,
+      281,
+      322
+    ],
+    "size": [
+      228,
+      297
+    ],
+    "anchor_hint": [
+      114,
+      294
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "bag",
+    "path": "icons/bag.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      346,
+      15,
+      583,
+      338
+    ],
+    "size": [
+      245,
+      331
+    ],
+    "anchor_hint": [
+      122,
+      328
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "storage",
+    "path": "icons/storage.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      644,
+      88,
+      941,
+      319
+    ],
+    "size": [
+      305,
+      239
+    ],
+    "anchor_hint": [
+      152,
+      236
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "hoe",
+    "path": "icons/hoe.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      1000,
+      38,
+      1251,
+      323
+    ],
+    "size": [
+      259,
+      293
+    ],
+    "anchor_hint": [
+      129,
+      290
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "watering_can",
+    "path": "icons/watering_can.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      12,
+      368,
+      311,
+      632
+    ],
+    "size": [
+      307,
+      272
+    ],
+    "anchor_hint": [
+      153,
+      269
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "broom",
+    "path": "icons/broom.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      356,
+      354,
+      566,
+      659
+    ],
+    "size": [
+      218,
+      313
+    ],
+    "anchor_hint": [
+      109,
+      310
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "fishing_rod",
+    "path": "icons/fishing_rod.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      661,
+      368,
+      928,
+      645
+    ],
+    "size": [
+      275,
+      285
+    ],
+    "anchor_hint": [
+      137,
+      282
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "seed_bag",
+    "path": "icons/seed_bag.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      979,
+      370,
+      1215,
+      647
+    ],
+    "size": [
+      244,
+      285
+    ],
+    "anchor_hint": [
+      122,
+      282
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sickle",
+    "path": "icons/sickle.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      41,
+      682,
+      239,
+      953
+    ],
+    "size": [
+      206,
+      279
+    ],
+    "anchor_hint": [
+      103,
+      276
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cooking_pot",
+    "path": "icons/cooking_pot.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      304,
+      689,
+      582,
+      946
+    ],
+    "size": [
+      286,
+      265
+    ],
+    "anchor_hint": [
+      143,
+      262
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "house",
+    "path": "icons/house.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      617,
+      674,
+      942,
+      949
+    ],
+    "size": [
+      333,
+      283
+    ],
+    "anchor_hint": [
+      166,
+      280
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "village_gate",
+    "path": "icons/village_gate.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      948,
+      685,
+      1262,
+      941
+    ],
+    "size": [
+      322,
+      264
+    ],
+    "anchor_hint": [
+      161,
+      261
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "coin",
+    "path": "icons/coin.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      39,
+      985,
+      276,
+      1223
+    ],
+    "size": [
+      245,
+      246
+    ],
+    "anchor_hint": [
+      122,
+      243
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "heart",
+    "path": "icons/heart.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      349,
+      1006,
+      581,
+      1208
+    ],
+    "size": [
+      240,
+      210
+    ],
+    "anchor_hint": [
+      120,
+      207
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "clock",
+    "path": "icons/clock.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      664,
+      985,
+      897,
+      1219
+    ],
+    "size": [
+      241,
+      242
+    ],
+    "anchor_hint": [
+      120,
+      239
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "check",
+    "path": "icons/check.png",
+    "source": "A12_tool_icons",
+    "source_box": [
+      983,
+      1006,
+      1211,
+      1202
+    ],
+    "size": [
+      236,
+      204
+    ],
+    "anchor_hint": [
+      118,
+      201
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "dust_1",
+    "path": "effects/dust_1.png",
+    "source": "A12_effects",
+    "source_box": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "size": [
+      304,
+      244
+    ],
+    "anchor_hint": [
+      152,
+      241
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "dust_2",
+    "path": "effects/dust_2.png",
+    "source": "A12_effects",
+    "source_box": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "size": [
+      228,
+      194
+    ],
+    "anchor_hint": [
+      114,
+      191
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "dust_3",
+    "path": "effects/dust_3.png",
+    "source": "A12_effects",
+    "source_box": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "size": [
+      166,
+      123
+    ],
+    "anchor_hint": [
+      83,
+      120
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "dust_4",
+    "path": "effects/dust_4.png",
+    "source": "A12_effects",
+    "source_box": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "size": [
+      123,
+      89
+    ],
+    "anchor_hint": [
+      61,
+      86
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "splash_1",
+    "path": "effects/splash_1.png",
+    "source": "A12_effects",
+    "source_box": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "size": [
+      289,
+      218
+    ],
+    "anchor_hint": [
+      144,
+      215
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "splash_2",
+    "path": "effects/splash_2.png",
+    "source": "A12_effects",
+    "source_box": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "size": [
+      213,
+      159
+    ],
+    "anchor_hint": [
+      106,
+      156
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "splash_3",
+    "path": "effects/splash_3.png",
+    "source": "A12_effects",
+    "source_box": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "size": [
+      178,
+      114
+    ],
+    "anchor_hint": [
+      89,
+      111
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "splash_4",
+    "path": "effects/splash_4.png",
+    "source": "A12_effects",
+    "source_box": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "size": [
+      146,
+      81
+    ],
+    "anchor_hint": [
+      73,
+      78
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "steam_1",
+    "path": "effects/steam_1.png",
+    "source": "A12_effects",
+    "source_box": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "size": [
+      239,
+      267
+    ],
+    "anchor_hint": [
+      119,
+      264
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "steam_2",
+    "path": "effects/steam_2.png",
+    "source": "A12_effects",
+    "source_box": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "size": [
+      140,
+      201
+    ],
+    "anchor_hint": [
+      70,
+      198
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "steam_3",
+    "path": "effects/steam_3.png",
+    "source": "A12_effects",
+    "source_box": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "size": [
+      68,
+      163
+    ],
+    "anchor_hint": [
+      34,
+      160
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "steam_4",
+    "path": "effects/steam_4.png",
+    "source": "A12_effects",
+    "source_box": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "size": [
+      49,
+      104
+    ],
+    "anchor_hint": [
+      24,
+      101
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chicken_idle",
+    "path": "animals/chicken_idle.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      0,
+      0,
+      600,
+      219
+    ],
+    "size": [
+      220,
+      213
+    ],
+    "anchor_hint": [
+      110,
+      210
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chicken_action",
+    "path": "animals/chicken_action.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      600,
+      0,
+      1199,
+      219
+    ],
+    "size": [
+      248,
+      200
+    ],
+    "anchor_hint": [
+      124,
+      197
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "chick_idle",
+    "path": "animals/chick_idle.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      0,
+      219,
+      600,
+      437
+    ],
+    "size": [
+      152,
+      164
+    ],
+    "anchor_hint": [
+      76,
+      161
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chick_action",
+    "path": "animals/chick_action.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      600,
+      219,
+      1199,
+      437
+    ],
+    "size": [
+      171,
+      199
+    ],
+    "anchor_hint": [
+      85,
+      196
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cow_idle",
+    "path": "animals/cow_idle.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      0,
+      437,
+      600,
+      656
+    ],
+    "size": [
+      355,
+      219
+    ],
+    "anchor_hint": [
+      177,
+      216
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "cow_action",
+    "path": "animals/cow_action.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      600,
+      437,
+      1199,
+      656
+    ],
+    "size": [
+      373,
+      215
+    ],
+    "anchor_hint": [
+      186,
+      212
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "calf_idle",
+    "path": "animals/calf_idle.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      0,
+      656,
+      600,
+      875
+    ],
+    "size": [
+      244,
+      188
+    ],
+    "anchor_hint": [
+      122,
+      185
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "calf_action",
+    "path": "animals/calf_action.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      600,
+      656,
+      1199,
+      875
+    ],
+    "size": [
+      293,
+      219
+    ],
+    "anchor_hint": [
+      146,
+      216
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "duck_idle",
+    "path": "animals/duck_idle.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      0,
+      875,
+      600,
+      1093
+    ],
+    "size": [
+      197,
+      190
+    ],
+    "anchor_hint": [
+      98,
+      187
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "duck_action",
+    "path": "animals/duck_action.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      600,
+      875,
+      1199,
+      1093
+    ],
+    "size": [
+      201,
+      187
+    ],
+    "anchor_hint": [
+      100,
+      184
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "duckling_idle",
+    "path": "animals/duckling_idle.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      0,
+      1093,
+      600,
+      1312
+    ],
+    "size": [
+      154,
+      174
+    ],
+    "anchor_hint": [
+      77,
+      171
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "duckling_action",
+    "path": "animals/duckling_action.png",
+    "source": "A08_farm_animals",
+    "source_box": [
+      600,
+      1093,
+      1199,
+      1312
+    ],
+    "size": [
+      165,
+      163
+    ],
+    "anchor_hint": [
+      82,
+      160
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "lucky_front",
+    "path": "animals/lucky_front.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "size": [
+      268,
+      335
+    ],
+    "anchor_hint": [
+      134,
+      332
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "lucky_back",
+    "path": "animals/lucky_back.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      384,
+      0,
+      768,
+      512
+    ],
+    "size": [
+      204,
+      359
+    ],
+    "anchor_hint": [
+      102,
+      356
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "lucky_walk",
+    "path": "animals/lucky_walk.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      768,
+      0,
+      1152,
+      512
+    ],
+    "size": [
+      296,
+      314
+    ],
+    "anchor_hint": [
+      148,
+      311
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "lucky_run",
+    "path": "animals/lucky_run.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      1152,
+      0,
+      1536,
+      512
+    ],
+    "size": [
+      342,
+      281
+    ],
+    "anchor_hint": [
+      171,
+      278
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "lucky_sit",
+    "path": "animals/lucky_sit.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      0,
+      512,
+      384,
+      1024
+    ],
+    "size": [
+      239,
+      334
+    ],
+    "anchor_hint": [
+      119,
+      331
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "lucky_sleep",
+    "path": "animals/lucky_sleep.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      384,
+      512,
+      768,
+      1024
+    ],
+    "size": [
+      300,
+      188
+    ],
+    "anchor_hint": [
+      150,
+      185
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "lucky_eat",
+    "path": "animals/lucky_eat.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      768,
+      512,
+      1152,
+      1024
+    ],
+    "size": [
+      285,
+      291
+    ],
+    "anchor_hint": [
+      142,
+      288
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "lucky_wag",
+    "path": "animals/lucky_wag.png",
+    "source": "A08_lucky_final_white_terrier",
+    "source_box": [
+      1152,
+      512,
+      1536,
+      1024
+    ],
+    "size": [
+      307,
+      332
+    ],
+    "anchor_hint": [
+      153,
+      329
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "cat_sit",
+    "path": "wildlife/cat_sit.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      117,
+      20,
+      311,
+      263
+    ],
+    "size": [
+      202,
+      251
+    ],
+    "anchor_hint": [
+      101,
+      248
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cat_walk1",
+    "path": "wildlife/cat_walk1.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      428,
+      38,
+      754,
+      260
+    ],
+    "size": [
+      334,
+      230
+    ],
+    "anchor_hint": [
+      167,
+      227
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cat_walk2",
+    "path": "wildlife/cat_walk2.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      835,
+      45,
+      1138,
+      260
+    ],
+    "size": [
+      311,
+      223
+    ],
+    "anchor_hint": [
+      155,
+      220
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "cat_walk3",
+    "path": "wildlife/cat_walk3.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      1192,
+      46,
+      1498,
+      261
+    ],
+    "size": [
+      314,
+      223
+    ],
+    "anchor_hint": [
+      157,
+      220
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sparrow_idle",
+    "path": "wildlife/sparrow_idle.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      156,
+      316,
+      324,
+      464
+    ],
+    "size": [
+      176,
+      156
+    ],
+    "anchor_hint": [
+      88,
+      153
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sparrow_turn",
+    "path": "wildlife/sparrow_turn.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      453,
+      316,
+      635,
+      464
+    ],
+    "size": [
+      190,
+      156
+    ],
+    "anchor_hint": [
+      95,
+      153
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sparrow_fly1",
+    "path": "wildlife/sparrow_fly1.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      799,
+      273,
+      1009,
+      459
+    ],
+    "size": [
+      218,
+      194
+    ],
+    "anchor_hint": [
+      109,
+      191
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sparrow_fly2",
+    "path": "wildlife/sparrow_fly2.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      1156,
+      322,
+      1396,
+      486
+    ],
+    "size": [
+      248,
+      172
+    ],
+    "anchor_hint": [
+      124,
+      169
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "egret_idle",
+    "path": "wildlife/egret_idle.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      97,
+      498,
+      290,
+      779
+    ],
+    "size": [
+      201,
+      289
+    ],
+    "anchor_hint": [
+      100,
+      286
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "egret_call",
+    "path": "wildlife/egret_call.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      399,
+      506,
+      592,
+      773
+    ],
+    "size": [
+      201,
+      275
+    ],
+    "anchor_hint": [
+      100,
+      272
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "egret_fly1",
+    "path": "wildlife/egret_fly1.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      728,
+      483,
+      1043,
+      737
+    ],
+    "size": [
+      323,
+      262
+    ],
+    "anchor_hint": [
+      161,
+      259
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "egret_fly2",
+    "path": "wildlife/egret_fly2.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      1102,
+      575,
+      1464,
+      759
+    ],
+    "size": [
+      370,
+      192
+    ],
+    "anchor_hint": [
+      185,
+      189
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "butterfly_open",
+    "path": "wildlife/butterfly_open.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      97,
+      837,
+      275,
+      954
+    ],
+    "size": [
+      186,
+      125
+    ],
+    "anchor_hint": [
+      93,
+      122
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "butterfly_side",
+    "path": "wildlife/butterfly_side.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      350,
+      830,
+      459,
+      951
+    ],
+    "size": [
+      117,
+      129
+    ],
+    "anchor_hint": [
+      58,
+      126
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "dragonfly",
+    "path": "wildlife/dragonfly.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      571,
+      835,
+      745,
+      961
+    ],
+    "size": [
+      182,
+      134
+    ],
+    "anchor_hint": [
+      91,
+      131
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "frog",
+    "path": "wildlife/frog.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      876,
+      811,
+      1053,
+      971
+    ],
+    "size": [
+      185,
+      168
+    ],
+    "anchor_hint": [
+      92,
+      165
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "wild_fish",
+    "path": "wildlife/wild_fish.png",
+    "source": "A08_village_wildlife",
+    "source_box": [
+      1183,
+      851,
+      1382,
+      939
+    ],
+    "size": [
+      207,
+      96
+    ],
+    "anchor_hint": [
+      103,
+      93
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_ring_0",
+    "path": "status/progress_ring_0.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      39,
+      74,
+      213,
+      252
+    ],
+    "size": [
+      182,
+      186
+    ],
+    "anchor_hint": [
+      91,
+      183
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "water_ring_0",
+    "path": "status/water_ring_0.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      808,
+      74,
+      981,
+      251
+    ],
+    "size": [
+      181,
+      185
+    ],
+    "anchor_hint": [
+      90,
+      182
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_ring_1",
+    "path": "status/progress_ring_1.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      217,
+      74,
+      390,
+      251
+    ],
+    "size": [
+      181,
+      185
+    ],
+    "anchor_hint": [
+      90,
+      182
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "water_ring_1",
+    "path": "status/water_ring_1.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      985,
+      74,
+      1156,
+      251
+    ],
+    "size": [
+      179,
+      185
+    ],
+    "anchor_hint": [
+      89,
+      182
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_ring_2",
+    "path": "status/progress_ring_2.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      396,
+      74,
+      569,
+      252
+    ],
+    "size": [
+      181,
+      186
+    ],
+    "anchor_hint": [
+      90,
+      183
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "water_ring_2",
+    "path": "status/water_ring_2.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      1158,
+      74,
+      1329,
+      251
+    ],
+    "size": [
+      179,
+      185
+    ],
+    "anchor_hint": [
+      89,
+      182
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_ring_3",
+    "path": "status/progress_ring_3.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      574,
+      74,
+      747,
+      252
+    ],
+    "size": [
+      181,
+      186
+    ],
+    "anchor_hint": [
+      90,
+      183
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "water_ring_3",
+    "path": "status/water_ring_3.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      1334,
+      74,
+      1509,
+      251
+    ],
+    "size": [
+      183,
+      185
+    ],
+    "anchor_hint": [
+      91,
+      182
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_bar_0",
+    "path": "status/progress_bar_0.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      42,
+      319,
+      518,
+      388
+    ],
+    "size": [
+      484,
+      77
+    ],
+    "anchor_hint": [
+      242,
+      74
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_bar_1",
+    "path": "status/progress_bar_1.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      42,
+      410,
+      518,
+      479
+    ],
+    "size": [
+      484,
+      77
+    ],
+    "anchor_hint": [
+      242,
+      74
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_bar_2",
+    "path": "status/progress_bar_2.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      42,
+      501,
+      518,
+      570
+    ],
+    "size": [
+      484,
+      77
+    ],
+    "anchor_hint": [
+      242,
+      74
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "progress_bar_3",
+    "path": "status/progress_bar_3.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      42,
+      592,
+      518,
+      662
+    ],
+    "size": [
+      484,
+      78
+    ],
+    "anchor_hint": [
+      242,
+      75
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "fish_ready",
+    "path": "status/fish_ready.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      552,
+      332,
+      863,
+      636
+    ],
+    "size": [
+      319,
+      312
+    ],
+    "anchor_hint": [
+      159,
+      309
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "crop_ready",
+    "path": "status/crop_ready.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      874,
+      333,
+      1184,
+      633
+    ],
+    "size": [
+      318,
+      308
+    ],
+    "anchor_hint": [
+      159,
+      305
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "egg_ready",
+    "path": "status/egg_ready.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      1196,
+      333,
+      1506,
+      636
+    ],
+    "size": [
+      318,
+      311
+    ],
+    "anchor_hint": [
+      159,
+      308
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "plant",
+    "path": "status/plant.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      23,
+      728,
+      260,
+      969
+    ],
+    "size": [
+      245,
+      249
+    ],
+    "anchor_hint": [
+      122,
+      246
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "upgrade",
+    "path": "status/upgrade.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      267,
+      729,
+      488,
+      972
+    ],
+    "size": [
+      229,
+      251
+    ],
+    "anchor_hint": [
+      114,
+      248
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "happy",
+    "path": "status/happy.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      514,
+      760,
+      729,
+      968
+    ],
+    "size": [
+      223,
+      216
+    ],
+    "anchor_hint": [
+      111,
+      213
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sad",
+    "path": "status/sad.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      762,
+      760,
+      973,
+      963
+    ],
+    "size": [
+      219,
+      211
+    ],
+    "anchor_hint": [
+      109,
+      208
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "sleep",
+    "path": "status/sleep.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      989,
+      759,
+      1197,
+      964
+    ],
+    "size": [
+      216,
+      213
+    ],
+    "anchor_hint": [
+      108,
+      210
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "hungry",
+    "path": "status/hungry.png",
+    "source": "A12_status_indicators",
+    "source_box": [
+      1226,
+      713,
+      1515,
+      964
+    ],
+    "size": [
+      297,
+      259
+    ],
+    "anchor_hint": [
+      148,
+      256
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "chicken_coop",
+    "path": "livestock/chicken_coop.png",
+    "source": "original chicken coop sheet",
+    "source_box": [
+      0,
+      0,
+      576,
+      707
+    ],
+    "size": [
+      562,
+      596
+    ],
+    "anchor_hint": [
+      281,
+      593
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "hen_white",
+    "path": "livestock/hen_white.png",
+    "source": "original chicken coop sheet",
+    "source_box": [
+      584,
+      61,
+      768,
+      389
+    ],
+    "size": [
+      149,
+      195
+    ],
+    "anchor_hint": [
+      74,
+      192
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "hen_brown",
+    "path": "livestock/hen_brown.png",
+    "source": "original chicken coop sheet",
+    "source_box": [
+      584,
+      410,
+      768,
+      676
+    ],
+    "size": [
+      150,
+      196
+    ],
+    "anchor_hint": [
+      75,
+      193
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "egg_nest",
+    "path": "livestock/egg_nest.png",
+    "source": "original chicken coop sheet",
+    "source_box": [
+      276,
+      737,
+      553,
+      1024
+    ],
+    "size": [
+      260,
+      212
+    ],
+    "anchor_hint": [
+      130,
+      209
+    ],
+    "edge_review": true
+  },
+  {
+    "id": "feed_trough",
+    "path": "livestock/feed_trough.png",
+    "source": "original chicken coop sheet",
+    "source_box": [
+      822,
+      717,
+      1236,
+      1024
+    ],
+    "size": [
+      385,
+      235
+    ],
+    "anchor_hint": [
+      192,
+      232
+    ],
+    "edge_review": false
+  },
+  {
+    "id": "water_dispenser",
+    "path": "livestock/water_dispenser.png",
+    "source": "original chicken coop sheet",
+    "source_box": [
+      1244,
+      707,
+      1536,
+      1024
+    ],
+    "size": [
+      234,
+      241
+    ],
+    "anchor_hint": [
+      117,
+      238
+    ],
+    "edge_review": true
+  }
+]

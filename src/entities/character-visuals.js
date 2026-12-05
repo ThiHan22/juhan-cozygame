@@ -16,15 +16,16 @@ const CharacterAssets = (() => {
     repair:['Repairing',6,110,true],fish:['Fishing / waiting',1,1000,true],cast:['Casting',6,75,false],
     reel:['Reeling in',6,90,false],ingredients:['Collecting ingredients',8,90,true],
     prep:['Washing or chopping ingredients',8,100,true],cook:['Cooking / stirring',8,110,true],
-    eat:['Eating together',8,125,true],talk:['Talking',1,1000,true],linked:['Holding hands',1,1000,true],
+    eat:['Eating together',8,125,true],tea:['Drinking tea',8,125,true],
+    talk:['Talking',1,1000,true],linked:['Holding hands',1,1000,true],
     embrace:['Hugging',1,1000,true],
     'give-gift':['Offering a gift',8,120,false],'receive-gift':['Receiving a gift',8,120,false],celebrate:['Celebrating',8,95,false],
   };
   const missing=[
-    'Hand-illustrated walking cycles in each direction',
-    'Turnaround drawings for true side and rear three-quarter faces',
-    'Clean, character-only keyframes for cooking, washing, farming, fishing, repairs and tool changes',
-    'Chair sit-down and stand-up, bed entry and exit, and illustrated couple interaction sequences',
+    'Bag-free indoor walking cycles and full alternate-outfit sprite sets',
+    'Additional directional angles for tools and furniture poses',
+    'Animated cooking, seated eating, sleeping, repairs and shared interactions',
+    'Multi-frame Lucky movement in the supplied hand-drawn style',
   ];
   const profiles=[
     {id:'juju',name:'Juju',folder:'juju',shirt:'#f4ebdc',shaded:'#dfcfc0',skirt:'#c75235',skirtDark:'#a6412d'},
@@ -36,8 +37,6 @@ const CharacterAssets = (() => {
     se:{view:'front',mirror:1},sw:{view:'front',mirror:-1},
     ne:{view:'back',mirror:1},nw:{view:'back',mirror:-1},
   };
-  const authoredFrames={idle:{front:['idle/front'],back:['idle/back']}};
-  const definitions=new Map();
   const worldExpressions={happy:'happy',excited:'excited',laughing:'laughing',surprised:'surprised',
     thinking:'worried',worried:'worried',sad:'sad',embarrassed:'sad',tired:'sad',angry:'angry','in-love':'happy'};
   const gameAnchor=Object.freeze({x:0,y:0});
@@ -58,17 +57,14 @@ const CharacterAssets = (() => {
     if(expression) return asset(id,`activities/${expression}-face`);
     return asset(id,'idle/head-front');
   }
-  function animation(id,pose,facing) {
-    const key=`${id}/${pose}/${facing}`;
-    if(!definitions.has(key)) {
-      const [label,proceduralCount,frameDuration,loop]=poses[pose]??poses.idle;
-      const {view}=facings[facing]??facings.front;
-      const frames=authoredFrames[pose]?.[facing]?.map(name=>asset(id,name));
-      const fallback=asset(id,`idle/${view==='back'?'back':'front'}`);
-      definitions.set(key,{id,pose,facing,label,frameCount:frames?.length??proceduralCount,frameDuration,loop,
-        groundAnchor:gameAnchor,mode:frames?'illustrated':'procedural',assetPaths:frames??[head(id,view,'neutral')],fallback});
-    }
-    return definitions.get(key);
+  function animation(id,pose,facing,options={}) {
+    const [label,proceduralCount,duration,loop]=poses[pose]??poses.idle;
+    const actor=profiles.find(person=>person.id===id)?.name??profiles[0].name;
+    const selection=options.forceRig?null:CharacterPackPoses.select(actor,pose,facing,options);
+    const clip=selection?.clip;
+    return {label,selection,frameCount:clip?.frames.length??proceduralCount,
+      frameDuration:clip?1000/clip.fps:duration,loop:clip?.loop??loop,groundAnchor:gameAnchor,
+      mode:clip?(clip.frames.length>1?'illustrated':'static'):'procedural'};
   }
   function sources() {
     return profiles.flatMap(({id})=>[
@@ -99,33 +95,77 @@ const Feelings = (() => {
 })();
 
 const CharacterVisual = (() => {
-  function resolve(person,now,{fishing=false,pose:previewPose,facing:previewFacing,mood:previewMood}={}) {
+  const walkSpeed=3.88;
+  const carrySpeed=3.22;
+  const stridesPerSecond=8/6;
+  const directions={x:['nw','se'],y:['ne','sw']};
+  const onePassWork=new Set(['till','plant','water','harvest']);
+
+  function movementFacing(dx,dy,previous) {
+    const x=Math.abs(dx),y=Math.abs(dy);
+    const alongX=directions.x[Number(dx>0)],alongY=directions.y[Number(dy>0)];
+    // A route corner near a diagonal can resolve the same way despite tiny rounding differences.
+    if(Math.abs(x-y)<=Math.max(x,y)*.07&&(previous===alongX||previous===alongY)) return previous;
+    return x>=y?alongX:alongY;
+  }
+
+  function visualState(pose,mood) {
+    switch(pose) {
+      case 'idle': return mood==='neutral'?'idle':'reaction';
+      case 'walk': return 'walking';
+      case 'carry':
+      case 'ingredients': return 'carrying';
+      case 'sit': return 'sitting';
+      case 'sleep': return 'sleeping';
+      case 'eat':
+      case 'tea': return 'eating';
+      default: return 'working';
+    }
+  }
+
+  function resolve(person,now,{fishing=false,pose:previewPose,facing:previewFacing,mood:previewMood,
+    wearBag=person.zone!=='house',forceRig=false,sourceFrames=false,tension=0,clock=now}={}) {
+    const {action}=person;
     const castElapsed=now-person.castAt;
     const cast=fishing&&castElapsed>=0&&castElapsed<450;
     const carrying=!!(person.mealCarry||person.heldFish||person.carried?.length||person.dampCarry||person.plateCarry?.length);
     const gesture=!person.moving&&person.gesture?.until>now?person.gesture:null;
-    const activity=person.action?.artPose??person.action?.pose??person.householdPose;
+    const activity=action?.artPose??action?.pose??(!person.moving?person.householdPose:null);
     const pose=previewPose??(person.sleeping?'sleep':person.rest?.item.pose??activity??
       (fishing?(cast?'cast':now-person.reelAt<400?'reel':'fish'):person.cover?.embrace?'embrace':
         person.moving?(carrying?'carry':'walk'):gesture?.pose??(person.cover?.linked?'linked':carrying?'carry':'idle')));
-    const facing=previewFacing??person.action?.visualFacing??person.facing??'front';
-    const animation=CharacterAssets.animation(person.id,pose,facing);
+    const facing=previewFacing??action?.visualFacing??person.facing??'front';
     const direction=CharacterAssets.facings[facing]??CharacterAssets.facings.front;
     const mood=pose==='sleep'||person.cover?.blink?'asleep':
       previewMood??(person.cover?.emotion?Feelings.normalize(person.cover.emotion):Feelings.get(person,now));
-    const elapsed=cast?castElapsed:Math.max(0,now-(person.action?.start??gesture?.start??0));
+    const outfitId=person.outfitId??0;
+    const useRig=outfitId!==0||!!person.cover||carrying&&['carry','ingredients'].includes(pose);
+    const animation=CharacterAssets.animation(person.id,pose,facing,{
+      outdoor:wearBag,mood,forceRig:forceRig||(!sourceFrames&&useRig),sourceFrames,
+      refilling:action?.item?.id==='pond-refill',crop:action?.artCrop,bite:tension>0,
+    });
+    const started=action?.start??gesture?.start;
+    const elapsed=cast?castElapsed:Math.max(0,started==null?clock:now-started);
     const moving=!!person.moving&&(pose==='walk'||pose==='carry'||pose==='ingredients');
-    const walking=moving?(person.stride??0)*5.7:0;
-    const frameIndex=moving?Math.floor(walking/(Math.PI*2)*animation.frameCount):Math.floor(elapsed/animation.frameDuration);
-    const frame=person.still?0:animation.loop?frameIndex%animation.frameCount:Math.min(frameIndex,animation.frameCount-1);
+    const gait=moving?(person.stride??0)/walkSpeed:0;
+    const duration=action?.duration??((action?.end??gesture?.until)-started);
+    const timed=Number.isFinite(duration)&&duration>0;
+    const progress=timed?Math.min(1,elapsed/duration):0;
+    const fitted=timed&&(!animation.loop||(action?.targetId!=null&&onePassWork.has(pose)));
+    const cycle=animation.frameDuration*animation.frameCount;
+    const position=moving?gait*1000/animation.frameDuration:
+      fitted?Math.min(animation.frameCount-1,progress*animation.frameCount):elapsed/animation.frameDuration;
+    const frame=person.still?0:moving||animation.loop?Math.floor(position)%animation.frameCount:
+      Math.min(Math.floor(position),animation.frameCount-1);
     const seated=pose==='sit'||pose==='eat';
     // The two seats face the table. An eating sprite keeps its face visible above the table edge.
     const view=pose==='sleep'||(seated&&direction.view==='back')?'front':direction.view;
     const mirror=seated&&facing==='nw'?-1:direction.mirror;
-    const frameAsset=animation.mode==='illustrated'?animation.assetPaths[frame]:null;
-    return {id:person.id,pose,facing,view,mirror,mood,animation,frame,frameAsset,elapsed,seated,
-      outfitId:person.outfitId??0,moving,steps:person.still?0:walking,
+    const sprite=animation.selection?CharacterPackPoses.show(animation.selection,frame):null;
+    return {id:person.id,state:visualState(pose,mood),pose,facing,view,mirror,mood,animation,frame,sprite,elapsed,seated,
+      outfitId,moving,steps:person.still?0:gait*Math.PI*2*stridesPerSecond,
+      progress:timed?progress:Math.min(1,elapsed/cycle),clock,
       head:CharacterAssets.head(person.id,view,mood)};
   }
-  return {resolve};
+  return {resolve,movementFacing,walkSpeed,carrySpeed};
 })();

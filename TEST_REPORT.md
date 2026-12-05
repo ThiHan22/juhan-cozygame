@@ -1,5 +1,12 @@
 # Living Together test report
 
+## Master visual integration, Phases 5.1 and 5.2
+
+- The importer reproduced the same catalog across runs. The character tests check all 506 unique image paths, PNG dimensions, visible bounds, animation pivots and shared files. The complete suite passed 147 tests.
+- Chrome play tests used isolated saves. Juju swept with the supplied frames, walked from the house through the farm to Village Road, and retained the existing camera controls. Thihan harvested five tomatoes into his bag and caught one fish using the normal rod and reel actions. The live line followed the illustrated rod tip.
+- Lucky’s new sprite rendered in the world and pet profile. The timed Pet action awarded friendship once. Juju and Thihan both rendered in the existing bed and advanced the day once. The character preview rendered the supplied and clipped poses without page errors or failed pack requests.
+- The existing Chrome camera regression passed for desktop scrolling, drag and zoom, fixed HUD, scene transitions, world-anchored scenery, and pinch and translation on emulated phones and tablets.
+
 Phases 17–20 cover companion assignments, Lucky, shared bedtime and the integration of Phases 11–16. The browser checks used isolated seeded slots on the local static server. The extended run used the production clock, meal, plate, bathroom, pet and save modules in Node.js.
 
 ## Results

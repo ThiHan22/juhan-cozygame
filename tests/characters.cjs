@@ -7,10 +7,11 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 function load() {
   const context=vm.createContext({});
-  for(const module of ['systems/energy','entities/character-visuals']) {
-    vm.runInContext(fs.readFileSync(path.join(root,'src',module+'.js'),'utf8'),context);
+  for(const module of ['assets/packs/catalog','src/scenes/visual-packs','src/systems/energy',
+    'src/entities/character-pack-poses','src/entities/character-visuals']) {
+    vm.runInContext(fs.readFileSync(path.join(root,module+'.js'),'utf8'),context);
   }
-  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy})',context);
+  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy,SweetHomePackData,VisualPacks})',context);
 }
 
 test('both actors have all twelve expression portraits and transparent registered cutouts',()=>{
@@ -62,12 +63,83 @@ test('upright directions share a foot anchor and route to the appropriate front,
     assert.equal(state.animation.groundAnchor.y,0);
     assert.equal(state.animation.frameCount,8);
     assert(state.frame>0);
-    assert.equal(state.frameAsset,null);
+    assert.equal(state.sprite,null);
     assert.equal(state.outfitId,2);
   }
   const staticBack=CharacterVisual.resolve({...person,moving:false},1000,{facing:'back'});
-  assert.equal(staticBack.animation.frameCount,1);
-  assert.equal(staticBack.frameAsset,CharacterAssets.asset('thithi','idle/back'));
+  assert.equal(staticBack.sprite,null);
+});
+
+test('the four packs resolve registered PNG geometry, and shared animation images use a single source file',()=>{
+  const {SweetHomePackData:{assets,clips},VisualPacks}=load();
+  const unique=new Set();
+  for(const [id,asset] of Object.entries(assets)) {
+    if(asset.kind==='manifest') continue;
+    const filename=path.join(root,asset.path);
+    if(!unique.has(filename)) {
+      unique.add(filename);
+      const png=/\.png$/.test(filename)&&fs.readFileSync(filename);
+      if(png) {
+        assert.equal(png.readUInt32BE(16),asset.size[0],id);
+        assert.equal(png.readUInt32BE(20),asset.size[1],id);
+      } else assert(fs.existsSync(filename),id);
+    }
+    const [left,top,right,bottom]=asset.bounds;
+    assert(left>=0&&top>=0&&right<=asset.size[0]&&bottom<=asset.size[1]&&left<right&&top<bottom,id);
+    assert.equal(!!VisualPacks.get(id),asset.kind==='sprite',id);
+  }
+  assert.equal(unique.size,506);
+  for(const actor of Object.values(clips)) {
+    for(const clip of Object.values(actor)) {
+      assert(clip.fps>0&&clip.scale>0&&clip.frames.length>0);
+      for(const frame of clip.frames) {
+        const art=VisualPacks.get(frame.id);
+        const original=assets[frame.id.replace('animation/sprites/','character/')];
+        assert.equal(art.path,original.path);
+        assert(frame.anchor.every((value,index)=>value>=0&&value<=art.size[index]));
+      }
+    }
+  }
+});
+
+test('outdoor gait uses four authored directions and rooms retain their own furniture and costumes',()=>{
+  const {CharacterVisual}=load();
+  for(const id of ['juju','thithi']) {
+    const walking={id,energy:100,zone:'garden',moving:true,stride:.7};
+    for(const [facing,direction] of [['sw','front_left'],['se','front_right'],['nw','rear_left'],['ne','rear_right']]) {
+      const step=CharacterVisual.resolve(walking,1500,{facing});
+      assert.equal(step.animation.frameCount,6);
+      assert(step.sprite.art.path.includes(`/walk/${direction}_`));
+      assert.equal(step.sprite.flip,undefined);
+      assert(step.sprite.bakedBag);
+    }
+    const inside={...walking,zone:'house',moving:false};
+    assert.equal(CharacterVisual.resolve({...inside,moving:true},1000,{facing:'se'}).sprite,null);
+    const holding=CharacterVisual.resolve({...walking,heldFish:{species:'tilapia'}},1000,{facing:'se'});
+    assert.equal(holding.pose,'carry');
+    assert.equal(holding.sprite,null);
+    for(const pose of ['eat','sit','sleep']) {
+      const visual=CharacterVisual.resolve(inside,1000,{pose,facing:'se'});
+      assert.equal(visual.animation.mode,'static');
+      assert.match(visual.sprite.mask,/^M/);
+    }
+    const fishing=CharacterVisual.resolve({...walking,moving:false,castAt:600,reelAt:0},2000,{facing:'se',fishing:true});
+    assert(fishing.sprite.tip.x>0&&fishing.sprite.tip.y<0);
+    assert(fishing.sprite.mask);
+    const cooking=CharacterVisual.resolve(inside,1000,{pose:'cook'});
+    assert.equal(cooking.animation.mode,'static');
+    assert.match(cooking.sprite.art.path,/stir_pot/);
+    const sweeping=CharacterVisual.resolve({...inside,action:{pose:'sweep',start:0}},180);
+    assert.equal(sweeping.animation.frameCount,4);
+    const ready=CharacterVisual.resolve(walking,1300,{pose:'water'});
+    assert.match(ready.sprite.art.path,/farm_frames\/water_/);
+    const rear=CharacterVisual.resolve(walking,1300,{pose:'water',facing:'nw'});
+    assert.equal(rear.animation.mode,'static');
+    assert.match(rear.sprite.art.path,/farm_rear\/water_left/);
+    const gather=CharacterVisual.resolve(walking,1300,{pose:'pick',facing:'se'});
+    assert.match(gather.sprite.art.path,/farm_directional\/collect_right/);
+    assert.equal(CharacterVisual.resolve({...inside,outfitId:1},1000,{pose:'eat'}).sprite,null);
+  }
 });
 
 test('rest and sleep use furniture poses while a gesture never overrides ongoing work',()=>{
