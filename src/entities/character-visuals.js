@@ -124,7 +124,7 @@ const CharacterVisual = (() => {
   }
 
   function resolve(person,now,{fishing=false,pose:previewPose,facing:previewFacing,mood:previewMood,
-    wearBag=person.zone!=='house',forceRig=false,sourceFrames=false,tension=0,clock=now}={}) {
+    wearBag=person.zone==='garden'||person.zone==='road',forceRig=false,sourceFrames=false,tension=0,clock=now}={}) {
     const {action}=person;
     const castElapsed=now-person.castAt;
     const cast=fishing&&castElapsed>=0&&castElapsed<450;
@@ -157,13 +157,13 @@ const CharacterVisual = (() => {
       fitted?Math.min(animation.frameCount-1,progress*animation.frameCount):elapsed/animation.frameDuration;
     const frame=person.still?0:moving||animation.loop?Math.floor(position)%animation.frameCount:
       Math.min(Math.floor(position),animation.frameCount-1);
-    const seated=pose==='sit'||pose==='eat';
+    const seated=pose==='sit'||pose==='eat'||pose==='tea';
     // The two seats face the table. An eating sprite keeps its face visible above the table edge.
     const view=pose==='sleep'||(seated&&direction.view==='back')?'front':direction.view;
     const mirror=seated&&facing==='nw'?-1:direction.mirror;
     const sprite=animation.selection?CharacterPackPoses.show(animation.selection,frame):null;
     return {id:person.id,state:visualState(pose,mood),pose,facing,view,mirror,mood,animation,frame,sprite,elapsed,seated,
-      outfitId,moving,steps:person.still?0:gait*Math.PI*2*stridesPerSecond,
+      outfitId,wearBag,moving,steps:person.still?0:gait*Math.PI*2*stridesPerSecond,
       progress:timed?progress:Math.min(1,elapsed/cycle),clock,
       head:CharacterAssets.head(person.id,view,mood)};
   }

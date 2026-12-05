@@ -4,6 +4,7 @@
 
 - [x] Phase 5.1. Import and validate the four supplied artwork packs and generate the shared catalog.
 - [x] Phase 5.2. Connect Juju, Thihan and Lucky artwork to the existing renderer, activity states and world anchors.
+- [x] Phase 5.3. Tune the live gait and action timing, integrate bag-free idle, and review animation coverage in the house, farmyard and village.
 - [ ] Later passes. Place furniture and environment artwork, integrate production and farm sprites, and implement the remaining approved gameplay roadmap.
 
 ## V2 Phase 1

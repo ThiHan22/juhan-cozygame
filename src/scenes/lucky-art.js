@@ -26,7 +26,8 @@ const LuckyArt = (() => {
     const clip=VisualPacks.clip('Lucky',name);
     const [frame]=clip.frames;
     VisualPacks.warm(clip.frames);
-    return [name,{art:VisualPacks.get(frame.id),anchor:frame.anchor,scale:clip.scale}];
+    const scale={sleep:.178,run:.159}[name]??clip.scale;
+    return [name,{art:VisualPacks.get(frame.id),anchor:frame.anchor,scale}];
   }));
   const portraitReady=()=>VisualPacks.ready(poses.sit.art)&&VisualPacks.ready(poses.wag.art);
 
@@ -104,13 +105,11 @@ const LuckyArt = (() => {
       const bounce=time?Math.abs(Math.sin(time*.008))*(-5):0;
       sprite(ctx,'accessories',PetSpriteManifest.accessories.ball,left?-24:24,3+bounce);
     }
-    const walking=['walkFront','walkBack','run'].includes(pose)&&time;
-    const stride=walking?-Math.abs(Math.sin(time*(pose==='run'?.023:.014)))*(pose==='run'?2.2:1.1):0;
-    const movement=pose==='sleep'?breath*.45:pose==='eat'||pose==='drink'?breath*.55:lift+stride;
+    const movement=pose==='eat'||pose==='drink'?breath*.55:lift;
     const name={
       idle:['ne','nw','back'].includes(state.facing)?'idle_back':'idle_front',walkBack:'idle_back',
       walkFront:'walk',run:'run',play:'run',sleep:'sleep',drink:'idle_front',
-      eat:'eat',wary:'sit',sit:'sit',happy:'wag',bark:'wag',
+      eat:'eat',wary:'sit',sit:'sit',happy:'wag',bark:'idle_front',
     }[pose];
     const supplied=poses[name];
     const x=pose==='wary'&&time?Math.sin(time*.022)*.6:0;

@@ -267,7 +267,7 @@ const PeopleArt = (() => {
     const bob=still?0:state.moving?Math.abs(walk)*1.02:Math.sin((state.clock+(juju?0:534))*.003)*.42;
     const timed=pose==='cast'||pose==='reel'||pose==='pick'||pose==='hang'||pose==='harvest'||pose==='repair'||pose==='clear';
     const phase=still?0:pose==='fish'?state.clock*.003:timed?frame/state.animation.frameCount*Math.PI*2:state.elapsed*.010;
-    const bag=(visual.wearBag??(person.zone!=='house'))&&!seated&&pose!=='sleep';
+    const bag=state.wearBag&&pose!=='sleep';
     const seatLift=seated?Math.max(0,(visual.seatHeight??15)-13):0;
     const cycle=elapsed/(state.animation.frameCount*state.animation.frameDuration);
     const progress=still?.55:person.action?.quick?cycle%1:state.progress;

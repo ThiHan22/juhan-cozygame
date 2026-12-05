@@ -44,7 +44,8 @@
     const interval=animation.frameCount*animation.frameDuration+400;
     const elapsed=(now-started)%interval;
     const person={...profile,...Laundry.palette(profile.id,outfitId),outfitId,energy:100,facing,moving,
-      still:!controls.animate.checked,stride:now/880,carried:[],dampCarry:0,action:{pose,start:now-elapsed}};
+      still:!controls.animate.checked,stride:(now-started)*CharacterVisual.walkSpeed/1000,
+      carried:[],dampCarry:0,action:{pose,start:now-elapsed}};
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();
     ctx.translate(ground.x,ground.y);

@@ -17,6 +17,14 @@ Sweeping, mopping, doing dishes, washing laundry, hoeing, planting, watering, re
 
 The game continues to select visual poses from its existing activities. Privacy, routing and occlusion use the original scene rules. Open `dev/characters.html` with the local game server to inspect the source pose, applied frame and ground anchor.
 
+## Phase 5.3 live animation
+
+The live resolver switches between idle, walking, working, carrying, sitting, sleeping, eating and reactions. Outdoor walking selects one of four supplied six-frame clips from actual displacement. At normal walk speed the clip plays at 8 fps, with one scale per character and each frame's feet aligned to the ground. The supplied bag-free standing pose is used for south-facing indoor idle. North-facing indoor idle, indoor locomotion and alternate outfits use the existing rig.
+
+Quick housekeeping uses the same activity elapsed time as its progress indicator, including pause and save restoration. The four-frame farm actions fit the completed interaction window. Tools are drawn as part of the supplied frame or by the fallback rig. The original household and farm rules still determine the tool, result and work duration. Tea has a prepared seated visual state for a future interaction.
+
+See the [missing artwork report](ANIMATION_ARTWORK_GAPS.md) for specific directions, frame counts and available fallbacks.
+
 ## Runtime files
 
 | Path under `assets/characters/{juju,thihan}/` | Contents |

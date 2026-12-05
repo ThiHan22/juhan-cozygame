@@ -1,5 +1,13 @@
 # Living Together test report
 
+## Phase 5.3 live character animation
+
+- All 149 automated tests passed. The character tests cover four-direction selection, fixed walk scale, per-frame ground contact, the eight-fps distance cadence, bag-free indoor idle, fitted farm actions and the work-to-idle transition.
+- In local Chrome at 1440 × 900, Thihan walked in all four directions on the farm and Juju walked in all four directions on Village Road. In each direction, six distinct frames appeared in 600–617 ms between the first and sixth frames. Releasing movement returned the character to idle.
+- At home, Juju swept with the illustrated broom while Thihan used the approved bag-free idle. Pausing froze the pose and progress meter. Saving and loading resumed the same job and cleared the original dust. The eight-second sweep and the 20-second housekeeping cap remained in place.
+- The live farm tests used one watering charge, harvested five tomatoes, and caught one fish using the live line and reel. The three-second pond refill resumed after switching characters and reloading. The pet interaction updated friendship once. Shared sleep drew both characters at their pillows and advanced the day once.
+- Warmed Chrome render samples of 69 frame intervals per scene showed a 16.7 ms median and 95th percentile in the house, farmyard and village on the test machine. The playtests found no page errors or failed sprite requests.
+
 ## Master visual integration, Phases 5.1 and 5.2
 
 - The importer reproduced the same catalog across runs. The character tests check all 506 unique image paths, PNG dimensions, visible bounds, animation pivots and shared files. The complete suite passed 147 tests.

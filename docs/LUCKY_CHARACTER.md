@@ -1,6 +1,6 @@
 # Lucky and the pet sprite atlases
 
-Lucky is a small cream-white terrier. Phase 5.2 uses the supplied hand-drawn character sprites in the farmyard, rescue and pet profile. The pack provides eight individual poses for front and rear idle, walk, run, sit, sleep, eat and wag. The existing movement simulation slides the grounded pose along the route, with a small bounce during motion. Walk and run each have one drawing. The pet's play, worry and friendship states select from the supplied poses.
+Lucky is a small cream-white terrier. The farmyard, rescue and pet profile use the supplied hand-drawn artwork. The pack provides eight individual poses for front and rear idle, walk, run, sit, sleep, eat and wag. The existing movement simulation moves the grounded pose along the route. Walk and run each have one drawing. Phase 5.3 brings the run and curled sleeping poses into scale with the standing pet. Play and friendship use the supplied run or wag poses.
 
 The older sheets are archived in `assets/references/pets/`. The brown stray and pet props still use their original atlases. The previous Lucky atlas provides a visual fallback while the new pack images load.
 

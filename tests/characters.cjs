@@ -115,6 +115,10 @@ test('outdoor gait uses four authored directions and rooms retain their own furn
     }
     const inside={...walking,zone:'house',moving:false};
     assert.equal(CharacterVisual.resolve({...inside,moving:true},1000,{facing:'se'}).sprite,null);
+    const indoorIdle=CharacterVisual.resolve(inside,1000,{facing:'se'}).sprite;
+    assert.match(indoorIdle.art.path,/reference\/idle_no_bag/);
+    assert.equal(indoorIdle.bakedBag,false);
+    assert.equal(CharacterVisual.resolve(inside,1000,{facing:'nw'}).sprite,null);
     const holding=CharacterVisual.resolve({...walking,heldFish:{species:'tilapia'}},1000,{facing:'se'});
     assert.equal(holding.pose,'carry');
     assert.equal(holding.sprite,null);
@@ -140,6 +144,51 @@ test('outdoor gait uses four authored directions and rooms retain their own furn
     assert.match(gather.sprite.art.path,/farm_directional\/collect_right/);
     assert.equal(CharacterVisual.resolve({...inside,outfitId:1},1000,{pose:'eat'}).sprite,null);
   }
+});
+
+test('outdoor walking samples the eight-fps gait by distance with a fixed scale and foot contact',()=>{
+  const {CharacterVisual}=load();
+  const {walkSpeed,movementFacing}=CharacterVisual;
+  for(const id of ['juju','thithi']) {
+    const person={id,energy:100,moving:true,zone:'road'};
+    const scales=new Set();
+    for(const [dx,dy,facing] of [[1,0,'se'],[0,1,'sw'],[-1,0,'nw'],[0,-1,'ne']]) {
+      assert.equal(movementFacing(dx,dy,'front'),facing);
+      for(let frame=0;frame<7;frame++) {
+        const stride=walkSpeed*(frame+.05)/8;
+        const visual=CharacterVisual.resolve({...person,stride,facing},2000);
+        assert.equal(visual.state,'walking');
+        assert.equal(visual.frame,frame%6);
+        assert.equal(visual.sprite.anchor[1],visual.sprite.art.bounds[3]);
+        scales.add(visual.sprite.scale);
+      }
+    }
+    assert.equal(scales.size,1);
+  }
+  assert.equal(movementFacing(-.99,1,'nw'),'nw');
+  assert.equal(movementFacing(-.5,1,'nw'),'sw');
+});
+
+test('animation transitions follow live work and fitted farm frames complete within the action',()=>{
+  const {CharacterVisual,Feelings}=load();
+  const person={id:'juju',energy:100,zone:'garden',facing:'se',householdPose:'cook'};
+  const walking=CharacterVisual.resolve({...person,moving:true,stride:.2},1000);
+  assert.equal(walking.state,'walking');
+  for(const pose of ['till','plant','water','harvest']) {
+    const action={pose,artPose:pose,start:1000,end:1620,targetId:'field-1-1'};
+    const sample=[1000,1160,1315,1470,1610].map(now=>CharacterVisual.resolve({...person,action},now));
+    assert.deepEqual(sample.map(visual=>visual.frame),[0,1,2,3,3],pose);
+    assert(sample.every(visual=>visual.state==='working'));
+  }
+  const action={pose:'sweep',quick:true,start:6000,end:Infinity,duration:8000};
+  const working=CharacterVisual.resolve({...person,zone:'house',action},8300);
+  const paused=CharacterVisual.resolve({...person,zone:'house',action:{...action,start:7000}},9300);
+  assert.equal(working.frame,paused.frame);
+  assert.equal(working.progress,paused.progress);
+  Feelings.express('juju','happy',2200);
+  const idle={...person,householdPose:null};
+  assert.equal(CharacterVisual.resolve(idle,2100).state,'reaction');
+  assert.equal(CharacterVisual.resolve(idle,2300).state,'idle');
 });
 
 test('rest and sleep use furniture poses while a gesture never overrides ongoing work',()=>{

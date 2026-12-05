@@ -9,13 +9,13 @@ const CharacterPackPoses = (() => {
     sweep:'sweep',mop:'mop',dishes:'dishes',wash:'laundry',till:'hoe',plant:'plant',water:'water',
     harvest:'harvest',prep:'chop',cook:'stir_pot',sit:'sit',eat:'eat_stool',sleep:'sleep_mat',talk:'talk',
   };
-  const emotions={happy:'happy',laughing:'happy',excited:'happy','in-love':'happy',
-    confused:'confused',thinking:'confused',angry:'angry',sad:'sad',worried:'sad'};
+  const emotions={happy:'happy',thinking:'confused',angry:'angry',sad:'sad'};
   const outdoorTools=new Set(['hoe','plant','water','harvest','fill_water','fish']);
   // These scales keep the walk cels at the same standing height as the approved idle art.
   const height={Juju:57.5,Thihan:58.5};
   const walkScale={Juju:.273,Thihan:.265};
   const masks=new Map();
+  const warmedScenes=new Set();
   // Foot contact in each reviewed frame, excluding tools, water and loose ground effects.
   const feet={
     Juju:{
@@ -74,7 +74,8 @@ const CharacterPackPoses = (() => {
     const direction=directions[facing]??'front';
     const left=direction.endsWith('_left');
     const rear=direction.startsWith('rear')||direction==='back';
-    if(pose==='idle'&&emotions[mood]&&!rear&&!sourceFrames) {
+    if(pose==='idle'&&mood!=='neutral'&&!rear&&!sourceFrames) {
+      if(!emotions[mood]) return null;
       const clip=VisualPacks.clip(actor,emotions[mood]);
       return {clip,flip:!left,idleHeight:height[actor]};
     }
@@ -123,8 +124,11 @@ const CharacterPackPoses = (() => {
         y:(selection.tip[1]-anchor[1])*scale}};
   }
   function warmScene(zone) {
+    const house=zone==='house';
+    if(warmedScenes.has(house)) return;
+    warmedScenes.add(house);
     for(const actor of ['Juju','Thihan']) {
-      if(zone==='house') {
+      if(house) {
         VisualPacks.warm(select(actor,'idle','front',{outdoor:false}).clip.frames);
         for(const name of ['sweep','mop','laundry','dishes']) VisualPacks.warm(VisualPacks.clip(actor,name).frames);
       } else {
