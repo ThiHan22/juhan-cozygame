@@ -261,3 +261,9 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Draw the panorama in the farm’s world canvas and keep Village Road on green terrain.
 - [x] Preserve inventory through legacy migration and retire harvest basket equipment, actions and visuals.
 - [x] Add a directional shoulder-bag overlay for both characters.
+
+## V2.6.2 · Village world scenery and camera gestures
+
+- [x] Integrate the supplied Village panorama into the shared camera transform.
+- [x] Use ordinary scrolling for pan and explicit gestures for zoom.
+- [x] Preserve touch taps, camera limits and native panel scrolling.

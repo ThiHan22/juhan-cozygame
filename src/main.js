@@ -4779,7 +4779,7 @@
     if(active.moving&&!farmEdit&&!pause&&!overlayOpen()) viewport.follow(map().project(active.x,active.y,22),.24);
     layoutMarkers();
     viewport.startFrame(context);
-    if(active.zone==='garden') FarmScenery.draw(context,viewport.worldFrame());
+    if(active.zone!=='house') WorldScenery.draw(context,viewport.worldFrame(),active.zone);
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));

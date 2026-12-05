@@ -28,11 +28,11 @@ function target(properties={}) {
   };
 }
 
-function load(module,window,frames) {
+function load(module,window,frames,now) {
   const script=fs.readFileSync(path.join(__dirname,'..','src','ui',module.file),'utf8');
   return vm.runInNewContext(script+'\n'+module.name,{window,
     devicePixelRatio:1,ResizeObserver:class { observe(){} },
-    performance:{now:()=>0},
+    performance:{now},
     requestAnimationFrame:callback=>{frames.set(1,callback);return 1;},
     cancelAnimationFrame:id=>frames.delete(id),
   });
@@ -41,8 +41,10 @@ function load(module,window,frames) {
 function camera(touch=false) {
   const window=target();
   const frames=new Map();
+  let now=0;
+  const advance=ms=>{now+=ms;};
   const flush=()=>{const callback=frames.get(1);frames.clear();callback?.();};
-  const Viewport=load({file:'viewport.js',name:'GameViewport'},window,frames);
+  const Viewport=load({file:'viewport.js',name:'GameViewport'},window,frames,()=>now);
   const canvas=target();
   const markers=target({contains:el=>el===markers});
   const stage=target({clientWidth:844,clientHeight:390,
@@ -53,7 +55,7 @@ function camera(touch=false) {
   const pointer=(type,options={})=>stage.fire(type,{target:canvas,pointerId:1,
     pointerType:'mouse',button:0,buttons:1,clientX:410,clientY:190,...options});
   const end=(options={})=>window.fire('pointerup',{pointerId:1,clientX:410,clientY:190,...options});
-  return {Viewport,stage,view,canvas,pointer,end,position,window,flush};
+  return {Viewport,stage,view,canvas,pointer,end,position,window,flush,advance};
 }
 
 test('wheel and mouse drag pan without changing zoom or dispatching a walk',()=>{
@@ -195,4 +197,94 @@ test('world frame follows the same translation and zoom as ground and markers',(
   const scale=parseFloat(position().width)/900;
   assert(Math.abs(zoomed.x*scale+parseFloat(position().left))<.01);
   assert(Math.abs(zoomed.y*scale+parseFloat(position().top))<.01);
+});
+
+test('plain wheel events pan on both axes in the Village and normalize lines and pages',()=>{
+  const {stage,canvas,position,view}=camera();
+  view.setView({width:2160,height:1220,bounds:{x:459,y:268,width:4500,height:4100}});
+  const wheel=(deltaX,deltaY,deltaMode)=>stage.fire('wheel',{target:canvas,deltaX,deltaY,deltaMode});
+  const start=position();
+  const vertical=wheel(0,12,0);
+  assert(vertical.defaultPrevented);
+  assert.equal(parseFloat(position().top),parseFloat(start.top)-12);
+  assert.equal(position().left,start.left);
+  assert.equal(position().width,start.width);
+  assert(wheel(0,-12,0).defaultPrevented);
+  assert.equal(position().top,start.top);
+  wheel(1,2,1);
+  assert.equal(parseFloat(position().left),parseFloat(start.left)-16);
+  assert.equal(parseFloat(position().top),parseFloat(start.top)-32);
+  wheel(0,1,2);
+  assert.equal(parseFloat(position().top),parseFloat(start.top)-32-stage.clientHeight);
+  assert.equal(position().width,start.width);
+});
+
+test('native trackpad pinch does not apply duplicate Ctrl-wheel zoom',()=>{
+  const {stage,canvas,position,advance}=camera();
+  const emit=(type,fields={})=>stage.fire(type,{target:canvas,clientX:422,clientY:195,...fields});
+  const wheel=()=>emit('wheel',{deltaX:0,deltaY:-60,deltaMode:0,ctrlKey:true});
+  const start=position();
+  assert(emit('gesturestart').defaultPrevented);
+  wheel();
+  assert.deepEqual(position(),start);
+  emit('gesturechange',{scale:1.4});
+  const zoomed=position();
+  assert(Math.abs(parseFloat(zoomed.width)/parseFloat(start.width)-1.4)<.001);
+  wheel();
+  emit('gestureend');
+  wheel();
+  assert.deepEqual(position(),zoomed);
+  emit('wheel',{deltaX:10,deltaY:0,deltaMode:0});
+  assert.notEqual(position().left,zoomed.left);
+  advance(120);
+  wheel();
+  assert(parseFloat(position().width)>parseFloat(zoomed.width));
+});
+
+test('Ctrl-wheel stays in control when it starts before a matching native pinch',()=>{
+  const {stage,canvas,position}=camera();
+  const emit=(type,fields={})=>stage.fire(type,{target:canvas,clientX:422,clientY:195,...fields});
+  const wheel=()=>emit('wheel',{deltaX:0,deltaY:-22,deltaMode:0,ctrlKey:true});
+  wheel();
+  const zoomed=position();
+  emit('gesturestart');
+  emit('gesturechange',{scale:1.5});
+  assert.deepEqual(position(),zoomed);
+  wheel();
+  assert(parseFloat(position().width)>parseFloat(zoomed.width));
+  emit('gestureend');
+});
+
+test('scrollable UI and unrelated modifiers leave browser zoom and scrolling available',()=>{
+  const {stage,canvas,position}=camera();
+  const original=position();
+  const panel=target();
+  for(const fields of [
+    {target:panel}, {target:panel,ctrlKey:true}, {target:canvas,altKey:true}, {target:canvas,metaKey:true},
+  ]) {
+    const result=stage.fire('wheel',{deltaX:0,deltaY:-30,deltaMode:0,...fields});
+    assert(!result.defaultPrevented);
+  }
+  for(const type of ['gesturestart','gesturechange','gestureend']) {
+    assert(!stage.fire(type,{target:panel,scale:1.6}).defaultPrevented);
+  }
+  assert.deepEqual(position(),original);
+});
+
+test('a cancelled touch gesture discards pending changes and allows a fresh single tap',()=>{
+  const {stage,pointer,end,position,window,flush}=camera(true);
+  const touch=(type,options)=>pointer(type,{pointerType:'touch',...options});
+  const original=position();
+  touch('pointerdown',{pointerId:1,clientX:390});
+  touch('pointerdown',{pointerId:2,clientX:450});
+  touch('pointermove',{pointerId:2,clientX:490});
+  window.fire('pointercancel',{pointerId:2});
+  window.fire('pointercancel',{pointerId:1});
+  flush();
+  assert.deepEqual(position(),original);
+  assert.equal(stage.dataset.panning,'false');
+  assert(touch('click',{clientX:390}).stopped);
+  touch('pointerdown',{clientX:390});
+  end({clientX:390});
+  assert(!touch('click',{clientX:390}).stopped);
 });

@@ -14,6 +14,7 @@
 | V2.5 | Farm layout, Village Road, single travelling merchant, free object relocation and paid equipment placement | Implemented |
 | V2.5 | Mobile camera, personal shoulder bags, shared storage and independent capacity upgrades | Implemented |
 | V2.6.1 | Home Farm world-space panorama, directional shoulder bags and legacy basket retirement | Implemented |
+| V2.6.2 | Village world-space panorama and shared scroll, pinch and touch camera controls | Implemented |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |
 

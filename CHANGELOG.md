@@ -1,5 +1,11 @@
 # Changelog
 
+## Sweet Home 2.6.2 · Village panorama and camera gestures
+
+- Add the supplied Village rice-field panorama behind existing buildings using the world camera.
+- Pan with ordinary wheel or trackpad scrolling across scenes. Zoom with pinch or Ctrl+wheel.
+- Keep camera gestures on the world and preserve scrolling in game panels.
+
 ## Sweet Home 2.6.1 · World scenery and shoulder-bag fixes
 
 - Anchor the Hpa-an panorama to the Home Farm canvas. Village Road uses green terrain.

@@ -263,7 +263,7 @@ const WorldScenes = (() => {
   const road=exteriorMap({
     width:44,depth:30,
     view:{x:865,y:160,width:2160,height:1220,frame:{x:1023,y:575,width:1710,height:984},
-      bounds:{x:1065,y:640,width:2100,height:1120},wheelZoom:true},
+      bounds:{x:1065,y:640,width:2100,height:1120}},
     furniture:roadFurniture,tools:House.tools.slice(0,1),obstacles:gateWings(roadGate),
     objects:[...portals.road,...villageTargets,
       {id:'town-entrance',x:42.75,y:7.94,label:'Beyond the village',bubble:28,kind:'road-note',symbol:'gate'},

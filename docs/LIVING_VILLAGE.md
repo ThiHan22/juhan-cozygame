@@ -13,9 +13,9 @@ Visit the workshop, tea shop and market through the contextual markers or click 
 
 ## Camera and atmosphere
 
-On Village Road, mouse wheel zooms around the cursor. Mouse dragging and two-finger touch dragging pan. Pinching zooms on touch screens. A completed pan or pinch suppresses click-to-move. The **Focus Character** button centers the camera on the active character at the current scale, within the map bounds. It is available outdoors. The farm retains its wheel-to-pan controls. The same one-second gate transition and independent character positions apply.
+Village Road and the Home Farm share camera controls. Mouse dragging, wheel or trackpad scrolling, and a two-finger touch drag pan. Trackpad or touch pinching and Ctrl+wheel zoom. A completed drag or pinch suppresses click-to-move. **Focus Character** centers the active character within the outdoor map bounds at the current scale. The one-second gate transition and independent character positions apply.
 
-Village Road uses green terrain. The Hpa-an-inspired limestone panorama belongs to the Home Farm. The supplied buildings and scenery are separate ground-anchored sprites. The existing phase controller supplies sunrise warmth, afternoon light, amber evening lanterns and teal-blue Night tint with warm windows. Foliage, kettle steam, birds and insects animate locally and respect animation settings. Decorative sprites outside the camera view are skipped.
+Village Road has its own Hpa-An-inspired panorama with limestone mountains, rice fields, tropical trees, bamboo and grass. Its grassy foreground blends into the terrain behind the existing buildings, and the panorama pans and zooms with the Village. The supplied buildings and scenery are separate ground-anchored sprites. The existing phase controller supplies sunrise warmth, afternoon light, amber evening lanterns and teal-blue Night tint with warm windows. Foliage, kettle steam, birds and insects animate locally and respect animation settings. Decorative sprites outside the camera view are skipped.
 
 ## Residents and wildlife
 
@@ -25,4 +25,4 @@ Cats roam, rest and curl up at night. Hens peck around gardens, chicks follow ne
 
 ## Supplied artwork
 
-All six original references are archived in `assets/references/village/`. The village concept is layout guidance. Architecture and scenery are packed into `assets/environment/village/environment.webp`. Resident and wildlife frames use `life.webp`. The Home Farm uses the supplied `horizon.webp` panorama. `manifest.js` maps individual rectangles, and `dev/tools/extract-village.py` reproduces the crops, foreground transparency and packing. The original portraits, farm assets and cream HUD stay in use.
+All six original references are archived in `assets/references/village/`. The village concept is layout guidance. Architecture and scenery are packed into `assets/environment/village/environment.webp`. Resident and wildlife frames use `life.webp`. The Home Farm uses `horizon.webp`. Village Road uses `road-panorama.webp`, compressed from `assets/references/village/road-panorama.png`. `manifest.js` maps individual rectangles, and `dev/tools/extract-village.py` reproduces the crops, foreground transparency and packing. The original portraits, farm assets and cream HUD stay in use.

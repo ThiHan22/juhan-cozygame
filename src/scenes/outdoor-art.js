@@ -47,24 +47,20 @@ const OutdoorArt = (() => {
 
     function terrain(map,road) {
       const ctx=context();
-      const color=ctx.createLinearGradient(0,0,road?map.view.width:0,map.view.height);
-      if(road) {
-        color.addColorStop(0,'#91a85f18');
-        color.addColorStop(.33,'#91a85f80');
-        color.addColorStop(.68,'#a5b978');
-        color.addColorStop(1,'#91a85f');
-      } else {
+      // Village grass extends beyond its playable footprint in the scenery layer.
+      if(!road) {
+        const color=ctx.createLinearGradient(0,0,0,map.view.height);
         color.addColorStop(0,'#a7b67600');
         color.addColorStop(.12,'#a7b67600');
         color.addColorStop(.28,'#a7b6765c');
         color.addColorStop(.54,'#a7b676cf');
         color.addColorStop(.75,'#a7b676');
         color.addColorStop(1,'#8b9f51');
+        ctx.fillStyle=color;
+        ctx.fillRect(0,0,map.view.width,map.view.height);
+        const ground=[p(0,0),p(map.width,0),p(map.width,map.depth),p(0,map.depth)];
+        MyanmarMaterials.face(ctx,ground,'grass',map.width/3,map.depth/3,.39);
       }
-      ctx.fillStyle=color;
-      ctx.fillRect(0,0,map.view.width,map.view.height);
-      const ground=[p(0,0),p(map.width,0),p(map.width,map.depth),p(0,map.depth)];
-      MyanmarMaterials.face(ctx,ground,'grass',map.width/3,map.depth/3,.39);
       for(const [index,[x,y,scale]] of [[3,4,1.25],[6,22,1.1],[12,28,1.5],[20,2,.8],[24,18,1.15],[31,11,1.34],[33,22,1.1],[43,8,2.6],[39,19,1.7],[42,31,2.3],[25,34,2.0],[15,29,1.8]].entries()) {
         if(x>=map.width||y>=map.depth) continue;
         const q=p(x,y);

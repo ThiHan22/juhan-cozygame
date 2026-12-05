@@ -2,6 +2,7 @@
 
 const GameViewport = (() => {
   const houseFrame={x:459,y:268,width:745,height:490};
+  const pinchOverlapMs=100;
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
   function fit(width,height,frame=houseFrame,touch=false) {
@@ -26,7 +27,9 @@ const GameViewport = (() => {
     let selectedFrame;
     let pixelRatio;
     let zoom=1;
-    let gestureZoom;
+    let trackpadPinch=null;
+    let lastWheelZoom=-Infinity;
+    let lastNativePinchEnd=-Infinity;
     let cursor;
     let touch;
     const contacts=new Map();
@@ -68,6 +71,9 @@ const GameViewport = (() => {
 
     function clearPointers() {
       contacts.clear();
+      trackpadPinch=null;
+      lastWheelZoom=-Infinity;
+      lastNativePinchEnd=-Infinity;
       if(touchFrame!==null) cancelAnimationFrame(touchFrame);
       touchFrame=null;
       gesture=null;
@@ -111,7 +117,6 @@ const GameViewport = (() => {
     function reset() {
       selectedFrame=null;
       zoom=1;
-      gestureZoom=undefined;
       clearPointers();
       const overview=fit(camera.width,camera.height,frame,touch);
       Object.assign(camera,overview,{baseScale:overview.scale});
@@ -157,7 +162,7 @@ const GameViewport = (() => {
     }
 
     function follow(point,easing=1) {
-      if(selectedFrame||(!art.bounds&&(!touch||zoom<=1))||contacts.size||mouseDrag?.dragging) return;
+      if(selectedFrame||(!art.bounds&&(!touch||zoom<=1))||contacts.size||mouseDrag?.dragging||trackpadPinch) return;
       const {width,height,scale,x,y}=camera;
       const sx=x+point.x*scale, sy=y+point.y*scale;
       const dx=clamp(sx,width*.24,width*.76)-sx;
@@ -192,7 +197,7 @@ const GameViewport = (() => {
       suppressClick=null;
       if(event.pointerType==='touch') {
         if(!contacts.size) blockTouchClick=false;
-        gestureZoom=undefined;
+        trackpadPinch=null;
         contacts.set(event.pointerId,{...point,start:point});
         if(contacts.size===2) {
           gesture={mode:null,position:measure([...contacts.values()])};
@@ -237,9 +242,10 @@ const GameViewport = (() => {
       if(contacts.has(event.pointerId)) {
         if(touchFrame!==null) {
           cancelAnimationFrame(touchFrame);
-          if(event.type!=='pointercancel') updateTouchGesture();
+          if(event.type==='pointerup') updateTouchGesture();
           else touchFrame=null;
         }
+        if(event.type!=='pointerup') blockTouchClick=true;
         contacts.delete(event.pointerId);
         gesture=null;
         setPanning(false);
@@ -255,36 +261,44 @@ const GameViewport = (() => {
       event.stopPropagation();
     },true);
     stage.addEventListener('wheel',event=>{
-      if(!overWorld(event)||(!event.deltaY&&!event.deltaX)) return;
+      if(!overWorld(event)||event.altKey||event.metaKey) return;
+      const mode=event.deltaMode;
+      const dx=event.deltaX*(mode===1?16:mode===2?camera.width:1);
+      const dy=event.deltaY*(mode===1?16:mode===2?camera.height:1);
+      if(!dx&&!dy) return;
       event.preventDefault();
-      if(gestureZoom!==undefined) return;
-      const unit=event.deltaMode===1?16:event.deltaMode===2?camera.height:1;
-      const dx=clamp(event.deltaX*unit,-160,160);
-      const dy=clamp(event.deltaY*unit,-160,160);
-      if(event.ctrlKey||event.altKey||art.wheelZoom&&dy&&!event.shiftKey&&Math.abs(dx)<Math.abs(dy)) {
-        zoomAt(zoom*Math.exp(-dy*(event.ctrlKey ? .008 : .0037)),event);
-      } else {
-        placeCamera(camera.scale,camera.x-dx-(event.shiftKey?dy:0),camera.y-(event.shiftKey?0:dy));
+      if(contacts.size||trackpadPinch?.source==='native') return;
+      if(event.ctrlKey) {
+        const now=performance.now();
+        if(!dy||now-lastNativePinchEnd<pinchOverlapMs) return;
+        lastWheelZoom=now;
+        zoomAt(zoom*Math.exp(-clamp(dy,-160,160)*.008),event);
+        return;
       }
+      const horizontal=event.shiftKey&&!dx;
+      placeCamera(camera.scale,camera.x-(horizontal?dy:dx),camera.y-(horizontal?0:dy));
     },{passive:false});
 
-    // Safari can report a trackpad pinch as a GestureEvent rather than a wheel event.
+    // WebKit's GestureEvent and Ctrl+wheel can describe the same trackpad pinch.
+    // Keep the stream that began it so the second stream cannot change the zoom twice.
     stage.addEventListener('gesturestart',event=>{
       if(!overWorld(event)) return;
       event.preventDefault();
-      if(!contacts.size) gestureZoom=zoom;
+      if(contacts.size) return;
+      const source=performance.now()-lastWheelZoom<pinchOverlapMs?'wheel':'native';
+      trackpadPinch={zoom,source};
     },{passive:false});
     stage.addEventListener('gesturechange',event=>{
-      if(gestureZoom===undefined&&contacts.size===0) return;
+      if(!overWorld(event)||!trackpadPinch&&!contacts.size) return;
       event.preventDefault();
-      if(contacts.size) return;
-      if(Number.isFinite(event.scale)&&event.scale>0) zoomAt(gestureZoom*event.scale,event);
+      if(contacts.size||trackpadPinch?.source!=='native') return;
+      if(Number.isFinite(event.scale)&&event.scale>0) zoomAt(trackpadPinch.zoom*event.scale,event);
     },{passive:false});
     stage.addEventListener('gestureend',event=>{
-      if(gestureZoom===undefined&&contacts.size===0) return;
-      event.preventDefault();
-      if(contacts.size) return;
-      gestureZoom=undefined;
+      if(!trackpadPinch&&!contacts.size) return;
+      if(overWorld(event)) event.preventDefault();
+      if(trackpadPinch?.source==='native') lastNativePinchEnd=performance.now();
+      trackpadPinch=null;
     },{passive:false});
 
     function startFrame(context) {

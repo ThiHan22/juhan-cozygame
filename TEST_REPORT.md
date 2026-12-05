@@ -238,3 +238,11 @@ The browser tests used isolated saves with purchased equipment, reserved positio
 - Village Road rendered its green terrain without the panorama. Returning through the farm gate restored the panorama at its original world coordinates. Emulated touch dragging kept the scale, and pinching changed the scale without moving the character.
 - A v28 fixture with an equipped harvest basket, obsolete world object, seeds, goods and an individual fish loaded without restoring the basket. Harvesting added the full yield to Thihan’s own bag. Depositing, switching to Juju and reloading preserved the shared stock, independent bags and fish identity.
 - The character preview rendered Juju and Thihan with one shoulder bag in all eight walking facings, plus watering, harvesting, fishing and pickup. Sleeping hid the bag.
+
+## Sweet Home V2.6.2 Village scenery and camera gestures
+
+- All 145 automated tests passed. New assertions cover plain wheel panning in both axes, line and page delta modes, duplicate trackpad pinch events in either order, UI input isolation and cancelled touch gestures.
+- Desktop Chrome verified vertical and horizontal scrolling, Ctrl+wheel zoom and mouse drag on Village Road. The Home Farm and Village scenery matched their terrain transforms. The HUD stayed fixed. Both scenery assets loaded at first visit, and repeated trips reused the correct painting for each scene.
+- Viewed the Village at overview, zoomed in, and at both opposite pan limits at minimum zoom. Continuous world-space grass covered the camera margins and removed the earlier rectangular blend edge.
+- Inventory, Upgrade Center, Merchant, Equipment and Settings accepted native scrolling without changing the camera. Walking to a plot and to the merchant worked, and harvesting collected the crop into the active character’s bag.
+- Chrome touch emulation verified two-finger pan, pinch and suppression of accidental walks at phone and tablet sizes. Trackpad input paths were checked with browser events, including the native-gesture and Ctrl+wheel overlap in the automated suite.

@@ -46,7 +46,7 @@ The farm contains the household property, pond, shed, fields, pet shelter, owned
 
 ## V2.5 living Myanmar village
 
-Village Road is a 44 × 30 walkable scene with twelve homes, gardens, connected lanes, workshop samples, a tea shop and a market stall. Named residents and ambient animals follow the existing world phases. The Home Farm uses a Hpa-an-inspired panorama anchored to world coordinates. Village Road uses green terrain. See [the village design](docs/LIVING_VILLAGE.md).
+Village Road is a 44 × 30 walkable scene with twelve homes, gardens, connected lanes, workshop samples, a tea shop and a market stall. Named residents and ambient animals follow the existing world phases. The Home Farm and Village Road have distinct Hpa-An-inspired panoramas anchored to their maps. The Village painting includes rice fields, limestone hills and tropical foliage. See [the village design](docs/LIVING_VILLAGE.md).
 
 ## V2.5 shoulder bags and shared storage
 
@@ -55,6 +55,10 @@ Juju and Thihan collect harvests, fish, eggs and materials into independent 30-i
 ## V2.6.1 shoulder-bag and scenery fixes
 
 The farm panorama scales and pans with the house. Juju and Thihan each wear one directional cream-and-red woven bag. The save reader converts old basket stock into personal or shared inventory and drops obsolete basket gear and world objects. See [camera controls](docs/CAMERA_SYSTEM.md) and [save migration](docs/SAVE_SYSTEM.md).
+
+## V2.6.2 Village scenery and camera input
+
+Village Road uses the supplied rice-field panorama in the shared world canvas. Normal wheel and trackpad scrolling pan in either axis. Pinch and Ctrl+wheel zoom. Touch taps still move and interact, and game panels use native scrolling. See [camera controls](docs/CAMERA_SYSTEM.md).
 
 ## Lucky and friendship
 

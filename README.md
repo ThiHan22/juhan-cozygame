@@ -22,8 +22,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | --- | --- |
 | WASD or arrow keys | Walk in four isometric directions and cancel an automatic approach |
 | Click or tap open ground | Walk to a spot |
-| Mouse or touch drag | Pan the world. Use the wheel to zoom on Village Road or pan at the farm |
-| Pinch, Option/Alt + wheel, or + / − | Zoom in or out |
+| Mouse drag, two-finger touch drag, or wheel / trackpad scroll | Pan the world |
+| Trackpad or touch pinch, Ctrl + wheel, or + / − | Zoom in or out |
 | 0 or the camera reset button | Return to the full scene |
 | Focus Character | Center the outdoor view on the active character at the current zoom |
 | Edit Farm | Move outdoor property or install a delivered machine using the placement grid |
