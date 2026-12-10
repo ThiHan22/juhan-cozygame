@@ -3,6 +3,7 @@
 const GameViewport = (() => {
   const houseFrame={x:459,y:268,width:745,height:490};
   const pinchOverlapMs=100;
+  const config=Object.freeze({touchDragThreshold:10,minZoom:.75,maxZoom:3});
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
   function fit(width,height,frame=houseFrame,touch=false) {
@@ -21,7 +22,7 @@ const GameViewport = (() => {
     };
   }
 
-  function attach(stage,canvas,markers,art,touchLayout) {
+  function attach(stage,canvas,markers,art,touchLayout,{objectDrag}={}) {
     let frame=art.frame??houseFrame;
     let camera;
     let selectedFrame;
@@ -35,6 +36,7 @@ const GameViewport = (() => {
     const contacts=new Map();
     let gesture=null;
     let touchFrame=null;
+    let touchDrag=null;
     let blockTouchClick=false;
     let mouseDrag;
     let suppressClick;
@@ -70,6 +72,9 @@ const GameViewport = (() => {
     }
 
     function clearPointers() {
+      const blocked=contacts.size>0;
+      touchDrag?.object?.finish(true);
+      mouseDrag?.object?.finish(true);
       contacts.clear();
       trackpadPinch=null;
       lastWheelZoom=-Infinity;
@@ -77,9 +82,10 @@ const GameViewport = (() => {
       if(touchFrame!==null) cancelAnimationFrame(touchFrame);
       touchFrame=null;
       gesture=null;
+      touchDrag=null;
       blockTouchClick=false;
       mouseDrag=null;
-      suppressClick=null;
+      suppressClick=blocked?{touch:true,until:performance.now()+500}:null;
       setPanning(false);
     }
 
@@ -102,7 +108,7 @@ const GameViewport = (() => {
       canvas.width=Math.round(width*pixelRatio);
       canvas.height=Math.round(height*pixelRatio);
       if(selectedFrame) frameRoom(selectedFrame);
-      else if(oldCenter&&zoom!==1) {
+      else if(oldCenter) {
         const scale=zoom*overview.scale;
         placeCamera(scale,width/2-oldCenter.x*scale,height/2-oldCenter.y*scale);
       } else positionMarkers();
@@ -114,13 +120,14 @@ const GameViewport = (() => {
     window.addEventListener('blur',clearPointers);
     touchLayout?.addEventListener?.('change',resize);
 
-    function reset() {
+    function reset(point) {
       selectedFrame=null;
       zoom=1;
       clearPointers();
       const overview=fit(camera.width,camera.height,frame,touch);
       Object.assign(camera,overview,{baseScale:overview.scale});
-      positionMarkers();
+      if(point) placeCamera(overview.scale,camera.width/2-point.x*overview.scale,camera.height/2-point.y*overview.scale);
+      else positionMarkers();
     }
 
     function setView(view) {
@@ -131,7 +138,7 @@ const GameViewport = (() => {
     }
 
     function transform(next,from,to=from) {
-      const level=clamp(next,.8,2.3);
+      const level=clamp(next,config.minZoom,config.maxZoom);
       const scale=camera.baseScale*level;
       const factor=scale/camera.scale;
       zoom=level;
@@ -155,7 +162,7 @@ const GameViewport = (() => {
       selectedFrame=room;
       const {width,height,baseScale}=camera;
       const framing=fit(width,height,room,touch);
-      zoom=clamp(framing.scale/baseScale,1,2.3);
+      zoom=clamp(framing.scale/baseScale,1,config.maxZoom);
       const scale=zoom*baseScale;
       const centerY=framing.y+room.y*framing.scale;
       placeCamera(scale,width/2-room.x*scale,centerY-room.y*scale);
@@ -172,6 +179,18 @@ const GameViewport = (() => {
 
     const overWorld=event=>event.target===canvas||markers.contains(event.target);
     const measure=([a,b])=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)});
+    function moveDrag(drag,point,threshold,event) {
+      if(!drag.dragging) {
+        if(Math.hypot(point.x-drag.start.x,point.y-drag.start.y)<threshold) return;
+        drag.dragging=true;
+        setPanning(!drag.object);
+        // Keeping the original target for taps lets button clicks remain native.
+        if(event.type==='pointermove') stage.setPointerCapture(event.pointerId);
+      }
+      if(drag.object) drag.object.move(event);
+      else placeCamera(camera.scale,camera.x+point.x-drag.last.x,camera.y+point.y-drag.last.y);
+      drag.last=point;
+    }
     function updateTouchGesture() {
       touchFrame=null;
       if(!gesture||contacts.size!==2) return;
@@ -196,43 +215,44 @@ const GameViewport = (() => {
       const point=local(event);
       suppressClick=null;
       if(event.pointerType==='touch') {
-        if(!contacts.size) blockTouchClick=false;
         trackpadPinch=null;
-        contacts.set(event.pointerId,{...point,start:point});
+        contacts.set(event.pointerId,point);
+        if(contacts.size===1) {
+          blockTouchClick=false;
+          touchDrag={id:event.pointerId,start:point,last:point,object:objectDrag?.(event)};
+        }
         if(contacts.size===2) {
+          touchDrag?.object?.finish(true);
+          touchDrag=null;
           gesture={mode:null,position:measure([...contacts.values()])};
           blockTouchClick=true;
         }
         if(contacts.size>2) gesture=null;
       } else {
-        mouseDrag={id:event.pointerId,start:point,last:point,dragging:false};
+        mouseDrag={id:event.pointerId,start:point,last:point,object:objectDrag?.(event)};
       }
     });
     stage.addEventListener('pointermove',event=>{
       if(event.pointerType!=='touch') {
         if(overWorld(event)) cursor={clientX:event.clientX,clientY:event.clientY};
         if(mouseDrag?.id!==event.pointerId||!(event.buttons&1)) return;
-        const point=local(event);
-        if(!mouseDrag.dragging) {
-          if(Math.hypot(point.x-mouseDrag.start.x,point.y-mouseDrag.start.y)<7) return;
-          mouseDrag.dragging=true;
-          stage.setPointerCapture(event.pointerId);
-          setPanning(true);
-        }
-        const {last}=mouseDrag;
-        placeCamera(camera.scale,camera.x+point.x-last.x,camera.y+point.y-last.y);
-        mouseDrag.last=point;
+        moveDrag(mouseDrag,local(event),7,event);
         return;
       }
-      const contact=contacts.get(event.pointerId);
-      if(!contact) return;
+      if(!contacts.has(event.pointerId)) return;
       const point=local(event);
-      if(Math.hypot(point.x-contact.start.x,point.y-contact.start.y)>8) blockTouchClick=true;
-      contacts.set(event.pointerId,{...point,start:contact.start});
+      contacts.set(event.pointerId,point);
+      if(touchDrag?.id===event.pointerId) {
+        moveDrag(touchDrag,point,config.touchDragThreshold,event);
+        if(touchDrag.dragging) blockTouchClick=true;
+      }
       if(gesture&&contacts.size===2&&touchFrame===null) touchFrame=requestAnimationFrame(updateTouchGesture);
     });
     function endPointer(event) {
+      const released=event.type==='pointerup';
       if(mouseDrag?.id===event.pointerId) {
+        if(released&&mouseDrag.dragging) moveDrag(mouseDrag,local(event),7,event);
+        mouseDrag.object?.finish(!released);
         if(mouseDrag.dragging) {
           suppressClick={x:event.clientX,y:event.clientY,until:performance.now()+500};
           setPanning(false);
@@ -240,15 +260,31 @@ const GameViewport = (() => {
         mouseDrag=null;
       }
       if(contacts.has(event.pointerId)) {
+        if(released) contacts.set(event.pointerId,local(event));
         if(touchFrame!==null) {
           cancelAnimationFrame(touchFrame);
-          if(event.type==='pointerup') updateTouchGesture();
+          if(released) updateTouchGesture();
           else touchFrame=null;
         }
-        if(event.type!=='pointerup') blockTouchClick=true;
+        if(touchDrag?.id===event.pointerId) {
+          if(released) {
+            const point=contacts.get(event.pointerId);
+            // Use pointer-up displacement too when the browser coalesces the final move.
+            moveDrag(touchDrag,point,config.touchDragThreshold,event);
+          }
+          touchDrag.object?.finish(!released);
+          blockTouchClick ||= !!touchDrag.dragging;
+          touchDrag=null;
+        }
+        if(!released) blockTouchClick=true;
         contacts.delete(event.pointerId);
         gesture=null;
-        setPanning(false);
+        if(contacts.size===1) {
+          const [[id,point]]=contacts;
+          touchDrag={id,start:point,last:point,dragging:true};
+        } else if(contacts.size===2) {
+          gesture={mode:null,position:measure([...contacts.values()])};
+        } else setPanning(false);
         if(blockTouchClick) suppressClick={touch:true,until:performance.now()+500};
       }
     }
@@ -330,5 +366,5 @@ const GameViewport = (() => {
     return {worldFrame,startFrame,toArt,toScreen,reset,setView,zoomBy,follow,focus,visible,frameRoom,scale:()=>camera?.scale??1};
   }
 
-  return {fit,attach};
+  return {fit,attach,config};
 })();

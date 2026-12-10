@@ -106,13 +106,13 @@
     KeyS: [0,1], ArrowDown: [0,1], KeyD: [1,0], ArrowRight: [1,0],
   };
   const touchLayout=matchMedia('(any-pointer: coarse), (max-width: 1050px) and (max-height: 520px) and (orientation: landscape), (max-width: 1050px) and (orientation: portrait)');
-  const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout);
+  const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout,{objectDrag:beginFarmDrag});
   let people, active, done, carriedItems, effects, now, marker, currentNearby, currentRoom, currentHint;
   let villageLife=null;
   let upgrades, upgradeNoticeUntil=0, production, openStation, economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship;
   let bedtime, companion, quick, toolSet, farm, outdoors, plantResources, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
   let bathroom,brushGather,paintBrushing,brushOpened;
-  let buildMode=false,farmHover=null,farmLayout,farmEdit=null,farmDrag=null,farmUndo=null,farmDragClick=0;
+  let buildMode=false,farmHover=null,farmLayout,farmEdit=null,farmUndo=null;
   let hoverPlot=null,markerLayoutKey='',catchNotice=null;
   const selectedTool=()=>toolSet[active.id][active.zone];
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -290,7 +290,7 @@
 
   function resetCamera() {
     setRoomView();
-    viewport.reset();
+    viewport.reset(map().project(active.x,active.y,23));
   }
 
   const touchCamera=dom('touch-camera');
@@ -830,7 +830,6 @@
 
   function closeFarmEdit() {
     farmEdit=null;
-    farmDrag=null;
     stage.dataset.farmEdit='false';
     dom('farm-edit').setAttribute('aria-pressed','false');
     dom('farm-edit-controls').hidden=true;
@@ -867,7 +866,6 @@
     toggleTools(false);
     stopWalk();
     setBuildMode(false);
-    farmDragClick=0;
     farmEdit={selected:null,preview:null,reason:'',install:false};
     stage.dataset.farmEdit='true';
     dom('farm-edit').setAttribute('aria-pressed','true');
@@ -998,36 +996,37 @@
     previewFarmMove(FarmLayout.snap(x,y,selected));
   }
 
-  canvas.addEventListener('pointerdown',event=>{
-    if(!farmEdit||event.button!==0||event.altKey||farmDrag) return;
+  function beginFarmDrag(event) {
+    if(!farmEdit||event.target!==canvas||event.altKey) return null;
+    const edit=farmEdit;
+    const {selected,preview,reason}=edit;
+    if(!WorldScenes.movable[selected?.id]) return null;
     const art=editArt(event);
-    const preview=farmEdit.preview;
     const overPreview=preview&&WorldTargets.inFootprint(art,maps.garden.project,{
       ...preview,z:WorldTargets.heights[preview.type]??35,
     });
-    const item=overPreview?farmEdit.selected:hitFarmEdit(art);
-    if(!item||!WorldScenes.movable[item.id]) return;
-    event.stopPropagation();
-    canvas.setPointerCapture(event.pointerId);
-    farmDrag={id:event.pointerId,item,x:event.clientX,y:event.clientY,moved:false};
-  });
-  canvas.addEventListener('pointermove',event=>{
-    if(!farmEdit||farmDrag?.id!==event.pointerId) return;
-    if(!farmDrag.moved&&Math.hypot(event.clientX-farmDrag.x,event.clientY-farmDrag.y)<6) return;
-    if(!farmDrag.moved&&farmEdit.selected!==farmDrag.item) selectEditItem(farmDrag.item);
-    farmDrag.moved=true;
-    const art=editArt(event);
-    const {x,y}=maps.garden.unproject(art.x,art.y);
-    previewFarmMove(FarmLayout.snap(x,y,farmDrag.item),false);
-  });
-  for(const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type,event=>{
-    if(farmDrag?.id!==event.pointerId) return;
-    if(farmDrag.moved) {
-      farmDragClick=performance.now()+280;
-      if(farmEdit?.preview) previewFarmMove(farmEdit.preview);
-    }
-    farmDrag=null;
-  });
+    if(!overPreview&&hitFarmEdit(art)!==selected) return null;
+    const target=overPreview?preview:selected;
+    const start=maps.garden.unproject(art.x,art.y);
+    const offset={x:target.x+target.w/2-start.x,y:target.y+target.d/2-start.y};
+    let moved=false;
+    return {
+      move(pointer) {
+        if(farmEdit!==edit||edit.selected!==selected) return;
+        const at=editArt(pointer);
+        const {x,y}=maps.garden.unproject(at.x,at.y);
+        moved=true;
+        previewFarmMove(FarmLayout.snap(x+offset.x,y+offset.y,selected),false);
+      },
+      finish(cancelled) {
+        if(!moved||farmEdit!==edit||edit.selected!==selected) return;
+        if(cancelled) {
+          Object.assign(edit,{preview,reason});
+          updateFarmEdit();
+        } else if(edit.preview) previewFarmMove(edit.preview);
+      },
+    };
+  }
 
   function selectFieldTile(cell) {
     if(cell&&FarmLayout.coversCell(cell,farmLayout.positions,economy)) {
@@ -4919,7 +4918,7 @@
   canvas.addEventListener('click',event => {
     if(pause||overlayOpen()) return;
     if(farmEdit) {
-      if(performance.now()>=farmDragClick) farmEditClick(event);
+      farmEditClick(event);
       return;
     }
     stopBrushGather();

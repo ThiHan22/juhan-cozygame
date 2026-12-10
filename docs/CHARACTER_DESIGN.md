@@ -9,17 +9,13 @@ Image 1 is authoritative for identity. Image 2 guides activity poses and express
 
 The neutral image cutouts retain the original contours and colors. The rear Thihan cutout corrects the waist knot repeated in the source turnaround. The in-world rig uses the same front and rear heads, a drawn side silhouette, and joined illustrated sleeves. Juju and Thihan keep their original gameplay and save IDs `juju` and `thithi`.
 
-## Phase 5.2 world artwork
+## Playable character animation
 
-Juju and Thihan use six-frame outdoor walking sequences in all four isometric directions. The bag is part of those illustrations. The outdoor idle art uses the exact front and rear views and reflects the supplied three-quarter idle where the opposite view is absent. The existing bag-free indoor gait uses the original rig.
+Idle, walking and carrying use the same original head artwork, wardrobe colors, clothing geometry and ground origin in the house, farmyard and village. Walking selects one of four isometric facings from actual displacement and advances six contact, passing and swing poses at 8 fps at normal walk speed. Stopping returns to a standing pose in the last facing. The separate shoulder-bag accessory is worn outdoors. The supplied full-body walking and standing illustrations are available from the source-art toggle on the local `dev/characters.html` preview.
 
-Sweeping, mopping, doing dishes, washing laundry, hoeing, planting, watering, refilling and tomato harvesting use reviewed authored frames where available. Rear hoeing and watering and directional collection have still poses. Cooking, seated dining, sitting, sleeping and reactions use the supplied single poses. The active fishing sequence chooses artwork for cast, wait and bite or reel. The live line and bobber attach to the rendered rod tip. Seated and sleeping illustrations are clipped around the body so the existing chairs, sofa, pillows and bed retain their positions and depth.
+The ordinary front-facing head has open eyes and a small smile. Reactions use a separate state and expire after about 2.4 seconds. Low energy and urgent hunger can show a need expression. Alternate wardrobe colors apply to the common body and use clothing-only masks for authored work frames.
 
-The game continues to select visual poses from its existing activities. Privacy, routing and occlusion use the original scene rules. Open `dev/characters.html` with the local game server to inspect the source pose, applied frame and ground anchor.
-
-## Phase 5.3 live animation
-
-The live resolver switches between idle, walking, working, carrying, sitting, sleeping, eating and reactions. Outdoor walking selects one of four supplied six-frame clips from actual displacement. At normal walk speed the clip plays at 8 fps, with one scale per character and each frame's feet aligned to the ground. The supplied bag-free standing pose is used for south-facing indoor idle. North-facing indoor idle and indoor locomotion use the existing rig. Alternate wardrobe palettes use the same supplied clips with garment-only tint masks.
+Sweeping, mopping, doing dishes, washing laundry, hoeing, planting, watering, refilling and tomato harvesting use reviewed authored frames where available. Rear hoeing and watering and directional collection have still poses. Cooking, seated dining, sitting and sleeping use the supplied single poses. Fishing selects artwork for cast, wait and bite or reel. The live line and bobber attach to the rendered rod tip. Seated and sleeping illustrations are clipped around the body so the existing chairs, sofa, pillows and bed retain their positions and depth.
 
 Quick housekeeping uses the same activity elapsed time as its progress indicator, including pause and save restoration. The four-frame farm actions fit the completed interaction window. Tools are drawn as part of the supplied frame or by the fallback rig. The original household and farm rules still determine the tool, result and work duration. Tea has a prepared seated visual state for a future interaction.
 

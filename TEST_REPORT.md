@@ -1,5 +1,13 @@
 # Living Together test report
 
+## Character rendering and mobile camera
+
+- Local Chrome played through nine normal shared bedtimes and reloaded Day 10 at 6:00 AM. Juju and Thihan each rendered all six walking frames in all four facings on Days 1, 2, 3, 5 and 10. Day 1 also exercised both characters in the farmyard and village, with the normal portal and loading flow in both directions. Direction probes used open navigation positions in isolated test slots.
+- Each direction returned to neutral idle in the same facing with the same head artwork and body geometry. The indoor and outdoor gameplay recordings show the separate outdoor bag and the bag-free house gait. Juju's in-game broom sweep used the authored frames and its success expression returned to neutral. On isolated saves from each tested day, Juju swept and Thihan rendered the front-facing watering sequence and spent exactly one watering charge. Lucky rendered his idle and sit poses on those saves. Day 10 also rendered Lucky’s restored petting, playing, eating and nighttime sleep poses.
+- Chrome touch emulation passed one-finger diagonal pan, tap on release, anchored pinch, the two-to-one-finger handoff and camera reset. Landscape tablet emulation ran across the house, farmyard and village with the 0.75× and 3× zoom limits, and verified zoom again after reaching Day 2. Phone-sized portrait emulations passed in the house. An Android-sized touch emulation scrolled a populated inventory without moving the camera.
+- A selected doghouse drag showed a preview in Edit Farm. A pinch discarded that preview and empty-ground dragging panned the farm. Desktop Chrome passed mouse drag, ordinary wheel pan and Ctrl-wheel zoom. The viewport tests also exercised WebKit-style native gesture events and their overlap with Ctrl-wheel. Physical Android or iOS devices and Safari were unavailable for this run.
+- All 155 automated tests passed. The character tests cover temporary emotion expiry without restarting gait, common proportions and indexed ground contacts. The viewport tests cover world-aligned camera transformations, pinch cancellation, click suppression and separate HUD input.
+
 ## Phase 5.3 live character animation
 
 - All 149 automated tests passed. The character tests cover four-direction selection, fixed walk scale, per-frame ground contact, the eight-fps distance cadence, bag-free indoor idle, fitted farm actions and the work-to-idle transition.

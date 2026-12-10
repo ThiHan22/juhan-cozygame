@@ -114,16 +114,17 @@ const PeopleArt = (() => {
     return cuff;
   }
 
-  function costume(ctx,person,view,seated,walk,normalFacing) {
+  function costume(ctx,person,view,seated,walk,normalFacing,feet) {
     const juju=person.id==='juju';
     const side=view==='side';
     const back=view==='back';
     const waist=seated?-16.4:-18.7;
     const hem=side?8.1:juju?10.1:10.6;
-    const hemSwing=walk*1.3;
+    const hemSwing=feet?0:walk*1.3;
     const bend=seated?3.8:0;
-    oval(ctx,-4.2+bend-walk*2.25,-2.0+walk*1.15,4,2.65,skin,outline,.82);
-    oval(ctx,4.5+bend+walk*2.25,-1.9-walk*1.15,4.05,2.7,skin,outline,.82);
+    const [far,near]=feet??[[-4.2+bend-walk*2.25,-2.0+walk*1.15],[4.5+bend+walk*2.25,-1.9-walk*1.15]];
+    oval(ctx,...far,4,2.65,skin,outline,.82);
+    oval(ctx,...near,4.05,2.7,skin,outline,.82);
     if(seated) {
       path(ctx,'M-8 -16.4 Q0 -18 8 -16.4 L12 -11 Q15 -9 13 -4.2 Q5 -.7 -4.5 -3 L-8 -6 Q-9 -10 -8 -16.4Z',person.skirt);
       path(ctx,'M-2 -15 Q0 -11 6 -9 Q9 -6 8 -3.8 M5 -12 Q9 -11 11 -8',null,person.skirtDark,.84);
@@ -262,9 +263,9 @@ const PeopleArt = (() => {
     const state=CharacterVisual.resolve(still&&!person.still?{...person,still}:person,now,{...visual,fishing});
     const {pose,view,mirror,seated,mood,elapsed,frame}=state;
     const juju=person.id==='juju';
-    const walk=Math.sin(state.steps);
+    const walk=state.sharedBody?state.step.swing:Math.sin(state.steps);
     const pop=pose==='celebrate'&&!still?Math.sin(Math.min(1,elapsed/760)*Math.PI)*3.5:0;
-    const bob=still?0:state.moving?Math.abs(walk)*1.02:Math.sin((state.clock+(juju?0:534))*.003)*.42;
+    const bob=still||state.sharedBody?0:state.moving?Math.abs(walk)*1.02:Math.sin((state.clock+(juju?0:534))*.003)*.42;
     const timed=pose==='cast'||pose==='reel'||pose==='pick'||pose==='hang'||pose==='harvest'||pose==='repair'||pose==='clear';
     const phase=still?0:pose==='fish'?state.clock*.003:timed?frame/state.animation.frameCount*Math.PI*2:state.elapsed*.010;
     const bag=state.wearBag&&pose!=='sleep';
@@ -323,7 +324,7 @@ const PeopleArt = (() => {
     const useTool=!['idle','walk','sit','talk','linked','embrace','carry','ingredients','celebrate'].includes(pose);
     arm(ctx,person,-1,far);
     const cuff=arm(ctx,person,1,near);
-    costume(ctx,person,view,seated,walk,state.facing);
+    costume(ctx,person,view,seated,walk,state.facing,state.sharedBody?state.step.feet:null);
     if(bag) {
       ctx.save();
       ctx.scale(mirror,1);
@@ -338,7 +339,7 @@ const PeopleArt = (() => {
     const caring=person.cover?.lean??0;
     const bow=['pick','clear','harvest'].includes(pose)?2.1*Math.sin(progress*Math.PI):0;
     if(view==='side') sideHead(ctx,juju,mood);
-    else if(!imageAt(ctx,state.head,caring*2.3+bow,-31.75+bow,imageAnchors.head)) {
+    else if(!imageAt(ctx,state.head,caring*2.3+bow,-31.75+bow-(state.sharedBody?state.step.lift:0),imageAnchors.head)) {
       if(!imageAt(ctx,CharacterAssets.head(person.id,view,'neutral'),0,-31.75,imageAnchors.head)) sideHead(ctx,juju,mood);
     }
     drawHeld(ctx,person,pose,near,progress);

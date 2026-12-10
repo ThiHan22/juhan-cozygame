@@ -38,7 +38,7 @@ function load(module,window,frames,now) {
   });
 }
 
-function camera(touch=false) {
+function camera(touch=false,options={}) {
   const window=target();
   const frames=new Map();
   let now=0;
@@ -50,7 +50,7 @@ function camera(touch=false) {
   const stage=target({clientWidth:844,clientHeight:390,
     getBoundingClientRect:()=>({left:0,top:0}),
   });
-  const view=Viewport.attach(stage,canvas,markers,{width:900,height:554},{matches:touch});
+  const view=Viewport.attach(stage,canvas,markers,{width:900,height:554},{matches:touch},options);
   const position=()=>({...markers.style});
   const pointer=(type,options={})=>stage.fire(type,{target:canvas,pointerId:1,
     pointerType:'mouse',button:0,buttons:1,clientX:410,clientY:190,...options});
@@ -100,12 +100,68 @@ test('touch pinch changes scale, and a new tap still works after panning',()=>{
   touch('pointerdown',{clientX:400});
   touch('pointermove',{clientX:440});
   end({clientX:440});
-  assert.equal(position().left,zoomed.left);
+  assert.equal(parseFloat(position().left),parseFloat(zoomed.left)+40);
   assert.equal(position().width,zoomed.width);
   assert(touch('click',{clientX:440}).stopped);
   view.reset();
   assert.deepEqual(position(),original);
   assert.equal(stage.dataset.panning,'false');
+});
+
+test('ten CSS pixels separate a tap from diagonal one-finger panning',()=>{
+  const {pointer,position,end}=camera(true);
+  const touch=(type,fields={})=>pointer(type,{...fields,pointerType:'touch'});
+  const before=position();
+  touch('pointerdown');
+  touch('pointermove',{clientX:417,clientY:196});
+  assert.deepEqual(position(),before);
+  end({clientX:417,clientY:196});
+  assert(!touch('click',{clientX:417,clientY:196}).stopped);
+  touch('pointerdown');
+  touch('pointermove',{clientX:422,clientY:200});
+  assert(Math.abs(parseFloat(position().left)-parseFloat(before.left)-12)<.001);
+  assert(Math.abs(parseFloat(position().top)-parseFloat(before.top)-10)<.001);
+  end({clientX:422,clientY:200});
+  assert(touch('click',{clientX:422,clientY:200}).stopped);
+});
+
+test('pinch cancels an object preview and hands off smoothly to the remaining finger',()=>{
+  const moves=[];
+  const {pointer,position,end,flush,view}=camera(true,{
+    objectDrag:()=>({move:()=>moves.push('move'),finish:cancelled=>moves.push(cancelled?'cancel':'finish')}),
+  });
+  const touch=(type,pointerId,clientX)=>pointer(type,{pointerId,clientX,pointerType:'touch'});
+  const before=position();
+  touch('pointerdown',1,370);
+  touch('pointermove',1,390);
+  assert.deepEqual(position(),before);
+  touch('pointerdown',2,460);
+  assert.deepEqual(moves,['move','cancel']);
+  const anchor=view.toArt(425,190);
+  touch('pointermove',1,375);
+  touch('pointermove',2,475);
+  flush();
+  assert(Math.abs(view.toArt(425,190).x-anchor.x)<.001);
+  const pinched=position();
+  end({pointerId:2,clientX:475});
+  assert.deepEqual(position(),pinched);
+  touch('pointermove',1,389);
+  assert.equal(parseFloat(position().left)-parseFloat(pinched.left),14);
+  assert.equal(position().width,pinched.width);
+  end({clientX:389});
+  assert(touch('click',1,389).stopped);
+  assert.deepEqual(moves,['move','cancel']);
+});
+
+test('zoom clamps to 0.75 and 3 times the reset scale',()=>{
+  const {view}=camera(true);
+  const base=view.scale();
+  view.zoomBy(10);
+  assert.equal(view.scale(),base*3);
+  view.zoomBy(.01);
+  assert.equal(view.scale(),base*.75);
+  view.reset(view.toArt(420,195));
+  assert.equal(view.scale(),base);
 });
 
 test('zoom preserves the art coordinate under the cursor while within pan limits',()=>{

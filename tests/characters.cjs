@@ -7,7 +7,7 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 function load() {
   const context=vm.createContext({});
-  for(const module of ['assets/packs/catalog','assets/characters/wardrobe-masks','src/scenes/visual-packs','src/systems/energy','src/systems/laundry',
+  for(const module of ['assets/packs/catalog','assets/characters/wardrobe-masks','src/scenes/visual-packs','src/systems/energy','src/systems/needs','src/systems/laundry',
     'src/entities/character-pack-poses','src/entities/character-visuals']) {
     vm.runInContext(fs.readFileSync(path.join(root,module+'.js'),'utf8'),context);
   }
@@ -61,8 +61,8 @@ test('upright directions share a foot anchor and route to the appropriate front,
     assert.equal(state.mirror,mirror);
     assert.equal(state.animation.groundAnchor.x,0);
     assert.equal(state.animation.groundAnchor.y,0);
-    assert.equal(state.animation.frameCount,8);
-    assert(state.frame>0);
+    assert.equal(state.animation.frameCount,6);
+    assert.equal(state.animation.mode,'keyframed');
     assert.equal(state.sprite,null);
     assert.equal(state.outfitId,2);
   }
@@ -102,22 +102,25 @@ test('the four packs resolve registered PNG geometry, and shared animation image
   }
 });
 
-test('outdoor gait uses four authored directions and rooms retain their own furniture and costumes',()=>{
+test('indoor and outdoor locomotion use a shared body while activity cels retain their original anchors',()=>{
   const {CharacterVisual}=load();
   for(const id of ['juju','thithi']) {
     const walking={id,energy:100,zone:'garden',moving:true,stride:.7};
     for(const [facing,direction] of [['sw','front_left'],['se','front_right'],['nw','rear_left'],['ne','rear_right']]) {
       const step=CharacterVisual.resolve(walking,1500,{facing});
       assert.equal(step.animation.frameCount,6);
-      assert(step.sprite.art.path.includes(`/walk/${direction}_`));
-      assert.equal(step.sprite.flip,undefined);
-      assert(step.sprite.bakedBag);
+      assert(step.sharedBody);
+      assert(step.wearBag);
+      assert.equal(step.sprite,null);
+      const reference=CharacterVisual.resolve(walking,1500,{facing,sourceFrames:true});
+      assert(reference.sprite.art.path.includes(`/walk/${direction}_`));
     }
     const inside={...walking,zone:'house',moving:false};
     assert.equal(CharacterVisual.resolve({...inside,moving:true},1000,{facing:'se'}).sprite,null);
-    const indoorIdle=CharacterVisual.resolve(inside,1000,{facing:'se'}).sprite;
-    assert.match(indoorIdle.art.path,/reference\/idle_no_bag/);
-    assert.equal(indoorIdle.bakedBag,false);
+    const indoorIdle=CharacterVisual.resolve(inside,1000,{facing:'se'});
+    assert.equal(indoorIdle.wearBag,false);
+    assert.match(indoorIdle.head,/head-front\.png/);
+    assert.equal(indoorIdle.sharedBody,true);
     assert.equal(CharacterVisual.resolve(inside,1000,{facing:'nw'}).sprite,null);
     const holding=CharacterVisual.resolve({...walking,heldFish:{species:'tilapia'}},1000,{facing:'se'});
     assert.equal(holding.pose,'carry');
@@ -157,8 +160,8 @@ test('morning wardrobe rotation and saved outfits retain the same clips, frame t
   ];
   const shape=(id,outfitId,sample)=>{
     const {sprite,frame,animation}=CharacterVisual.resolve({id,outfitId,energy:100,...sample},1000);
-    assert(Number.isInteger(WardrobeMasks.paths[sprite.art.path]),sprite.art.path);
-    return [sprite.art.path,frame,animation.frameDuration,sprite.scale,sprite.anchor[0],sprite.anchor[1]];
+    if(sprite) assert(Number.isInteger(WardrobeMasks.paths[sprite.art.path]),sprite.art.path);
+    return [sprite?.art.path,frame,animation.frameDuration,sprite?.scale,sprite?.anchor?.[0],sprite?.anchor?.[1]];
   };
   for(let day=1;day<=10;day++) {
     Laundry.change(laundry,day);
@@ -197,27 +200,46 @@ test('a fresh morning drops temporary motion and leaves persistent state on the 
   assert.equal(CharacterVisual.resolve({...free,zone:'garden',moving:true},41010).frame,0);
 });
 
-test('outdoor walking samples the eight-fps gait by distance with a fixed scale and foot contact',()=>{
+test('six gait cels in every direction share the neutral idle head, facing and ground plane',()=>{
   const {CharacterVisual}=load();
   const {walkSpeed,movementFacing}=CharacterVisual;
   for(const id of ['juju','thithi']) {
-    const person={id,energy:100,moving:true,zone:'road'};
-    const scales=new Set();
-    for(const [dx,dy,facing] of [[1,0,'se'],[0,1,'sw'],[-1,0,'nw'],[0,-1,'ne']]) {
+    for(const zone of ['house','garden','road']) for(const [dx,dy,facing] of [[1,0,'se'],[0,1,'sw'],[-1,0,'nw'],[0,-1,'ne']]) {
+      const person={id,energy:100,zone,facing,needs:{hunger:16,happiness:100}};
+      const idle=CharacterVisual.resolve(person,2000);
+      const poses=new Set();
       assert.equal(movementFacing(dx,dy,'front'),facing);
       for(let frame=0;frame<7;frame++) {
         const stride=walkSpeed*(frame+.05)/8;
-        const visual=CharacterVisual.resolve({...person,stride,facing},2000);
+        const visual=CharacterVisual.resolve({...person,stride,moving:true},2000);
         assert.equal(visual.state,'walking');
         assert.equal(visual.frame,frame%6);
-        assert.equal(visual.sprite.anchor[1],visual.sprite.art.bounds[3]);
-        scales.add(visual.sprite.scale);
+        assert.equal(visual.facing,idle.facing);
+        assert.equal(visual.head,idle.head);
+        assert.equal(visual.mood,'neutral');
+        assert.equal(visual.wearBag,zone!=='house');
+        assert.equal(Math.max(...visual.step.feet.map(foot=>foot[1])),-2);
+        poses.add(JSON.stringify(visual.step));
       }
+      assert.equal(poses.size,6);
     }
-    assert.equal(scales.size,1);
   }
   assert.equal(movementFacing(-.99,1,'nw'),'nw');
   assert.equal(movementFacing(-.5,1,'nw'),'sw');
+});
+
+test('event faces expire without interrupting gait or overriding saved needs',()=>{
+  const {CharacterVisual,Feelings}=load();
+  const person={id:'juju',zone:'house',facing:'se',moving:true,stride:2,energy:90,needs:{hunger:20,happiness:100}};
+  const normal=CharacterVisual.resolve(person,0);
+  Feelings.express('juju','happy',2450);
+  const reaction=CharacterVisual.resolve(person,1500);
+  assert.equal(reaction.state,'walking');
+  assert.equal(reaction.frame,normal.frame);
+  assert.equal(reaction.step,normal.step);
+  assert.match(reaction.head,/happy-face\.png$/);
+  assert.equal(CharacterVisual.resolve(person,2450).head,normal.head);
+  assert.equal(CharacterVisual.resolve({...person,needs:{hunger:85}},2450).mood,'hungry');
 });
 
 test('animation transitions follow live work and fitted farm frames complete within the action',()=>{

@@ -15,7 +15,7 @@ const CharacterPackPoses = (() => {
   const height={Juju:57.5,Thihan:58.5};
   const walkScale={Juju:.273,Thihan:.265};
   const masks=new Map();
-  const warmedScenes=new Set();
+  let houseWarmed=false;
   // Foot contact in each reviewed frame, excluding tools, water and loose ground effects.
   const feet={
     Juju:{
@@ -124,19 +124,10 @@ const CharacterPackPoses = (() => {
         y:(selection.tip[1]-anchor[1])*scale}};
   }
   function warmScene(zone) {
-    const house=zone==='house';
-    if(warmedScenes.has(house)) return;
-    warmedScenes.add(house);
+    if(zone!=='house'||houseWarmed) return;
+    houseWarmed=true;
     for(const actor of ['Juju','Thihan']) {
-      if(house) {
-        VisualPacks.warm(select(actor,'idle','front',{outdoor:false}).clip.frames);
-        for(const name of ['sweep','mop','laundry','dishes']) VisualPacks.warm(VisualPacks.clip(actor,name).frames);
-      } else {
-        for(const facing of ['sw','se','nw','ne']) {
-          VisualPacks.warm(select(actor,'walk',facing).clip.frames);
-          VisualPacks.warm(select(actor,'idle',facing).clip.frames);
-        }
-      }
+      for(const name of ['sweep','mop','laundry','dishes']) VisualPacks.warm(VisualPacks.clip(actor,name).frames);
     }
   }
   return {select,show,mask,warmScene};

@@ -61,7 +61,7 @@
       ctx.stroke();
     }
     ctx.restore();
-    const value=`${profile.name} · ${animation.label} · ${animation.mode} · frame ${state.frame+1} / ${animation.frameCount} · ${scale.toFixed(1)}×`;
+    const value=`${profile.name} · ${state.animation.label} · ${state.animation.mode} · frame ${state.frame+1} / ${state.animation.frameCount} · ${scale.toFixed(1)}×`;
     if(byId('sprite-state').textContent!==value) byId('sprite-state').textContent=value;
     const picture=byId('portrait');
     const src=CharacterAssets.portrait(profile.id,mood);

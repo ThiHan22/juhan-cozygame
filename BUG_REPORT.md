@@ -1,5 +1,11 @@
 # Sweet Home bug report
 
+## Character proportions, idle expressions and touch gestures
+
+**Character rendering.** Standing and walking switched between independently framed body illustrations, so matching their displayed heights still changed apparent width and silhouette. Outdoor walking illustrations contained a broad smile and a baked-in shoulder bag. Indoor walking fell back to a small sway of the standing drawing. The playable resolver now uses the same body proportions and approved head layers for idle, walking and carrying, with six ground-aligned walking poses across both contexts. The shoulder bag is a separate outdoor accessory. Movement keeps the last facing, and event expressions expire independently of the gait.
+
+**Touch camera.** The pointer controller tracked a single touch but only translated the camera when a second contact joined. It now pans on one finger after 10 CSS pixels, suppresses interactions after a camera gesture, and rebases the remaining contact when a pinch ends. Edit Farm previews belong to the selected object and revert when a second touch starts a camera gesture. The reset control returns to default zoom and centers the active character within the map bounds.
+
 ## Illustrated animations after the first morning
 
 **Root cause.** Normal sleep changed both characters to a clean wardrobe outfit. The character resolver treated every nonzero outfit ID as a reason to skip the supplied animation clips and use the procedural rig. Chrome showed outfit 0 using the illustrated idle on Day 1 and outfit 2 falling back immediately after normal sleep. Reloading restored the same valid outfit ID and reproduced the same rendering choice.
