@@ -18,7 +18,8 @@ const Bathroom = (() => {
       {id:'exit',label:'Exit bathroom'},
     ],
   };
-  const config={eveningAt:1080};
+  const config={eveningAt:1080,soakSeconds:12};
+  const bathingSpot={id:'bath-at-basin',label:'Bathe at the basin',kind:'bathroom',visit:'soak',x:14.06,y:12.61,reach:.24};
   const entry={x:13.91,y:10.78,reach:.29};
   const targets={
     toilet:{...entry,id:'use-toilet',label:'Use the toilet',kind:'bathroom',visit:'toilet',symbol:'toilet',bubble:45,prop:'bathroom-toilet'},
@@ -35,8 +36,8 @@ const Bathroom = (() => {
   function validTime(value) { return Number.isFinite(value)&&value>=0?value:null; }
   function restore(raw) {
     const state={
-      visits:{}, care:{}, brushes:{}, fixtures:{flushes:0,soapUses:0,toothpasteUses:0},
-      privacy:null,
+      visits:{}, care:{}, brushes:{}, fixtures:{flushes:0,soapUses:0,toothpasteUses:0,bathDraws:0},
+      privacy:null,soak:null,
     };
     for(const id of actors) {
       state.visits[id]={};
@@ -56,14 +57,37 @@ const Bathroom = (() => {
     for(const key of Object.keys(state.fixtures)) {
       if(Number.isSafeInteger(raw?.fixtures?.[key])) state.fixtures[key]=Math.max(0,raw.fixtures[key]);
     }
+    const soak=raw?.soak;
+    if(actors.includes(soak?.owner)&&Number.isFinite(soak.remaining)&&soak.remaining>0) {
+      state.soak={owner:soak.owner,remaining:Math.min(config.soakSeconds,soak.remaining)};
+    }
     return state;
   }
   function begin(state,owner,kind) {
-    if(state.privacy||!actors.includes(owner)||!Object.hasOwn(plans,kind)) return false;
+    if(state.privacy||state.soak||!actors.includes(owner)||!Object.hasOwn(plans,kind)) return false;
     state.visits[owner][kind]??={kind,stage:plans[kind][0].id,elapsed:0};
     state.privacy={owner,kind};
     return true;
   }
+  function startSoak(state,owner) {
+    if(state.privacy||state.soak||!actors.includes(owner)) return false;
+    state.soak={owner,remaining:config.soakSeconds};
+    state.fixtures.bathDraws++;
+    return true;
+  }
+
+  function tickSoak(state,seconds,needs,minutes) {
+    const soak=state.soak;
+    if(!soak||!Number.isFinite(seconds)||seconds<=0) return false;
+    soak.remaining=Math.max(0,soak.remaining-seconds);
+    if(soak.remaining>0) return false;
+    PersonalNeeds.freshen(needs,'bath');
+    state.care[soak.owner].bath=minutes;
+    state.care[soak.owner].towel=minutes;
+    state.soak=null;
+    return true;
+  }
+
   const session=state=>state.privacy&&state.visits[state.privacy.owner][state.privacy.kind];
   function leave(state) { state.privacy=null; }
   function step(state,owner,expected,needs,minutes) {
@@ -123,5 +147,5 @@ const Bathroom = (() => {
     return completed!==null&&completed>=start&&completed<=minutes;
   }
 
-  return {actors,config,targets,entry,stands,restore,begin,session,current,leave,step,advance,brush,caredThisEvening};
+  return {actors,config,targets,entry,stands,bathingSpot,restore,begin,startSoak,tickSoak,session,current,leave,step,advance,brush,caredThisEvening};
 })();

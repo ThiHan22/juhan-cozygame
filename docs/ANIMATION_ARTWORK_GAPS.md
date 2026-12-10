@@ -4,6 +4,7 @@ The Animation Pack manifest matches the supplied ZIP and defines 37 clips each f
 
 | Character | Activity | Viewing direction | Frames | State | Usable fallback |
 | --- | --- | --- | ---: | --- | --- |
+| Juju and Thihan | Matching rear-view run | NW and NE | 8 each, per character | Outdoor | Eight keyed rear-view running steps using each existing rear silhouette |
 | Juju and Thihan | Matched neutral walk with open eyes, each foot on the same ground line, and detachable shoulder bag artwork | SW, SE, NW, NE | 6 each | Indoor and outdoor | Six keyed poses use the original heads and shared body. The bag is drawn separately outdoors |
 | Juju and Thihan | Neutral stand matching the new walk turnarounds | SW, SE, NW, NE | 1 each | Indoor and outdoor | The original face layers and the same standing body as the walk cycle |
 | Juju and Thihan | Walk or stand carrying a loose item | SW, SE, NW, NE | 6 walk and 1 idle each | Indoor and outdoor | The shared gait attaches the actual plate, meal, laundry or loose item to the hand |
@@ -22,13 +23,16 @@ The Animation Pack manifest matches the supplied ZIP and defines 37 clips each f
 | Juju and Thihan | Refill can and lower it, from behind | NW, NE | 4 each | Outdoor | Supplied refill sequence with the visible can and timed pond interaction |
 | Thihan, gameplay | Cast and reel with a rod and separable line | SW, SE, NW, NE | 4 cast, 1 wait and 4 reel each | Outdoor | Approved cast, wait and bite poses with the live line attached at the rod tip. The pack also includes Juju fishing art for preview |
 | Juju | Stir at the stove | SW, SE, NW, NE | 4 each | Indoor | Approved stirring still on the actual cooking activity |
-| Juju and Thihan | Eat at a low table, seated without a baked stool | SW, SE, NW, NE | 4 each | Indoor | Approved eating still clipped around the body, with the existing table and seats |
-| Juju and Thihan | Drink tea while seated | SW, SE, NW, NE | 4 each | Indoor | Cup and reach on the prepared seated rig state. Tea service has no playable action in this phase |
+| Juju and Thihan | Sit down and settle cross-legged on the dining mat | SW, SE, NW, NE | 4 transition frames and 1 seated frame per direction | Indoor | Existing floor-seated rig with the approved expression art |
+| Juju and Thihan | Eat, lower the bowl and finish a meal while seated on the floor | SW, SE, NW, NE | 4 eating and 4 finish frames per direction | Indoor | Floor-seated utensil and reach motion with the actual dish shown on the table |
+| Juju and Thihan | Scoop, pour, lower the scoop and dry off | SW and SE toward the basin | 4 scoop/pour frames and 2 towel frames per direction | Indoor | One supplied covered scoop-pour still per character, with a separate splash effect |
+| Juju and Thihan | Drink tea while seated | SW, SE, NW, NE | 4 each | Indoor | Bag-free seated rig with the cup in hand during the playable tea break |
 | Juju and Thihan | Sit down, relax and stand up | SW, SE, NW, NE | 4 sit-down, 1 rested and 4 stand-up each | Indoor | Approved sitting still on the original furniture anchor |
 | Juju and Thihan | Lie down, sleep and wake | Existing bed orientation, heads toward the headboard | 4 lie-down, 1 asleep and 4 wake each | Indoor | Approved sleeping still aligned to each pillow |
 | Juju and Thihan | Talk, hug, hold hands or hand over a gift | SW and SE for a facing pair | 4 per action and character | Indoor and outdoor | Approved talk still plus the existing paired arm poses and gifting feedback |
 | Juju and Thihan | Emotional reactions as full-body cels | SW, SE, NW, NE | 4 per expression | Indoor and outdoor | Four supplied front-facing expressions as stills. Other expressions use the existing portrait and compatible rig face layers |
 | Lucky | Walk and run | SW, SE, NW, NE | 6 walk and 6 run each | Outdoor | Approved front walk and run stills, and the rear pose while following or retreating. The world route moves the dog |
+| Lucky | Play beside the settee | SW and SE | 4 per direction | Indoor | Existing approved play pose with the same pet care timer and heart feedback |
 | Lucky | Tail wag | SW, SE, NW, NE | 4 each | Outdoor | Approved wag still draws the tail and motion marks |
 | Lucky | Settle to sit, curl up and eat | SW, SE and a rear angle when the body is visible | 4 per action | Outdoor | Approved sit, curl-up and eat stills, with the existing rest and feeding states |
 | Lucky | Lower head to drink and lift it away | SW, SE | 4 each | Outdoor | Approved idle pose beside the existing water bowl |

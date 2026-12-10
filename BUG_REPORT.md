@@ -6,6 +6,10 @@
 
 **Touch camera.** The pointer controller tracked a single touch but only translated the camera when a second contact joined. It now pans on one finger after 10 CSS pixels, suppresses interactions after a camera gesture, and rebases the remaining contact when a pinch ends. Edit Farm previews belong to the selected object and revert when a second touch starts a camera gesture. The reset control returns to default zoom and centers the active character within the map bounds.
 
+### Touch capture and pinch follow-up
+
+The canvas or marker can lose implicit pointer capture when a drag explicitly transfers capture to the stage. The old handler treated that transfer as the end of the gesture. The handler now keeps the gesture active while the stage owns the pointer. After a two-finger pan begins, a deliberate change in spacing can start a pinch with the same contacts. Small spacing drift during panning still leaves zoom alone.
+
 ## Illustrated animations after the first morning
 
 **Root cause.** Normal sleep changed both characters to a clean wardrobe outfit. The character resolver treated every nonzero outfit ID as a reason to skip the supplied animation clips and use the procedural rig. Chrome showed outfit 0 using the illustrated idle on Day 1 and outfit 2 falling back immediately after normal sleep. Reloading restored the same valid outfit ID and reproduced the same rendering choice.

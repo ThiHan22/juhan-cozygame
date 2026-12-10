@@ -9,26 +9,32 @@ const Farm = (() => {
     potato:{seconds:30,name:'Potato',days:2,seedPrice:5,yield:3,price:10,color:'#bc965f',seed:'#ba9b74',leaf:'#718e62'},
     carrot:{seconds:35,name:'Carrot',days:2,seedPrice:5,yield:3,price:12,color:'#e09250',seed:'#9f7c58',leaf:'#81a16c'},
     cucumber:{seconds:50,name:'Cucumber',days:3,seedPrice:8,yield:4,price:12,color:'#7c9c67',seed:'#e8ddac',leaf:'#77995f'},
-    chili:{seconds:60,name:'Chilli',days:3,seedPrice:8,yield:6,price:8,color:'#c85e42',seed:'#e1b777',leaf:'#759059'},
+    cabbage:{seconds:30,name:'Cabbage',days:2,seedPrice:5,yield:3,price:10,color:'#8aa45e',seed:'#795d49',leaf:'#79905d'},
+    'mung-bean':{seconds:40,name:'Mung Bean',days:3,seedPrice:9,yield:4,price:11,color:'#7d8c51',seed:'#8b9561',leaf:'#789353'},
+    onion:{seconds:40,name:'Onion',days:3,seedPrice:8,yield:4,price:11,color:'#c59565',seed:'#716054',leaf:'#6e945d'},
+    chili:{seconds:35,name:'Chili',days:3,seedPrice:8,yield:6,price:8,color:'#c85e42',seed:'#e1b777',leaf:'#759059'},
   };
   const special={
-    peanut:{seconds:55,name:'Peanut',days:3,seedPrice:12,yield:5,price:12,color:'#ca8f60',seed:'#9c584a',leaf:'#739752',requires:'oilPress'},
-    chickpea:{seconds:50,name:'Chickpea',days:3,seedPrice:12,yield:5,price:12,color:'#c7ac72',seed:'#d5b372',leaf:'#779057',requires:'oilPress'},
-    sesame:{seconds:60,name:'Sesame',days:3,seedPrice:14,yield:6,price:11,color:'#e1cf91',seed:'#e8d495',leaf:'#7c925c',requires:'oilPress'},
-    paddy:{seconds:60,name:'Paddy',days:3,seedPrice:12,yield:6,price:10,color:'#c6a45e',seed:'#bf9b60',leaf:'#809454',requires:'riceMill'},
+    peanut:{seconds:50,name:'Peanut',days:3,seedPrice:12,yield:5,price:12,color:'#ca8f60',seed:'#9c584a',leaf:'#739752',requires:'oilPress'},
+    chickpea:{seconds:45,name:'Chickpea',days:3,seedPrice:12,yield:5,price:12,color:'#c7ac72',seed:'#d5b372',leaf:'#779057',requires:'oilPress'},
+    sesame:{seconds:50,name:'Sesame',days:3,seedPrice:14,yield:6,price:11,color:'#e1cf91',seed:'#e8d495',leaf:'#7c925c',requires:'oilPress'},
+    paddy:{seconds:60,name:'Paddy Rice',days:3,seedPrice:12,yield:6,price:10,color:'#c6a45e',seed:'#bf9b60',leaf:'#809454',requires:'riceMill'},
   };
   const catalog={...crops,...special,eggplant:{seconds:25,name:'Eggplant',days:3,yield:1,price:12,color:'#84617d',seed:'#c39e72',leaf:'#809269'}};
   const legacySeconds={chili:22,tomato:27,eggplant:32};
   const previousSeconds={potato:18,carrot:16,tomato:20,cucumber:22,chili:15,eggplant:25};
+  const v30Seconds={chili:60,peanut:55,chickpea:50,sesame:60};
   const starter={tomato:2,potato:2,carrot:2,cucumber:1,chili:1};
   const duration=crop=>catalog[crop].seconds;
   const savedDayDuration=crop=>catalog[crop].days*minutesPerDay;
   function restorePlot(stored,version=Infinity) {
     if(stored?.soil!=='tilled') return empty('untilled');
     const crop=Object.hasOwn(catalog,stored.crop)?stored.crop:null;
-    if(!crop) return empty('tilled');
+    if(!crop) return {...empty('tilled'),...(stored.harvested===true?{harvested:true}:{}),
+      ...(Object.hasOwn(catalog,stored.lastCrop)?{lastCrop:stored.lastCrop}:{})};
     const old=version<4?legacySeconds[crop]??savedDayDuration(crop):version<12?savedDayDuration(crop):
-      version<23?(previousSeconds[crop]??duration(crop)):duration(crop);
+      version<23?(previousSeconds[crop]??v30Seconds[crop]??duration(crop)):
+      version<31?(v30Seconds[crop]??duration(crop)):duration(crop);
     const progress=Number.isFinite(stored.growth)?Math.max(0,Math.min(old,stored.growth)):0;
     const total=duration(crop);
     const growth=old===total?progress:progress*total/old;
@@ -67,7 +73,7 @@ const Farm = (() => {
   const empty = soil => ({ soil, crop:null, growth:0, moisture:0 });
   const growthStages=['seed','sprout','growing','mature','harvestable'];
   const stageNames={untilled:'Packed soil',tilled:'Tilled soil',seed:'Seed',sprout:'Sprout',
-    growing:'Growing',mature:'Ripening',harvestable:'Ready to pick'};
+    growing:'Young plant',mature:'Mid-growth',harvestable:'Ready to pick'};
   const initial = (plotCount=beds.length) => ({
     plotCount,
     plots:beds.map(() => empty('untilled')),
@@ -180,6 +186,7 @@ const Farm = (() => {
       else state.seeds[crop]--;
       plot.crop=crop;
       delete plot.harvested;
+      delete plot.lastCrop;
       text=`${catalog[crop].name} seeds planted. Give them a drink to start growing.`;
     } else if(tool==='water') {
       state.water--;
@@ -188,7 +195,7 @@ const Farm = (() => {
     } else {
       const entry=catalog[plot.crop];
       state.totalHarvested+=entry.yield;
-      if(dynamic) Object.assign(plot,empty('tilled'),{harvested:true});
+      if(dynamic) Object.assign(plot,empty('tilled'),{harvested:true,lastCrop:plot.crop});
       else state.plots[index]=empty('tilled');
       text=`${entry.yield} × ${entry.name} in hand.`;
       harvested=entry.yield;

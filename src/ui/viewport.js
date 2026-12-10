@@ -40,6 +40,7 @@ const GameViewport = (() => {
     let blockTouchClick=false;
     let mouseDrag;
     let suppressClick;
+    let gestureRevision=0;
     function local(pointer) {
       const rect=stage.getBoundingClientRect();
       return {x:pointer.clientX-rect.left,y:pointer.clientY-rect.top};
@@ -72,6 +73,7 @@ const GameViewport = (() => {
     }
 
     function clearPointers() {
+      gestureRevision++;
       const blocked=contacts.size>0;
       touchDrag?.object?.finish(true);
       mouseDrag?.object?.finish(true);
@@ -183,6 +185,7 @@ const GameViewport = (() => {
       if(!drag.dragging) {
         if(Math.hypot(point.x-drag.start.x,point.y-drag.start.y)<threshold) return;
         drag.dragging=true;
+        gestureRevision++;
         setPanning(!drag.object);
         // Keeping the original target for taps lets button clicks remain native.
         if(event.type==='pointermove') stage.setPointerCapture(event.pointerId);
@@ -190,6 +193,10 @@ const GameViewport = (() => {
       if(drag.object) drag.object.move(event);
       else placeCamera(camera.scale,camera.x+point.x-drag.last.x,camera.y+point.y-drag.last.y);
       drag.last=point;
+    }
+    function beginPinch() {
+      const position=measure([...contacts.values()]);
+      return {mode:null,position,startDistance:position.distance};
     }
     function updateTouchGesture() {
       touchFrame=null;
@@ -205,8 +212,14 @@ const GameViewport = (() => {
         else return;
         setPanning(true);
       }
-      if(gesture.mode==='pan') placeCamera(camera.scale,camera.x+dx,camera.y+dy);
-      else if(prior.distance>10) transform(zoom*next.distance/prior.distance,prior,next);
+      if(gesture.mode==='pan') {
+        // A pinch can begin after the fingers first move together. Ignore small spacing drift.
+        const baseline=gesture.startDistance;
+        if(baseline>10&&Math.abs(next.distance-baseline)>=Math.max(9,baseline*.065)) {
+          gesture.mode='zoom';
+          transform(zoom*next.distance/baseline,prior,next);
+        } else placeCamera(camera.scale,camera.x+dx,camera.y+dy);
+      } else if(prior.distance>10) transform(zoom*next.distance/prior.distance,prior,next);
       gesture.position=next;
     }
 
@@ -222,9 +235,10 @@ const GameViewport = (() => {
           touchDrag={id:event.pointerId,start:point,last:point,object:objectDrag?.(event)};
         }
         if(contacts.size===2) {
+          gestureRevision++;
           touchDrag?.object?.finish(true);
           touchDrag=null;
-          gesture={mode:null,position:measure([...contacts.values()])};
+          gesture=beginPinch();
           blockTouchClick=true;
         }
         if(contacts.size>2) gesture=null;
@@ -249,6 +263,9 @@ const GameViewport = (() => {
       if(gesture&&contacts.size===2&&touchFrame===null) touchFrame=requestAnimationFrame(updateTouchGesture);
     });
     function endPointer(event) {
+      // Touch starts with implicit capture on the canvas or marker. Its capture
+      // loss during transfer to the stage does not end the active drag.
+      if(event.type==='lostpointercapture'&&event.target!==stage&&stage.hasPointerCapture(event.pointerId)) return;
       const released=event.type==='pointerup';
       if(mouseDrag?.id===event.pointerId) {
         if(released&&mouseDrag.dragging) moveDrag(mouseDrag,local(event),7,event);
@@ -283,7 +300,7 @@ const GameViewport = (() => {
           const [[id,point]]=contacts;
           touchDrag={id,start:point,last:point,dragging:true};
         } else if(contacts.size===2) {
-          gesture={mode:null,position:measure([...contacts.values()])};
+          gesture=beginPinch();
         } else setPanning(false);
         if(blockTouchClick) suppressClick={touch:true,until:performance.now()+500};
       }
@@ -302,6 +319,7 @@ const GameViewport = (() => {
       const dx=event.deltaX*(mode===1?16:mode===2?camera.width:1);
       const dy=event.deltaY*(mode===1?16:mode===2?camera.height:1);
       if(!dx&&!dy) return;
+      gestureRevision++;
       event.preventDefault();
       if(contacts.size||trackpadPinch?.source==='native') return;
       if(event.ctrlKey) {
@@ -363,7 +381,7 @@ const GameViewport = (() => {
       const {x,y,width,height,scale}=camera;
       return {x:-x/scale,y:-y/scale,width:width/scale,height:height/scale};
     }
-    return {worldFrame,startFrame,toArt,toScreen,reset,setView,zoomBy,follow,focus,visible,frameRoom,scale:()=>camera?.scale??1};
+    return {gestureRevision:()=>gestureRevision,worldFrame,startFrame,toArt,toScreen,reset,setView,zoomBy,follow,focus,visible,frameRoom,scale:()=>camera?.scale??1};
   }
 
   return {fit,attach,config};

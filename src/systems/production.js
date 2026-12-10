@@ -4,20 +4,23 @@ const Production = (() => {
   const recipe=(name,my,needs,outputs,seconds,equipment,art)=>({name,my,needs,outputs,seconds,equipment,art});
   const machines={
     eggs:recipe('Feed Chicken','ကြက်စာကျွေး',{'chicken-feed':1},{egg:1},60,'chickenCoop','egg'),
-    grindChickpeas:recipe('Grind Chickpeas','ကုလားပဲကြိတ်', {chickpea:2},{'chickpea-flour':1},30,'oilPress','chickpea-flour'),
+    grindChickpeas:recipe('Grind Chickpeas','ကုလားပဲကြိတ်', {chickpea:2},{'chickpea-flour':1},35,'oilPress','chickpea-flour'),
     pressPeanuts:recipe('Press Peanut Oil','မြေပဲဆီကြိတ်', {peanut:3},{'peanut-oil':1,'peanut-cake':1},45,'oilPress','peanut-oil'),
-    pressSesame:recipe('Press Sesame Oil','နှမ်းဆီကြိတ်', {sesame:3},{'sesame-oil':1,'sesame-cake':1},45,'oilPress','sesame-oil'),
+    pressSesame:recipe('Press Sesame Oil','နှမ်းဆီကြိတ်', {sesame:3},{'sesame-oil':1},45,'oilPress','sesame-oil'),
     riceFlour:recipe('Grind Rice Flour','ဆန်မှုန့်ကြိတ်',{rice:2},{'rice-flour':1},30,'riceGrinder','rice-flour'),
-    riceNoodles:recipe('Press Rice Noodles','ဆန်ခေါက်ဆွဲထုတ်',{'rice-flour':2},{'rice-noodles':2},40,'noodlePress','rice-noodles'),
-    mill:recipe('Mill Paddy','စပါးကြိတ်', {paddy:3},{rice:2,'broken-rice':1},30,'riceMill','rice'),
+    riceNoodles:recipe('Press Rice Noodles','ဆန်ခေါက်ဆွဲထုတ်',{'rice-flour':1},{'rice-noodles':2},30,'noodlePress','rice-noodles'),
+    mill:recipe('Mill Paddy','စပါးကြိတ်', {paddy:3},{rice:2,'broken-rice':1},40,'riceMill','rice'),
   };
+  const kitchenSeconds={steamed:30,mohinga:60,fishCurry:45,chickpeaCurry:45};
   const meals={
-    steamed:recipe('Steamed Rice','ထမင်း',{rice:1},{'meal-steamed':2},15,'kitchen','steamed'),
+    steamed:recipe('Steamed Rice','ထမင်း',{rice:1,water:1},{'meal-steamed':2},kitchenSeconds.steamed,'kitchen','steamed'),
+    mohinga:recipe('Mohinga','မုန့်ဟင်းခါး',{fish:1,'chickpea-flour':1,'rice-noodles':1},{'meal-mohinga':2},kitchenSeconds.mohinga,'kitchen','mohinga'),
+    fishCurry:recipe('Fish Curry','ငါးဟင်း',{fish:1,onion:1,'peanut-oil':1},{'meal-fishCurry':2},kitchenSeconds.fishCurry,'kitchen','fishCurry'),
+    chickpeaCurry:recipe('Chickpea Curry','ကုလားပဲဟင်း',{chickpea:2,onion:1,'peanut-oil':1},{'meal-chickpeaCurry':2},kitchenSeconds.chickpeaCurry,'kitchen','chickpeaCurry'),
     potatoCurry:recipe('Potato Curry','အာလူးဟင်း',{potato:2,oil:1},{'meal-potatoCurry':2},20,'kitchen','potatoCurry'),
     tomatoCurry:recipe('Tomato Curry','ခရမ်းချဉ်သီးချက်',{tomato:2,oil:1},{'meal-tomatoCurry':2},20,'kitchen','tomatoCurry'),
     friedFish:recipe('Fried Fish','ငါးကြော်',{fish:1,oil:1},{'meal-friedFish':2},20,'kitchen','friedFish'),
     stirFry:recipe('Vegetable Stir-fry','ဟင်းသီးဟင်းရွက်ကြော်',{carrot:1,tomato:1,oil:1},{'meal-stirFry':2},20,'kitchen','stirFry'),
-    mohinga:recipe('Mohinga','မုန့်ဟင်းခါး',{'rice-noodles':2,fish:1,'chickpea-flour':1},{'meal-mohinga':2},30,'kitchen','mohinga'),
     friedRice:recipe('Fried Rice','ထမင်းကြော်',{'cooked-rice':1,egg:1,oil:1},{'meal-friedRice':2},25,'kitchen','friedRice'),
     montLinMayar:recipe('Mont Lin Mayar','မုန့်လင်မယား',{'rice-flour':1,egg:1,oil:1},{'meal-montLinMayar':2},25,'kitchen','montLinMayar'),
     ricePancake:recipe('Rice Pancake','မုန့်ပြားသလက်',{'rice-flour':1,chickpea:1,oil:1},{'meal-ricePancake':2},25,'kitchen','ricePancake'),
@@ -59,6 +62,9 @@ const Production = (() => {
   const atStation=(state,equipment)=>Object.entries(state.jobs).filter(([key])=>key===equipment||key.startsWith(`${equipment}:`));
   const slotLimit=(upgrades,equipment)=>Upgrades.value(upgrades,`${equipment}-slots`);
 
+  const storage='pantry';
+  const stock=(kitchen,context,id)=>Kitchen.amount(kitchen,context,storage,id);
+
   function start(state,key,id,{economy,kitchen,context,upgrades}) {
     const spec=Object.hasOwn(machines,id)?machines[id]:null;
     const hen=id==='eggs';
@@ -67,7 +73,7 @@ const Production = (() => {
     const slots=hen?[key]:Array.from({length:slotLimit(upgrades,key)},(_,i)=>stationKey(key,i+1));
     const open=slots.find(slot=>!state.jobs[slot]);
     if(!open) return failure(hen?'Collect the current egg first.':'All slots are busy. Collect a completed batch first.');
-    const entries=allocate(spec.needs,()=>Kitchen.connectedSources(context),(place,item)=>Kitchen.amount(kitchen,context,place,item));
+    const entries=allocate(spec.needs,()=>hen?Kitchen.connectedSources(context):[storage],(place,item)=>Kitchen.amount(kitchen,context,place,item));
     if(!entries) return failure('The shared ingredients are short.');
     for(const entry of entries) Kitchen.withdraw(kitchen,context,entry.place,entry.id,entry.count);
     const total=Upgrades.machineSeconds(upgrades,spec);
@@ -101,6 +107,8 @@ const Production = (() => {
         if(Number.isSafeInteger(count)&&count>0&&count<=9999) outputs[id]=count;
       }
       if(Object.keys(outputs).length!==Object.keys(spec.outputs).length) continue;
+      // Pre-phase sesame jobs already reserved a secondary output. Honor that batch.
+      if(job.id==='pressSesame'&&job.outputs?.['sesame-cake']===1) outputs['sesame-cake']=1;
       state.jobs[key]={id:job.id,total:job.total,remaining:Math.max(0,Math.min(job.total,job.remaining)),outputs};
     }
     return state;
@@ -110,7 +118,7 @@ const Production = (() => {
     const job=state.jobs[key];
     if(!job||job.remaining>0) return failure('The batch is still processing.');
     const entries=Object.entries(job.outputs);
-    const destination=Kitchen.destination(context);
+    const destination=job.id==='eggs'?Kitchen.destination(context):storage;
     if(!Kitchen.fitsBatch(kitchen,context,destination,entries)) return failure(`${BagInventory.noRoom(destination)} Your products will be here when you’re ready.`);
     for(const [id,count] of entries) Kitchen.deposit(kitchen,context,destination,id,count);
     delete state.jobs[key];
@@ -118,5 +126,5 @@ const Production = (() => {
   }
 
   const recipesFor=equipment=>Object.entries(machines).filter(([,recipe])=>recipe.equipment===equipment);
-  return {machines,meals,goods,initial,restore,allocate,recipesFor,atStation,slotLimit,start,tick,collect};
+  return {machines,meals,goods,stock,initial,restore,allocate,recipesFor,atStation,slotLimit,start,tick,collect};
 })();

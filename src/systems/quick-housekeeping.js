@@ -18,7 +18,7 @@ const QuickHousekeeping = (() => {
   });
   const catalog=new Map([...Object.values(stations),...surfaces].map(item=>[item.id,item]));
   const task=id=>catalog.get(id)??null;
-  const seconds=(item,reduction=0)=>Upgrades.duration(Math.min(config.maxSeconds,config.seconds[item.kind]),reduction);
+  const seconds=(item,reduction=0)=>Math.max(5,Upgrades.duration(Math.min(config.maxSeconds,config.seconds[item.kind]),reduction));
   const tasks=()=>catalog.values();
   const reserved=(state,group)=>Object.values(state.jobs).some(job=>task(job.task)?.group===group);
 

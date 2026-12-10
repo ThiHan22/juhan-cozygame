@@ -3,8 +3,8 @@
 const ProductionUI = (() => {
   const {node,button}=HouseholdUI;
 
-  function recipeBook({recipes,stock,run,label='Start',blocked='',specimens=()=>[],hints={}}) {
-    const body=node('div','','recipe-book');
+  function recipeBook({recipes,stock,run,label='Start',blocked='',specimens=()=>[],hints={},compact=false,machine=false}) {
+    const body=node('div','',compact?'recipe-book kitchen-recipes':'recipe-book');
     const list=node('div','','recipe-list');
     const details=node('div','','recipe-details');
     const tabs=node('div','','recipe-modes');
@@ -14,7 +14,7 @@ const ProductionUI = (() => {
     let preparation=false;
     let added={};
     const cards=new Map();
-    const enough=spec=>Object.entries(spec.needs).every(([id,count])=>stock(id)>=count);
+    const enough=spec=>!spec.unavailable&&Object.entries(spec.needs).every(([id,count])=>stock(id)>=count);
     selected=recipes.find(([,spec])=>enough(spec))?.[0]??selected;
 
     for(const [id,spec] of recipes) {
@@ -26,7 +26,10 @@ const ProductionUI = (() => {
       });
       card.className='recipe-card';
       card.dataset.recipe=id;
-      card.append(ProductionArt.picture(spec.art??id),node('strong',spec.name),node('small',spec.my),node('small',`${spec.seconds}s`));
+      card.append(ProductionArt.picture(spec.art??id),node('strong',spec.name));
+      if(!compact&&!machine) card.append(node('small',spec.my));
+      card.append(node('small',`${spec.seconds}s`));
+      if(spec.unavailable) card.dataset.unavailable='true';
       list.append(card);
       cards.set(id,card);
     }
@@ -37,8 +40,8 @@ const ProductionUI = (() => {
       status.textContent='';
       render();
     }
-    const quick=button('Quick Start',()=>setMode(false));
-    const prep=button('Prepare ingredients',()=>setMode(true));
+    const quick=button(compact?'Use available ingredients':'Quick Start',()=>setMode(false));
+    const prep=button(compact?'Select ingredients':'Prepare ingredients',()=>setMode(true));
     tabs.append(quick,prep);
 
     function render() {
@@ -121,17 +124,21 @@ const ProductionUI = (() => {
       }
       const header=node('div','','recipe-preview');
       const title=node('div');
-      title.append(node('h3',spec.name),node('p',spec.my),node('small',`${spec.seconds} seconds`));
+      title.append(node('h3',spec.name));
+      if(!compact&&!machine) title.append(node('p',spec.my));
+      title.append(node('small',`${spec.seconds} seconds`));
       header.append(ProductionArt.picture(spec.art??selected),title);
       const outputs=node('div','','recipe-outputs');
       for(const [id,count] of Object.entries(spec.outputs??{})) {
         const portion=id.startsWith('meal-');
-        outputs.append(node('span',portion?`${count} portions`:`+${count} ${Kitchen.items[id].name}`));
+        const unit=node('span',portion?`${count} portions`:`+${count} ${Kitchen.items[id].name}`);
+        if(machine) unit.prepend(ProductionArt.picture(id,'machine-product'));
+        outputs.append(unit);
       }
       details.replaceChildren(header,needs,outputs);
       if(picker) details.append(picker);
       if(preparation) details.append(target,button('Clear preparation',()=>{added={};sync();}));
-      if(blocked) details.append(node('p',blocked,'recipe-status'));
+      if(spec.unavailable||blocked) details.append(node('p',spec.unavailable||blocked,'recipe-status'));
       details.append(start,status);
       sync();
     }

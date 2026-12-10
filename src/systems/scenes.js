@@ -125,7 +125,7 @@ const WorldScenes = (() => {
   ].map(([id,x,y,w,d,art,name])=>({...prop(id,'village-house',x,y,w,d),art,name}));
   const villageStops=[
     {...prop('carpenter-workshop','village-building',6.85,2.46,3.68,2.53),art:'workshop',name:'U Htun’s Workshop',symbol:'hammer',
-      description:'U Htun keeps his timber, hand tools and equipment samples here. You can watch him work at the bench.'},
+      description:'U Htun takes orders for farm machines and delivers them the next morning.'},
     {...prop('tea-shop','village-building',13.65,8.25,2.68,1.85),art:'tea',name:'Ma Thida’s Tea Shop',symbol:'pot',
       description:'A kettle steams over the counter. Ma Thida pours tea while the neighbors catch up on the lane.'},
     {...prop('village-market','village-building',22.95,6.9,2.85,1.75),art:'market',name:'Village Market',symbol:'basket',

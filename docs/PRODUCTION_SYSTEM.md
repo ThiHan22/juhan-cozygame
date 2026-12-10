@@ -28,22 +28,15 @@ Installed machines have separate speed and slot upgrades. A finished batch keeps
 
 ## Juju’s kitchen
 
-The home kitchen offers Steamed Rice, Potato Curry, Tomato Curry, Fried Fish, Vegetable Stir-fry, Mohinga, Fried Rice, Mont Lin Mayar, Rice Pancake, Chickpea Fritter and Shan Fish Rice. Each dish makes two portions through the existing serving and eating system. Choose **Store cooked rice** on a finished Steamed Rice batch to use it in Fried Rice or Shan Fish Rice. Pressed peanut and sesame oils substitute for cooking oil. Pond fish and merchant fish use the same identified inventory items. Basic rice, oil, fish and chickpea flour are available through Uncle Ben.
+The kitchen uses the supplied clay stove, preparation counter, water jar, round table and woven mat. The room layout and interaction footprints stay the same. Juju takes ingredients from her shoulder bag and Main Storage. Use **Fill cooking water** at the stove to put water from the household jar into Main Storage. It uses storage capacity and leaves the farm watering can alone.
 
-An upgraded kitchen can cook two or three recipes in parallel. Each batch reserves its own stock and fish and creates two portions once. Ready dishes keep their slot until collected and appear in the order they finished. The existing saved recipes and meal IDs remain readable. Future recipe entries are reserved for အုန်းနို့ခေါက်ဆွဲ, လက်ဖက်သုပ် and ရှမ်းခေါက်ဆွဲ. Restaurant ownership and wholesale remain later milestones.
+| Recipe | Ingredients | Base seconds | Availability |
+| --- | --- | ---: | --- |
+| Steamed Rice | 1 rice and 1 water | 30 | Available |
+| Mohinga | 1 freshwater fish, 1 chickpea flour and 1 rice noodles | 60 | Available when stocked |
+| Fish Curry | 1 fish, 1 onion and 1 peanut oil | 45 | Locked until onions are obtainable |
+| Chickpea Curry | 2 chickpeas, 1 onion and 1 peanut oil | 45 | Locked until onions are obtainable |
 
-See [prices and prerequisites](GAME_ECONOMY.md), [save format](SAVE_SYSTEM.md) and [asset register](ASSET_REGISTER.md).
+The existing recipes remain available. **Use available ingredients** starts directly from stock. **Select ingredients** lets a player tap each item or drag it into the preparation area. The start transaction checks the ingredients again. The illustrated finished batch can be brought to the table or stored. **Store cooked rice** still makes Steamed Rice available as an ingredient for Fried Rice or Shan Fish Rice.
 
-| Dish | Ingredients | Active seconds |
-| --- | --- | ---: |
-| ထမင်း · Steamed Rice | 1 Rice | 15 |
-| အာလူးဟင်း · Potato Curry | 2 Potato, 1 Oil | 20 |
-| ခရမ်းချဉ်သီးချက် · Tomato Curry | 2 Tomato, 1 Oil | 20 |
-| ငါးကြော် · Fried Fish | 1 Fish, 1 Oil | 20 |
-| ဟင်းသီးဟင်းရွက်ကြော် · Vegetable Stir-fry | 1 Carrot, 1 Tomato, 1 Oil | 20 |
-| မုန့်ဟင်းခါး · Mohinga | 2 Rice Noodles, 1 Fish, 1 Chickpea Flour | 30 |
-| ထမင်းကြော် · Fried Rice | 1 Cooked Rice, 1 Egg, 1 Oil | 25 |
-| မုန့်လင်မယား · Mont Lin Mayar | 1 Rice Flour, 1 Egg, 1 Oil | 25 |
-| မုန့်ပြားသလက် · Rice Pancake | 1 Rice Flour, 1 Chickpea, 1 Oil | 25 |
-| ပဲကြော် · Chickpea Fritter | 1 Chickpea Flour, 1 Oil | 20 |
-| ငါးထမင်းနယ် · Shan Fish Rice | 1 Cooked Rice, 1 Fish, 1 Oil | 25 |
+An upgraded kitchen supports two or three parallel batches. A finished dish keeps its slot until the player brings or stores it. Stored dishes can be selected by recipe, one or two portions at a time. The usual plate supply and meal schedule apply. Juju and Thihan have separate places at the low table. Each meal uses the existing hunger and energy rules, and finishing together adds two happiness points each. In-progress saves retain their original cooking times. Cooked food keeps its recipe identity through storage, serving and reload.

@@ -39,7 +39,7 @@ const ProgressUI = (() => {
     return {element,render};
   }
 
-  function cropBar(ctx,x,y,fraction) {
+  function cropBar(ctx,x,y,fraction,remaining) {
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(x-13,y-3,26,6,3);
@@ -54,6 +54,15 @@ const ProgressUI = (() => {
       ctx.roundRect(x-12,y-2,width,4,Math.min(2,width/2));
       ctx.fillStyle=palette.crop;
       ctx.fill();
+    }
+    if(Number.isFinite(remaining)) {
+      ctx.textAlign='center';
+      ctx.font='bold 8px system-ui';
+      ctx.strokeStyle='#f5e8c9';
+      ctx.lineWidth=2.5;
+      ctx.strokeText(`${remaining}s`,x,y-5);
+      ctx.fillStyle='#3e4b31';
+      ctx.fillText(`${remaining}s`,x,y-5);
     }
     ctx.restore();
   }

@@ -21,7 +21,7 @@ const Upgrades = (() => {
     ['riceMill','Rice Mill','mill'],['riceGrinder','Rice Flour Grinder','riceFlour'],
     ['noodlePress','Noodle Press','riceNoodles'],['oilPress','Bean and Oil Machine','pressPeanuts'],
   ]) {
-    const speed=station==='riceMill'?{stat:'Production time',values:[30,25,20,15],unit:'s'}:
+    const speed=station==='riceMill'?{stat:'Production time',values:[Production.machines.mill.seconds,25,20,15],unit:'s'}:
       {stat:'Time saved',values:[0,100/6,100/3,50],unit:'%'};
     define(`${station}-speed`,'Machines',`${name} · Speed`,speed.stat,speed.values,[2500,5000,10000],{art:station,requires:station,unit:speed.unit,recipe});
     define(`${station}-slots`,'Machines',`${name} · Slots`,'Parallel batches',[1,2,3,4],[2500,5000,10000],{art:station,requires:station});

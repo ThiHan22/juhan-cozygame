@@ -1,5 +1,46 @@
 # Living Together test report
 
+## Phase 5.4.3–5.4.5 Myanmar home and daily life
+
+- Playable desktop Chrome verified both bathing routes and covered scoop poses, the circular timer, one draw per bath, and hygiene at 100 for each bather. A reload resumed Juju’s bath without spending another unit of water. Juju mopped the bathroom, swept, made the bed, collected dirty outfits and finished automatic handwashing.
+- Desktop Chrome verified individual seat recovery, two distinct settee seats, radio toggle, insufficient tea stock, individual and shared tea, optional snack deduction and a reload during tea with no duplicate deduction. Ma Thida’s tea and snack purchases added items to Thihan’s bag and charged the shared balance.
+- Adopted Lucky accepted an indoor invitation from the farmyard. His existing pet, play, sit and sleeping poses rendered in the living room. Pet and play awarded friendship on completion. Both characters rendered their own sleeping sprite at the correct pillow. The normal overnight sequence reached Days 2 through 5 and both returned to idle at each wake.
+- The existing stove and dining checks passed for ingredient shortages, desktop ingredient drag, cooking save and reload, single serving, and shared dining. Steamed Rice used the actual 30-second timer and Mohinga the actual 60-second timer. The stove remained accessible on Days 3–5.
+- Chrome emulation at iPad landscape, Android phone portrait and iPhone portrait sizes passed one-finger diagonal pan, tap on release, anchored pinch, gesture handoff, 3× zoom and reset. Desktop mouse drag, wheel pan and Ctrl-wheel zoom passed. Physical touchscreen and Safari coverage was unavailable.
+- The automated suite passed all 164 tests. The new tests cover saved bath progress, bathroom dirt, exact tea and snack deduction, and indoor Lucky state.
+
+### Files changed in this pass
+
+- Runtime and art — `src/main.js`, `src/entities/character-pack-poses.js`, `src/entities/character-visuals.js`, `src/entities/characters.js`, `src/scenes/production-art.js`, `src/scenes/world-art.js`
+- Systems and UI — `src/systems/audio.js`, `src/systems/bag-inventory.js`, `src/systems/bathroom.js`, `src/systems/chapter.js`, `src/systems/housekeeping.js`, `src/systems/kitchen.js`, `src/systems/lucky.js`, `src/systems/quick-housekeeping.js`, `src/ui/lucky.js`, `src/ui/world-targets.js`
+- Tests and documentation — `tests/day1.cjs`, `ROADMAP.md`, `TASKS.md`, `TEST_REPORT.md`, `docs/ANIMATION_ARTWORK_GAPS.md`, `docs/DAILY_ROUTINE_SYSTEM.md`, `docs/HOUSEKEEPING_SYSTEM.md`
+
+## Phase 5.4 Myanmar kitchen and dining
+
+- Day 1 in playable desktop Chrome reproduced disabled Cook actions for missing ingredients and locked Fish Curry. A real ingredient drag and tap enabled Steamed Rice. Starting deducted one rice and water from Main Storage. Juju transitioned from walking to preparation and stirring. The 30-second batch resumed after reloading, went into storage once, and produced a single individually eaten portion while another stayed in storage.
+- Day 2 used an isolated shared-stock fixture with noodles, chickpea flour and one identifiable freshwater fish. The 60-second Mohinga batch withdrew the ingredients once, consumed the reserved fish, and showed the selected dish at both floor seats. Both diners completed the meal. A separate stored-Mohinga run verified Gentle Smile during eating. Days 3, 4 and 5 were reached through the normal overnight flow and reopened the stove successfully.
+- Chrome iPad emulation verified ingredient taps, a touch drag, camera zoom controls and a two-finger pinch. A physical iPad and iPadOS Safari were unavailable for the test.
+- All 161 automated tests passed. The kitchen checks cover locked recipes, old cooking durations, water and ingredient cancellation, individual and shared portions, meal reloading, and the shared happiness bonus.
+
+## Final Juju and Thihan Gentle Smile and running
+
+- The local playable Chrome game exercised both characters on Days 1, 2, 3 and 5 after ordinary night transitions. Each checkpoint tested indoor walking and standing, exit and entry, a walk-to-run-to-idle transition on the farmyard, and all eight authored frames. The Village Road tests on Days 1 and 5 exercised the mirrored and rear-view directions and returned through the farmyard. The final Day 5 reload retained Thihan and indoor idle. Open-ground probes used isolated files with valid character positions.
+- Juju’s live sweep rendered the Gentle Smile overlay over the original broom cel. Playable screenshots verify the approved idle faces, south-east run poses, shoulder bags and ground alignment. Alternate wardrobe colors rendered on Days 2, 3 and 5.
+- iPad landscape and Pixel 7 portrait Chrome emulation completed runs for both characters in the farmyard and village. Separate iPad and iPhone geometry emulation verified that drags and pinches moved the camera while Thihan stayed still and browser zoom remained at 1. This run used browser emulation. Physical touchscreens and iPadOS Safari were unavailable.
+- All 159 automated tests passed. They cover both eight-frame clips, their original facings, shared anchors, clothing-mask registrations, emotion assets, and gesture cancellation.
+
+## Juju Gentle Smile and running
+
+- Desktop Chrome showed the walk-to-run-to-idle transition and all eight running frames in the farmyard and village. South-east used the supplied cels, south-west mirrored them, and north-west used the rear-view rig. The playthrough used normal sleep to reach Days 2 and 3. Both later days rendered the full run cycle with the saved alternate outfit.
+- Chrome touch emulation passed outdoor running in both scenes with an iPad landscape viewport and a Pixel 7 portrait viewport. A separate tablet test verified the indoor walking limit and that panning and pinching did not start a route. The outdoor double tap kept browser zoom at 1. Physical touchscreen devices and iPadOS Safari were unavailable.
+- The automated suite passed 158 tests, including fixed-scale running cels, wardrobe masks, direction and gesture cancellation.
+
+## Mobile camera gesture follow-up
+
+- Chrome emulation verified several move events in a single one-finger drag, tap on release, a pinch immediately after a two-finger pan, and one-to-two-to-one contact handoff. Tests covered the house, farmyard and village in landscape iPad emulation, and the house in iPhone and Android portrait emulation.
+- The tablet run verified both zoom limits, camera reset, selected doghouse dragging, pinch cancellation, empty-ground panning in Edit Farm and working touch controls after sleep. The Android run scrolled a populated inventory independently of the camera. Desktop Chrome verified mouse drag, ordinary wheel pan and Ctrl-wheel zoom. Native trackpad gesture handling was exercised in automated tests. Physical touchscreen devices and mobile Safari were unavailable.
+- All 156 automated tests passed.
+
 ## Character rendering and mobile camera
 
 - Local Chrome played through nine normal shared bedtimes and reloaded Day 10 at 6:00 AM. Juju and Thihan each rendered all six walking frames in all four facings on Days 1, 2, 3, 5 and 10. Day 1 also exercised both characters in the farmyard and village, with the normal portal and loading flow in both directions. Direction probes used open navigation positions in isolated test slots.

@@ -192,7 +192,7 @@ const HouseholdUI = (() => {
       };
     }
 
-    function cooking({kitchen,context,person,start,bring,stored,cancel,storeRice,storeMeal,hints}) {
+    function cooking({kitchen,context,person,start,bring,stored,cancel,storeRice,storeMeal,fillWater,hints}) {
       const content=node('div','','simple-cooking');
       const controls=node('div','','routine-actions');
       const jobs=Kitchen.jobs(kitchen);
@@ -218,8 +218,11 @@ const HouseholdUI = (() => {
           card.append(bar);
           if(!entry.prepaid) card.append(button('Cancel cooking',()=>cancel(entry.id)));
         } else {
-          if(entry===kitchen.ready) card.append(button('Bring',bring,{primary:true,disabled:entry.delivery}));
-          else card.append(node('p','Waiting at the stove'));
+          const count=Kitchen.portionCount(entry.portions);
+          card.append(node('small',`${count} ${count===1?'portion':'portions'}`));
+          card.append(button('Bring',()=>bring(entry.id),{
+            primary:true,disabled:entry.delivery||entry!==kitchen.ready&&(kitchen.ready.place==='hand'||kitchen.ready.requested),
+          }));
           if(entry.place==='stove') {
             const actions=node('div','','routine-actions');
             const status=node('p','','recipe-status');
@@ -238,12 +241,31 @@ const HouseholdUI = (() => {
           recipes:Object.entries(Production.meals).map(([id,recipe])=>[id,{
             ...recipe,seconds:Upgrades.duration(recipe.seconds,Upgrades.reduction(context.upgrades,'juju-cooking')),
           }]),
-          stock:id=>Kitchen.recipeStock(kitchen,context,id),run:start,label:'Cook',hints,
+          stock:id=>Kitchen.recipeStock(kitchen,context,id),run:start,label:'Cook',hints,compact:true,
           blocked:person.energy<Kitchen.config.energy?'Rest to recover enough energy.':'',
           specimens:()=>Kitchen.storedFish(context),
         }));
-        if(!jobs.length&&!ready.length&&Object.entries(kitchen.stock.pantry).some(([id,count])=>id.startsWith('meal-')&&count>=Kitchen.config.portions)) {
-          controls.append(button('Use prepared food from the fridge',stored));
+        const water=Kitchen.amount(kitchen,context,'pantry','water');
+        if(water<Kitchen.config.cookingWater) {
+          const notice=node('small');
+          notice.setAttribute('role','status');
+          controls.append(button('Fill cooking water',()=>{notice.textContent=fillWater()??'';}),notice);
+        }
+        const portions=!jobs.length&&!ready.length?Kitchen.storedMeals(kitchen):[];
+        if(portions.length) {
+          const storedSection=node('section','','kitchen-stored');
+          storedSection.append(node('h3','Prepared food in Main Storage'));
+          for(const {id,portions:count} of portions) {
+            const row=node('div','','kitchen-stored-item');
+            const notice=node('small');
+            notice.setAttribute('role','status');
+            row.append(ProductionArt.picture(id),node('strong',Kitchen.mealName(id)),node('small',`${count} available`),
+              button('Take one',()=>{notice.textContent=stored(id,1)??'';}));
+            if(count>=2) row.append(button('Take two',()=>{notice.textContent=stored(id,2)??'';}));
+            row.append(notice);
+            storedSection.append(row);
+          }
+          controls.append(storedSection);
         }
       }
       content.append(controls);

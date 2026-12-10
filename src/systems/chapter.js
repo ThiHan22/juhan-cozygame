@@ -100,11 +100,15 @@ const ChapterStory = (() => {
     }
     for(const id of Object.keys(conversations)) if(Number.isSafeInteger(raw?.talks?.[id])) state.talks[id]=Math.max(1,Math.min(day,raw.talks[id]));
     const pair=raw?.together;
-    if(['hug','hands','sit','relax','pet'].includes(pair?.kind)&&['gather','perform'].includes(pair.phase)&&
+    if(['hug','hands','sit','relax','pet','tea'].includes(pair?.kind)&&['gather','perform'].includes(pair.phase)&&
       ['juju','thithi'].includes(pair.owner)&&['house','garden','road'].includes(pair.zone)&&
       Number.isFinite(pair.remaining)&&pair.remaining>0) {
       state.together={kind:pair.kind,phase:pair.phase,owner:pair.owner,zone:pair.zone,remaining:Math.min(30,pair.remaining)};
-      if(pair.goal&&Number.isFinite(pair.goal.x)&&Number.isFinite(pair.goal.y)) state.together.goal={x:pair.goal.x,y:pair.goal.y};
+      if(pair.kind==='tea') {
+        if(pair.zone!=='house') state.together=null;
+        else Object.assign(state.together,{shared:pair.shared===true,snack:pair.snack===true});
+      }
+      if(state.together&&pair.goal&&Number.isFinite(pair.goal.x)&&Number.isFinite(pair.goal.y)) state.together.goal={x:pair.goal.x,y:pair.goal.y};
     }
     return state;
   }

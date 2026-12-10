@@ -36,7 +36,7 @@ const CharacterHUD = (() => {
       if(person.action?.pose==='give-gift') return 'Giving a gift';
       if(person.action?.pose==='receive-gift') return 'Receiving a gift';
       if(person.action&&person.action.pose!=='celebrate') return 'Working';
-      if(person.moving||person.route.length) return 'Walking';
+      if(person.moving||person.route.length) return person.running&&CharacterVisual.canRun(person)?'Running':'Walking';
       return 'Idle';
     }
 

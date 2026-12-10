@@ -60,7 +60,7 @@ const LuckyUI = (() => {
       meter.value=state.friendship;
       meter.setAttribute('aria-label','Friendship progress');
       details.append(hearts,node('small',`Friendship · ${level} of ${Lucky.config.hearts} hearts`),meter);
-      details.append(node('small',ready?'Repaired doghouse':'Safe spot by the porch'));
+      details.append(node('small',state.indoor?'Living room':ready?'Repaired doghouse':'Safe spot by the porch'));
       if(state.stay) details.append(node('small','Staying here'));
       if(state.follow) details.append(node('small',`Following ${state.follow==='juju'?'Juju':'Thihan'} in the farmyard`));
     } else details.append(node('p','Offer food, water, and a gentle pet so he feels safe.'));
@@ -75,20 +75,27 @@ const LuckyUI = (() => {
         return control;
       };
       actions.append(timed('Pet','pet'),timed('Play','play'));
-      add('Follow me','follow',false);
-      add('Stay','stay',false);
-      add('Go Home','home',false);
-      add('Give water','water',!water||state.bowls.water);
-      const picker=node('select');
-      picker.setAttribute('aria-label','Food for Lucky');
-      for(const item of food) picker.append(new Option(item.label,item.id));
-      const serving=node('div','','lucky-food');
-      if(food.length) serving.append(picker);
-      const feed=timed('Feed','feed',picker);
-      feed.dataset.food=String(food.length>0);
-      serving.append(feed);
-      actions.append(serving);
-      if(!food.length) content.append(node('p','Bring dog food or a fish to feed Lucky.'));
+      if(state.indoor) {
+        add('Sit nearby','stay',false);
+        add('Rest here','indoor-rest',!!state.action);
+        add('Go outside','outside',!!state.action);
+      } else {
+        add('Come inside','inside',!!state.action);
+        add('Follow me','follow',false);
+        add('Stay','stay',false);
+        add('Go Home','home',false);
+        add('Give water','water',!water||state.bowls.water);
+        const picker=node('select');
+        picker.setAttribute('aria-label','Food for Lucky');
+        for(const item of food) picker.append(new Option(item.label,item.id));
+        const serving=node('div','','lucky-food');
+        if(food.length) serving.append(picker);
+        const feed=timed('Feed','feed',picker);
+        feed.dataset.food=String(food.length>0);
+        serving.append(feed);
+        actions.append(serving);
+        if(!food.length) content.append(node('p','Bring dog food or a fish to feed Lucky.'));
+      }
     } else {
       add(state.care.pet?'Comforted':'Pet','pet',state.care.pet);
       add(state.care.food?'Fed':'Offer starter food','feed',state.care.food);
@@ -98,7 +105,7 @@ const LuckyUI = (() => {
     const status=node('p',last,'lucky-message');
     status.setAttribute('role','status');
     content.append(actions,status);
-    household.render('lucky-care',adopted?'Lucky':'The little terrier','Farmyard',content);
+    household.render('lucky-care',adopted?'Lucky':'The little terrier',state.indoor?'Living room':'Farmyard',content);
     refresh(household,state);
   }
   function refresh(household,state) {

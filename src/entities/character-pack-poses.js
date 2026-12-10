@@ -93,6 +93,7 @@ const CharacterPackPoses = (() => {
       const stepDirection=direction==='front'?'front_right':direction==='back'?'rear_right':direction;
       return {clip:VisualPacks.clip(actor,`walk_${stepDirection}`),scale:walkScale[actor],grounded:true,bakedBag:true};
     }
+    if(pose==='bath') return {...still(actor,'daily/bathe',.136,false),idleHeight:height[actor],flip:left};
     const side=left?'left':'right';
     if(outdoor&&(pose==='pick'||pose==='harvest'&&crop&&crop!=='tomato'))
       return still(actor,`farm_directional/collect_${side}`,.26);
@@ -127,6 +128,7 @@ const CharacterPackPoses = (() => {
     if(zone!=='house'||houseWarmed) return;
     houseWarmed=true;
     for(const actor of ['Juju','Thihan']) {
+      VisualPacks.ready(VisualPacks.get(`character/${actor}/daily/bathe.png`));
       for(const name of ['sweep','mop','laundry','dishes']) VisualPacks.warm(VisualPacks.clip(actor,name).frames);
     }
   }

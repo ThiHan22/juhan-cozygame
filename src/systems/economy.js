@@ -20,6 +20,9 @@ const Economy = (() => {
     bakeryOven:{name:'Bakery Oven',retired:true},
   };
 
+  const workshop=['riceMill','oilPress','riceGrinder','noodlePress'];
+  const atWorkshop=id=>workshop.includes(id);
+
   const clock=minute=>GameTime.format(minute).replace(':00 ',' ');
   const marketHours=()=>`${clock(config.opens)} to ${clock(config.closes)}`;
   const marketEvents=[
@@ -188,7 +191,7 @@ const Economy = (() => {
   }));
 
   function selectGoal(state,id) {
-    if(id!==null&&(!Object.hasOwn(equipment,id)||equipment[id].retired)) return failure('Choose equipment from Uncle Ben’s catalog.');
+    if(id!==null&&(!Object.hasOwn(equipment,id)||equipment[id].retired)) return failure('Choose equipment from the catalog.');
     state.goal=id;
     return {ok:true};
   }
@@ -295,5 +298,5 @@ const Economy = (() => {
     return {ok:true,message:'Rent paid. The house is yours to enjoy for another month.'};
   }
 
-  return {config,buy,sell,recordUpgrade,equipment,installed,hens,coopCapacity,availability,equipmentStock,selectGoal,savings,orderEquipment,placementPending,installEquipment,takeDeliveryNotice,speakers,marketHours,marketEvents,marketNotices,initial,restore,advanceDay,market,offers,saleRisksMeal,trade,payRent};
+  return {config,buy,sell,recordUpgrade,equipment,atWorkshop,installed,hens,coopCapacity,availability,equipmentStock,selectGoal,savings,orderEquipment,placementPending,installEquipment,takeDeliveryNotice,speakers,marketHours,marketEvents,marketNotices,initial,restore,advanceDay,market,offers,saleRisksMeal,trade,payRent};
 })();

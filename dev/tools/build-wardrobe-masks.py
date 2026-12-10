@@ -37,11 +37,17 @@ def garments(image, actor, name):
     if name.stem == "sleep_mat":
         torso = (y > top + height * .33) & (x > left + width * .39) & (x < left + width * .7)
         lower = (y > top + height * .33) & (x > left + width * .52)
-    if actor == "Juju":
+    if name.parent.name == "run" and actor == "Juju":
+        shirt = (red >= 155) & (blue >= red + 17) & (abs(red - green) <= 21)
+        longyi = (red >= 112) & (red <= 234) & (green <= .49 * red) & (blue <= .38 * red)
+    elif actor == "Juju":
         # Blouse neutral grays exclude the warm shoulder bag and the brightest plate highlights.
         shirt = (red >= 188) & (red <= 246) & (green >= red - 12) & (blue >= red - 14) & (blue >= green - 9)
         longyi = ((red >= 108) & (red <= 232) & (green <= .535 * red) &
                   (blue <= .365 * red) & (red - green >= 64) & (green >= blue + 10))
+    elif name.parent.name == "run":
+        shirt = (red >= 87) & (green >= red + 11) & (blue >= green - 10) & (blue <= green + 12)
+        longyi = (red >= 39) & (red <= 111) & (green >= red + 4) & (blue >= green + 3)
     else:
         shirt = ((red >= 90) & (green >= red + 13) & (green >= 107) &
                  (blue >= green - 14) & (blue < green + 8))
@@ -51,17 +57,18 @@ def garments(image, actor, name):
 
 
 def build():
-    files = character_images()
+    files = [(PACK / "character" / file, Path(file).parts[0]) for file in character_images()]
+    for actor in ACTORS:
+        files.extend((file, actor) for file in sorted((OUTPUT / actor.lower() / "run").glob("*.png")))
     rows = (len(files) * 2 + COLUMNS - 1) // COLUMNS
     atlas = Image.new("L", (COLUMNS * CELL, rows * CELL))
     paths = {}
-    for i, file in enumerate(files):
-        name = Path(file)
-        with Image.open(PACK / "character" / name) as source:
+    for i, (name, actor) in enumerate(files):
+        with Image.open(name) as source:
             image = source.convert("RGBA")
         size = (CELL - 2, CELL - 2)
-        paths[f"assets/packs/character/{file}"] = i * 2
-        for j, data in enumerate(garments(image, name.parts[0], name)):
+        paths[name.relative_to(ROOT).as_posix()] = i * 2
+        for j, data in enumerate(garments(image, actor, name)):
             index = i * 2 + j
             mask = Image.fromarray(data.astype(np.uint8)).resize(size, Image.Resampling.LANCZOS)
             atlas.paste(mask, (index % COLUMNS * CELL + 1, index // COLUMNS * CELL + 1))

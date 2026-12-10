@@ -125,6 +125,20 @@ test('ten CSS pixels separate a tap from diagonal one-finger panning',()=>{
   assert(touch('click',{clientX:422,clientY:200}).stopped);
 });
 
+test('implicit capture transfer from canvas does not end a one-finger drag',()=>{
+  const {stage,canvas,pointer,end,position,window}=camera(true);
+  const touch=(type,clientX)=>pointer(type,{pointerType:'touch',clientX});
+  touch('pointerdown',410);
+  touch('pointermove',430);
+  const crossedThreshold=position();
+  assert(stage.hasPointerCapture(1));
+  window.fire('lostpointercapture',{target:canvas,pointerId:1});
+  touch('pointermove',451);
+  assert(Math.abs(parseFloat(position().left)-parseFloat(crossedThreshold.left)-21)<.001);
+  end({clientX:451});
+  assert(touch('click',451).stopped);
+});
+
 test('pinch cancels an object preview and hands off smoothly to the remaining finger',()=>{
   const moves=[];
   const {pointer,position,end,flush,view}=camera(true,{
@@ -218,8 +232,8 @@ test('room framing survives resize without following a character and resets to o
   assert(parseFloat(position().width)<parseFloat(resizedRoom.width));
 });
 
-test('two-finger centroid panning locks scale through later finger drift and consumes the gesture click',()=>{
-  const {pointer,end,position,flush}=camera(true);
+test('two-finger centroid panning tolerates finger drift and still allows a later pinch',()=>{
+  const {pointer,end,position,flush,view}=camera(true);
   const original=position();
   const touch=(type,pointerId,clientX,clientY)=>pointer(type,{pointerType:'touch',pointerId,clientX,clientY});
   touch('pointerdown',1,365,160);
@@ -229,10 +243,17 @@ test('two-finger centroid panning locks scale through later finger drift and con
   flush();
   assert.notEqual(position().left,original.left);
   assert.equal(position().width,original.width);
-  touch('pointermove',2,492,185);
+  touch('pointermove',2,446,185);
   flush();
   assert.equal(position().width,original.width);
-  end({pointerId:1,clientX:396,clientY:185});
+  const mid=421;
+  const anchor=view.toArt(mid,185);
+  touch('pointermove',1,350,185);
+  touch('pointermove',2,492,185);
+  flush();
+  assert(parseFloat(position().width)>parseFloat(original.width));
+  assert(Math.abs(view.toArt(mid,185).x-anchor.x)<.01);
+  end({pointerId:1,clientX:350,clientY:185});
   end({pointerId:2,clientX:492,clientY:185});
   assert(touch('click',1,396,185).stopped);
 });
@@ -343,4 +364,21 @@ test('a cancelled touch gesture discards pending changes and allows a fresh sing
   touch('pointerdown',{clientX:390});
   end({clientX:390});
   assert(!touch('click',{clientX:390}).stopped);
+});
+
+test('camera gestures invalidate a ground double-tap candidate while ordinary taps leave it valid',()=>{
+  const {view,pointer,end}=camera(true);
+  const touch=(type,fields={})=>pointer(type,{pointerType:'touch',...fields});
+  const initial=view.gestureRevision();
+  touch('pointerdown');
+  end();
+  assert.equal(view.gestureRevision(),initial);
+  touch('pointerdown');
+  touch('pointermove',{clientX:421});
+  end({clientX:421});
+  assert(view.gestureRevision()>initial);
+  const afterDrag=view.gestureRevision();
+  touch('pointerdown');
+  touch('pointerdown',{pointerId:2,clientX:448});
+  assert(view.gestureRevision()>afterDrag);
 });

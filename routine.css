@@ -154,3 +154,15 @@
 .quick-job progress { flex:1 1 65px; min-width:48px; }
 .character-vitals .quick-progress { height:4px; color:#aa8148; }
 .routine-shortcuts { flex-wrap:wrap; }
+
+.simple-cooking .kitchen-recipes .recipe-list {
+  grid-template-columns:repeat(auto-fit,minmax(86px,1fr));
+}
+.kitchen-recipes .recipe-card[data-unavailable=true] { opacity:.76; }
+.kitchen-recipes .recipe-card canvas { width:100%; max-width:84px; height:54px; }
+.kitchen-recipes .recipe-ingredient { min-width:0; }
+.kitchen-recipes .recipe-drop { min-height:50px; display:grid; place-items:center; }
+.kitchen-stored { display:grid; gap:8px; width:100%; }
+.kitchen-stored-item { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+.kitchen-stored-item canvas { width:56px; height:38px; }
+.kitchen-stored-item button { min-height:36px; }

@@ -2,7 +2,7 @@
 
 const FarmTerrain = (() => {
   const step=1.5;
-  const limits={potato:8,carrot:8,tomato:8,cucumber:8,chili:8,paddy:8,peanut:8,chickpea:8,sesame:8};
+  const limits={potato:8,carrot:8,tomato:8,cucumber:8,chili:8,paddy:8,peanut:8,chickpea:8,sesame:8,cabbage:8,'mung-bean':8,onion:8};
   const obstacles={
     weeds:{name:'Weeds',tool:'sickle',icon:'sickle',energy:3,ms:840,material:'grass',count:1},
     grass:{name:'Tall grass',tool:'sickle',icon:'sickle',energy:3,ms:720,material:'grass',count:2},

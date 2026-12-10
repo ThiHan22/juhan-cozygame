@@ -12,7 +12,7 @@ const Lucky = (() => {
     play:{pose:'play',seconds:10,cooldown:60,friendship:12,happiness:18},
   };
   const spots={
-    gate:{x:12.7,y:20.24},porch:{x:8.92,y:15.42},doghouse:{x:9.5272,y:21.04},
+    gate:{x:12.7,y:20.24},porch:{x:8.92,y:15.42},doghouse:{x:9.5272,y:21.04},livingRoom:{x:4.83,y:10.84},
   };
   const wander=[{x:12.25,y:17.51},{x:8.84,y:17.12},{x:14.07,y:18.6},{x:10.84,y:19.01}];
   const stages=['waiting','queued','rescue','care','leading','welcome','adopted'];
@@ -49,7 +49,7 @@ const Lucky = (() => {
   const initial=()=>({
     stage:'waiting',balanceDay:null,rescueMorning:null,rescueCompleted:false,line:0,...spots.gate,facing:'left',activity:'sit',hunger:42,happiness:30,
     care:{food:false,water:false,pet:false},bowls:{food:false,water:false},action:null,follow:null,
-    homeOrder:false,stay:false,restLoad:0,watchCooldown:0,friendship:0,cooldowns:{},
+    homeOrder:false,stay:false,indoor:false,indoorRest:0,restLoad:0,watchCooldown:0,friendship:0,cooldowns:{},
     feedHistory:{servings:0,last:null},
   });
   const visible=state=>['rescue','care','leading','welcome','adopted'].includes(state.stage);
@@ -93,7 +93,10 @@ const Lucky = (() => {
       state.line=Math.max(0,Math.min(lines.length-1,step));
     }
     if(owner(raw.follow)&&state.stage==='adopted') state.follow=raw.follow;
-    state.homeOrder=raw.homeOrder===true;
+    state.indoor=state.stage==='adopted'&&raw.indoor===true;
+    state.indoorRest=state.indoor&&Number.isFinite(raw.indoorRest)?Math.min(20,Math.max(0,raw.indoorRest)):0;
+    state.homeOrder=!state.indoor&&raw.homeOrder===true;
+    if(state.indoor) state.follow=null;
     state.stay=raw.stay===true&&!state.follow&&!state.homeOrder;
     state.watchCooldown=Number.isFinite(raw.watchCooldown)?Math.max(0,Math.min(config.watchCooldown,raw.watchCooldown)):0;
     if(Number.isSafeInteger(raw.feedHistory?.servings)) state.feedHistory.servings=Math.max(0,raw.feedHistory.servings);
@@ -192,6 +195,23 @@ const Lucky = (() => {
       return {pet:'He’s starting to trust us.',feed:'Lucky eats the little rescue portion.',water:'Lucky laps up the fresh water.'}[command];
     }
     if(state.stage!=='adopted') return '';
+    if(['inside','outside','indoor-rest'].includes(command)&&!state.action) {
+      if(command==='indoor-rest'&&!state.indoor) return '';
+      if(command==='indoor-rest') {
+        state.indoorRest=20;
+        state.activity='sleep';
+        return 'Lucky curls up for a nap.';
+      }
+      state.indoor=command==='inside';
+      state.indoorRest=0;
+      state.stay=false;
+      state.follow=null;
+      state.homeOrder=false;
+      state.activity='sit';
+      if(!state.indoor) Object.assign(state,spots.porch);
+      return state.indoor?'Lucky will wait in the living room.':'Lucky heads back to the porch.';
+    }
+    if(state.indoor&&!['play','pet','stay'].includes(command)) return '';
     if(Object.hasOwn(careActions,command)) {
       if(careProblem(state,command)) return '';
       const spec=careActions[command];
@@ -201,6 +221,7 @@ const Lucky = (() => {
         state.feedHistory.servings++;
         if(typeof serving==='string') state.feedHistory.last=serving.slice(0,64);
       }
+      state.indoorRest=0;
       state.action={kind:spec.pose,duration:spec.seconds,remaining:spec.seconds,command,actor:owner(person)?person:null};
       state.activity=spec.pose;
       return {pet:'Lucky leans in for a pet.',feed:'Lucky tucks into his serving.',play:'Lucky is ready to play!'}[command];
@@ -287,6 +308,14 @@ const Lucky = (() => {
       state.action=null;
       state.activity='sit';
       return true;
+    }
+    if(state.indoor) {
+      const night=minute>=config.night||minute<config.morning;
+      state.indoorRest=Math.max(0,state.indoorRest-seconds);
+      state.activity=night||state.indoorRest>0?'sleep':'sit';
+      nav.aim=null;
+      nav.points=[];
+      return false;
     }
     if(['rescue','care','welcome'].includes(state.stage)||held&&state.stage==='adopted') {
       if(state.activity!=='sleep') state.activity='sit';

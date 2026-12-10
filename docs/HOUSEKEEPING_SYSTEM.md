@@ -13,7 +13,7 @@ Open **Housekeeping**, select Juju or Thihan, and assign an available task. Sele
 | Make the bed | 5 | 5 |
 | Wipe, tidy or pick up rubbish | 5 | Existing cost per object |
 
-Timers start at the work position. Durations and the reminder interval live in `QuickHousekeeping.config`. Each automatic stage has a 20-second cap. Work advances in real elapsed gameplay time while the selected world phase stays put. Explicit Pause, the title screen, the overnight screen and a hidden browser tab suspend work. Closing the game adds no offline progress. Shortages of energy pause the job. Normal rest takes 30 seconds.
+Timers start at the work position. Durations and the reminder interval live in `QuickHousekeeping.config`. New automatic assignments run for 5–20 seconds, including efficiency upgrades. A finished bath can leave one bathroom stain per day. Clearing it uses the same timed mop task as the other floors. Work advances in real elapsed gameplay time while the selected world phase stays put. Explicit Pause, the title screen, the overnight screen and a hidden browser tab suspend work. Closing the game adds no offline progress. Shortages of energy pause the job. Normal rest takes 30 seconds.
 
 The Housekeeping panel offers **Pause**, **Resume** and **Cancel**. Direct movement or selecting a different world interaction pauses the selected character’s assignment so the player can take control. Switching characters leaves the assignment running. Each worker holds one assignment, and jobs share reservations for the same furniture, plates or laundry equipment. Bedtime and meal attendance can temporarily give the worker’s assignment a break. The remaining time and reserved items stay with the saved assignment.
 

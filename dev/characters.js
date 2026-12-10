@@ -35,16 +35,16 @@
     const mood=controls.emotion.value,pose=controls.activity.value,facing=controls.facing.value;
     const outfitId=Number(controls.outfit.value);
     const scale=Number(controls.scale.value);
-    const moving=['walk','carry','ingredients'].includes(pose);
+    const moving=['walk','run','carry','ingredients'].includes(pose);
     const showCutout=controls.reference.checked;
-    const options={pose,facing,mood,sourceFrames:showCutout,wearBag:!showCutout};
+    const options={pose,facing,mood,sourceFrames:showCutout,wearBag:pose==='run'||!showCutout};
     const animation=CharacterAssets.animation(profile.id,pose,facing,{
       outdoor:options.wearBag,mood,sourceFrames:showCutout,
     });
     const interval=animation.frameCount*animation.frameDuration+400;
     const elapsed=(now-started)%interval;
     const person={...profile,...Laundry.palette(profile.id,outfitId),outfitId,energy:100,facing,moving,
-      still:!controls.animate.checked,stride:(now-started)*CharacterVisual.walkSpeed/1000,
+      still:!controls.animate.checked,stride:(now-started)*(pose==='run'?CharacterVisual.runSpeed:CharacterVisual.walkSpeed)/1000,
       carried:[],dampCarry:0,action:{pose,start:now-elapsed}};
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();

@@ -179,8 +179,8 @@ const House = (() => {
     { id:'sink',type:'sink',x:9.60,y:.42,w:2.40,d:1.30 },
     { id:'stove',type:'stove',x:12.13,y:.42,w:2.61,d:1.30 },
     { id:'dining-table',type:'dining',x:11.36,y:3.83,w:2.15,d:1.50 },
-    { id:'dining-stool',type:'chair',x:10.36,y:4.20,w:.73,d:.76,facing:'se' },
-    { id:'dining-chair-east',type:'chair',x:13.78,y:4.20,w:.73,d:.76,facing:'nw' },
+    { id:'dining-stool',type:'floor-seat',x:10.36,y:4.20,w:.73,d:.76,facing:'se' },
+    { id:'dining-chair-east',type:'floor-seat',x:13.78,y:4.20,w:.73,d:.76,facing:'nw' },
     { id:'trash-bin',type:'bin',x:14.70,y:2.71,w:.66,d:.61 },
     { id:'wash-tub',type:'wash',x:10.48,y:7.67,w:1.57,d:1.38 },
     { id:'fold-table',type:'fold',x:13.12,y:7.74,w:1.48,d:1.46 },
@@ -210,7 +210,7 @@ const House = (() => {
   ];
   const rests = [
     {id:'sit',kind:'rest',label:'Rest on the daybed',target:'sofa',pose:'sit',seat:[.69,.77],marker:[0,.84,44]},
-    {id:'chair',kind:'rest',label:'Rest on the dining chair',target:'dining-stool',pose:'sit',seat:[.55,.55],marker:[0,.15,50]},
+    {id:'chair',kind:'rest',label:'Sit on the dining mat',target:'dining-stool',pose:'sit',seat:[.55,.55],marker:[0,.15,22]},
     {id:'sleep',kind:'rest',label:'Nap on the bed',target:'bed',pose:'sleep',seat:[.60,.52],marker:[-.43,.52,67]},
   ];
   const tools = [

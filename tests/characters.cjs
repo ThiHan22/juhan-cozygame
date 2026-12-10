@@ -7,11 +7,11 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 function load() {
   const context=vm.createContext({});
-  for(const module of ['assets/packs/catalog','assets/characters/wardrobe-masks','src/scenes/visual-packs','src/systems/energy','src/systems/needs','src/systems/laundry',
+  for(const module of ['assets/packs/catalog','assets/characters/wardrobe-masks','assets/characters/gentle-mouths','src/scenes/visual-packs','src/systems/energy','src/systems/needs','src/systems/laundry',
     'src/entities/character-pack-poses','src/entities/character-visuals']) {
     vm.runInContext(fs.readFileSync(path.join(root,module+'.js'),'utf8'),context);
   }
-  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy,SweetHomePackData,VisualPacks,WardrobeMasks,Laundry})',context);
+  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy,SweetHomePackData,VisualPacks,WardrobeMasks,GentleMouths,Laundry})',context);
 }
 
 test('both actors have all twelve expression portraits and transparent registered cutouts',()=>{
@@ -279,4 +279,56 @@ test('rest and sleep use furniture poses while a gesture never overrides ongoing
   assert.equal(CharacterVisual.resolve({...person,gesture},2500).pose,'idle');
   assert.equal(CharacterVisual.resolve({...person,gesture,householdPose:'cook'},2000).pose,'cook');
   assert.equal(CharacterVisual.resolve({...person,moving:true,still:true,stride:3},2000).frame,0);
+});
+
+test('both characters use eight fixed-scale running cels and mirror from their authored facing',()=>{
+  const {CharacterVisual,WardrobeMasks}=load();
+  assert.equal(CharacterVisual.runSpeed/CharacterVisual.walkSpeed,1.6);
+  for(const [id,folder,ground,originalFacing] of [['juju','juju',424,1],['thithi','thihan',426,-1]]) {
+    const person={id,zone:'garden',energy:100,moving:true,running:true,facing:'se',outfitId:2};
+    for(let frame=0;frame<8;frame++) {
+      const stride=(frame+.1)*CharacterVisual.runSpeed/11;
+      const right=CharacterVisual.resolve({...person,stride},1000);
+      const left=CharacterVisual.resolve({...person,stride,facing:'sw'},1000);
+      assert.equal(right.frame,frame);
+      assert.equal(right.runCel.path,`assets/characters/${folder}/run/${frame+1}.png`);
+      assert.equal(right.runCel.anchor[1],ground);
+      assert.equal(right.runCel.scale,.145);
+      assert.equal(right.runCel.facing,originalFacing);
+      assert.equal(left.runCel.path,right.runCel.path);
+      assert.equal(left.mirror,-1);
+      assert(Number.isInteger(WardrobeMasks.paths[right.runCel.path]));
+      const png=fs.readFileSync(path.join(root,right.runCel.path));
+      assert.equal(png.readUInt32BE(16),320);
+      assert.equal(png.readUInt32BE(20),443);
+    }
+    const rear=CharacterVisual.resolve({...person,zone:'road',facing:'ne'},1000);
+    assert.equal(rear.pose,'run');
+    assert.equal(rear.runCel,null);
+    assert.equal(rear.view,'back');
+    assert.equal(CharacterVisual.resolve({...person,zone:'house'},1000).pose,'walk');
+    assert.equal(CharacterVisual.resolve({...person,carried:[{}]},1000).pose,'carry');
+    const idle=CharacterVisual.resolve({...person,moving:false},1000);
+    assert.equal(idle.pose,'idle');
+    assert.equal(idle.head,`assets/characters/${folder}/idle/head-front.png`);
+  }
+});
+
+test('gentle expression overlays fit their source cels and leave authored emotions available',()=>{
+  const {GentleMouths,CharacterVisual}=load();
+  const atlas=fs.readFileSync(path.join(root,'assets/characters/gentle-mouths.png'));
+  const contacts=Object.entries(GentleMouths);
+  assert(contacts.length>70);
+  for(const [asset,[sx,sy,w,h,x,y]] of contacts) {
+    const frame=fs.readFileSync(path.join(root,asset));
+    assert(!asset.includes('/emotions/'));
+    assert(sx+w<=atlas.readUInt32BE(16)&&sy+h<=atlas.readUInt32BE(20));
+    assert(x>=0&&y>=0&&x+w<=frame.readUInt32BE(16)&&y+h<=frame.readUInt32BE(20),asset);
+  }
+  for(const id of ['juju','thithi']) {
+    const person={id,energy:100,facing:'se',action:{pose:'cook',start:0}};
+    const state=CharacterVisual.resolve(person,1000);
+    assert(GentleMouths[state.sprite.art.path]);
+    assert.match(CharacterVisual.resolve(person,1000,{mood:'happy'}).head,/happy-face/);
+  }
 });

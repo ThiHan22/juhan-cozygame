@@ -18,10 +18,11 @@
 | 5.1 | Import all four original art packs, index assets and review isometric sprite geometry | Implemented |
 | 5.2 | Integrate Juju, Thihan and Lucky artwork into existing activity and position states | Implemented |
 | 5.3 | Live directional walking, indoor idle, activity timing, and [animation artwork gaps](docs/ANIMATION_ARTWORK_GAPS.md) | Implemented |
-| After 5.3 | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
+| 5.4.3–5.4.5 | Traditional bathing, room upkeep, tea at home, indoor Lucky and bedroom presentation | Implemented |
+| Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |
 
 The V2 roadmap supersedes the original seven-day chapter. Existing systems and prior art still provide the foundation. See [game vision](docs/GAME_VISION_V2.md).
 
-The Myanmar kitchen ships with 11 illustrated home recipes. Restaurant ownership and wholesale are future work.
+Phase 5.4 links the Myanmar stove and low dining table to shared household ingredients and stored portions. Steamed Rice and Mohinga use the new timings. Fish Curry and Chickpea Curry await an onion source. Restaurant ownership and wholesale are future work.

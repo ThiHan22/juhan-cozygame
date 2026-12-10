@@ -305,8 +305,9 @@ const OutdoorArt = (() => {
       if(!o.blocks()) return;
       const {x,y,w,d,equipment}=o;
       const point=p(x+w*.52,y+d*.75);
-      const working=production&&Production.atStation(production,equipment).some(([,job])=>job.remaining>0);
-      const art=working&&equipment==='riceMill'?'millWorking':working&&equipment==='oilPress'?'pressWorking':equipment;
+      const jobs=production?Production.atStation(production,equipment):[];
+      const phase=jobs.some(([,job])=>job.remaining===0)?'completed':jobs.length?'processing':'idle';
+      const art=ProductionArt.machineArt(equipment,phase);
       const largest=equipment==='chickenCoop'?123:equipment==='riceGrinder'?74:96;
       ellipse(point.x,point.y,largest*.37,largest*.09,'#44361d35');
       ProductionArt.draw(context(),art,point.x,point.y,largest,largest);

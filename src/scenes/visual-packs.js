@@ -6,7 +6,8 @@ const VisualPacks = (() => {
   const warmed=new WeakSet();
   const readyClips=new WeakSet();
   const tinted=new Map();
-  const maskAtlas={path:'assets/characters/wardrobe-masks.png'};
+  const maskAtlas={path:'assets/characters/wardrobe-masks.png?v=gentle-run2'};
+  const smileAtlas={path:'assets/characters/gentle-mouths.png?v=gentle-run2'};
   function load({path}) {
     if(!images.has(path)) {
       const image=new Image();
@@ -26,6 +27,7 @@ const VisualPacks = (() => {
   }
   function warmWardrobe() {
     load(maskAtlas);
+    load(smileAtlas);
   }
   function wardrobeImage(art,image,fabric) {
     const index=WardrobeMasks.paths[art.path];
@@ -64,7 +66,7 @@ const VisualPacks = (() => {
     tinted.set(key,output);
     return output;
   }
-  function draw(ctx,art,x,y,{scale,anchor=art.anchor,flip=false,mask,fabric}={}) {
+  function draw(ctx,art,x,y,{scale,anchor=art.anchor,flip=false,mask,fabric,gentleSmile=false}={}) {
     const image=load(art);
     if(!image.complete||!image.naturalWidth) return false;
     ctx.save();
@@ -73,6 +75,11 @@ const VisualPacks = (() => {
     ctx.translate(-anchor[0],-anchor[1]);
     if(mask) ctx.clip(mask);
     ctx.drawImage(fabric?wardrobeImage(art,image,fabric):image,0,0);
+    const smile=gentleSmile&&GentleMouths[art.path];
+    if(smile&&ready(smileAtlas)) {
+      const [sx,sy,w,h,x,y]=smile;
+      ctx.drawImage(load(smileAtlas),sx,sy,w,h,x,y,w,h);
+    }
     ctx.restore();
     return true;
   }

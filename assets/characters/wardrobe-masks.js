@@ -194,5 +194,21 @@ const WardrobeMasks = {cell:88,columns:12,paths:{
   "assets/packs/character/Thihan/walk/rear_right_03.png": 380,
   "assets/packs/character/Thihan/walk/rear_right_04.png": 382,
   "assets/packs/character/Thihan/walk/rear_right_05.png": 384,
-  "assets/packs/character/Thihan/walk/rear_right_06.png": 386
+  "assets/packs/character/Thihan/walk/rear_right_06.png": 386,
+  "assets/characters/juju/run/1.png": 388,
+  "assets/characters/juju/run/2.png": 390,
+  "assets/characters/juju/run/3.png": 392,
+  "assets/characters/juju/run/4.png": 394,
+  "assets/characters/juju/run/5.png": 396,
+  "assets/characters/juju/run/6.png": 398,
+  "assets/characters/juju/run/7.png": 400,
+  "assets/characters/juju/run/8.png": 402,
+  "assets/characters/thihan/run/1.png": 404,
+  "assets/characters/thihan/run/2.png": 406,
+  "assets/characters/thihan/run/3.png": 408,
+  "assets/characters/thihan/run/4.png": 410,
+  "assets/characters/thihan/run/5.png": 412,
+  "assets/characters/thihan/run/6.png": 414,
+  "assets/characters/thihan/run/7.png": 416,
+  "assets/characters/thihan/run/8.png": 418
 }};

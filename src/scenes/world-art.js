@@ -392,6 +392,20 @@ const HouseArt = (() => {
     };
   }
 
+  const kitchenArt=Object.fromEntries(['clay_stove','prep_counter','round_low_table','woven_mat','water_jar','bath_basin','tea_table'].map(name=>[
+    name,VisualPacks.get(`environment/interior/${name}.png`),
+  ]));
+  const coldStove={...kitchenArt.clay_stove,path:'assets/packs/environment/interior/clay_stove_cold.png'};
+  const diningHeight=20;
+  function kitchenPiece(name,point,scale) {
+    return VisualPacks.draw(ctx,kitchenArt[name],point.x,point.y,{scale});
+  }
+  function diningMat() {
+    const table=House.byId['dining-table'];
+    const anchor=p(table.x+table.w/2,table.y+table.d/2);
+    kitchenPiece('woven_mat',{x:anchor.x,y:anchor.y+44},.35);
+  }
+
   function eachFurniture(o, state) {
     const {x,y,w,d} = o;
     const {done, carriedItems, plates} = state;
@@ -479,12 +493,11 @@ const HouseArt = (() => {
         }
       },
       table() {
-        tableBase(o,21);
-        interior.mat(x+.13,y+.18,w-.26,d-.36,21.06);
         const q=middle(22);
-        teaAt({x:q.x-2,y:q.y-3},.67);
-        interior.jasmine(q.x+8,q.y+5,.74);
-        interior.tiffin(q.x-10,q.y-1,.66);
+        if(!kitchenPiece('tea_table',middle(0),.152)) {
+          tableBase(o,21);
+          teaAt({x:q.x-2,y:q.y-3},.67);
+        }
         if (!done.has('wipe')) {
           ellipse(q.x+12,q.y+5,6.2,2.9,'#b17b5e','#997046',.7,.23);
           ellipse(q.x+15,q.y+1,2,1,'#b17b5e',null);
@@ -558,62 +571,52 @@ const HouseArt = (() => {
         poly([[sponge.x-5,sponge.y],[sponge.x,sponge.y-3],[sponge.x+6,sponge.y-1],[sponge.x+1,sponge.y+2]],'#e5bf78','#a48050',.7,2);
       },
       stove() {
-        cabinet(o,32);
-        surface(x+.16,y+.18,w-.32,d-.36,32.25,'#989185','#6f6458',3);
-        interior.top(x+.17,y+.19,w-.34,d-.38,32.30,'concrete',.80);
-        panel('x',x+.24,x+w-.27,7,27,'#8c8274','#625649',y+d+.021,1.4);
-        panel('x',x+.44,x+1.23,9,24,'#4e3930','#6e5c47',y+d+.027,2);
-        for(const dx of [.54,.68,.84,1.02]) {
-          const ember=p(x+dx,y+d+.032,11.8);
-          ellipse(ember.x,ember.y,2.55,1.5,'#ac7653',null);
-        }
-        for (const dx of [.55,1.79]) {
-          const q=p(x+dx,y+.65,32.4);
-          ellipse(q.x,q.y,11,5,'#6e695d','#4f514a',.9);
-          ellipse(q.x,q.y,7.8,3,'#9b876d','#514e43',.7);
-        }
-        const q=p(x+1.77,y+.63,32.53);
-        if(done.has('cook')) clayPot(q.x,q.y,1,true);
-        else interior.aluminum(q.x,q.y-5,11);
-        const a=p(x+.58,y+.68,32.57);
-        if (done.has('cook')) {
-          ellipse(a.x,a.y-1,6,3.6,'#d59c57','#a87649',.7);
-          for(const [dx,dy] of [[-3,-2],[1,0],[3,-2]]) ellipse(a.x+dx,a.y+dy,1.3,.83,'#8f9b64',null);
-        } else {
-          for (const [dx,dy] of [[-6,-1],[3,2],[4,-4]]) ellipse(a.x+dx,a.y+dy,3.5,2.6,dx<0?'#b08a5d':'#b96f50','#8b5940',.7);
-        }
+        const counter=p(x+.54,y+.73);
+        const burners=p(x+w*.69,y+d*.69);
+        const cooking=state.kitchen&&Kitchen.jobs(state.kitchen).some(job=>!job.paused);
+        kitchenPiece('prep_counter',{x:counter.x-12,y:counter.y+15},.185);
+        const ricePot=p(x+.13,y+.83,30);
+        interior.aluminum(ricePot.x-9,ricePot.y,8);
+        const water=p(x+w-.11,y+.29);
+        kitchenPiece('water_jar',{x:water.x+11,y:water.y+8},.108);
+        const stoveArt=cooking?kitchenArt.clay_stove:coldStove;
+        VisualPacks.draw(ctx,stoveArt,burners.x,burners.y+14,{scale:.222});
         const ready=state.kitchen?Kitchen.readyBatches(state.kitchen).filter(batch=>batch.place==='stove'):[];
-        for(const [index] of ready.entries()) {
-          const portion=p(x+w*(.29+index*.17),y+d*.82,32);
-          servingBowl(portion.x,portion.y,.58);
+        for(const [index,batch] of ready.entries()) {
+          const portion=p(x+w*.22+index*.29,y+d*.56,29);
+          if(!ProductionArt.draw(ctx,batch.recipe,portion.x-10,portion.y+4,17,13)) servingBowl(portion.x-10,portion.y,.57);
         }
-        if(state.kitchen&&Kitchen.jobs(state.kitchen).some(job=>!job.paused)) {
-          const steam=p(x+w*.66,y+d*.48,48);
+        if(cooking) {
           const wave=Math.sin((state.ambientTime??0)*.004)*2;
-          bez(`M${steam.x} ${steam.y} q${wave} -5 0 -10 m5 7 q${-wave} -4 0 -8`,null,'#f3e8c9c0',1.4);
+          const sx=burners.x,sy=burners.y-49;
+          bez(`M${sx} ${sy} q${wave} -5 0 -10 m5 7 q${-wave} -4 0 -8`,null,'#f3e8c9a8',1.35);
         }
-        surfaceMess(middle(35),state.dirt?.['wipe-stove']??0);
+        surfaceMess(p(x+.58,y+.75,28),state.dirt?.['wipe-stove']??0);
       },
       dining() {
-        tableBase(o,26);
-        interior.top(x+.19,y+.46,w-.38,.56,26.22,'longyi',.85);
-        const q=middle(26);
+        const base=middle(0);
+        const drawn=kitchenPiece('round_low_table',{x:base.x,y:base.y+28},.307);
+        if(!drawn) tableBase(o,diningHeight);
         const tablePlates=Plates.at(plates,'table');
         const settings=tablePlates.filter(Plates.clean);
         const used=tablePlates.filter(item=>!Plates.clean(item));
-        const placeAt=i=>p(x+(i%2===0?.43:w-.43),y+d*(i<2?.53:.26),26.25);
-        for(const [i,item] of [...settings,...used].entries()) {
-          const place=placeAt(i);
-          const clean=Plates.clean(item);
-          dish(place.x,place.y,Plates.lookup(item).tint,!clean);
-          if(clean&&state.meal) {
-            if(!state.mealRecipe||!ProductionArt.draw(ctx,state.mealRecipe,place.x,place.y+3,18,13))
-              ellipse(place.x,place.y,4.4,2.1,'#d48855','#a66541',.7);
-          }
+        const attendance=state.mealRecord?.attendance??[];
+        const diners=state.meal?.actors??[];
+        const sides=diners.length===1&&settings.length===1?diners:['juju','thithi'].filter(id=>!attendance.includes(id));
+        const placeAt=side=>p(x+(side==='thithi'?w*.76:w*.24),y+d*.53,diningHeight);
+        for(const [index,item] of settings.entries()) {
+          const place=placeAt(sides[index]);
+          const food=state.mealRecord?.recipe;
+          if(!food||!ProductionArt.draw(ctx,food,place.x,place.y+4,21,15))
+            dish(place.x,place.y,Plates.lookup(item).tint,false);
         }
-        jar(q.x,q.y-10,.52,'#9da782');
-        surfaceMess(middle(26.2),state.dirt?.['wipe-dining']??0);
+        for(const [index,item] of used.entries()) {
+          const place=p(x+w*(.31+index*.12),y+d*.19,diningHeight);
+          dish(place.x,place.y,Plates.lookup(item).tint,true);
+        }
+        surfaceMess(middle(diningHeight),state.dirt?.['wipe-dining']??0);
       },
+      'floor-seat'() {},
       chair() {
         tableBase(o,13,teak);
         surface(x+.08,y+.09,w-.16,d-.18,13.11,'#dab785','#9b704f',4);
@@ -682,12 +685,19 @@ const HouseArt = (() => {
         ellipse(q.x,q.y+.3,8,4,'#a8bbae','#7c9686',.75);
       },
       'bath-bucket'() {
-        const q=middle(10);
-        bez(`M${q.x-13} ${q.y} l3 14 q9 8 20 0 l3-14Z`,shade(q.y,'#5199a5','#27697e',21),'#315c65',1);
-        ellipse(q.x,q.y,13,6.4,'#63afbd','#326b76',1);
-        ellipse(q.x,q.y+.7,10,4.6,'#8bb9b2','#6c8a77',.8);
-        trace([[q.x-3,q.y-1],[q.x+13,q.y-12]],'#816247',2.1);
-        ellipse(q.x-4,q.y-.5,5.4,3,'#cb8588','#96686b',.75);
+        const at=middle(0);
+        kitchenPiece('water_jar',{x:at.x+14,y:at.y-11},.101);
+        const basin=p(x+w*.43,y+d*.69);
+        // The supplied basin includes the scoop. While it is in use, show the basin without it.
+        if(state.bathroom?.soak||!kitchenPiece('bath_basin',basin,.145)) {
+          const {x:cx,y:cy}=basin;
+          ellipse(cx,cy+1,23,7,'#6c553c27',null);
+          bez(`M${cx-25} ${cy-18} l5 13 q20 11 40 0 l5-13Z`,
+            shade(cy-18,'#a89679','#77644f',23),'#635545',1);
+          ellipse(cx,cy-18,25,12,'#bba98b','#6f5c48',1);
+          ellipse(cx,cy-17,21,9,'#789a91','#716754',.9);
+          bez(`M${cx-14} ${cy-16} q10 4 22 0 M${cx-8} ${cy-12} q10 3 20-1`,null,'#a8c4b7',.9);
+        }
         const soap=p(x+w+.11,y+.30,3);
         ellipse(soap.x,soap.y,5.4,3.4,'#bd9474','#88664a',.76);
         ellipse(soap.x,soap.y-1.4,3.7,2.1,'#ead8a6',null);
@@ -1099,39 +1109,43 @@ const HouseArt = (() => {
       const index=state.terrain?Math.round(x*17+y*37):key;
       const plot=Farm.plotAt(state,key);
       if(!plot) return;
-      const {phase,soil,ready}=Farm.describe(plot);
-      const damp=soil==='damp';
-      const top={packed:'#bc956c',loose:'#a47554',dry:'#b78a62',damp:'#75513d'}[soil];
-      box(x,y,w,d,5,['#c09465','#966649','#77543a'],0,4);
-      surface(x+.085,y+.085,w-.17,d-.17,5.16,top,'#78543e',3.5);
-      if(soil==='packed') {
-        for(let i=0;i<10;i++){
-          const q=p(x+.2+hash(i*2+index)*1.23,y+.2+hash(i*2+1+index)*1.06,5.4);
-          ellipse(q.x,q.y,1.4+hash(i+18)*2,.73+hash(i)*.9,i%2?'#a07754':'#d4ae80','#896447',.5);
+      const {phase,soil,ready,remaining}=Farm.describe(plot);
+      const width=Math.abs(p(x+w,y).x-p(x,y+d).x);
+      const illustrated=CropArt.bed(ctx,p(x+w,y+d),width,plot.crop??plot.lastCrop,plot.harvested?'harvested':phase);
+      if(!illustrated) {
+        const damp=soil==='damp';
+        const top={packed:'#bc956c',loose:'#a47554',dry:'#b78a62',damp:'#75513d'}[soil];
+        box(x,y,w,d,5,['#c09465','#966649','#77543a'],0,4);
+        surface(x+.085,y+.085,w-.17,d-.17,5.16,top,'#78543e',3.5);
+        if(soil==='packed') {
+          for(let i=0;i<10;i++){
+            const q=p(x+.2+hash(i*2+index)*1.23,y+.2+hash(i*2+1+index)*1.06,5.4);
+            ellipse(q.x,q.y,1.4+hash(i+18)*2,.73+hash(i)*.9,i%2?'#a07754':'#d4ae80','#896447',.5);
+          }
+        } else {
+          for(const j of [.25,.49,.73,.97,1.22]) {
+            line([p(x+.17,y+j,5.38),p(x+.63,y+j-.025,5.38),p(x+1.40,y+j,5.38)],damp?'#513f34':'#7c5239',1.25);
+            line([p(x+.22,y+j+.072,5.4),p(x+.67,y+j+.061,5.4),p(x+1.32,y+j+.07,5.4)],damp?'#9b80638f':'#e4b687a1',.8);
+          }
+          if(soil==='dry') for(const [dx,dy] of [[.28,.68],[1.21,1.10],[1.11,.38]]) {
+            const q=p(x+dx,y+dy,5.6);
+            trace([[q.x-4,q.y],[q.x,q.y+1],[q.x+1,q.y+4],[q.x+5,q.y+5]],'#77573e',.8);
+          }
+          if(damp) for(const [dx,dy] of [[.34,.57],[1.25,.91],[.81,1.2]]) {
+            const q=p(x+dx,y+dy,5.6);
+            ellipse(q.x,q.y,3.2,1.15,'#bdc4ad75',null);
+          }
         }
-      } else {
-        for(const j of [.25,.49,.73,.97,1.22]) {
-          line([p(x+.17,y+j,5.38),p(x+.63,y+j-.025,5.38),p(x+1.40,y+j,5.38)],damp?'#513f34':'#7c5239',1.25);
-          line([p(x+.22,y+j+.072,5.4),p(x+.67,y+j+.061,5.4),p(x+1.32,y+j+.07,5.4)],damp?'#9b80638f':'#e4b687a1',.8);
+        if(plot.crop){
+          for(const [dx,dy,i] of [[.44,.44,index],[1.13,.75,index+7],[.55,1.13,index+13]]) {
+            crops.plant(p(x+dx,y+dy,5.52),plot.crop,phase,time,i);
+          }
         }
-        if(soil==='dry') for(const [dx,dy] of [[.28,.68],[1.21,1.10],[1.11,.38]]) {
-          const q=p(x+dx,y+dy,5.6);
-          trace([[q.x-4,q.y],[q.x,q.y+1],[q.x+1,q.y+4],[q.x+5,q.y+5]],'#77573e',.8);
-        }
-        if(damp) for(const [dx,dy] of [[.34,.57],[1.25,.91],[.81,1.2]]) {
-          const q=p(x+dx,y+dy,5.6);
-          ellipse(q.x,q.y,3.2,1.15,'#bdc4ad75',null);
-        }
-      }
-      if(plot.crop){
-        for(const [dx,dy,i] of [[.44,.44,index],[1.13,.75,index+7],[.55,1.13,index+13]]) {
-          crops.plant(p(x+dx,y+dy,5.52),plot.crop,phase,time,i);
-        }
-      }
-      if(plot.harvested) {
-        for(const [dx,dy] of [[.37,.53],[.93,.29],[1.05,.97]]) {
-          const q=p(x+dx,y+dy,5.5);
-          ellipse(q.x,q.y,3.1,1.45,'#6d4936','#c9a578',.65);
+        if(plot.harvested) {
+          for(const [dx,dy] of [[.37,.53],[.93,.29],[1.05,.97]]) {
+            const q=p(x+dx,y+dy,5.5);
+            ellipse(q.x,q.y,3.1,1.45,'#6d4936','#c9a578',.65);
+          }
         }
       }
       if(ready) {
@@ -1141,7 +1155,7 @@ const HouseArt = (() => {
         if(shimmer>.3) star(q.x+22,q.y+4,2.2,'#fff3bc','#9f8e58');
       } else if(damp&&plot.crop) {
         const q=center(2);
-        ProgressUI.cropBar(ctx,q.x,q.y+5,plot.growth/Farm.duration(plot.crop));
+        ProgressUI.cropBar(ctx,q.x,q.y+6,plot.growth/Farm.duration(plot.crop),remaining);
       }
       return;
     }
@@ -1379,7 +1393,12 @@ const HouseArt = (() => {
     p=WorldScenes.maps[zone].project;
     ctx.lineJoin='round';
     ctx.lineCap='round';
-    if(zone==='house') cleaningFloor(state,time);
+    if(zone==='house') {
+      diningMat();
+      const sofa=House.byId.sofa;
+      kitchenPiece('woven_mat',p(sofa.x+sofa.w+.28,sofa.y+sofa.d*.55),.285);
+      cleaningFloor(state,time);
+    }
     if(zone==='road') VillageArt.ground(ctx,p);
     if(zone==='garden'&&state.farm.terrain) actors.push(...farmTiles(state));
     if(zone==='garden'&&state.farmEdit) {
@@ -1408,6 +1427,16 @@ const HouseArt = (() => {
         const pillow=item.pose==='sleep'&&item.on==='bed'?pillows?.[item.id]:null;
         const visual=item.draw(ctx,p(item.x,item.y),pillow?p(pillow.x+.36,pillow.y+.52,36):null);
         if(item.id===state.fishing?.attempt?.owner) rodTip=visual?.tip;
+        if(item.pose==='sleep'&&pillow&&ambientTime>0&&item.id==='juju') {
+          const head=p(pillow.x+.36,pillow.y+.52,36);
+          const phase=ambientTime%3000/3000;
+          ctx.save();
+          ctx.globalAlpha=.4*Math.sin(phase*Math.PI);
+          ctx.fillStyle='#f5e1b4';
+          ctx.font='bold 11px Georgia';
+          ctx.fillText('z',head.x+8+phase*6,head.y-15-phase*9);
+          ctx.restore();
+        }
       }
       else if(zone==='house') eachFurniture(item,state);
       else if(buildingImages.has(item.id)) {

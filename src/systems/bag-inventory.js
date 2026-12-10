@@ -96,7 +96,7 @@ const BagInventory = (() => {
     if(Object.hasOwn(Farm.catalog,id)||item?.category==='Fruit'||item?.category==='Vegetables'||item?.category==='Flowers') return 'Crops';
     if(Object.hasOwn(Fishing.fish,id)) return 'Fish';
     if(id==='egg') return 'Animal products';
-    if(id.startsWith('meal-')||id==='cooked-rice') return 'Cooked food';
+    if(item?.category==='Prepared meals'||id.startsWith('meal-')||id==='cooked-rice') return 'Cooked food';
     if(['Repair materials','Materials','Outdoor gear'].includes(item?.category)) return 'Materials';
     return 'Ingredients';
   }

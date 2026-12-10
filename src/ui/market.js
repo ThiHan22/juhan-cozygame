@@ -41,7 +41,7 @@ const MarketUI = (() => {
     const actions=node('div','','market-actions');
     actions.append(button('Buy',()=>shop(household,model,'buy'),{primary:true}),
       button('Sell',()=>shop(household,model,'sell')),
-      button('Equipment',model.equipment),
+      button('Livestock',model.equipment),
       button('Talk',()=>{const quote=note.querySelector('p');quote.textContent=model.talk();}),
       button('Leave',household.close));
     const saying=greeting(line);
@@ -243,8 +243,10 @@ const MarketUI = (() => {
     let message='';
     function render(focus) {
       const {economy,farm,upgrades}=model.data();
-      const items=Economy.equipmentStock(economy,upgrades);
-      const selected=items.find(item=>item.id===selectedId);
+      const items=Economy.equipmentStock(economy,upgrades).filter(item=>!model.shop||
+        Economy.atWorkshop(item.id)===(model.shop==='workshop'));
+      const selected=items.find(item=>item.id===selectedId)??items[0];
+      selectedId=selected.id;
       const shell=node('div','','equipment-shop');
       const list=node('div','','equipment-list');
       list.setAttribute('role','group');
@@ -320,7 +322,7 @@ const MarketUI = (() => {
             confirming=true;
             render('confirm');
           },{primary:true,disabled:!!remaining||!!selected.reason}));
-          else controls.append(button('Visit Uncle Ben',model.visit,{primary:true}));
+          else controls.append(button(Economy.atWorkshop(selected.id)?'Visit U Htun':'Visit Uncle Ben',()=>model.visit(selected.id),{primary:true}));
         }
       }
       if(!confirming) controls.append(economy.goal===selected.id?button('Remove savings goal',()=>changeGoal(null)):
@@ -330,8 +332,9 @@ const MarketUI = (() => {
       details.append(controls,status);
       shell.append(node('p',`Household wallet · ${coins(farm.money)}`,'equipment-wallet'),list,details);
       if(goal) shell.append(savingsCard(model,goal));
-      shell.append(model.back?button('Back to Uncle Ben',model.back):button('Household finances',()=>finances(household,model)));
-      household.render('equipment-shop','Uncle Ben’s equipment',atShop?'Farmyard pullout':'Equipment catalog',shell);
+      shell.append(model.back?button(model.shop==='workshop'?'Back to the lane':'Back to Uncle Ben',model.back):button('Household finances',()=>finances(household,model)));
+      household.render('equipment-shop',model.shop==='workshop'?'U Htun’s workshop':model.shop==='livestock'?'Uncle Ben’s livestock':'Equipment catalog',
+        model.shop==='workshop'?'Village Road':atShop?'Farmyard pullout':'Shared household',shell);
       if(focus==='confirm') details.querySelector('[data-confirm-equipment]').focus();
       else if(focus==='details') heading.focus();
     }

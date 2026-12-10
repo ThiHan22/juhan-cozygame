@@ -1,6 +1,14 @@
 'use strict';
 
 const CropArt = (() => {
+  const illustrated=new Set(['tomato','chili','onion','cabbage','mung-bean','chickpea','peanut','sesame','paddy']);
+  const stages={seed:'planted',sprout:'sprout',growing:'young',mature:'flower',harvestable:'ripe',harvested:'harvested'};
+  function bed(ctx,point,width,crop,phase) {
+    if(!illustrated.has(crop)||!stages[phase]) return false;
+    const art=VisualPacks.get(`farming/crops/${crop.replaceAll('-','_')}_${stages[phase]}.png`);
+    return !!art&&VisualPacks.draw(ctx,art,point.x,point.y,{scale:width/(art.bounds[2]-art.bounds[0])});
+  }
+
   function build({ellipse,trace,bez,context}) {
     const specs={
       tomato:{seed:[2.6,1.15],height:27,spread:10,leaf:[-1,.57,1,.80,-1,1],leafShape:'round'},
@@ -11,6 +19,7 @@ const CropArt = (() => {
       eggplant:{seed:[2,1.16],height:28,spread:12,leaf:[-1,.54,1,.72,-1,1],leafShape:'round'},
     };
     function produce(x,y,id,ripe=true,scale=1) {
+      if(illustrated.has(id)&&ProductionArt.draw(context(),id,x,y+4*scale,17*scale)) return;
       if(Farm.special[id]) {
         ProductionArt.draw(context(),id==='paddy'?'paddySheaf':id,x,y+3*scale,17*scale);
         return;
@@ -79,5 +88,5 @@ const CropArt = (() => {
     }
     return {plant,produce};
   }
-  return {build};
+  return {build,bed};
 })();

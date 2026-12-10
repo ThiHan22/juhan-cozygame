@@ -13,6 +13,7 @@ const Housekeeping = (() => {
     {id:'bottle',label:'Pick up the empty bottle',room:'Kitchen',x:14.88,y:5.50,bubble:17,tool:'hands',pose:'pick',ms:850,energy:cost.rubbish,category:'trash',line:'The bottle is in the basket.'},
     {id:'dust-bedroom',label:'Sweep by the wardrobe',room:'Bedroom',x:2.82,y:4.37,bubble:21,tool:'broom',pose:'sweep',ms:1200,energy:cost.dust,category:'dust',line:'The bedroom floor is clear.'},
     {id:'stain-laundry',label:'Mop the footprints',room:'Restroom & laundry',x:9.20,y:10.08,bubble:18,tool:'mop',pose:'mop',ms:1400,energy:cost.spill,category:'stain',line:'The footprints are gone.'},
+    {id:'stain-bathroom',label:'Mop the bathroom floor',room:'Restroom & laundry',x:14.23,y:13.48,bubble:19,tool:'mop',pose:'mop',ms:1400,energy:cost.spill,category:'stain',line:'The bathing area is clean.'},
     {id:'pillows',label:'Arrange the daybed pillows',room:'Living room',target:'sofa',bubble:36,tool:'hands',pose:'fold',ms:1000,energy:cost.organize,category:'organize',line:'The cushions are back where they belong.'},
   ];
   const bin={id:'trash-bin',kind:'dispose',label:'Empty rubbish into the bin',room:'Kitchen',target:'trash-bin',tool:'hands',bubble:34};
@@ -24,8 +25,8 @@ const Housekeeping = (() => {
   const floors=basic.filter(item=>!item.target);
   const capacity=5;
   const rotation=['dust','dust-radio','dust-bedroom','stain-laundry','wipe','pillows','spill'];
-  const surfaces=['bedmake',...rotation,'organize','wipe-dining','wipe-stove'];
-  const cleanAtStart=new Set(['dust-radio','wipe-dining','wipe-stove']);
+  const surfaces=['bedmake',...rotation,'organize','wipe-dining','wipe-stove','stain-bathroom'];
+  const cleanAtStart=new Set(['dust-radio','wipe-dining','wipe-stove','stain-bathroom']);
 
   function restore(raw,done) {
     const trash={};
