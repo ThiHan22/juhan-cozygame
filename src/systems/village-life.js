@@ -45,7 +45,7 @@ const VillageLife = (() => {
       const factor=size/(r-l);
       const position=point(at);
       const artItem={id:`animal-${id}`,type:'village-decor',art:'animal',asset,at,size,anchor,
-        x:position.x-.17,y:position.y-.24,w:.34,d:.48,blocks:()=>false};
+        x:position.x-.17,y:position.y-.24,w:.34,d:.48,contact:medium==='ground'||medium==='daylight',blocks:()=>false};
       // Only approved frame sequences belong here. Ambient movement leaves the pose intact.
       const poses={idle:{frames:[asset],fps:1}};
       const target=pet?{...position,id:`village-pet-${id}`,kind:'village-pet',pet:id,reach:.92,

@@ -1,5 +1,22 @@
 # Changelog
 
+## Phase 5.6.9A · Night lighting revision
+
+- Added individually positioned residential light masks and porch spill, localized lantern pools, cool directional moonlight and clipped water reflections.
+- Tuned localized indoor lamps and added previous, soft and cinematic comparisons in the developer preview.
+
+## Phase 5.6.9 · Dynamic lighting and atmosphere
+
+- Added clock-driven dawn, daytime, golden-hour, evening and night lighting across Village Road, Farmyard and My Home.
+- Anchored lamp and window lighting to approved sprites, added clipped water reflections and strengthened character grounding.
+- Added a developer lighting preview with a scrubber, lighting toggle, room views and a full-day playback cycle.
+
+## Phase 5.6.8 · Village economy
+
+- Connected eight village trading services to the existing inventory and wallet with daily stock, item prices, quantity controls and saved receipts.
+- Added daily business orders, one optional morning farm-gate customer and persistent order history.
+- Connected the construction worker to the Upgrade Center and added the 50,000-coin milestone to Household Finances.
+
 ## Phase 5.6.7 · Animals, wildlife and living village
 
 - Placed 27 village animals from 20 approved cutouts. Birds perch in daytime, butterflies drift around gardens, and fish move below the existing water surface.

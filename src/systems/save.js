@@ -86,6 +86,8 @@ const LocalGame = (() => {
     const upgrades=Upgrades.restore(data.upgrades,economy,fishing);
     farm.waterCapacity=Upgrades.value(upgrades,'watering');
     farm.water=integer(data.farm?.water,farm.waterCapacity,farm.water);
+    Economy.prepareVillage(economy,time.lastOvernight,{fishing});
+    Economy.noteCityMilestone(economy,farm.money);
     const lucky=Lucky.restore(data.lucky,data.story?.luckyAdopted===true,data.version);
     if(lucky.stage==='waiting') Lucky.worldMorning(lucky,time.lastOvernight);
     return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes,time.phase),version:data.version,farm,

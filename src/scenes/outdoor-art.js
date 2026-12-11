@@ -180,24 +180,22 @@ const OutdoorArt = (() => {
       trace([[x-5*scale,y-2*scale],[x-2*scale,y-5*scale],[x+3*scale,y-5*scale]],'#ded4b5',1);
     }
 
-    function pond(o,time) {
+    function pond(o,time,look,frame) {
       const q=p(o.x+o.w/2,o.y+o.d/2);
       const rim=(s,dy)=>o.outline.map(([x,y])=>[q.x+x*s,q.y+y*s+dy]);
       poly(rim(1,0),'#8f9a62','#6c8051',1.25,18);
       poly(rim(.93,1),'#b8a472','#8b915d',1.1,15);
       poly(rim(.87,0),shade(q.y-36,'#7db79e','#337b76',76),'#4f8f79',1.25,16);
+      const ctx=context();
+      ctx.save();
+      WorldLighting.waterClip(ctx,'garden');
       for(let i=0;i<19;i++) {
         const x=q.x-73+hash(i*29+1)*151,y=q.y-22+hash(i*71+7)*43;
         ellipse(x,y,2.5+hash(i+55)*11,.43+hash(i+22)*.59,'#d3ecd34c',null,0,-.1);
       }
+      ctx.restore();
+      WorldLighting.water(ctx,'garden',frame,look,time*.001);
       const flow=time*.0012;
-      for(const [dx,dy,s,index] of [[-20,10,1,0],[48,12,.74,2],[-60,-12,.76,4],[17,-23,.68,3]]) {
-        const pulse=Math.sin(flow+index)*.5+.5;
-        const rx=(8+pulse*7)*s;
-        const x=q.x+dx, y=q.y+dy;
-        bez(`M${x-rx} ${y} q${rx} ${-5*s} ${rx*2} ${0}`,null,`rgba(228,238,205,${.25+pulse*.34})`,.9);
-        bez(`M${x-rx*.7} ${y+3} q${rx*.7} ${-2*s} ${rx*1.4} ${0}`,null,'#a5cebe9e',.85);
-      }
       for(const [dx,dy,s] of [[-89,11,1.42],[-78,18,.86],[-101,9,.64],[57,29,1.22],[68,27,.91],[89,-14,1.2],[-42,-33,.69]]) rock(q.x+dx,q.y+dy,s);
       for(const [dx,dy] of [[-66,24],[71,24],[80,-12],[-22,-33]]) {
         const x=q.x+dx,y=q.y+dy,bend=Math.sin(flow+dx)*2;
@@ -314,7 +312,7 @@ const OutdoorArt = (() => {
       ProductionArt.draw(context(),art,point.x,point.y,largest,largest);
     }
 
-    function piece(o,state,time,resources,lucky,production,light) {
+    function piece(o,state,time,resources,lucky,production,light,frame) {
       if(o.art&&['village-house','village-building','village-decor'].includes(o.type)) {
         VillageArt.place(context(),p,o,time,light);
         return true;
@@ -325,7 +323,7 @@ const OutdoorArt = (() => {
           ProductionArt.draw(context(),o.art,q.x,q.y,o.size,o.size);
           return true;
         }
-        case 'pond': pond(o,time); return true;
+        case 'pond': pond(o,time,light,frame); return true;
         case 'production': machines(o,production); return true;
         case 'steps': village.stairs(o); return true;
         case 'tropical': tropical(o,time,resources?.entries[o.id]?.phase??'ready'); return true;
@@ -371,10 +369,11 @@ const OutdoorArt = (() => {
       ellipse(x+flap,y-1.7,3,1.7,'#dfad8f','#a28062',.6,-.55);
       ellipse(x,y,1,1.46,'#805945',null);
     }
-    function ambience(map,time) {
-      if(map===WorldScenes.maps.garden) {
+    function ambience(map,time,frame) {
+      if(time&&map===WorldScenes.maps.garden) {
         for(const o of [map.byId['porch-flowers'],map.byId['gate-flowers']]) {
-          butterfly(p(o.x+o.w/2,o.y+o.d/2),time,o.x);
+          const at=p(o.x+o.w/2,o.y+o.d/2);
+          if(WorldLighting.within(frame,at.x,at.y,40,42)) butterfly(at,time,o.x);
         }
       }
     }

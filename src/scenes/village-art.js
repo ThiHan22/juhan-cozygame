@@ -50,14 +50,6 @@ const VillageArt = (() => {
     return bounds;
   }
 
-  function glow(ctx,x,y,size,strength,color='255,204,125') {
-    const light=ctx.createRadialGradient(x,y,0,x,y,size);
-    light.addColorStop(0,`rgba(${color},${strength})`);
-    light.addColorStop(1,`rgba(${color},0)`);
-    ctx.fillStyle=light;
-    ctx.fillRect(x-size,y-size,size*2,size*2);
-  }
-
   const retained=new Map();
   const retentionBudget=33*1024*1024;
   let widths;
@@ -140,7 +132,7 @@ const VillageArt = (() => {
     const art=building?buildingArt(item.art):null;
     const bounds=art?spriteFit(art,size):dimensions('environment',item.art,size,building,1);
     if(!bounds) return null;
-    // Include projected props, foliage sway, shadows, steam and pool lighting.
+    // Include the complete sprite and localized accents or steam.
     const pad=36;
     const halfWidth=bounds.w/2+pad+bounds.h*.012;
     return {x:x-halfWidth,y:y-bounds.h-pad,width:2*halfWidth,height:bounds.h+2*pad};
@@ -148,15 +140,8 @@ const VillageArt = (() => {
 
   function place(ctx,project,item,time,light) {
     const {x,y,size,building}=placement(project,item);
-    const foliage=['mango','palm','banana','bamboo','hibiscus','jasmine','coconut','rain_tree'].includes(item.art);
-    const lit=light?.phase==='night'||light?.phase==='evening';
     ctx.save();
     ctx.globalAlpha*=item.opacity??1;
-    if(foliage&&time) {
-      ctx.translate(x,y);
-      ctx.transform(1,0,Math.sin(time*.00082+x*.1)*.012,1,0,0);
-      ctx.translate(-x,-y);
-    }
     const final=item.asset&&VisualPacks.get(item.asset);
     const art=final||(building?buildingArt(item.art):null);
     let bounds;
@@ -165,20 +150,13 @@ const VillageArt = (() => {
       if(image) {
         bounds=finalFit(final,size,item.anchor);
         ctx.drawImage(image,x+bounds.left,y+bounds.top,bounds.w,bounds.h);
+        NightLighting.sprite(ctx,item,final,image,x+bounds.left,y+bounds.top,bounds.w,bounds.h);
       }
     } else if(art) {
       const fit=spriteFit(art,size);
       if(VisualPacks.draw(ctx,art,x,y,fit)) bounds=fit;
     } else bounds=draw(ctx,'environment',item.art,x,y,size,{width:building});
-    if(bounds&&lit&&item.art==='lantern') {
-      glow(ctx,x+8,y-bounds.h*.51,25,.62);
-      glow(ctx,x+11,y-2,32,.19);
-    }
-    if(bounds&&lit&&item.type==='village-house') {
-      // Place window light on the two wall faces under the eaves.
-      glow(ctx,x-bounds.w*.19,y-bounds.h*.275,12,.43);
-      glow(ctx,x+bounds.w*.19,y-bounds.h*.235,10,.39);
-    }
+    if(bounds&&final) WorldLighting.facade(ctx,item,final,x,y,bounds,light);
     if(bounds&&item.art==='tea') {
       ctx.strokeStyle='#eee6cb';
       ctx.lineWidth=1.55;

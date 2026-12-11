@@ -108,7 +108,7 @@ const WorldScenes = (() => {
   ];
   const {homes:villageHomes,stops:villageStops,door:villageDoor}=VillageLayout;
   const villageTargets=[...villageStops,...VillageLayout.landmarks].map(item=>({
-    ...villageDoor(item),id:`visit-${item.id}`,building:item.id,kind:'village-stop',label:item.name,bubble:40,symbol:item.symbol,
+    ...villageDoor(item),id:`visit-${item.id}`,building:item.id,kind:'village-stop',label:Economy.villageShops[item.id]?.my??(item.id==='carpenter-workshop'?'လက်သမားဆိုင်':item.name),bubble:40,symbol:item.symbol,
     touch:[{...item,z:item.size*.63}],
   }));
   const portals={
@@ -131,6 +131,8 @@ const WorldScenes = (() => {
     road:VillageLayout.arrivals,
   };
   const farmCart={x:15.25,y:24.35};
+  const farmCustomer={id:'farm-gate-customer',kind:'village-customer',label:'Talk to the morning customer',
+    x:14.42,y:20.29,reach:1.15,bubble:69,symbol:'speech'};
   const approach=[{x:13.3,y:37.45},{x:13.3,y:29},{x:13.3,y:24.1}];
   const cartRoute={bay:farmCart,arrival:approach,departure:[...approach].reverse()};
   const farmLanes=[
@@ -164,7 +166,7 @@ const WorldScenes = (() => {
     width:46,depth:38,view:gardenView,
     furniture:gardenFurniture,tools:[...Farm.tools,{id:'sickle',label:'Sickle',key:'7'},{id:'hammer',label:'Hammer',key:'8'},
       {id:'axe',label:'Axe',key:'9'}],obstacles:gardenObstacles,
-    objects:[...Farm.plots,...portals.garden,
+    objects:[...Farm.plots,...portals.garden,farmCustomer,
       pondInteraction,
       {id:'yard-laundry',target:'yard-clothesline',label:'Use the clothesline',bubble:57,kind:'clothesline',symbol:'cloth'},
       {id:'seed-discovery',x:16.11,y:13.38,label:'Search the seed pouch',bubble:19,kind:'seed-discovery',symbol:'seed'},
@@ -259,5 +261,5 @@ const WorldScenes = (() => {
     }
     return inside;
   }
-  return {maps,animals,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,cartRoute,farmCart,farmLanes,arrivals,debris,stations,riceMill,setEquipment,movable,originalPositions,setFarmLayout,farmNavigation,doghouseFoot,henFoot,villageHomes,villageStops,villageDoor};
+  return {maps,animals,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,cartRoute,farmCart,farmCustomer,farmLanes,arrivals,debris,stations,riceMill,setEquipment,movable,originalPositions,setFarmLayout,farmNavigation,doghouseFoot,henFoot,villageHomes,villageStops,villageDoor};
 })();

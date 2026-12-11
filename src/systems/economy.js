@@ -50,15 +50,216 @@ const Economy = (() => {
     'meal-soup':{price:40,units:2},'meal-stew':{price:50,units:2},'meal-grilled':{price:45,units:2},
     'meal-spicy':{price:65,units:2},'meal-salad':{price:45,units:2},'meal-rice':{price:10,units:2},
   };
+  const villageConfig={ordersPerDay:3,orderHistoryLimit:30,cityTarget:50000,shopPhases:['morning','afternoon','evening']};
+  const produce=['tomato','potato','carrot','cucumber','chili','cabbage','onion','mung-bean'];
+  const shelves=(ids,stock)=>Object.fromEntries(ids.map(id=>[id,{...buy[id],stock}]));
+  const meals=(rows)=>Object.fromEntries(rows.map(([id,price,stock])=>[id,{price,stock}]));
+  const villageShops={
+    'east-mohinga':{npc:'ma_myat',name:'Mohinga Shop',my:'မုန့်ဟင်းခါးဆိုင်',
+      buy:meals([['meal-mohinga',70,5]]),sell:['rice','rice-noodles','chickpea-flour','peanut-oil','sesame-oil',...Object.keys(Fishing.fish)]},
+    'tea-shop':{npc:'ko_ye',name:'Tea Shop',my:'လက်ဖက်ရည်ဆိုင်',
+      buy:Object.fromEntries(Object.entries(Kitchen.tea.prices).map(([id,price])=>[id,{price,stock:10}])),sell:['mung-bean','chickpea']},
+    'east-grocery':{npc:'gyi_gyi_moe',name:'Grocery Shop',my:'ကုန်စုံဆိုင်',
+      buy:{...shelves(Object.keys({...Farm.crops,...Farm.special}).map(id=>'seed-'+id),8),
+        ...shelves(['rice','chickpea-flour','oil','seasoning','laundry-soap','dish-soap','wood','nails','stone','dog-food'],5)},sell:[]},
+    'village-market':{npc:'daw_khin',name:'Vegetable Market',my:'ဟင်းသီးဟင်းရွက်ဈေး',
+      buy:shelves(['tomato','potato','carrot','cucumber','chili'],5),sell:produce},
+    'east-restaurant':{npc:'ma_nwe',name:'Rice and Curry Restaurant',my:'ထမင်းဆိုင်',
+      buy:meals([['meal-steamed',12,5],['meal-potatoCurry',23,4],['meal-tomatoCurry',28,4],['meal-stirFry',28,4]]),
+      sell:[...produce,'rice','egg','peanut-oil','sesame-oil']},
+    'east-snacks':{npc:'ma_cho',name:'Myanmar Snack Shop',my:'မုန့်ဆိုင်',
+      buy:{...meals([['meal-chickpeaFritter',24,4],['meal-ricePancake',38,3],['meal-montLinMayar',42,3]]),
+        'tea-snack':{price:Kitchen.tea.prices['tea-snack'],stock:6}},
+      sell:['chickpea','chickpea-flour','rice-flour','egg','peanut-oil','sesame-oil']},
+    'field-trade':{npc:'u_myint',name:'Field Trade',my:'လယ်ထွက်ကုန်',
+      buy:shelves(['seed-cabbage','seed-mung-bean','seed-onion','seed-paddy','seed-peanut','seed-chickpea','seed-sesame'],6),
+      sell:['cabbage','mung-bean','onion','paddy','peanut','chickpea','sesame','broken-rice','peanut-cake']},
+    'fish-trade':{npc:'u_boe_aung',name:'Fisherman’s Trade',my:'ငါးအရောင်းအဝယ်',buy:{},sell:Object.keys(Fishing.fish)},
+  };
+  const villageServices={
+    ...Object.fromEntries(Object.entries(villageShops).map(([id,shop])=>[shop.npc,id])),
+    ko_phone:'carpenter-workshop',ko_naing:'construction',
+  };
+  const villageSale={
+    ...Object.fromEntries(Object.keys(Farm.crops).map(id=>[id,{price:Farm.crops[id].price,units:1}])),
+    ...sell,'peanut-cake':{price:6,units:1},
+  };
+  const order=(shop,needs,reward,requires=null,gate=false)=>({shop,needs,reward,requires,gate});
+  const villageOrderCatalog={
+    'mohinga-rice':order('east-mohinga',{rice:2},18),
+    'market-basket':order('village-market',{tomato:2,carrot:1},48,null,true),
+    'tea-beans':order('tea-shop',{'mung-bean':3},38,null,true),
+    'restaurant-roots':order('east-restaurant',{potato:3},36,null,true),
+    'field-greens':order('field-trade',{cabbage:3},35,null,true),
+    'snack-flour':order('east-snacks',{'chickpea-flour':2},35,null,true),
+    'grocery-onions':order('east-grocery',{onion:3},38),
+    'dock-fish':order('fish-trade',{fish:1},25,'rod',true),
+    'mohinga-fish':order('east-mohinga',{fish:1,rice:1},35,'rod'),
+    'field-paddy':order('field-trade',{paddy:3},36,'riceMill'),
+    'restaurant-eggs':order('east-restaurant',{egg:2},58,'flock',true),
+    'snack-rice-flour':order('east-snacks',{'rice-flour':2},72,'riceGrinder'),
+    'snack-oil':order('east-snacks',{'peanut-oil':1},51,'oilPress'),
+    'mohinga-noodles':order('east-mohinga',{'rice-noodles':2},74,'noodlePress',true),
+    'restaurant-oil':order('east-restaurant',{'sesame-oil':1,carrot:1},64,'oilPress'),
+  };
+  const shopForNpc=id=>Object.hasOwn(villageServices,id)?villageServices[id]:null;
+  const villageStock=()=>Object.fromEntries(Object.entries(villageShops).map(([id,shop])=>[id,
+    Object.fromEntries(Object.entries(shop.buy).map(([item,details])=>[item,details.stock]))]));
+  const resetVillage=day=>({day,revision:0,stock:villageStock(),orders:[],gate:null,history:[],prepared:false});
+  const orderSpec=id=>Object.hasOwn(villageOrderCatalog,id)?villageOrderCatalog[id]:null;
+  const orderLabel=id=>{
+    const spec=orderSpec(id);
+    return spec?Object.entries(spec.needs).map(([item,count])=>`${count} × ${Kitchen.items[item].name}`).join(' · '):'Village order';
+  };
+
+  function restoreVillage(raw,day) {
+    const state=resetVillage(day);
+    if(Array.isArray(raw?.history)) state.history=raw.history.filter(entry=>orderSpec(entry?.id)&&
+      Number.isSafeInteger(entry.day)&&entry.day>0&&entry.day<=day&&['shop','gate'].includes(entry.source)).slice(-villageConfig.orderHistoryLimit)
+      .map(({id,day,source})=>({id,day,source}));
+    if(raw?.day!==day) return state;
+    state.revision=integer(raw.revision,Number.MAX_SAFE_INTEGER-1);
+    for(const [id,items] of Object.entries(state.stock)) for(const [item,limit] of Object.entries(items)) {
+      if(Object.hasOwn(raw.stock?.[id]??{},item)) items[item]=integer(raw.stock[id][item],limit);
+    }
+    const validStatus=(entry,gate)=>entry&&orderSpec(entry.id)&&
+      (gate?['open','accepted','complete','declined']:['open','complete']).includes(entry.status);
+    const seen=new Set();
+    if(Array.isArray(raw.orders)) for(const entry of raw.orders) {
+      if(state.orders.length>=villageConfig.ordersPerDay||!validStatus(entry,false)||seen.has(orderSpec(entry.id).shop)) continue;
+      seen.add(orderSpec(entry.id).shop);
+      state.orders.push({id:entry.id,status:entry.status});
+    }
+    if(validStatus(raw.gate,true)&&orderSpec(raw.gate.id).gate) state.gate={id:raw.gate.id,status:raw.gate.status};
+    state.prepared=raw.prepared===true;
+    return state;
+  }
+
+  function eligibleOrder(spec,economy,fishing) {
+    if(spec.requires==='rod') return !!fishing?.rod;
+    if(spec.requires==='flock') return hens(economy).length>0;
+    return !spec.requires||installed(economy,spec.requires);
+  }
+
+  function prepareVillage(economy,day,{fishing}={}) {
+    if(economy.village.day!==day||economy.village.prepared) return;
+    const state=economy.village;
+    const eligible=Object.entries(villageOrderCatalog).filter(([,spec])=>eligibleOrder(spec,economy,fishing));
+    const gatePool=eligible.filter(([,spec])=>spec.gate);
+    const selected=gatePool[(day-1)%gatePool.length];
+    state.gate=selected?{id:selected[0],status:'open'}:null;
+    const visited=new Set(selected?[selected[1].shop]:[]);
+    for(let i=0;i<eligible.length&&state.orders.length<villageConfig.ordersPerDay;i++) {
+      const [id,{shop}]=eligible[((day-1)*villageConfig.ordersPerDay+i)%eligible.length];
+      if(visited.has(shop)) continue;
+      visited.add(shop);
+      state.orders.push({id,status:'open'});
+    }
+    state.prepared=true;
+  }
+
+  function morningCustomer(economy,phase) {
+    const gate=economy.village.gate;
+    return phase==='morning'&&gate&&['open','accepted'].includes(gate.status)?villageShops[orderSpec(gate.id).shop].npc:null;
+  }
+
+  function villageShopIssue(economy,id,day,phase) {
+    const shop=Object.hasOwn(villageShops,id)?villageShops[id]:null;
+    if(!shop||day!==economy.village.day) return 'That shop is unavailable.';
+    if(!villageConfig.shopPhases.includes(phase)) return 'The shop opens again in the morning.';
+    if(morningCustomer(economy,phase)===shop.npc) return 'The shopkeeper is visiting your farm gate this morning.';
+    return '';
+  }
+
+  function villageTables(economy,id) {
+    const shop=villageShops[id];
+    return {buy:shop.buy,sell:Object.fromEntries(shop.sell.map(item=>[item,villageSale[item]])),stock:economy.village.stock[id]};
+  }
+
+  function villageOffers({economy,kitchen,context,story},id,kind) {
+    const offersForShop=offers(economy,kitchen,context,story.luckyAdopted,kind,villageTables(economy,id));
+    return offersForShop.map(offer=>({...offer,ownedCount:offer.specimen?1:tradePlaces(context)
+      .reduce((sum,place)=>sum+Kitchen.amount(kitchen,context,place,offer.id),offer.place==='hands'?offer.available:0)}));
+  }
+
+  const villageQuote=economy=>`${economy.village.day}/${economy.village.revision}`;
+
+  function villageTrade(state,id,command,revision) {
+    const issue=villageShopIssue(state.economy,id,state.day,state.phase);
+    const village=state.economy.village;
+    if(issue) return failure(issue);
+    if(revision!==villageQuote(state.economy)) return failure('That quote has changed. Select the item again.');
+    const result=trade(state,command,villageTables(state.economy,id));
+    if(result.ok) village.revision++;
+    return result;
+  }
+
+  function orderDetails({economy,kitchen,context},entry) {
+    const spec=orderSpec(entry.id);
+    const fish=tradePlaces(context).flatMap(place=>Fishing.at(context.fishing,place)).sort((a,b)=>a.value-b.value);
+    const available=(place,id)=>Kitchen.amount(kitchen,context,place,id);
+    const plan=Production.allocate(Object.fromEntries(Object.entries(spec.needs).filter(([id])=>id!=='fish')),
+      ()=>tradePlaces(context),available);
+    const specimens=fish.slice(0,spec.needs.fish??0);
+    return {...entry,...spec,npc:villageShops[spec.shop].npc,plan,specimens,
+      ready:!!plan&&specimens.length===(spec.needs.fish??0),
+      items:Object.entries(spec.needs).map(([id,count])=>({id,count,owned:id==='fish'?fish.length:
+        tradePlaces(context).reduce((sum,place)=>sum+available(place,id),0)}))};
+  }
+
+  function changeVillageOrder(state,source,id,action,revision) {
+    const {economy,kitchen,context,farm,day,phase}=state;
+    const village=economy.village;
+    if(revision!==villageQuote(state.economy)||day!==village.day) return failure('This request has changed. Open today’s orders again.');
+    if(!['gate','shop'].includes(source)) return failure('This request is unavailable.');
+    const gate=source==='gate';
+    const entry=gate?village.gate:village.orders.find(entry=>entry.id===id);
+    if(!entry||entry.id!==id||['complete','declined'].includes(entry.status)) return failure('This request is already closed.');
+    const spec=orderSpec(id);
+    const issue=gate?(phase==='morning'?'':'This customer visits in the morning.'):villageShopIssue(economy,spec.shop,day,phase);
+    if(issue) return failure(issue);
+    if(gate&&(action==='decline'||entry.status==='open'&&action==='accept')) {
+      entry.status=action==='accept'?'accepted':'declined';
+      village.revision++;
+      return {ok:true,message:action==='accept'?'Request accepted for this morning.':'Maybe another morning.'};
+    }
+    if(action!=='complete'||gate&&entry.status!=='accepted') return failure('Choose an available request first.');
+    const order=orderDetails(state,entry);
+    if(!order.ready) return failure('Some requested items are missing.');
+    if(!Number.isSafeInteger(spec.reward)||spec.reward<1||farm.money+spec.reward>config.walletLimit) return failure('The wallet cannot receive this payment.');
+    for(const {place,id:item,count} of order.plan) {
+      if(!Kitchen.withdraw(kitchen,context,place,item,count)) return failure('The requested stock has changed.');
+    }
+    for(const fish of order.specimens) {
+      if(!Fishing.move(context.fishing,fish.id,fish.place,'sold')) return failure('The requested fish are no longer available.');
+    }
+    entry.status='complete';
+    village.revision++;
+    village.history.push({id,day,source});
+    if(village.history.length>villageConfig.orderHistoryLimit) village.history.shift();
+    farm.money+=spec.reward;
+    record(economy,{kind:'order',id,day,count:1,total:spec.reward,place:null});
+    return {ok:true,total:spec.reward,message:`Order filled. +${spec.reward} coins.`};
+  }
+
+  function noteCityMilestone(economy,balance) {
+    if(balance>=villageConfig.cityTarget) economy.cityReached=true;
+  }
+
+  const citySavings=(economy,balance)=>({target:villageConfig.cityTarget,balance,reached:economy.cityReached,
+    fraction:Math.min(1,balance/villageConfig.cityTarget)});
+
   const speakers=MerchantNPC.intro;
 
   const stock=()=>Object.fromEntries(Object.entries(buy).map(([id,item])=>[id,item.stock]));
-  const initial=day=>({stockDay:day,stock:stock(),history:[],totals:{day,income:0,expenses:0},introStep:0,lifetimeIncome:0,greeted:[],rentReminded:false,goal:null,equipment:{},flock:[],henSerial:0});
+  const initial=day=>({stockDay:day,stock:stock(),history:[],totals:{day,income:0,expenses:0},introStep:0,lifetimeIncome:0,greeted:[],rentReminded:false,goal:null,equipment:{},flock:[],henSerial:0,village:resetVillage(day),cityReached:false});
   const integer=(value,max)=>Number.isSafeInteger(value)?Math.max(0,Math.min(max,value)):0;
 
   function restore(raw,day,legacyIntro=false,awaitPlacement=false) {
     const state=initial(day);
     if(!raw) return state;
+    state.village=restoreVillage(raw.village,day);
+    state.cityReached=raw.cityReached===true;
     if(raw.stockDay===day) for(const [id,item] of Object.entries(buy)) {
       if(Object.hasOwn(raw.stock??{},id)) state.stock[id]=integer(raw.stock[id],item.stock);
     }
@@ -68,17 +269,18 @@ const Economy = (() => {
       state.totals.expenses=integer(raw.totals.expenses,config.walletLimit);
     }
     if(Array.isArray(raw.history)) for(const entry of raw.history.slice(-config.historyLimit)) {
-      if(!entry||!['buy','sell','rent','equipment','upgrade'].includes(entry.kind)||entry.day<1||entry.day>day||
+      if(!entry||!['buy','sell','rent','equipment','upgrade','order'].includes(entry.kind)||entry.day<1||entry.day>day||
         !Number.isSafeInteger(entry.day)||!Number.isSafeInteger(entry.total)||entry.total<1||
         entry.total>config.walletLimit||!Number.isSafeInteger(entry.count)||entry.count<1) continue;
       const id=entry.id;
-      if(entry.kind==='buy'&&!Object.hasOwn(buy,id)&&id!=='chicken-feed'||entry.kind==='sell'&&!Object.hasOwn(sell,id)||
+      if(entry.kind==='buy'&&!Object.hasOwn(buy,id)&&id!=='chicken-feed'&&!Object.values(villageShops).some(shop=>Object.hasOwn(shop.buy,id))||
+        entry.kind==='sell'&&!Object.hasOwn(villageSale,id)||entry.kind==='order'&&!orderSpec(id)||
         entry.kind==='equipment'&&!Object.hasOwn(equipment,id)||entry.kind==='upgrade'&&!Object.hasOwn(Upgrades.catalog,id)) continue;
       state.history.push({kind:entry.kind,day:entry.day,id:entry.kind==='rent'?'rent':id,
         count:Math.min(9999,entry.count),total:entry.total,place:Object.hasOwn(Kitchen.locations,entry.place)||entry.place==='hands'?entry.place:null});
     }
     state.lifetimeIncome=Number.isSafeInteger(raw.lifetimeIncome)&&raw.lifetimeIncome>=0?raw.lifetimeIncome:
-      state.history.filter(entry=>entry.kind==='sell').reduce((sum,entry)=>sum+entry.total,0);
+      state.history.filter(entry=>income(entry)).reduce((sum,entry)=>sum+entry.total,0);
     state.introStep=legacyIntro&&raw.introStep===4?speakers.length:integer(raw.introStep,speakers.length);
     state.rentReminded=raw.rentReminded===true;
     function paidOrder(order) {
@@ -113,6 +315,7 @@ const Economy = (() => {
     if(day<=state.stockDay) return;
     state.stockDay=day;
     state.stock=stock();
+    state.village={...resetVillage(day),history:state.village.history};
     state.greeted=[];
     state.totals={day,income:0,expenses:0};
   }
@@ -131,22 +334,23 @@ const Economy = (() => {
 
   const tradePlaces=Kitchen.connectedSources;
 
-  function offers(state,kitchen,context,lucky,kind) {
-    if(kind==='buy') return Object.entries(buy).filter(([,item])=>(!item.lucky||lucky)&&(!item.requires||installed(state,item.requires)))
+  function offers(state,kitchen,context,lucky,kind,tables={buy,sell,stock:state.stock}) {
+    const {buy:purchase,sell:sale,stock}=tables;
+    if(kind==='buy') return Object.entries(purchase).filter(([,item])=>(!item.lucky||lucky)&&(!item.requires||installed(state,item.requires)))
       .map(([id,item])=>{
         const owned=id==='hammer'&&context.hasHammer?.();
-        return {id,place:Kitchen.destination(context),price:item.price,available:owned?0:state.stock[id],units:1,owned};
+        return {id,place:Kitchen.destination(context),price:item.price,available:owned?0:stock[id],units:1,owned};
       });
-    const individual=context.fishing.items.filter(item=>tradePlaces(context).includes(item.place)||
-      item.place==='hands'&&item.owner===context.owner&&!Kitchen.reservedGift(kitchen,item.id)).map(item=>({
+    const individual=context.fishing.items.filter(item=>Object.hasOwn(sale,item.species)&&(tradePlaces(context).includes(item.place)||
+      item.place==='hands'&&item.owner===context.owner&&!Kitchen.reservedGift(kitchen,item.id))).map(item=>({
       id:item.species,place:item.place,price:item.value,available:1,units:1,specimen:item,
     }));
     const hand=context.owner&&context.carriedItems?CarryItems.held(context.carriedItems,context.owner):[];
     const portable=hand.filter(item=>item.kind==='harvest'&&!Kitchen.reservedGift(kitchen,item.id)).flatMap(item=>
-      Object.entries(item.crops).filter(([id])=>Object.hasOwn(sell,id)).map(([id,count])=>({
-        id,place:'hands',price:sell[id].price,available:count,units:1,
+      Object.entries(item.crops).filter(([id])=>Object.hasOwn(sale,id)).map(([id,count])=>({
+        id,place:'hands',price:sale[id].price,available:count,units:1,
       })));
-    return [...individual,...portable,...Object.entries(sell).filter(([,item])=>!item.individual).flatMap(([id,item])=>tradePlaces(context).map(place=>({
+    return [...individual,...portable,...Object.entries(sale).filter(([,item])=>!item.individual).flatMap(([id,item])=>tradePlaces(context).map(place=>({
       id,place,price:item.price,units:item.units,available:Math.floor(Kitchen.amount(kitchen,context,place,id)/item.units),
     })).filter(offer=>offer.available>0))];
   }
@@ -160,10 +364,12 @@ const Economy = (() => {
     return before>0&&Kitchen.mealsFromStock(kitchen,context,needed,{id:ingredient,count:count*offer.units})<before;
   }
 
+  const income=entry=>['sell','order'].includes(entry.kind);
+
   function record(state,entry) {
-    const field=entry.kind==='sell'?'income':'expenses';
+    const field=income(entry)?'income':'expenses';
     state.totals[field]+=entry.total;
-    if(entry.kind==='sell') state.lifetimeIncome+=entry.total;
+    if(income(entry)) state.lifetimeIncome+=entry.total;
     state.history.push(entry);
     if(state.history.length>config.historyLimit) state.history.shift();
   }
@@ -253,11 +459,12 @@ const Economy = (() => {
       `Your ${item.name} was delivered to the ${item.site.toLowerCase()}.`;
   }
 
-  function trade({economy,farm,kitchen,context,story,day,minutes,phase},{kind,id,place,count,specimenId}) {
-    if(market(day,minutes,phase)?.phase!=='open'||economy.stockDay!==day) return failure('The cart is closed for today.');
+  function trade({economy,farm,kitchen,context,story,day,minutes,phase},{kind,id,place,count,specimenId},tables=null) {
+    if(!tables&&(market(day,minutes,phase)?.phase!=='open'||economy.stockDay!==day)) return failure('The cart is closed for today.');
     if(!Number.isSafeInteger(count)||count<1||count>9999) return failure('Choose a whole quantity of at least one.');
     if(kind!=='buy'&&kind!=='sell') return failure('Choose an item from the cart.');
-    const table=kind==='buy'?buy:sell;
+    const counter=tables??{buy,sell,stock:economy.stock};
+    const table=counter[kind];
     if(!Object.hasOwn(table,id)) return failure('That item is unavailable for this trade.');
     const product=table[id];
     const specimen=kind==='sell'&&product.individual?Fishing.find(context.fishing,specimenId):null;
@@ -265,13 +472,14 @@ const Economy = (() => {
       !(tradePlaces(context).includes(place)||place==='hands'&&specimen.owner===context.owner&&!Kitchen.reservedGift(kitchen,specimen.id)))) return failure('That fish is no longer available at that location.');
     if(kind==='sell'&&place!=='hands'&&!tradePlaces(context).includes(place)) return failure('That item is unavailable at this location.');
     const total=specimen?.value??product.price*count;
+    if(!Number.isSafeInteger(total)||total<1||total>config.walletLimit) return failure('There is no valid price for that quantity.');
     if(kind==='buy') {
       if(place!==Kitchen.destination(context)||product.lucky&&!story.luckyAdopted||product.requires&&!installed(economy,product.requires)) return failure('That item isn’t available to the household.');
       if(id==='hammer'&&context.hasHammer?.()) return failure('The household already has a hammer.');
-      if(economy.stock[id]<count) return failure('I don’t have that many left today.');
+      if(!Number.isSafeInteger(counter.stock[id])||counter.stock[id]<count) return failure('I don’t have that many left today.');
       if(farm.money<total) return failure('You don’t have enough coins for that quantity.');
       if(!Kitchen.deposit(kitchen,context,place,id,count)) return failure(BagInventory.full);
-      economy.stock[id]-=count;
+      counter.stock[id]-=count;
       farm.money-=total;
     } else {
       if(farm.money+total>config.walletLimit) return failure('The household wallet is full.');
@@ -298,5 +506,6 @@ const Economy = (() => {
     return {ok:true,message:'Rent paid. The house is yours to enjoy for another month.'};
   }
 
-  return {config,buy,sell,recordUpgrade,equipment,atWorkshop,installed,hens,coopCapacity,availability,equipmentStock,selectGoal,savings,orderEquipment,placementPending,installEquipment,takeDeliveryNotice,speakers,marketHours,marketEvents,marketNotices,initial,restore,advanceDay,market,offers,saleRisksMeal,trade,payRent};
+  return {config,buy,sell,income,villageConfig,villageShops,villageSale,villageOrderCatalog,shopForNpc,orderLabel,prepareVillage,
+    morningCustomer,villageShopIssue,villageOffers,villageQuote,villageTrade,orderDetails,changeVillageOrder,noteCityMilestone,citySavings,recordUpgrade,equipment,atWorkshop,installed,hens,coopCapacity,availability,equipmentStock,selectGoal,savings,orderEquipment,placementPending,installEquipment,takeDeliveryNotice,speakers,marketHours,marketEvents,marketNotices,initial,restore,advanceDay,market,offers,saleRisksMeal,trade,payRent};
 })();

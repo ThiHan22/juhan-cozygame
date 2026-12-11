@@ -351,22 +351,6 @@ const HouseArt = (() => {
     ctx.restore();
   }
 
-  function roomGlow() {
-    const bedside=House.byId.bedside;
-    const basin=House.byId.washstand;
-    for(const [x,y,z,radius] of [
-      [bedside.x+.57,bedside.y+.56,44,76],[.22,11.65,60,93],[15.45,.22,65,94],
-      [basin.x+.44,basin.y+.91,44,75],
-    ]) {
-      const q=p(x,y,z);
-      const glow=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,radius);
-      glow.addColorStop(0,'#ffe3a4a3');
-      glow.addColorStop(.40,'#ffda8e55');
-      glow.addColorStop(1,'#ffd78e00');
-      ellipse(q.x,q.y,radius,radius,glow,null);
-    }
-  }
-
   function servingBowl(x,y,scale=1) {
     ctx.save();
     ctx.translate(x,y);
@@ -939,7 +923,6 @@ const HouseArt = (() => {
     exterior();
     base();
     floor();
-    sunOnFloor();
     walls();
     outsideForeground();
   }
@@ -974,6 +957,26 @@ const HouseArt = (() => {
     ctx.restore();
     for(const item of map.furniture.filter(object=>object.type==='cottage'||object.type==='village-house'&&!object.art)) {
       bakeBuilding(item,Math.min(2,scale*1.43));
+    }
+  }
+
+  function backdrop(zone,canvas=document.createElement('canvas')) {
+    const {width,height}=WorldScenes.maps[zone].view;
+    const scale=zone==='house'?2:Math.min(1.5,3072/width);
+    canvas.width=Math.round(width*scale);
+    canvas.height=Math.round(height*scale);
+    const context=canvas.getContext('2d');
+    if(zone==='house') makeBase(context,scale);
+    else makeOutdoorBase(context,scale,zone);
+    return canvas;
+  }
+
+  function frameBase(context,zone,frame,base) {
+    if(zone!=='house') WorldScenery.draw(context,frame,zone);
+    if(zone==='road') drawRoadTerrain(context,frame);
+    else {
+      const {width,height}=WorldScenes.maps[zone].view;
+      context.drawImage(base,0,0,width,height);
     }
   }
 
@@ -1437,7 +1440,17 @@ const HouseArt = (() => {
     p=WorldScenes.maps[zone].project;
     ctx.lineJoin='round';
     ctx.lineCap='round';
+    const look=state.lighting;
+    NightLighting.begin(zone,state.worldFrame,look);
+    WorldLighting.ground(ctx,zone,state.worldFrame,look,ambientTime);
     if(zone==='house') {
+      const daylight=look?.id==='disabled'?1:look?.sun??1;
+      if(daylight>.04) {
+        ctx.save();
+        ctx.globalAlpha*=daylight;
+        sunOnFloor();
+        ctx.restore();
+      }
       diningMat();
       const sofa=House.byId.sofa;
       kitchenPiece('woven_mat',p(sofa.x+sofa.w+.28,sofa.y+sofa.d*.55),.285);
@@ -1449,12 +1462,12 @@ const HouseArt = (() => {
       if(fish.length) {
         ctx.save();
         VillageTerrain.clipWater(ctx);
-        for(const actor of fish) VillageArt.place(ctx,p,actor,0,state.villageLight);
+        for(const actor of fish) VillageArt.place(ctx,p,actor,0,look);
         ctx.restore();
         actors=actors.filter(actor=>!actor.underwater);
       }
       for(const {object} of VillageLayout.bridges) {
-        if(!state.worldFrame||WorldScenery.intersects(state.worldFrame,VillageArt.paintedBounds(p,object))) VillageArt.place(ctx,p,object,0,state.villageLight);
+        if(!state.worldFrame||WorldScenery.intersects(state.worldFrame,VillageArt.paintedBounds(p,object))) VillageArt.place(ctx,p,object,0,look);
       }
     }
     if(zone==='garden'&&state.farm.terrain) actors.push(...farmTiles(state));
@@ -1484,6 +1497,7 @@ const HouseArt = (() => {
     const pillows=zone==='house'?bedPillows(House.byId.bed,state.done.has('bedmake')):null;
     let rodTip=null;
     for(const [index,item] of drawables.entries()) {
+      if(zone==='road'&&item.id===state.awayResident) continue;
       if(zone==='road'&&state.worldFrame) {
         // Retain offscreen nodes in the depth graph. Their constraints can order visible objects.
         if(!item.draw&&!item.villageAnimal&&!roadPaintedBounds.has(item)) roadPaintedBounds.set(item,VillageArt.paintedBounds(p,item));
@@ -1494,8 +1508,12 @@ const HouseArt = (() => {
       const source=!!state.farmEdit?.preview&&state.farmEdit.selected?.id===item.id;
       if(obscures||source) {ctx.save();ctx.globalAlpha=source?.43:.46;}
       if(item.draw) {
+        if(item.id==='juju'||item.id==='thithi') WorldLighting.contact(ctx,look,zone,p(item.x,item.y),11,true);
+        if(item.id==='farm-gate-customer') WorldLighting.contact(ctx,look,zone,p(item.x,item.y),11);
         const pillow=item.pose==='sleep'&&item.on==='bed'?pillows?.[item.id]:null;
-        const visual=item.draw(ctx,p(item.x,item.y),pillow?p(pillow.x+.36,pillow.y+.52,36):null);
+        const foot=p(item.x,item.y);
+        NightLighting.actor(foot);
+        const visual=item.draw(ctx,foot,pillow?p(pillow.x+.36,pillow.y+.52,36):null);
         if(item.id===state.fishing?.attempt?.owner) rodTip=visual?.tip;
         for(const [deck,last] of deckActors) {
           if(last===item) VillageArt.foregroundRail(ctx,deck.object);
@@ -1513,25 +1531,35 @@ const HouseArt = (() => {
       }
       else if(zone==='house') eachFurniture(item,state);
       else if(buildingImages.has(item.id)) {
-        const {canvas,left,top,width,height,pixelWidth,pixelHeight,lighting}=buildingImages.get(item.id);
+        const building=buildingImages.get(item.id);
+        const {canvas,left,top,width,height,pixelWidth,pixelHeight,lighting}=building;
         ctx.drawImage(canvas,left,top,width,height);
-        if(windows>0&&lighting) {
+        NightLighting.home(ctx,building,left,top,width,height,windows);
+        if(windows>0&&lighting&&look?.night!==1) {
           const {canvas:mask,x,y}=lighting;
           const horizontal=width/pixelWidth, vertical=height/pixelHeight;
           ctx.save();
-          ctx.globalAlpha*=windows;
+          ctx.globalAlpha*=windows*(1-(look?.night??0));
           ctx.drawImage(mask,left+x*horizontal,top+y*vertical,mask.width*horizontal,mask.height*vertical);
           ctx.restore();
         }
       } else if(item.type==='clothesline') clothesline(item,state.clothing,ambientTime);
-      else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,state.villageLight)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed,state.upgrades);
+      else {
+        if(zone==='road'&&(item.art==='resident'||item.art==='animal'&&item.contact)) {
+          WorldLighting.contact(ctx,look,zone,{x:item.at[0],y:item.at[1]},Math.max(2.5,item.size*(item.art==='resident'?.24:.30)));
+        }
+        if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,look,state.worldFrame)) {
+          gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed,state.upgrades);
+        }
+      }
       if(obscures||source) ctx.restore();
     }
     if(zone==='road') VillageArt.endFrame();
     if(zone==='garden'&&state.farmEdit) farmPlacementGuide(state);
-    if(zone==='house'&&state.lamps) roomGlow();
-    if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);
+    if(zone!=='house'&&(!look||look.lamps<.6)) outdoors.ambience(WorldScenes.maps[zone],ambientTime,state.worldFrame);
     if(zone!=='house') fishingLine(state,ambientTime,rodTip,zone);
+    WorldLighting.atmosphere(ctx,zone,state.worldFrame,look);
+    NightLighting.finish(ctx);
     for(const effect of effects) {
       if(time<effect.start) continue;
       const progress=(time-effect.start)/(effect.duration??790);
@@ -1594,5 +1622,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,drawRoadTerrain,roadTerrainStats,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
+  return {makeBase,makeOutdoorBase,backdrop,frameBase,drawRoadTerrain,roadTerrainStats,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
 })();

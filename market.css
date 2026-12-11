@@ -272,3 +272,50 @@ button.recipe-ingredient { touch-action:none; }
 .coop-feed { display:flex; align-items:center; gap:5px; color:#395c36; }
 .coop-feed[data-stock=missing] { color:#8b372e; }
 .coop-feed img { width:30px; height:27px; object-fit:contain; }
+
+.village-market-portrait {
+  display: grid;
+  justify-items: center;
+  align-self: start;
+  gap: 6px;
+  padding: 10px;
+  text-align: center;
+  background: #f2e6cb;
+  border: 1px solid #cdb38999;
+  border-radius: 12px;
+}
+.village-market-portrait img {
+  width: min(100%, 180px);
+  height: clamp(70px, 20dvh, 186px);
+  object-fit: contain;
+}
+.village-market-portrait p,
+.village-order-card :is(p,h3) { margin: 0; }
+.village-market-portrait [lang=my],
+#household-kicker[lang=my] { font-family: "Noto Sans Myanmar", "Myanmar Sangam MN", "Myanmar Text", sans-serif; }
+.market-quantity .market-sell-all { width: auto; padding-inline: 7px; font-size: 12px; white-space: nowrap; }
+.village-market-content .market-tabs { flex-wrap: wrap; }
+.village-order-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: #faf0d8;
+  border: 1px solid #cdb38999;
+  border-radius: 10px;
+}
+.village-order-items { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.village-order-items li {
+  display: grid;
+  grid-template-columns: 34px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #ede6cb;
+  border-radius: 8px;
+}
+.village-market-content .market-checkout .action-button,
+.village-market-content .market-tabs button { min-height: 44px; }
+@media (max-width: 680px) and (min-height: 451px) {
+  .village-market-portrait { display: flex; align-items: center; text-align: left; }
+  .village-market-portrait img { width: 56px; height: 62px; }
+}

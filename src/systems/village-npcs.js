@@ -48,7 +48,7 @@ const VillageNPCs = (() => {
   const serviceActions={
     'carpenter-workshop':'Browse equipment',
     'tea-shop':'See the tea menu',
-    'village-market':'About the market',
+    'village-market':'Trade at the vegetable market',
   };
 
   function place(project) {

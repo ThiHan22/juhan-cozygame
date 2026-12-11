@@ -29,8 +29,11 @@
 | 5.6.4 | Refine village decoration and landmark placement | Implemented · [decoration report](docs/PHASE_5_6_4_VILLAGE_DECORATION.md) |
 | 5.6.5 | Village navigation, camera and player movement | Implemented · [movement report](docs/PHASE_5_6_5_VILLAGE_MOVEMENT.md) |
 | 5.6.6 | Village NPC integration | Implemented · [NPC report](docs/PHASE_5_6_6_VILLAGE_NPCS.md) |
-| 5.6.7 | Animals and wildlife | Implemented · [wildlife report](docs/PHASE_5_6_7_VILLAGE_ANIMALS.md) · awaiting review |
-| 5.6.8 | Village economy | Awaiting approval of Phase 5.6.7 |
+| 5.6.7 | Animals and wildlife | Implemented · [wildlife report](docs/PHASE_5_6_7_VILLAGE_ANIMALS.md) |
+| 5.6.8 | Village shops, trading, orders and morning customers | Implemented · [economy report](docs/PHASE_5_6_8_VILLAGE_ECONOMY.md) |
+| 5.6.9 | Dynamic lighting, atmosphere and environmental life | Implemented · [lighting report](docs/PHASE_5_6_9_LIGHTING.md) |
+| 5.6.9A | Night lighting and warm village atmosphere revision | Implemented · [night lighting report](docs/PHASE_5_6_9A_NIGHT_LIGHTING.md) · awaiting visual approval |
+| 5.7.0 | Final gameplay testing, optimization and bug fixing | Awaiting visual approval of Phase 5.6.9A |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

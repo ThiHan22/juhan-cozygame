@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Sweet Home · Lighting preview</title>
+  <link rel="stylesheet" href="dev/lighting.css">
+  <script defer src="dev/lighting.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Lighting preview</h1>
+      <p>Developer preview. Time and lighting here are independent of saved games.</p>
+    </header>
+    <form id="controls">
+      <label>View
+        <select id="view">
+          <option value="village">Full village</option>
+          <option value="central">Central homes</option>
+          <option value="southwest">Southwest homes</option>
+          <option value="east">East homes</option>
+          <option value="upperBridge">Upper bridge</option>
+          <option value="lowerBridge">Lower bridge</option>
+          <option value="market">Village market</option>
+          <option value="pond">Village pond</option>
+          <option value="dock">River dock</option>
+          <option value="farm">Farmyard</option>
+          <option value="home">My Home exterior</option>
+          <option value="living">Living room</option>
+          <option value="bedroom">Bedroom</option>
+          <option value="kitchen">Kitchen</option>
+          <option value="laundry">Bathroom and laundry</option>
+        </select>
+      </label>
+      <label>Comparison
+        <select id="comparison">
+          <option value="previous">A · Previous</option>
+          <option value="soft" selected>B · Revised soft</option>
+          <option value="cinematic">C · Revised cinematic</option>
+        </select>
+      </label>
+      <label class="scrub">Time <output id="clock" for="minute"></output>
+        <input id="minute" type="range" min="0" max="1440" step="1" value="660">
+      </label>
+      <label class="toggle"><input id="enabled" type="checkbox" checked> Lighting</label>
+      <label class="toggle"><input id="movement" type="checkbox" checked> Ambient movement</label>
+      <button id="cycle" type="button">Play full cycle</button>
+    </form>
+    <nav id="presets" aria-label="Lighting presets">
+      <button type="button" data-minute="360">Dawn</button>
+      <button type="button" data-minute="450">Morning</button>
+      <button type="button" data-minute="660">Daytime</button>
+      <button type="button" data-minute="1050">Golden hour</button>
+      <button type="button" data-minute="1125">Evening</button>
+      <button type="button" data-minute="1260">Night</button>
+      <button type="button" data-minute="1260" data-view="living">Warm interior</button>
+    </nav>
+    <canvas id="preview" width="1280" height="720" aria-label="Sweet Home scene with preview lighting"></canvas>
+    <p id="status" role="status">Loading the game renderer…</p>
+  </main>
+</body>
+</html>

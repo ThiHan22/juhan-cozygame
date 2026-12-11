@@ -35,7 +35,9 @@ const HouseholdUI = (() => {
       const heading=el('household-title');
       heading.textContent=title;
       heading.lang=mode==='resident'?'my':'';
-      el('household-kicker').textContent=kicker;
+      const subtitle=el('household-kicker');
+      subtitle.textContent=kicker;
+      subtitle.lang=/[\u1000-\u109f]/u.test(kicker)?'my':'';
       releaseDrag?.();
       releaseDrag=null;
       body.replaceChildren(content);

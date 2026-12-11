@@ -317,7 +317,7 @@ const VillageLayout = (() => {
     facing:'sw',points:points.map(pair=>{const {x,y}=point(pair);return [x,y];}),
   }]));
   const portalPlaces=[
-    ['school','School Courtyard','house',[555,812]],['market','Market Entrance','basket',[506,1128]],
+    ['school','School Courtyard','house',[555,812]],['market','ရွာဈေး · Market Entrance','basket',[506,1128]],
     ['village1','Village 1','house',[1517,1079]],['village2','Village 2','house',[1260,1475]],
     ['village3','Village 3','house',[2850,1118]],['monastery','Monastery Courtyard','house',[2737,842]],
     ['dock','River Dock','rod',[1835,1543]],

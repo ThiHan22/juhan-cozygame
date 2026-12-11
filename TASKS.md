@@ -339,4 +339,27 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Audit the approved animal pack and place all 20 sprites across the existing habitats.
 - [x] Add reachable village pet panels, daily rewards and atomic feeding with saved friendship.
 - [x] Verify habitat safety, save compatibility, texture loading and desktop and emulated touch input.
-- [ ] Review the gameplay captures and approve Phase 5.6.8.
+- [x] Proceed with Phase 5.6.8 as requested.
+
+## Phase 5.6.8 · Village economy, shops, trading and orders
+
+- [x] Audit existing prices, catalog items, production, delivery, inventory and the shared wallet.
+- [x] Connect village shops to atomic buying, selling and restocking.
+- [x] Add saved daily requests, a rotating morning visitor and the city savings milestone.
+- [x] Document the trade balance and approved-art signage preview.
+- [x] Proceed with Phase 5.6.9 as requested.
+
+## Phase 5.6.9 · Dynamic lighting, atmosphere and environmental life
+
+- [x] Audit clock, references, emitters, canvas layers and quarantined art.
+- [x] Add interpolated world lighting, clipped water accents, room lamp pools and contact shadows.
+- [x] Capture the playable scenes, measure desktop timing, and verify iPad emulation.
+- [x] Add a save-independent developer preview and full-day recording.
+- [x] Proceed with the requested Phase 5.6.9A revision.
+
+## Phase 5.6.9A · Night lighting and warm village atmosphere
+
+- [x] Audit residential openings and lanterns. Add localized warm light, cool directional moonlight and clipped water reflections.
+- [x] Add previous, soft and cinematic modes to the developer preview.
+- [x] Capture playable views and a gameplay recording. Verify desktop and emulated iPad input.
+- [ ] Review the revised lighting and approve Phase 5.7.0.

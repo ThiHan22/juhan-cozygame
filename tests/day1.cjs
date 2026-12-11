@@ -18,12 +18,12 @@ function load(save=null,{rejectWrite=()=>false}={}) {
     vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   }
   const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/bag-inventory','systems/kitchen','systems/repair','systems/village-life','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/village-layout','systems/village-npcs','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets'];
+    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/bag-inventory','systems/kitchen','systems/repair','systems/village-life','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/village-layout','systems/village-npcs','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets','scenes/world-lighting','scenes/night-lighting'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({BagInventory,VillageLayout,VillageLife,VillageNPCs,FarmLayout,QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
+  return vm.runInContext('({BagInventory,VillageLayout,VillageLife,WorldLighting,NightLighting,SweetHomePackData,VillageNPCs,FarmLayout,QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
 }
 
 function harvestToHands(CarryItems,Farm,carry,farm,plot,person) {
@@ -4618,4 +4618,253 @@ test('village save restoration moves a blocked actor within its lane and keeps s
   assert(road.findPath(WorldScenes.arrival('road','farmGate'),restored));
   const screen=road.project(restored.x,restored.y),roundTrip=road.unproject(screen.x,screen.y);
   assert(Math.hypot(roundTrip.x-restored.x,roundTrip.y-restored.y)<1e-8);
+});
+
+test('village catalog uses existing items and seed prices, with producible orders and no direct arbitrage',()=>{
+  const {Economy,Kitchen,Farm,Production,VillageNPCs}=load();
+  const cheapest=new Map();
+  for(const catalog of [Economy.buy,...Object.values(Economy.villageShops).map(shop=>shop.buy)]) {
+    for(const [id,item] of Object.entries(catalog)) {
+      assert(Object.hasOwn(Kitchen.items,id),id);
+      assert(Number.isSafeInteger(item.price)&&item.price>0&&item.stock>0,id);
+      if(id.startsWith('seed-')) assert.equal(item.price,Farm.catalog[id.slice(5)].seedPrice,id);
+      cheapest.set(id,Math.min(cheapest.get(id)??Infinity,item.price));
+    }
+  }
+  assert.equal(Economy.villageShops['tea-shop'].buy['milk-tea'].price,Kitchen.tea.prices['milk-tea']);
+  for(const [id,shop] of Object.entries(Economy.villageShops)) {
+    assert(Object.hasOwn(VillageNPCs.byId,shop.npc));
+    assert.equal(Economy.shopForNpc(shop.npc),id);
+    for(const item of shop.sell) {
+      assert(Object.hasOwn(Kitchen.items,item)&&Object.hasOwn(Economy.villageSale,item),item);
+      const sale=Economy.villageSale[item];
+      if(!sale.individual) assert(sale.price<=(cheapest.get(item)??Infinity)*sale.units,item);
+    }
+  }
+  const outputIds=new Set(Object.values(Production.machines).flatMap(recipe=>Object.keys(recipe.outputs)));
+  for(const [id,order] of Object.entries(Economy.villageOrderCatalog)) {
+    assert(Object.hasOwn(Economy.villageShops,order.shop),id);
+    assert(Number.isSafeInteger(order.reward)&&order.reward>0,id);
+    const directCost=Object.entries(order.needs).reduce((sum,[item,count])=>{
+      assert(Object.hasOwn(Kitchen.items,item)&&Number.isSafeInteger(count)&&count>0,item);
+      assert(item==='fish'||Object.hasOwn(Farm.catalog,item)||outputIds.has(item)||cheapest.has(item),item);
+      return sum+count*(cheapest.get(item==='fish'?'common':item)??Infinity);
+    },0);
+    assert(order.reward<=directCost,id);
+  }
+});
+
+function villageFixture({money=500}={}) {
+  const kits=load();
+  const day=1;
+  const {WorldScenes,Farm,LocalGame,Economy}=kits;
+  const farm=Farm.initial();
+  farm.money=money;
+  const raw={version:28,farm,done:[],active:'juju',time:{minutes:360,lastOvernight:day,phase:'morning'},
+    people:{juju:{...WorldScenes.arrival('road','farmGate'),zone:'road'},thithi:{...WorldScenes.arrival('garden','roadGate'),zone:'garden'}}};
+  assert(LocalGame.importSlot(0,raw));
+  const slot=LocalGame.read(0);
+  const state={...slot,day,phase:'afternoon',context:{farm:slot.farm,fishing:slot.fishing,carriedItems:slot.carriedItems,
+    owner:'juju',upgrades:slot.upgrades,connected:true}};
+  assert.equal(state.economy.village.prepared,true);
+  assert.equal(Economy.citySavings(state.economy,money).target,50000);
+  return {state,kits};
+}
+
+test('village trades share the wallet, honor stock and capacity, reject stale quotes, and restock at dawn only',()=>{
+  const {state,kits:{Economy,LocalGame,Kitchen}}=villageFixture();
+  const revision=()=>Economy.villageQuote(state.economy);
+  const trade=(kind,id,place,count,quote=revision(),shop='village-market')=>Economy.villageTrade(state,shop,{kind,id,place,count},quote);
+  const before=JSON.stringify(state);
+  assert(!trade('buy','tomato','juju',6).ok);
+  assert(!trade('buy','tomato','juju',0).ok);
+  assert(!trade('buy','tomato','juju',1.5).ok);
+  assert(!trade('buy','onion','juju',1).ok);
+  assert(!trade('buy','tomato','thithi',1).ok);
+  assert(!trade('sell','cucumber','pantry',1).ok);
+  assert(!trade('buy','tomato','juju',1,revision(),'constructor').ok);
+  assert.equal(JSON.stringify(state),before);
+  const quote=revision();
+  assert(trade('buy','tomato','juju',2,quote).ok);
+  assert(!trade('buy','tomato','juju',2,quote).ok);
+  assert.equal(state.farm.money,460);
+  assert.equal(state.kitchen.stock.juju.tomato,2);
+  assert.equal(state.economy.village.stock['village-market'].tomato,3);
+  state.context.owner='thithi';
+  assert(trade('buy','tomato','thithi',1).ok);
+  assert(trade('sell','tomato','thithi',1).ok);
+  assert(!trade('sell','tomato','juju',1).ok);
+  assert.equal(state.farm.money,455);
+  assert.equal(state.kitchen.stock.juju.tomato,2);
+  assert(Kitchen.deposit(state.kitchen,state.context,'thithi','carrot',30));
+  assert(!trade('buy','tomato','thithi',1).ok);
+  const cost=state.farm.money;
+  state.farm.money=0;
+  assert(!trade('buy','tomato','juju',1).ok);
+  state.farm.money=cost;
+  assert.equal(state.economy.village.stock['village-market'].tomato,2);
+  assert(LocalGame.importSlot(0,state));
+  const reloaded=LocalGame.read(0);
+  assert.equal(reloaded.farm.money,455);
+  assert.equal(reloaded.economy.village.stock['village-market'].tomato,2);
+  Economy.advanceDay(reloaded.economy,2,true);
+  Economy.prepareVillage(reloaded.economy,2,{fishing:reloaded.fishing});
+  assert.equal(reloaded.economy.village.stock['village-market'].tomato,5);
+  assert.equal(reloaded.economy.village.orders.length,3);
+  reloaded.economy.village.stock['village-market'].tomato=4;
+  Economy.advanceDay(reloaded.economy,2,true);
+  Economy.prepareVillage(reloaded.economy,2,{fishing:reloaded.fishing});
+  assert.equal(reloaded.economy.village.stock['village-market'].tomato,4);
+});
+
+test('morning gate and business orders persist independently and pay once with actual stock',()=>{
+  const {state,kits:{Economy,WorldScenes,LocalGame,Kitchen,VillageLife}}=villageFixture();
+  const {garden}=WorldScenes.maps;
+  const target=WorldScenes.farmCustomer;
+  const entry=WorldScenes.arrival('garden','roadGate');
+  assert(garden.canStand(target.x,target.y));
+  const route=garden.findPath(entry,target,null,target);
+  assert(route&&garden.canInteract(route.at(-1)??entry,target));
+  const gate=state.economy.village.gate;
+  const market=Economy.villageOrderCatalog[gate.id];
+  assert.equal(market.shop,'village-market');
+  assert.equal(Economy.morningCustomer(state.economy,'morning'),'daw_khin');
+  assert.equal(Economy.morningCustomer(state.economy,'afternoon'),null);
+  const change=(source,id,action,quote=Economy.villageQuote(state.economy))=>Economy.changeVillageOrder(state,source,id,action,quote);
+  assert(!change('gate',gate.id,'accept').ok);
+  state.phase='morning';
+  assert(!change('gate',gate.id,'complete').ok);
+  assert(change('gate',gate.id,'accept').ok);
+  assert.equal(gate.status,'accepted');
+  assert(LocalGame.importSlot(0,state));
+  assert.equal(LocalGame.read(0).economy.village.gate.status,'accepted');
+  assert(!change('gate',gate.id,'complete').ok);
+  assert.equal(state.farm.money,500);
+  assert(Kitchen.deposit(state.kitchen,state.context,'juju','tomato',1));
+  assert(change('gate',gate.id,'complete').ok);
+  assert(!change('gate',gate.id,'complete').ok);
+  assert.equal(state.farm.money,548);
+  assert.equal(state.kitchen.stock.juju.tomato,0);
+  assert.equal(state.kitchen.stock.pantry.carrot,0);
+  assert.equal(Economy.morningCustomer(state.economy,'morning'),null);
+  const mohinga=state.economy.village.orders.find(entry=>entry.id==='mohinga-rice');
+  assert(mohinga);
+  assert(change('shop',mohinga.id,'complete').ok);
+  assert(!change('shop',mohinga.id,'complete').ok);
+  assert.equal(state.farm.money,566);
+  assert.equal(state.economy.totals.income,66);
+  assert(VillageLife.reward(state.villagePets,'veranda-cat','pet',1).ok);
+  assert(LocalGame.importSlot(0,state));
+  const saved=LocalGame.read(0);
+  assert.equal(saved.economy.village.history.length,2);
+  assert.equal(saved.economy.history.filter(entry=>entry.kind==='order').length,2);
+  assert.equal(saved.villagePets['veranda-cat'].days.pet,1);
+  const expiredQuote=Economy.villageQuote(state.economy);
+  Economy.advanceDay(state.economy,2,true);
+  Economy.prepareVillage(state.economy,2,{fishing:state.fishing});
+  state.day=2;
+  assert(!change('gate',state.economy.village.gate.id,'accept',expiredQuote).ok);
+  assert(change('gate',state.economy.village.gate.id,'decline').ok);
+  assert.equal(state.farm.money,566);
+  assert.equal(state.economy.village.history.length,2);
+});
+
+test('daily village requests rotate across eligible professions and unlock only after acquisition',()=>{
+  const {Economy}=load();
+  const seen=new Set();
+  for(let day=1;day<=60;day++) {
+    const early=Economy.initial(day);
+    Economy.prepareVillage(early,day,{fishing:{rod:false}});
+    for(const {id} of [...early.village.orders,early.village.gate]) {
+      assert.equal(Economy.villageOrderCatalog[id].requires,null,id);
+    }
+    const developed=Economy.initial(day);
+    const installed={orderedDay:1,dueDay:2,installedDay:Math.min(day,2),paid:1};
+    for(const id of ['riceMill','riceGrinder','noodlePress','oilPress','chickenCoop']) developed.equipment[id]=installed;
+    developed.flock.push({id:'hen-1',...installed});
+    Economy.prepareVillage(developed,day,{fishing:{rod:true}});
+    const orders=[...developed.village.orders,developed.village.gate];
+    assert.equal(new Set(orders.map(({id})=>Economy.villageOrderCatalog[id].shop)).size,orders.length);
+    for(const {id} of orders) seen.add(id);
+  }
+  assert.deepEqual([...seen].sort(),Object.keys(Economy.villageOrderCatalog).sort());
+});
+
+test('village production and catch sales preserve progress, historical equipment payments and city savings',()=>{
+  const {state,kits:{Economy,Production,Fishing,Kitchen,LocalGame}}=villageFixture({money:49980});
+  state.economy.equipment.riceMill={orderedDay:1,installedDay:1,dueDay:2,paid:5000};
+  assert(Kitchen.deposit(state.kitchen,state.context,'pantry','paddy',3));
+  assert(Production.start(state.production,'riceMill','mill',state).ok);
+  assert(!Production.collect(state.production,'riceMill',state).ok);
+  assert(Production.tick(state.production,40));
+  assert(Production.collect(state.production,'riceMill',state).ok);
+  assert(!Production.collect(state.production,'riceMill',state).ok);
+  assert.equal(Kitchen.amount(state.kitchen,state.context,'pantry','paddy'),0);
+  const sell=(shop,id,place,count,specimenId)=>Economy.villageTrade(state,shop,{kind:'sell',id,place,count,specimenId},Economy.villageQuote(state.economy));
+  assert(sell('east-mohinga','rice','pantry',2).ok);
+  assert(sell('field-trade','broken-rice','pantry',1).ok);
+  assert.equal(state.farm.money,50005);
+  Economy.noteCityMilestone(state.economy,state.farm.money);
+  assert(Economy.citySavings(state.economy,state.farm.money).reached);
+  assert(Fishing.addLegacy(state.fishing,'common','juju',1));
+  const fish=Fishing.at(state.fishing,'juju')[0];
+  assert(sell('fish-trade','common','juju',1,fish.id).ok);
+  assert(!sell('fish-trade','common','juju',1,fish.id).ok);
+  state.farm.money=49000;
+  assert(LocalGame.importSlot(0,state));
+  const saved=LocalGame.read(0);
+  assert.equal(saved.economy.equipment.riceMill.paid,5000);
+  assert.equal(saved.economy.village.stock['village-market'].tomato,5);
+  assert.equal(saved.economy.cityReached,true);
+  assert.equal(saved.farm.money,49000);
+  assert.equal(Fishing.at(saved.fishing,'juju').length,0);
+});
+
+test('loaded scene lighting follows the saved day and phase without a separate clock',()=>{
+  const {WorldLighting,GameTime,LocalGame,WorldScenes,Farm}=load();
+  const farm=Farm.initial();
+  farm.money=1785;
+  for(const [day,zone,phase,preset] of [[1,'road','morning','dawn'],[2,'garden','afternoon','day'],
+    [5,'house','night','night']]) {
+    const minute=(day-1)*GameTime.config.minutesPerDay+GameTime.phaseOf(phase).at;
+    const juju=zone==='house'?{x:6,y:8}:WorldScenes.arrival(zone,zone==='road'?'farmGate':'porch');
+    assert(LocalGame.importSlot(0,{version:28,done:[],farm,active:'juju',
+      people:{juju:{...juju,zone},thithi:{x:6,y:5,zone:'house'}},time:{lastOvernight:day,phase,minutes:minute}}));
+    const saved=LocalGame.read(0);
+    assert.equal(saved.time.minutes,minute);
+    assert.equal(saved.people.juju.zone,zone);
+    assert.equal(saved.farm.money,1785);
+    assert.equal(WorldLighting.controller().update(saved.time.minutes,0).id,preset);
+  }
+});
+
+test('each village residence and field house has an audited sprite-local light layout',()=>{
+  const {WorldScenes,NightLighting,SweetHomePackData,VillageLayout}=load();
+  const homes=WorldScenes.maps.road.furniture.filter(item=>item.type==='village-house'||item.art==='field_house');
+  assert.equal(homes.length,23);
+  const descriptors=homes.map(item=>{
+    assert(Object.hasOwn(NightLighting.occupancy,item.id),item.id);
+    const art=SweetHomePackData.assets[item.asset];
+    const fit={scale:item.size/(art.bounds[2]-art.bounds[0])};
+    const source=NightLighting.sources(item,art,fit,...item.at);
+    assert(source.house&&source.windows.length,item.id);
+    const [ax,ay]=item.anchor??art.anchor;
+    const [x,y]=item.at;
+    for(const [left,top,width,height,tilt] of [...source.windows,...(source.door?[source.door]:[])]) {
+      const px=(left-x)/fit.scale+ax,py=(top-y)/fit.scale+ay;
+      assert(px>=0&&px+width/fit.scale<=art.size[0],item.id);
+      assert(py+Math.min(0,tilt)/fit.scale>=0&&py+(height+Math.max(0,tilt))/fit.scale<=art.size[1],item.id);
+    }
+    const moved=NightLighting.sources(item,art,fit,x+18,y-32);
+    assert(Math.abs(moved.windows[0][0]-source.windows[0][0]-18)<1e-9);
+    assert(Math.abs(moved.windows[0][1]-source.windows[0][1]+32)<1e-9);
+    return source;
+  });
+  assert.equal(descriptors.filter(source=>source.strength>0).length,19);
+  assert(new Set(descriptors.map(source=>source.strength)).size>8);
+  assert.notDeepEqual(descriptors[0].windows[0],descriptors[1].windows[0]);
+  const [upper,lower]=VillageLayout.bridges.map(({object})=>object);
+  const bridgeLight=item=>NightLighting.sources(item,SweetHomePackData.assets[item.asset],{scale:.2},...item.at);
+  assert.equal(bridgeLight(upper),null);
+  assert.equal(bridgeLight(lower).windows.length,2);
 });

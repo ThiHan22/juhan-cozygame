@@ -1,5 +1,23 @@
 # Living Together test report
 
+## Phase 5.6.9A · Night lighting revision
+
+- The baseline passed **209/209** and the revision passed **213/213**. Added coverage for 23 residence and field-house descriptors, night activation, shared camera coordinates, scene isolation and clipped reflections.
+- Desktop Chrome passed normal gameplay, Night save reload, portal travel, overview and 3× zoom. Chrome iPad emulation passed pan, pinch, stable world-space light positions and HUD isolation. Physical iPad and Safari were outside the test run.
+- Revised desktop median frame interval was **16.7 ms** at normal zoom and overview. See the [night lighting report](docs/PHASE_5_6_9A_NIGHT_LIGHTING.md) for renderer cost, art limitations and verification details.
+
+## Phase 5.6.9 · Dynamic lighting and atmosphere
+
+- The baseline passed **203/203** and the final suite passed **209/209**. New tests cover clock interpolation, midnight, save-backed times, viewport culling, water clipping, reduced motion and HUD isolation.
+- Playable Chrome verified the phase controls, Night reload, Village Road–Farmyard–My Home travel, and 3× zoom. Chrome iPad emulation verified pan, pinch, unchanged world light coordinates and the fixed HUD. Physical iPad and Safari were outside the test run.
+- Desktop median frame intervals were **16.6–16.7 ms**. No quarantined lighting or river assets were requested. See the [lighting report](docs/PHASE_5_6_9_LIGHTING.md) for the phase and memory breakdown.
+
+## Phase 5.6.8 · Village economy
+
+- The baseline passed **198/198** and the final suite passed **203/203**. New cases cover catalog validity and retail resale checks, insufficient funds or stock, bag capacity, quote replay, shared wallet, day rollover, accepted and completed requests, timed production sales, fish sales, the 50,000-coin milestone and v28 saves. Existing pet, livestock, fishing, navigation and camera tests passed.
+- Playable Chrome verified purchases and sales, rollback on rejected storage, daily gate and shop orders, paid equipment and delivery persistence, and real overnight restocking. A separate playable run harvested and stored paddy, waited for the 40-second mill job, collected one batch, sold two rice for 16 coins and reloaded the resulting wallet and stock.
+- Chrome iPad emulation loaded a v28 fixture, distinguished pan and pinch from a deliberate shop tap, and completed a purchase. See the [village economy report](docs/PHASE_5_6_8_VILLAGE_ECONOMY.md) for the service matrix, prices and frame measurements.
+
 ## Phase 5.6.7 · Animals, wildlife and living village
 
 - The baseline passed **196/196** and the final suite passed **198/198**. Coverage includes asset identity, habitat placements, reachable pet targets, fixed ground animals, water bounds, per-day care and version-28 loading.
