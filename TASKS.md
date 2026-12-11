@@ -332,4 +332,11 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Place all 18 NPC_V2 residents with approved sprites, ground anchors and reachable dialogue.
 - [x] Connect the workshop, tea shop and market interactions and verify saved transactions.
 - [x] Capture the roster and district views and measure normal and overview texture usage.
-- [ ] Review the resident placements and interactions and approve Phase 5.6.7.
+- [x] Proceed with Phase 5.6.7 as requested.
+
+## Phase 5.6.7 · Animals, wildlife and living village
+
+- [x] Audit the approved animal pack and place all 20 sprites across the existing habitats.
+- [x] Add reachable village pet panels, daily rewards and atomic feeding with saved friendship.
+- [x] Verify habitat safety, save compatibility, texture loading and desktop and emulated touch input.
+- [ ] Review the gameplay captures and approve Phase 5.6.8.

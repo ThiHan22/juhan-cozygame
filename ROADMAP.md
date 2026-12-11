@@ -28,8 +28,9 @@
 | 5.6.3 | Reconstruct the village with approved final assets | Implemented · [reconstruction and validation report](docs/PHASE_5_6_3_VILLAGE_RECONSTRUCTION.md) |
 | 5.6.4 | Refine village decoration and landmark placement | Implemented · [decoration report](docs/PHASE_5_6_4_VILLAGE_DECORATION.md) |
 | 5.6.5 | Village navigation, camera and player movement | Implemented · [movement report](docs/PHASE_5_6_5_VILLAGE_MOVEMENT.md) |
-| 5.6.6 | Village NPC integration | Implemented · [NPC report](docs/PHASE_5_6_6_VILLAGE_NPCS.md) · awaiting review |
-| 5.6.7 | Animals and wildlife | Awaiting approval of Phase 5.6.6 |
+| 5.6.6 | Village NPC integration | Implemented · [NPC report](docs/PHASE_5_6_6_VILLAGE_NPCS.md) |
+| 5.6.7 | Animals and wildlife | Implemented · [wildlife report](docs/PHASE_5_6_7_VILLAGE_ANIMALS.md) · awaiting review |
+| 5.6.8 | Village economy | Awaiting approval of Phase 5.6.7 |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

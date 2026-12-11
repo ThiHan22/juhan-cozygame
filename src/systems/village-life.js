@@ -7,20 +7,20 @@ const VillageLife = (() => {
     ['veranda-cat','cat_white','central homes',[1458,1118],23,{name:'Pearl',kind:'cat'}],
     ['orchard-cat','cat_orange','east homes',[2895,1195],24,{name:'Ginger',kind:'cat'}],
     ['garden-cat','cat_calico','southwest homes',[1281,1494],24,{name:'Patch',kind:'cat'}],
-    ['lane-dog','dog_tan','central homes',[1660,1056],33,{name:'Tamarind',kind:'dog'}],
+    ['lane-dog','dog_tan','central homes',[1657,1040],33,{name:'Tamarind',kind:'dog'}],
     ['veranda-dog','dog_spotted','east homes',[2849,1208],32,{name:'Pip',kind:'dog'}],
     ['garden-rooster','rooster','southwest homes',[1154,1462],27],
     ['garden-hen','hen','southwest homes',[1187,1467],23],
     ['garden-chick-1','chick','southwest homes',[1205,1469],10],
     ['garden-chick-2','chick','southwest homes',[1194,1481],10],
-    ['meadow-hen','hen','fields',[2246,1454],22],
+    ['meadow-hen','hen','fields',[2236,1459],22],
     ['meadow-chick','chick','fields',[2261,1461],10],
     ['shore-duck','duck_white','pond shore',[934,1199],23],
-    ['reed-duck','duck_brown','pond shore',[916,1181],24],
-    ['shore-duckling-1','duckling','pond shore',[927,1180],11],
-    ['shore-duckling-2','duckling','pond shore',[950,1195],11],
+    ['reed-duck','duck_brown','pond shore',[947,1175],24],
+    ['shore-duckling-1','duckling','pond shore',[936,1185],11],
+    ['shore-duckling-2','duckling','pond shore',[959,1187],11],
     ['field-cow','cow','fields',[2053,1482],77],
-    ['field-buffalo','buffalo','fields',[2135,1456],82],
+    ['field-buffalo','buffalo','fields',[2306,1434],82],
     ['field-goat','goat','fields',[2169,1463],42],
     ['lane-sparrow','bird_brown','central garden',[1455,1089],14,null,'daylight'],
     ['orchard-bird','bird_blue','east gardens',[2785,1160],14,null,'daylight'],
@@ -55,8 +55,10 @@ const VillageLife = (() => {
     });
   }
 
+  const staticGround=site=>site.medium==='ground'&&site.poses.idle.frames.length===1;
+
   function create(sites) {
-    return {phase:'morning',time:0,moving:sites.filter(site=>site.medium!=='ground')};
+    return {phase:'morning',time:0,moving:sites.filter(site=>!staticGround(site))};
   }
 
   function tick(state,phase,seconds) {
@@ -67,13 +69,13 @@ const VillageLife = (() => {
   function visibleActors(state,motion,frame) {
     const result=[];
     for(const {artItem,medium,poses,offset,at:[x,y]} of state.moving) {
-      if(medium!=='water'&&!['morning','afternoon'].includes(state.phase)) continue;
+      if((medium==='daylight'||medium==='air')&&state.phase!=='morning'&&state.phase!=='afternoon') continue;
       if(frame&&(x+55<frame.x||x-55>frame.x+frame.width||y+55<frame.y||y-55>frame.y+frame.height)) continue;
       const {frames,fps}=poses.idle;
       const asset=frames[motion?Math.floor(state.time*fps)%frames.length:0];
       const flight=medium==='air',water=medium==='water';
       const time=(motion?state.time:0)*.85+offset;
-      const dx=medium==='daylight'?0:Math.sin(time)*(flight?10:13);
+      const dx=flight||water?Math.sin(time)*(flight?10:13):0;
       const dy=flight?-16+Math.cos(time*.74)*5:water?Math.cos(time*.81)*4:0;
       result.push({...artItem,asset,at:[x+dx,y+dy],villageAnimal:true,underwater:water,opacity:water?.58:1});
     }
@@ -121,5 +123,5 @@ const VillageLife = (() => {
     return {ok:true,message:`+${gain} Friendship`};
   }
 
-  return {settings,place,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
+  return {settings,place,staticGround,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
 })();

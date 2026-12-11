@@ -120,30 +120,30 @@ const VillageArt = (() => {
   }
 
   function paintedBounds(project,item) {
-    if(item.draw&&!item.villageActor) return null;
-    if(!item.draw&&['fence-panel','town-panel'].includes(item.type)) {
+    if(item.draw) return null;
+    if(['fence-panel','town-panel'].includes(item.type)) {
       const upper=project(item.x,item.y,32),bottom=project(item.x+item.w,item.y+item.d,0);
       return {x:upper.x-item.d*House.view.tileX-6,y:upper.y-5,
         width:(item.w+item.d)*House.view.tileX+12,height:bottom.y-upper.y+10};
     }
-    if(!item.draw&&item.asset) {
+    if(item.asset) {
       const {x,y,size}=placement(project,item);
       const {w,h,left,top}=finalFit(VisualPacks.get(item.asset),size,item.anchor),pad=44;
       return {x:x+left-pad,y:y+top-pad,width:w+2*pad,height:h+2*pad};
     }
-    if(!item.draw&&item.type==='tropical') {
+    if(item.type==='tropical') {
       const base=project(item.x+item.w/2,item.y+item.d/2);
       return {x:base.x-133,y:base.y-230,width:266,height:277};
     }
-    if(!item.draw&&!['village-house','village-building','village-decor'].includes(item.type)) return null;
-    const {x,y,size,building}=item.draw?{...project(item.x,item.y),size:item.size}:placement(project,item);
+    if(!['village-house','village-building','village-decor'].includes(item.type)) return null;
+    const {x,y,size,building}=placement(project,item);
     const art=building?buildingArt(item.art):null;
-    const bounds=art?spriteFit(art,size):dimensions(item.draw?'life':'environment',item.frame??item.art,size,building,item.squat??1);
+    const bounds=art?spriteFit(art,size):dimensions('environment',item.art,size,building,1);
     if(!bounds) return null;
     // Include projected props, foliage sway, shadows, steam and pool lighting.
-    const pad=36,lift=item.draw?Math.max(0,item.z??0):0;
+    const pad=36;
     const halfWidth=bounds.w/2+pad+bounds.h*.012;
-    return {x:x-halfWidth,y:y-bounds.h-pad-lift,width:2*halfWidth,height:bounds.h+2*pad+lift};
+    return {x:x-halfWidth,y:y-bounds.h-pad,width:2*halfWidth,height:bounds.h+2*pad};
   }
 
   function place(ctx,project,item,time,light) {

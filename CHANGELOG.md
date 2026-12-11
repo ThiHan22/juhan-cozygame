@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 5.6.7 · Animals, wildlife and living village
+
+- Placed 27 village animals from 20 approved cutouts. Birds perch in daytime, butterflies drift around gardens, and fish move below the existing water surface.
+- Added daily Pet, Feed and Play to five village cats and dogs. Friendship and feeding use the existing inventory and save transaction.
+- Kept village wildlife non-blocking and loaded its textures on demand.
+
 ## Phase 5.6.6 · Village NPC integration
 
 - Add all 18 approved NPC_V2 residents with fixed workplaces and neighborhood dialogue.

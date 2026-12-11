@@ -1,5 +1,11 @@
 # Living Together test report
 
+## Phase 5.6.7 · Animals, wildlife and living village
+
+- The baseline passed **196/196** and the final suite passed **198/198**. Coverage includes asset identity, habitat placements, reachable pet targets, fixed ground animals, water bounds, per-day care and version-28 loading.
+- Desktop Chrome verified pet approach, bag consumption, both characters sharing the daily limit, friendship persistence and next-day feeding. Chrome iPad emulation verified that drag and pinch leave the panel closed and a deliberate tap opens it.
+- House startup requested zero village animal textures. See the [wildlife report](docs/PHASE_5_6_7_VILLAGE_ANIMALS.md) for the artwork inventory and performance comparison.
+
 ## Phase 5.6.6 · Village NPC integration
 
 - The baseline passed **194/194** and the final suite passed **196/196**. Verified source assets and approach positions for all 18 residents, including the corrected Ma Myat and Gyi Gyi Moe mappings.

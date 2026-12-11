@@ -181,7 +181,7 @@ const WorldScenes = (() => {
   const animals=VillageLife.place(VillageLayout.point);
   const road=exteriorMap({
     ...VillageLayout,tools:[{id:'hands',label:'Hands',key:'1'},{id:'rod',label:'Fishing rod',key:'2'}],
-    furniture:[...VillageLayout.furniture,...residents.map(entry=>entry.artItem),...animals.filter(site=>site.medium==='ground').map(site=>site.artItem)],
+    furniture:[...VillageLayout.furniture,...residents.map(entry=>entry.artItem),...animals.filter(VillageLife.staticGround).map(site=>site.artItem)],
     obstacles:VillageLayout.collision(),
     objects:[...portals.road,...villageTargets,...VillageLayout.portals,...VillageLayout.notes,...residents.map(entry=>entry.item),...animals.flatMap(site=>site.target?[site.target]:[])],
   });
