@@ -27,7 +27,7 @@ const Upgrades = (() => {
     define(`${station}-slots`,'Machines',`${name} · Slots`,'Parallel batches',[1,2,3,4],[2500,5000,10000],{art:station,requires:station});
   }
   define('coop-size','Livestock','Chicken Coop · Capacity','Chickens',[3,6,9,12],[3500,7000,14000],{art:'chickenCoop',requires:'chickenCoop'});
-  define('egg-speed','Livestock','Egg Production','Time per egg',[60,50,40,30],[2500,5000,10000],{art:'egg',requires:'chickenCoop',unit:'s'});
+  define('egg-speed','Livestock','Egg Production','Time per egg',[Production.machines.eggs.seconds,50,40,30],[2500,5000,10000],{art:'egg',requires:'chickenCoop',unit:'s'});
   for(const [owner,name] of [['juju','Juju'],['thithi','Thihan']]) {
     define(`${owner}-bag`,'Inventory & Storage',`${name}’s Shoulder Bag`,'Item capacity',[30,50,80,120],[800,2000,5000],{inventoryArt:'bag'});
   }

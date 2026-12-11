@@ -1,5 +1,35 @@
 # Living Together test report
 
+## Phase 5.5.3 chicken and livestock
+
+- A playable desktop Chrome run bought the 5,000-coin coop, received it the next morning, installed it through Edit Farm, bought three 1,000-coin chickens in the workshop’s Livestock tab, and blocked a fourth order. The paid flock arrived at the installed coop.
+- Two hens took two Broken Rice each and ran the 60-second batch. The third Feed button disabled with one Broken Rice left. Reloading active feeding and Juju’s cleaning deducted neither feed nor energy again. Both eggs collected into Main Storage. The normal overnight flow reached Day 5, preserving the flock, the collected eggs and daily cleanliness. An independent overnight test also carried an active egg timer and a waiting egg through Days 4 and 5.
+- A separate desktop run started with full Main Storage. The egg stayed ready during a live coop drag and after the move was confirmed. Freeing one storage space let it collect once. Thihan completed the 15-second sweep and restored full cleanliness.
+- Chrome emulation at iPad landscape and phone portrait sizes passed tapping Feed, disabling a second feed when resources ran out, showing production progress, and pinching without opening the coop. Physical iPad, phones and Safari were unavailable.
+- The automated suite passed all 168 tests. It includes installed-equipment requirements, paid capacity, legacy feed batches, old flocks, storage-only inputs and outputs, saved cleaning and bounded hen movement.
+
+### Files changed in this pass
+
+- Gameplay and rendering — `src/main.js`, `src/systems/economy.js`, `src/systems/production.js`, `src/systems/upgrades.js`, `src/scenes/production-art.js`
+- UI — `index.html`, `market.css`, `src/ui/market.js`, `src/ui/production.js`
+- Coverage and design — `tests/day1.cjs`, `TEST_REPORT.md`, `ROADMAP.md`, `TASKS.md`, `GAME_DESIGN.md` and the animation, placement, production, inventory and trading guides in `docs/`
+
+## Phase 5.5.1–5.5.2 farming and production
+
+- Playable desktop Chrome cleared and tilled a new field tile, planted and watered all nine illustrated crops, and waited until all were ready. Cabbage, chili and mung bean were harvested and transferred to Main Storage. A separate full-bag test kept a ripe tomato intact, then freed space and collected its five tomatoes once. The pond refilled the can to ten uses.
+- The playable workshop showed all four machines and their prices, locked the grinder and press until their prerequisites, saved a savings goal, and charged 10,000 coins for the Rice Mill. The delivery arrived the next morning and was installed through Edit Farm. The ordinary sleep sequence reached Day 5.
+- All six recipes ran with their configured clocks in Chrome. Drag and tap preparation started the Rice Mill, which resumed after reload with the paddy already deducted. Rice milling and peanut pressing granted both outputs together. A full Main Storage kept both completed mill products in the machine. Moving it in Edit Farm preserved the batch, and freeing space let both products be collected once.
+- An active mill job and growing paddy survived the village round trip, entering the house, switching characters and the normal overnight transition. iPad-emulated Chrome passed touch ingredient selection and started Mohinga with a selected freshwater fish, rice noodles and chickpea flour. Stocked Fish Curry was available with onion and peanut oil.
+- Chrome touchscreen emulation passed pan, tap, anchored pinch, gesture handoff, 3× zoom and reset. Desktop mouse and wheel controls passed. Physical iPad and Safari coverage was unavailable.
+- All 166 automated tests passed. Recipe defaults are checked against the supplied pack config. The suite also checks harvest timing, prerequisites, capacity, reloads and continued legacy sesame outputs.
+
+### Files changed in this pass
+
+- Entry and styling — `index.html`, `market.css`
+- Systems and gameplay — `src/main.js`, `src/systems/economy.js`, `src/systems/farm-terrain.js`, `src/systems/farm.js`, `src/systems/kitchen.js`, `src/systems/production.js`, `src/systems/save.js`, `src/systems/scenes.js`, `src/systems/upgrades.js`
+- Rendering and UI — `src/scenes/crop-art.js`, `src/scenes/outdoor-art.js`, `src/scenes/production-art.js`, `src/scenes/world-art.js`, `src/ui/inventory.js`, `src/ui/market.js`, `src/ui/production.js`, `src/ui/progress.js`
+- Tests and design notes — `tests/day1.cjs`, `TEST_REPORT.md`, `GAME_DESIGN.md`, `ROADMAP.md`, `TASKS.md`, and the crop, farming, economy, village, merchant, production, save, shop, town and upgrade guides in `docs/`.
+
 ## Phase 5.4.3–5.4.5 Myanmar home and daily life
 
 - Playable desktop Chrome verified both bathing routes and covered scoop poses, the circular timer, one draw per bath, and hygiene at 100 for each bather. A reload resumed Juju’s bath without spending another unit of water. Juju mopped the bathroom, swept, made the bed, collected dirty outfits and finished automatic handwashing.

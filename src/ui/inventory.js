@@ -3,7 +3,7 @@
 const InventoryUI = (() => {
   const {node,button}=HouseholdUI;
   const categories=['All','Seeds','Crops','Fish','Animal products','Ingredients','Cooked food','Materials'];
-  const symbols={wood:'branch',stone:'stone',grass:'grass',nails:'hammer',oil:'water',seasoning:'soap','dog-food':'paw'};
+  const symbols={'market-meat':'pot',wood:'branch',stone:'stone',grass:'grass',nails:'hammer',oil:'water',seasoning:'soap','dog-food':'paw'};
   function picture(id,icon) {
     const crop=id.startsWith('seed-')?id.slice(5):id;
     const recipe=id.startsWith('meal-')?id.slice(5):id;

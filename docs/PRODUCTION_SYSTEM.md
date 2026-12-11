@@ -2,27 +2,29 @@
 
 ## Equipment and farming
 
-Order equipment from Uncle Ben’s Afternoon cart. Each paid order is saved with the wallet deduction and delivered the next morning. New buildings wait in Edit Farm for placement, with suggested sites in the workyard and stock meadow. The Rice Mill unlocks Paddy seed purchases. The Bean and Oil Machine unlocks Peanut, Chickpea and Sesame seed purchases. The crops reuse the existing till, plant, water and harvest actions. Available produce in the working character’s bag and Main Storage is ready to use in recipes.
+Order the four crop-processing machines from U Htun’s village workshop. The Rice Mill and Bean and Oil Machine are 10,000 coins each. The 4,500-coin Rice Flour Grinder requires an installed Rice Mill. The 6,500-coin Noodle Press requires an installed grinder. Paid orders arrive the following morning and wait for installation in Edit Farm. U Htun also takes coop and chicken orders. Uncle Ben sells seeds and provisions. The Rice Mill unlocks Paddy seed purchases and the Bean and Oil Machine unlocks Peanut, Chickpea and Sesame seed purchases.
 
 ## Configured batches
 
 | Equipment | Batch | Active seconds |
 | --- | --- | ---: |
-| Rice Mill | 3 Paddy → 2 Rice and 1 Broken Rice | 30 |
+| Rice Mill | 3 Paddy Rice → 2 Rice and 1 Broken Rice | 40 |
 | Rice Flour Grinder | 2 Rice → 1 Rice Flour | 30 |
-| Noodle Press | 2 Rice Flour → 2 Rice Noodles | 40 |
-| Bean and Oil Machine | 2 Chickpeas → 1 Chickpea Flour | 30 |
+| Noodle Press | 1 Rice Flour → 2 Rice Noodles | 30 |
+| Bean and Oil Machine | 2 Chickpeas → 1 Chickpea Flour | 35 |
 | Bean and Oil Machine | 3 Peanuts → 1 Peanut Oil and 1 Peanut Cake | 45 |
-| Bean and Oil Machine | 3 Sesame → 1 Sesame Oil and 1 Sesame Cake | 45 |
-| Chicken Coop | 1 Chicken Feed → 1 Egg per fed bird | 60 |
+| Bean and Oil Machine | 3 Sesame → 1 Sesame Oil | 45 |
+| Chicken Coop | 2 Broken Rice → 1 Egg per fed bird | 60 |
 
-Each chicken is purchased and delivered individually. The starting coop capacity is three. The Upgrade Center raises the limit to six, nine or twelve and keeps any existing four-bird flock. Chickens walk, peck, rest and sleep in the meadow without obstructing the player. Choosing **Feed** spends one real feed unit. An egg remains ready until collected. Uncle Ben sells feed and buys eggs. Press cakes remain inventory goods for later feed recipes.
+The 5,000-coin coop requires an installed Rice Mill. Order 1,000-coin chickens under **Livestock** once the coop is installed. The starting capacity is three, including pending orders. The Upgrade Center raises capacity to six, nine or twelve and preserves older flocks. Chickens idle, walk, peck, eat, drink and rest within the pen, which moves with the coop. Eggs wait in the coop until collected. Uncle Ben buys eggs and can buy back any old Chicken Feed for its previous purchase price. Press cakes remain available for later recipes.
+
+Juju or Thihan can sweep the coop in 15 active seconds. Cleanliness drops by 20 percentage points each morning and returns to 100% after cleaning. Cleanliness has no effect on egg production or chicken ownership. Feeding and cleaning timers survive reloads, and the game retains batches already started with the old feed.
 
 ## Ingredients and storage
 
-The illustrated recipe book shows bilingual recipe names, required and available ingredients, product quantities and active seconds. Use **Quick Start**, or choose **Prepare ingredients** to drag or tap the ingredients into the preparation area. Preparation is temporary. Starting is the transaction boundary.
+The illustrated machine panel shows a machine state, selectable recipes, required and available ingredients, product icons and active seconds. A finished batch shows a collectible product indicator in the farmyard. Use **Quick Start**, or choose **Prepare ingredients** to drag or tap the ingredients into the preparation area. Preparation is temporary. Starting is the transaction boundary.
 
-Machines withdraw from the working character’s shoulder bag and Main Storage and commit inputs and the batch together. Juju moves ingredients into escrow at the start of cooking, including the selected physical fish. A cancellation refunds the original sources. The character switch and scene transitions leave machine timers active. Pause freezes them and closed or hidden pages add zero offline time. Completed machine products and eggs remain at the station if the collector’s bag lacks room.
+Crop-processing machines and chicken feeding withdraw directly from Main Storage and commit inputs and the batch together. Juju moves ingredients into escrow at the start of cooking, including the selected physical fish. A cancellation refunds the original sources. The character switch and scene transitions leave machine timers active. Pause freezes them and closed or hidden pages add zero offline time. Products and eggs go directly into Main Storage. Full storage keeps completed output at its station. Moving a machine or the coop through Edit Farm preserves active and completed work.
 
 Installed machines have separate speed and slot upgrades. A finished batch keeps its slot and output until collected. Each paid batch uses its own ingredients and keeps its original duration across saves. Egg speed upgrades apply to the next feeding. See [upgrade levels](UPGRADE_SYSTEM.md).
 
@@ -34,8 +36,8 @@ The kitchen uses the supplied clay stove, preparation counter, water jar, round 
 | --- | --- | ---: | --- |
 | Steamed Rice | 1 rice and 1 water | 30 | Available |
 | Mohinga | 1 freshwater fish, 1 chickpea flour and 1 rice noodles | 60 | Available when stocked |
-| Fish Curry | 1 fish, 1 onion and 1 peanut oil | 45 | Locked until onions are obtainable |
-| Chickpea Curry | 2 chickpeas, 1 onion and 1 peanut oil | 45 | Locked until onions are obtainable |
+| Fish Curry | 1 fish, 1 onion and 1 peanut oil | 45 | Available when stocked |
+| Chickpea Curry | 2 chickpeas, 1 onion and 1 peanut oil | 45 | Available when stocked |
 
 The existing recipes remain available. **Use available ingredients** starts directly from stock. **Select ingredients** lets a player tap each item or drag it into the preparation area. The start transaction checks the ingredients again. The illustrated finished batch can be brought to the table or stored. **Store cooked rice** still makes Steamed Rice available as an ingredient for Fried Rice or Shan Fish Rice.
 

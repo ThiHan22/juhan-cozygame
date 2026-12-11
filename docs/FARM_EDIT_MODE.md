@@ -12,7 +12,7 @@ Placement checks the full footprint, including the Chicken Coop yard, against bo
 
 ## Paid deliveries
 
-Order equipment from Uncle Ben during his afternoon visit to the farm pullout. Paid machines and coops arrive the following morning. Choose a delivery in Edit Farm, inspect its suggested workyard or stock meadow position, then choose a valid spot and select **Install**. A paid delivery remains available until the player places it. Chickens arrive individually at an already installed coop.
+Order equipment and the coop at U Htun’s village workshop. Paid machines and coops arrive the following morning. Choose a delivery in Edit Farm, inspect its suggested workyard or stock meadow position, then choose a valid spot and select **Install**. A paid delivery remains available until the player places it. Chickens arrive individually at an already installed coop.
 
 Save version 28 persists coordinates under the existing object IDs, along with pending deliveries. Object classifications come from the map catalog. Moving a building never creates another receipt or changes its batches, timers, products or upgrade levels. Tree resource phases and Lucky’s pet state remain tied to their existing IDs. Legacy saves keep installed buildings and use the new farm defaults for unchanged objects. Invalid saved overrides fall back to the canonical position.
 

@@ -2,7 +2,7 @@
 
 Press **I** or choose **Inventory** to open the active character’s shoulder bag. The wearable bag follows the character automatically. Juju and Thihan each start with space for 30 items. Each unit, including each seed and individually weighted fish, uses one space. Category filters help find seeds, crops, fish, animal products, ingredients, cooked food and materials.
 
-Harvesting, gathering, buying and picking up loose items put the result directly into the acting character’s bag. A harvest or collection that cannot fit leaves the entire yield at its source. Finished machines and eggs stay at their station until collected. A fish landed with a full bag waits for the angler in Inventory with its original weight and ID.
+Harvesting, gathering, buying and picking up loose items put the result directly into the acting character’s bag. A harvest or collection that cannot fit leaves the entire yield at its source. Finished machine products and eggs wait at their station until collected into Main Storage. A fish landed with a full bag waits for the angler in Inventory with its original weight and ID.
 
 ## Shared transfers
 

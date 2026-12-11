@@ -4,7 +4,7 @@ const ProductionUI = (() => {
   const {node,button}=HouseholdUI;
 
   function recipeBook({recipes,stock,run,label='Start',blocked='',specimens=()=>[],hints={},compact=false,machine=false}) {
-    const body=node('div','',compact?'recipe-book kitchen-recipes':'recipe-book');
+    const body=node('div','',compact?'recipe-book kitchen-recipes':machine?'recipe-book machine-recipes':'recipe-book');
     const list=node('div','','recipe-list');
     const details=node('div','','recipe-details');
     const tabs=node('div','','recipe-modes');
@@ -128,14 +128,7 @@ const ProductionUI = (() => {
       if(!compact&&!machine) title.append(node('p',spec.my));
       title.append(node('small',`${spec.seconds} seconds`));
       header.append(ProductionArt.picture(spec.art??selected),title);
-      const outputs=node('div','','recipe-outputs');
-      for(const [id,count] of Object.entries(spec.outputs??{})) {
-        const portion=id.startsWith('meal-');
-        const unit=node('span',portion?`${count} portions`:`+${count} ${Kitchen.items[id].name}`);
-        if(machine) unit.prepend(ProductionArt.picture(id,'machine-product'));
-        outputs.append(unit);
-      }
-      details.replaceChildren(header,needs,outputs);
+      details.replaceChildren(header,needs,outputList(spec.outputs,machine));
       if(picker) details.append(picker);
       if(preparation) details.append(target,button('Clear preparation',()=>{added={};sync();}));
       if(spec.unavailable||blocked) details.append(node('p',spec.unavailable||blocked,'recipe-status'));
@@ -147,20 +140,32 @@ const ProductionUI = (() => {
     return body;
   }
 
+  function outputList(products={},pictures=false) {
+    const outputs=node('div','','recipe-outputs');
+    for(const [id,count] of Object.entries(products)) {
+      const portion=id.startsWith('meal-');
+      const unit=node('span',portion?`${count} portions`:`+${count} ${Kitchen.items[id].name}`);
+      if(pictures) unit.prepend(ProductionArt.picture(id,'machine-product'));
+      outputs.append(unit);
+    }
+    return outputs;
+  }
+
   function progressBar(job,key) {
     const bar=node('progress');
     bar.max=job.total;
     bar.value=job.total-job.remaining;
     bar.dataset.productionJob=key;
-    bar.setAttribute('aria-label','Production progress');
+    bar.setAttribute('aria-label',key==='coop-clean'?'Coop cleaning progress':'Production progress');
     return bar;
   }
 
   function update(state) {
     for(const bar of document.querySelectorAll('[data-production-job]')) {
-      const job=state.jobs[bar.dataset.productionJob];
+      const key=bar.dataset.productionJob;
+      const job=key==='coop-clean'?state.coop.cleaning:state.jobs[key];
       if(job) bar.value=job.total-job.remaining;
     }
   }
-  return {recipeBook,progressBar,update};
+  return {recipeBook,outputList,progressBar,update};
 })();

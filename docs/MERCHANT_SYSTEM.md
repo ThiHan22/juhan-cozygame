@@ -2,7 +2,7 @@
 
 > V2 supersedes earlier story, schedule and rent rules on this page. See [V2 story progression](STORY_PROGRESSION.md), [time management](TIME_MANAGEMENT.md) and [daily routines](DAILY_ROUTINE_SYSTEM.md).
 
-Uncle Ben trades at the farmyard pullout during Afternoon starting on Day 1. **Sell All** quotes the eligible quantity from the selected container. Confirming updates the household wallet, stock and optional equipment savings goal together. Choose Equipment at Uncle Ben’s cart to inspect, set savings goals, and order equipment and chickens. Orders are delivered the next morning. Machines and coops remain ready for installation until placed through Edit Farm.
+Uncle Ben trades at the farmyard pullout during Afternoon starting on Day 1. **Sell All** quotes the eligible quantity from the selected container. Confirming updates the household wallet, stock and optional equipment savings goal together. Uncle Ben’s Buy catalog includes seeds, groceries, fish and market meat. U Htun’s workshop takes orders for machinery, the coop and chickens. Orders are delivered the next morning. Machines and coops remain ready for installation until placed through Edit Farm.
 
 Legacy elapsed-time saves use the original 11 AM–5 PM schedule. They draw arrival and departure on the farm route. Current phase-based play shows the cart during Afternoon and keeps the arrival and departure notices.
 

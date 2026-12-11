@@ -20,7 +20,7 @@ const Economy = (() => {
     bakeryOven:{name:'Bakery Oven',retired:true},
   };
 
-  const workshop=['riceMill','oilPress','riceGrinder','noodlePress'];
+  const workshop=['riceMill','oilPress','riceGrinder','noodlePress','chickenCoop','chicken'];
   const atWorkshop=id=>workshop.includes(id);
 
   const clock=minute=>GameTime.format(minute).replace(':00 ',' ');
@@ -36,7 +36,7 @@ const Economy = (() => {
     ...Object.fromEntries(Object.entries(Farm.special).map(([id,crop])=>[`seed-${id}`,{price:crop.seedPrice,stock:10,requires:crop.requires}])),
     tomato:{price:20,stock:5},potato:{price:14,stock:5},carrot:{price:16,stock:5},
     cucumber:{price:16,stock:4},chili:{price:11,stock:4},common:{price:28,stock:3},
-    rice:{price:10,stock:6},'chickpea-flour':{price:18,stock:5},'chicken-feed':{price:8,stock:10,requires:'chickenCoop'},oil:{price:15,stock:4},seasoning:{price:5,stock:6},
+    'market-meat':{price:30,stock:3},rice:{price:10,stock:6},'chickpea-flour':{price:18,stock:5},oil:{price:15,stock:4},seasoning:{price:5,stock:6},
     'meal-market':{price:20,stock:6},'laundry-soap':{price:10,stock:4},'dish-soap':{price:10,stock:4},
     wood:{price:Repair.supplyPrices.wood,stock:10},nails:{price:Repair.supplyPrices.nails,stock:16},
     hammer:{price:Repair.supplyPrices.hammer,stock:1},stone:{price:8,stock:6},'dog-food':{price:10,stock:4,lucky:true},
@@ -44,7 +44,7 @@ const Economy = (() => {
   const sell={
     ...Object.fromEntries(Object.entries({...Farm.crops,...Farm.special}).map(([id,crop])=>[id,{price:crop.price,units:1}])),
     ...Object.fromEntries(Object.entries(Fishing.fish).map(([id,fish])=>[id,{price:fish.price,units:1,individual:true}])),
-    egg:{price:25,units:1},'broken-rice':{price:9,units:1},
+    'chicken-feed':{price:8,units:1},egg:{price:25,units:1},'broken-rice':{price:9,units:1},
     rice:{price:8,units:1},'rice-flour':{price:32,units:1},'rice-noodles':{price:32,units:1},
     'chickpea-flour':{price:16,units:1},'peanut-oil':{price:45,units:1},'sesame-oil':{price:45,units:1},
     'meal-soup':{price:40,units:2},'meal-stew':{price:50,units:2},'meal-grilled':{price:45,units:2},
@@ -72,7 +72,7 @@ const Economy = (() => {
         !Number.isSafeInteger(entry.day)||!Number.isSafeInteger(entry.total)||entry.total<1||
         entry.total>config.walletLimit||!Number.isSafeInteger(entry.count)||entry.count<1) continue;
       const id=entry.id;
-      if(entry.kind==='buy'&&!Object.hasOwn(buy,id)||entry.kind==='sell'&&!Object.hasOwn(sell,id)||
+      if(entry.kind==='buy'&&!Object.hasOwn(buy,id)&&id!=='chicken-feed'||entry.kind==='sell'&&!Object.hasOwn(sell,id)||
         entry.kind==='equipment'&&!Object.hasOwn(equipment,id)||entry.kind==='upgrade'&&!Object.hasOwn(Upgrades.catalog,id)) continue;
       state.history.push({kind:entry.kind,day:entry.day,id:entry.kind==='rent'?'rent':id,
         count:Math.min(9999,entry.count),total:entry.total,place:Object.hasOwn(Kitchen.locations,entry.place)||entry.place==='hands'?entry.place:null});

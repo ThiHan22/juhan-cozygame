@@ -32,13 +32,13 @@ See [Quick Housekeeping](docs/HOUSEKEEPING_SYSTEM.md).
 
 ## V2.3 equipment and Myanmar production
 
-Uncle Ben’s equipment cards are visible from Day 1. The Rice Mill costs 10,000 coins and unlocks Paddy once installed. After that, a 5,000-coin Chicken Coop and 1,000-coin chickens add egg production. A Bean and Oil Machine costs 10,000 coins. Separate equipment purchases make rice flour and noodles. Orders retain their original receipts and arrive the following morning.
+U Htun’s workshop and the household equipment catalog show machine cards from Day 1. The Rice Mill costs 10,000 coins and unlocks Paddy once installed. After that, a 5,000-coin Chicken Coop and 1,000-coin chickens add egg production. A Bean and Oil Machine costs 10,000 coins. Separate equipment purchases make rice flour and noodles. Orders retain their original receipts and arrive the following morning.
 
 The kitchen and machines share an illustrated recipe book and connected storage for Quick Start and optional drag or tap preparation. Juju can cook Mohinga at home and serve it with the existing reusable plates. See [production and recipes](docs/PRODUCTION_SYSTEM.md) and [prices](docs/GAME_ECONOMY.md).
 
 ## V2.4 player progression
 
-The hammer HUD opens the Upgrade Center from any gameplay scene. Spend household coins on independent character energy and efficiency, tool improvements, production speed and parallel slots, larger flocks, faster eggs, independent shoulder-bag and Main Storage capacity, and kitchen slots. Two upgrades can run in parallel while characters work. Pause freezes the saved timers. Uncle Ben sells new equipment for next-morning delivery. Existing timed activities keep the settings they started with. See [upgrade levels, prices and timing](docs/UPGRADE_SYSTEM.md).
+The hammer HUD opens the Upgrade Center from any gameplay scene. Spend household coins on independent character energy and efficiency, tool improvements, production speed and parallel slots, larger flocks, faster eggs, independent shoulder-bag and Main Storage capacity, and kitchen slots. Two upgrades can run in parallel while characters work. Pause freezes the saved timers. U Htun sells farm machines for next-morning delivery. Existing timed activities keep the settings they started with. See [upgrade levels, prices and timing](docs/UPGRADE_SYSTEM.md).
 
 ## V2.5 farm layout and customization
 
@@ -50,7 +50,7 @@ Village Road is a 44 × 30 walkable scene with twelve homes, gardens, connected 
 
 ## V2.5 shoulder bags and shared storage
 
-Juju and Thihan collect harvests, fish, eggs and materials into independent 30-item shoulder bags. The outdoor box and shed open the same 100-item Main Storage as the indoor chest. The refrigerator shows its food subset. Transfers, cooking and production use the saved inventory, including waiting fish and uncollected outputs. The hammer upgrades both bags and storage independently. See [inventory and migration](docs/INVENTORY_SYSTEM.md) and [touch controls](docs/CAMERA_SYSTEM.md).
+Juju and Thihan collect harvests, fish and materials into independent 30-item shoulder bags. Eggs go directly to Main Storage. The outdoor box and shed open the same 100-item Main Storage as the indoor chest. The refrigerator shows its food subset. Transfers, cooking and production use the saved inventory, including waiting fish and uncollected outputs. The hammer upgrades both bags and storage independently. See [inventory and migration](docs/INVENTORY_SYSTEM.md) and [touch controls](docs/CAMERA_SYSTEM.md).
 
 ## V2.6.1 shoulder-bag and scenery fixes
 

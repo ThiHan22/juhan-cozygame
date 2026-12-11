@@ -189,6 +189,7 @@
 
 /* Illustrated catalog and connected recipe panels */
 .equipment-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:9px; }
+.equipment-shop[data-shop=workshop] .equipment-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .equipment-option { display:grid; grid-template-columns:1fr auto; text-align:left; gap:5px; align-items:start; }
 .equipment-option canvas { grid-column:1/-1; display:block; width:100%; height:102px; background:#f7edcf; border-radius:7px; }
 .equipment-option .equipment-icon { grid-column:1/-1; height:72px; width:100%; }
@@ -229,7 +230,7 @@ button.recipe-ingredient { touch-action:none; }
 }
 .equipment-coin { display:inline-grid; width:16px; height:16px; color:#94673a; margin-right:2px; vertical-align:middle; }
 .equipment-coin svg { width:100%; height:100%; }
-.savings-card-title canvas { width:68px; height:52px; }
+.savings-card-title :is(canvas,img) { width:68px; height:52px; }
 .cook-board>.recipe-illustration { display:block; height:150px; width:100%; }
 .equipment-option progress { width:100%; height:5px; accent-color:#8b9d63; }
 .household-scene[open]:is([data-mode=equipment-shop],[data-mode=production],[data-mode=cook]) {
@@ -261,3 +262,13 @@ button.recipe-ingredient { touch-action:none; }
 @media (max-width:600px) {
   .equipment-option img { height:76px; }
 }
+
+.machine-recipes .recipe-card { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.machine-recipes :is(.recipe-card,.recipe-preview) .recipe-illustration { width:60px; height:54px; }
+
+.coop-summary { display:grid; grid-template-columns:minmax(72px,110px) minmax(0,1fr); gap:12px; align-items:center; }
+.coop-summary > div,.coop-hen-info { display:grid; gap:5px; }
+.coop-summary .recipe-illustration { width:100%; height:96px; }
+.coop-feed { display:flex; align-items:center; gap:5px; color:#395c36; }
+.coop-feed[data-stock=missing] { color:#8b372e; }
+.coop-feed img { width:30px; height:27px; object-fit:contain; }

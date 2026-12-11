@@ -523,6 +523,12 @@
     )]));
     timeState=GameTime.world(stored?.time);
     routine=DailyRoutine.restore(stored?.routine,timeState);
+    if(Economy.installed(economy,'chickenCoop')&&!production.coop.lastDay) Production.coopMorning(production,routine.day,true);
+    if(production.coop.cleaning) {
+      const cleaner=people.find(person=>person.id===production.coop.cleaning.owner);
+      if(Economy.installed(economy,'chickenCoop')&&cleaner?.zone==='garden'&&!cleaner.action) setCoopCleaningPose(cleaner);
+      else production.coop.cleaning=null;
+    }
     plantResources=stored?.plantResources??PlantResources.restore(null,WorldScenes.plants,routine.day);
     relationship=stored?.relationship??Relationships.restore(null,routine.day);
     clothing=stored?.laundryState??Laundry.restore(null,routine.day);
@@ -901,7 +907,8 @@
     return people.some(person=>{
       const actions=[person.action?.item,person.intent,person.queued?.item];
       return actions.some(action=>action&&(action.target===item.id||action.plant===item.id));
-    })||item.id==='doghouse'&&!!(outdoors.repairs.doghouse||lucky.action);
+    })||item.id==='doghouse'&&!!(outdoors.repairs.doghouse||lucky.action)||
+      item.equipment==='chickenCoop'&&!!production.coop.cleaning;
   }
 
   function editProblem(item,point,install,routes=true) {
@@ -949,12 +956,15 @@
     const newLucky=structuredClone(lucky);
     if(moveSleeper) Object.assign(newLucky,WorldScenes.doghouseFoot({...item,...point}));
     else if(Lucky.visible(lucky)) Object.assign(newLucky,FarmLayout.closest(yard,lucky)??Lucky.spots.porch);
-    if(!save(false,{farmLayout:layout,economy:ledger,lucky:newLucky})) {
+    const nextProduction=install&&item.equipment==='chickenCoop'?structuredClone(production):production;
+    if(nextProduction!==production) Production.coopMorning(nextProduction,routine.day,true);
+    if(!save(false,{farmLayout:layout,economy:ledger,lucky:newLucky,production:nextProduction})) {
       editStatus.textContent='The layout could not be saved. Your original position is safe.';
       return;
     }
     farmLayout=layout;
     economy=ledger;
+    production=nextProduction;
     WorldScenes.setEquipment(economy);
     WorldScenes.setFarmLayout(layout.positions);
     HouseArt.refreshGardenDepth();
@@ -2557,7 +2567,6 @@
     let saleIndex=0;
     const greeting=MerchantNPC.greeting(routine.day,timeState.minutes-(routine.day-1)*1440);
     const shop=()=>MarketUI.encounter(household,{
-      equipment:()=>MarketUI.equipmentShop(household,equipmentModel(person,shop,'livestock'),{atShop:true,selection:'chickenCoop'}),
       greeting,talk:()=>MerchantNPC.talk[talkIndex++%MerchantNPC.talk.length],
       balance:()=>farm.money,
       goal:()=>Economy.savings(economy,farm.money,upgrades),
@@ -2714,16 +2723,6 @@
     control.style.setProperty('--goal-progress',goal.fraction);
   }
 
-  function routeToMerchant() {
-    household.close();
-    pauseQuickForControl(active);
-    if(!routine.merchant) {
-      speak(active,'Uncle Ben visits the farm in the afternoon.');
-      return;
-    }
-    selectDaily('garden',merchantTarget);
-  }
-
   const workshopTarget=WorldScenes.maps.road.objects.find(item=>item.building==='carpenter-workshop');
 
   function equipmentModel(seller=null,back=null,shop=null) {
@@ -2731,16 +2730,11 @@
     return {icon,shop,data:()=>({economy,farm,upgrades,day:routine.day}),
       chooseGoal:id=>commitEconomy(({economy:ledger})=>Economy.selectGoal(ledger,id)),
       order:id=>{
-        const machine=Economy.atWorkshop(id);
-        const available=seller&&seller===active&&(machine?
-          localWorkshop&&seller.zone==='road'&&maps.road.canInteract(seller,workshopTarget):
-          shop==='livestock'&&seller.zone==='garden'&&maps.garden.canInteract(seller,merchantTarget)&&
-            Economy.market(routine.day,timeState.minutes,timeState.phase)?.phase==='open');
-        if(!available) return transferFailure(machine?'Order at U Htun’s village workshop.':'Visit Uncle Ben during afternoon trading.');
+        if(!Economy.atWorkshop(id)||!localWorkshop||seller!==active||seller.zone!=='road'||!maps.road.canInteract(seller,workshopTarget))
+          return transferFailure('Order at U Htun’s village workshop.');
         return commitEconomy(state=>Economy.orderEquipment(state,id),seller);
       },
-      visit:id=>{
-        if(!Economy.atWorkshop(id)) {routeToMerchant();return;}
+      visit:()=>{
         household.close();
         selectDaily('road',workshopTarget);
       },back,
@@ -2828,6 +2822,26 @@
     return commitEconomy(state=>Production.collect(state.production,key,state));
   }
 
+  function setCoopCleaningPose(person) {
+    const job=production.coop.cleaning;
+    person.action={coopClean:true,pose:'sweep',start:now-(job.total-job.remaining)*1000,end:Infinity};
+  }
+
+  function beginCoopCleaning(person,item) {
+    if(person!==active||person.zone!=='garden'||!map(person).canInteract(person,item)||person.action||
+        handOccupied(person)||!CharacterEnergy.canSpend(person,Production.coopCare.energy)) {
+      return transferFailure('Give the cleaner free hands and enough energy to sweep.');
+    }
+    const result=commitEconomy(({production:work})=>Production.cleanCoop(work,person.id)?
+      {ok:true,energy:Production.coopCare.energy}:transferFailure('The coop is already clean or being swept.'),person);
+    if(result.ok) {
+      setCoopCleaningPose(person);
+      household.close();
+      canvas.focus({preventScroll:true});
+    }
+    return result;
+  }
+
   function showStation(person,item,message='') {
     if(!Economy.installed(economy,item.equipment)) return;
     stopWalk();
@@ -2841,7 +2855,7 @@
       return result;
     };
     const appendJob=(target,job,key)=>{
-      if(job.remaining>0) target.append(node('p','In progress'),ProductionUI.progressBar(job,key));
+      if(job.remaining>0) target.append(ProductionUI.progressBar(job,key));
       else target.append(button(key.startsWith('hen-')?'Collect Egg':'Collect Products',()=>{
         const result=collectProduct(key);
         showStation(person,item,result.message);
@@ -2849,21 +2863,43 @@
     };
     if(item.equipment==='chickenCoop') {
       const flock=Economy.hens(economy);
-      const stock=Kitchen.recipeStock(kitchen,foodContext(),'chicken-feed');
-      content.append(node('p',`${flock.length}/${Economy.coopCapacity(upgrades)} chickens · ${stock} feed`));
-      if(!flock.length) content.append(node('p','Order chickens from Uncle Ben. They arrive the following morning.'));
+      const stock=Production.stock(kitchen,foodContext(undefined,person.id),'broken-rice');
+      const need=Production.machines.eggs.needs['broken-rice'];
+      const coop=production.coop;
+      const header=node('div','','coop-summary');
+      const stats=node('div');
+      const feed=node('span',`${stock} Broken Rice · ${need} per chicken`,'coop-feed');
+      feed.dataset.stock=stock>=need?'enough':'missing';
+      feed.prepend(ProductionArt.picture('broken-rice','machine-product'));
+      const meter=node('progress');
+      meter.max=100;
+      meter.value=coop.cleanliness;
+      meter.setAttribute('aria-label','Coop cleanliness');
+      stats.append(node('strong',`${flock.length} / ${Economy.coopCapacity(upgrades)} chickens`),feed,
+        node('span',`Cleanliness ${coop.cleanliness}%`),meter,
+        button(coop.cleaning?'Cleaning in progress':`Clean coop · ${Production.coopCare.seconds}s`,()=>{
+          const result=beginCoopCleaning(person,item);
+          if(!result.ok) showStation(person,item,result.message);
+        },{disabled:coop.cleanliness===100||!!coop.cleaning}));
+      if(coop.cleaning) stats.append(ProductionUI.progressBar(coop.cleaning,'coop-clean'));
+      header.append(ProductionArt.picture('chickenCoop'),stats);
+      content.append(header);
+      if(!flock.length) content.append(node('p','Order chickens from U Htun. They arrive the following morning.'));
       for(const [index,hen] of flock.entries()) {
         const row=node('div','','production-hen');
-        row.append(ProductionArt.picture(index%2?'brownHen':'whiteHen'),node('strong',`Chicken ${index+1}`));
+        const color=Production.henColor(hen.id);
         const job=production.jobs[hen.id];
-        if(job) {
-          const state=node('div');
-          appendJob(state,job,hen.id);
-          row.append(state);
-        } else row.append(button('Feed',()=>{
+        const info=node('div','','coop-hen-info');
+        info.append(node('strong',`Chicken ${index+1}`),
+          node('small',job?job.remaining>0?'Fed · egg developing':'Egg ready':stock>=need?'Ready to feed':'Needs Broken Rice'));
+        const controls=node('div','','coop-hen-info');
+        controls.append(ProductionUI.outputList(Production.machines.eggs.outputs,true));
+        if(job) appendJob(controls,job,hen.id);
+        else controls.append(button('Feed',()=>{
           const result=start(hen.id,'eggs');
           if(!result.ok) showStation(person,item,result.message);
-        },{disabled:!stock}));
+        },{disabled:stock<need}));
+        row.append(ProductionArt.picture(color+'Hen'),info,controls);
         content.append(row);
       }
     } else {
@@ -2879,6 +2915,7 @@
         const card=node('section','','production-hen');
         card.append(ProductionArt.picture(spec.art),node('strong',spec.name));
         const status=node('div');
+        status.append(ProductionUI.outputList(job.outputs,true));
         appendJob(status,job,key);
         card.append(status);
         content.append(card);
@@ -3235,6 +3272,10 @@
       if(action?.pose==='bath'&&bathroom.soak?.owner===person.id) {
         const total=Bathroom.config.soakSeconds;
         person.workProgress={total,elapsed:total-bathroom.soak.remaining,label:'Bathing',status:`${Math.ceil(bathroom.soak.remaining)}s left`,active:true,picture:'water',tone:'water'};
+      } else if(action?.coopClean&&production.coop.cleaning?.owner===person.id) {
+        const {total,remaining}=production.coop.cleaning;
+        person.workProgress={total,elapsed:total-remaining,label:'Cleaning the coop',status:`${Math.ceil(remaining)}s left`,
+          active:true,picture:'broom',tone:'work'};
       } else if(!action?.quick&&timed) {
         const total=(action.duration??item.ms)/1000;
         const remaining=Math.max(0,(action.end-now)/1000);
@@ -4486,23 +4527,18 @@
       }
     }
     if(active.zone==='garden'&&Economy.installed(economy,'chickenCoop')) {
-      const {x,y,w,d}=WorldScenes.stations.chickenCoop;
-      for(const [id,dx,dy,size] of [['feedTrough',w+.58,.72,36],['waterer',w+.36,1.4,28]]) {
-        drawables.push({id,x:x+dx,y:y+dy,draw:(ctx,point)=>ProductionArt.draw(ctx,id,point.x,point.y,size)});
+      const coop=WorldScenes.stations.chickenCoop;
+      const {x,y,w,d}=coop;
+      for(const [id,dx,dy,size] of [['feedTrough',w+.55,.52,36],['waterer',w+.72,1.29,28]]) {
+        drawables.push({id,x:x+dx,y:y+d+dy,draw:(ctx,point)=>ProductionArt.draw(ctx,id,point.x,point.y,size)});
       }
-      for(const [index,hen] of Economy.hens(economy).entries()) {
-        const job=production.jobs[hen.id];
-        const color=index%2?'brown':'white';
-        const cycle=(ambientTime/6500+index*.19)%1;
-        const feeding=job&&job.total-job.remaining<3;
-        const sleeping=timeState.phase==='night';
-        const walking=cycle<.72&&!feeding&&!sleeping;
-        const pose=feeding?'Eat':sleeping?'Sleep':walking?(Math.floor(ambientTime/215)%2?'Step':'Hen'):'Sit';
-        const move=walking?Math.sin(cycle*Math.PI/.72):0;
-        const px=feeding?x+w+.48:x+.20+index%4*.52+move*.29;
-        const py=feeding?y+d+.34:y+d+.40+Math.floor(index/4)*.44;
-        drawables.push({id:hen.id,x:px,y:py,
-          draw:(ctx,point)=>ProductionArt.draw(ctx,color+pose,point.x,point.y,31,34,walking&&cycle>.36)});
+      const flock=Economy.hens(economy);
+      for(const [index,hen] of flock.entries()) {
+        const state=Production.henState(coop,index,flock.length,production.jobs[hen.id],ambientTime,
+          timeState.phase==='night',settings.animations&&!reduced());
+        const art=Production.henColor(hen.id)+state.cel;
+        drawables.push({id:hen.id,x:state.x,y:state.y,
+          draw:(ctx,point)=>ProductionArt.drawHen(ctx,art,point.x,point.y,state.flip)});
       }
       if(stationJobs('chickenCoop').some(([,job])=>job.remaining===0))
         drawables.push({id:'eggBasket',x:x+w*.54,y:y+d+.45,draw:(ctx,point)=>ProductionArt.draw(ctx,'eggBasket',point.x,point.y,27)});
@@ -4594,6 +4630,7 @@
     routine=DailyRoutine.morning(routine,Laundry.dirty(clothing).length,dishBacklog().total);
     PlantResources.morning(plantResources,routine.day);
     Economy.advanceDay(economy,routine.day,true);
+    Production.coopMorning(production,routine.day,Economy.installed(economy,'chickenCoop'));
     Lucky.worldMorning(lucky,routine.day);
     for(const job of Kitchen.jobs(kitchen)) job.meal=null;
     for(const batch of Kitchen.readyBatches(kitchen)) {
@@ -4908,7 +4945,15 @@
       tickFishing(seconds);
       tickRepairs(seconds);
       tickLucky(dt,seconds);
+      const cleaner=production.coop.cleaning?.owner;
       if(Production.tick(production,seconds)) {
+        if(cleaner&&!production.coop.cleaning) {
+          const person=people.find(entry=>entry.id===cleaner);
+          if(person.action?.coopClean) person.action=null;
+          person.workCheckUntil=now+1100;
+          speak(person,'The coop is clean.','happy');
+          chime();
+        }
         updateMarkers();
         save();
         if(household.dialog.open&&household.dialog.dataset.mode==='production'&&openStation) showStation(openStation.person,openStation.item);

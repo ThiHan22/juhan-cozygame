@@ -1112,8 +1112,8 @@ const HouseArt = (() => {
       const {phase,soil,ready,remaining}=Farm.describe(plot);
       const width=Math.abs(p(x+w,y).x-p(x,y+d).x);
       const illustrated=CropArt.bed(ctx,p(x+w,y+d),width,plot.crop??plot.lastCrop,plot.harvested?'harvested':phase);
+      const damp=soil==='damp';
       if(!illustrated) {
-        const damp=soil==='damp';
         const top={packed:'#bc956c',loose:'#a47554',dry:'#b78a62',damp:'#75513d'}[soil];
         box(x,y,w,d,5,['#c09465','#966649','#77543a'],0,4);
         surface(x+.085,y+.085,w-.17,d-.17,5.16,top,'#78543e',3.5);

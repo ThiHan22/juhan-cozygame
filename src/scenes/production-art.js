@@ -44,6 +44,11 @@ const ProductionArt = (() => {
     return true;
   }
 
+  function drawHen(ctx,id,x,y,flip) {
+    const [, , ,width,height]=sprite(id);
+    return draw(ctx,id,x,y,width*.19,height*.19,flip);
+  }
+
   function picture(id,css='recipe-illustration') {
     const art=packArt(id);
     if(art) {
@@ -51,6 +56,7 @@ const ProductionArt = (() => {
       image.className=css;
       image.src=art.path;
       image.alt='';
+      image.draggable=false;
       image.width=72;
       image.height=72;
       image.style.objectFit='contain';
@@ -96,5 +102,5 @@ const ProductionArt = (() => {
     return canvas;
   }
 
-  return {has,draw,picture,machineArt};
+  return {has,draw,drawHen,picture,machineArt};
 })();

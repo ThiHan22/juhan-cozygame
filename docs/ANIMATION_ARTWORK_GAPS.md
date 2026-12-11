@@ -39,3 +39,12 @@ The Animation Pack manifest matches the supplied ZIP and defines 37 clips each f
 | Lucky | Bark or look frightened | SW, SE | 4 per reaction | Outdoor | Approved idle or sit with the existing scene feedback. The rescue keeps the current sound and dialogue |
 
 The asset library also includes older Lucky walk and run sequences in a different render style. The playable dog uses the approved hand-drawn terrier throughout routine play. [Character design](CHARACTER_DESIGN.md) · [Asset register](ASSET_REGISTER.md)
+
+## Chicken artwork
+
+The coop uses the existing transparent white and brown poultry atlas. The game uses its standing, stepping, pecking, sitting and sleeping cels at a fixed scale. A hen lowers its head beside the water dispenser using the existing pecking cel.
+
+| Bird | Missing art | Viewing direction | Frames needed |
+| --- | --- | --- | ---: |
+| White and brown hens | Lower the head, sip and lift the head with no grain drawn into the cel | Front three-quarter facing the water dispenser, with a mirrored counterpart | 3 per color |
+| White and brown hens | Additional contact and passing poses for a fuller walking cycle | Front three-quarter with the same ground anchor, with a mirrored counterpart | 2 additional cels per color |

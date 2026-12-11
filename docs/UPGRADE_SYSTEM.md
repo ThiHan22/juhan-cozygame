@@ -9,7 +9,7 @@ Upgrades are sequential and shared through the household wallet. Up to two can r
 | Upgrade | Levels 1 through 4 | Coin costs for levels 2 through 4 |
 | --- | --- | --- |
 | Juju and Thihan max energy, each | 100 / 120 / 150 / 200 | 2,000 / 5,000 / 10,000 |
-| Juju and Thihan full rest, each | 30 / 25 / 20 / 15 seconds | 3,000 / 6,000 / 12,000 |
+| Juju and Thihan full rest, each | 40 / 25 / 20 / 15 seconds | 3,000 / 6,000 / 12,000 |
 | Thihan farming energy saved | 0 / 10 / 20 / 30% | 2,500 / 5,000 / 10,000 |
 | Juju cooking time saved | 0 / 10 / 20 / 30% | 2,000 / 4,500 / 8,000 |
 | Juju housekeeping time saved | 0 / 15 / 25 / 40% | 1,000 / 2,500 / 5,000 |
@@ -44,6 +44,6 @@ Each card shows the current artwork, upcoming capacities, time, price and any mi
 
 Kitchen slots reserve ingredients independently and let batches finish in parallel. A cooking or ready dish occupies a slot. Bring serves dishes in completion order. Store portions puts any ready dish in the refrigerator for a later meal and frees its slot. The refrigerator and pantry remain connected ingredient sources. Washing machines and future kitchen appliances are previews.
 
-Uncle Ben sells new equipment and fulfils orders the following morning. The new household balance remains 500 coins. Save version 27 preserves levels, paid jobs, remaining time, and separate production and kitchen batches. Earlier saves start at Level 1 and retain existing money, equipment, deliveries, birds and work. An already-started legacy fishing cast retains its saved outcome rules. Settings live in `src/systems/upgrades.js`.
+U Htun sells machinery and livestock for delivery the following morning. The new household balance remains 500 coins. Save version 27 preserves levels, paid jobs, remaining time, and separate production and kitchen batches. Earlier saves start at Level 1 and retain existing money, equipment, deliveries, birds and work. An already-started legacy fishing cast retains its saved outcome rules. Settings live in `src/systems/upgrades.js`.
 
 See [production](PRODUCTION_SYSTEM.md), [economy](GAME_ECONOMY.md) and [save compatibility](SAVE_SYSTEM.md).

@@ -9,7 +9,7 @@ Follow **Road to Village** from the farmyard. The expanded Village Road uses the
 | Village Market | A small covered produce stall beside the main road |
 | Uncle Ben’s home | An unstaffed residence in the eastern village |
 
-Visit the workshop, tea shop and market through the contextual markers or click their artwork. Uncle Ben’s Afternoon farm visit handles the household’s purchases and sales. The village displays grant no equipment, produce, ownership or currency.
+Visit the workshop, tea shop and market through the contextual markers or click their artwork. U Htun takes paid machine and livestock orders. The tea shop sells take-home tea and snacks. Uncle Ben’s Afternoon farm visit handles seeds, provisions and crop sales.
 
 ## Camera and atmosphere
 

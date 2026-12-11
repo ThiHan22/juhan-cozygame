@@ -7,6 +7,8 @@
 - [x] Phase 5.3. Tune the live gait and action timing, integrate bag-free idle, and review animation coverage in the house, farmyard and village.
 - [x] Phase 5.4. Integrate the Myanmar kitchen, shared ingredients, stored portions, and low-table dining.
 - [x] Phase 5.4.3–5.4.5. Integrate traditional bathing, bathroom cleaning, tea and settee activities, indoor Lucky, and sleep presentation.
+- [x] Phase 5.5.1–5.5.2. Integrate crop sprites, workshop orders and Main Storage production batches.
+- [x] Phase 5.5.3. Integrate workshop livestock, penned chicken activities, feeding, egg storage and coop cleaning.
 - [ ] Later passes. Place furniture and environment artwork, integrate production and farm sprites, and implement the remaining approved gameplay roadmap.
 
 ## V2 Phase 1

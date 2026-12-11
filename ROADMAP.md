@@ -19,6 +19,8 @@
 | 5.2 | Integrate Juju, Thihan and Lucky artwork into existing activity and position states | Implemented |
 | 5.3 | Live directional walking, indoor idle, activity timing, and [animation artwork gaps](docs/ANIMATION_ARTWORK_GAPS.md) | Implemented |
 | 5.4.3–5.4.5 | Traditional bathing, room upkeep, tea at home, indoor Lucky and bedroom presentation | Implemented |
+| 5.5.1–5.5.2 | Illustrated crop stages and timers, U Htun’s machine shop, six shared-storage production recipes | Implemented |
+| 5.5.3 | U Htun’s coop and chicken orders, penned behaviors, Broken Rice feeding, shared eggs and optional coop cleaning | Implemented |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

@@ -96,7 +96,7 @@ test('overlapping marker anchors spread in screen space without touching primary
 
 test('Day 1 seeds mature with a single pour over configured active seconds',()=>{
   const {Farm}=load();
-  const rows=[['tomato',45,5],['potato',30,3],['carrot',35,3],['cucumber',50,4],['chili',60,6]];
+  const rows=[['tomato',45,5],['potato',30,3],['carrot',35,3],['cucumber',50,4],['chili',35,6]];
   const farm=Farm.initial();
   assert.equal(farm.plots.length,10);
   assert(Farm.discover(farm));
@@ -3249,7 +3249,7 @@ test('farming strategy estimates use real crop, inventory and trade rules with c
     {crops:{potato:1,carrot:1,tomato:2,cucumber:1,chili:1},cycleMinutes:5,net:266,firstThousand:10,riceMill:180},
     {crops:{tomato:6},cycleMinutes:6,net:390,firstThousand:12,riceMill:150},
   ];
-  const preserved={potato:[5,10,3,30],carrot:[5,12,3,35],tomato:[10,15,5,45],cucumber:[8,12,4,50],chili:[8,8,6,60]};
+  const preserved={potato:[5,10,3,30],carrot:[5,12,3,35],tomato:[10,15,5,45],cucumber:[8,12,4,50],chili:[8,8,6,35]};
   for(const [id,values] of Object.entries(preserved)) {
     assert.deepEqual([Economy.buy[`seed-${id}`].price,Economy.sell[id].price,Farm.crops[id].yield,Farm.duration(id)],values);
   }
@@ -3312,7 +3312,7 @@ test('paddy only unlocks after delivery and rice milling preserves one batch on 
   assert(!Production.start(production,'riceMill','mill',state).ok);
   Economy.advanceDay(economy,2);
   assert(buy());
-  assert(Kitchen.deposit(kitchen,context,'juju','paddy',1));
+  assert(Kitchen.deposit(kitchen,context,'pantry','paddy',1));
   assert(Kitchen.deposit(kitchen,context,'pantry','paddy',2));
   assert(Production.start(production,'riceMill','mill',state).ok);
   assert(!Production.start(production,'riceMill','mill',state).ok);
@@ -3320,15 +3320,15 @@ test('paddy only unlocks after delivery and rice milling preserves one batch on 
   assert.equal(Kitchen.amount(kitchen,context,'juju','paddy'),0);
   assert(!Production.tick(production,15));
   const saved=LocalGame.decode({version:LocalGame.version,farm,economy,kitchen,production,time:{minutes:1800,lastOvernight:2}});
-  assert.equal(saved.production.jobs.riceMill.remaining,15);
-  assert(Production.tick(saved.production,15));
+  assert.equal(saved.production.jobs.riceMill.remaining,25);
+  assert(Production.tick(saved.production,25));
   const stock={farm:saved.farm,fishing:saved.fishing};
-  assert(Kitchen.deposit(saved.kitchen,stock,'juju','tomato',30));
+  assert(Kitchen.deposit(saved.kitchen,stock,'pantry','tomato',92));
   assert(!Production.collect(saved.production,'riceMill',{kitchen:saved.kitchen,context:stock}).ok);
-  assert(Kitchen.withdraw(saved.kitchen,stock,'juju','tomato',3));
+  assert(Kitchen.withdraw(saved.kitchen,stock,'pantry','tomato',3));
   assert(Production.collect(saved.production,'riceMill',{kitchen:saved.kitchen,context:stock}).ok);
-  assert.equal(Kitchen.amount(saved.kitchen,stock,'juju','rice'),2);
-  assert.equal(Kitchen.amount(saved.kitchen,stock,'juju','broken-rice'),1);
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','rice'),5);
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','broken-rice'),1);
   assert(!Production.collect(saved.production,'riceMill',{kitchen:saved.kitchen,context:stock}).ok);
 });
 
@@ -3349,18 +3349,18 @@ test('coop prerequisites, delivery and flock capacity protect one paid serving p
   for(let i=0;i<Economy.coopCapacity();i++) assert(order('chicken'));
   assert(!order('chicken'));
   const production=Production.initial();
-  assert(Kitchen.deposit(kitchen,state.context,'juju','chicken-feed',2));
+  assert(Kitchen.deposit(kitchen,state.context,'pantry','broken-rice',2));
   assert(!Production.start(production,'hen-1','eggs',state).ok);
   Economy.advanceDay(economy,++state.day);
   assert.equal(Economy.hens(economy).length,Economy.coopCapacity());
   assert(Production.start(production,'hen-1','eggs',state).ok);
   assert(!Production.start(production,'hen-1','eggs',state).ok);
-  assert.equal(Kitchen.amount(kitchen,state.context,'juju','chicken-feed'),1);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','broken-rice'),0);
   assert(!Production.tick(production,59));
   const saved=Production.restore(production);
   assert(Production.tick(saved,1));
   assert(Production.collect(saved,'hen-1',state).ok);
-  assert.equal(Kitchen.amount(kitchen,state.context,'juju','egg'),1);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','egg'),1);
 });
 
 test('Bean and Oil Machine recipes validate ingredients and collect both press products together',()=>{
@@ -3371,16 +3371,16 @@ test('Bean and Oil Machine recipes validate ingredients and collect both press p
   farm.money=10000;
   assert(Economy.orderEquipment(state,'oilPress').ok);
   Economy.advanceDay(economy,2);
-  const deposit=(id,n)=>Kitchen.deposit(kitchen,state.context,'juju',id,n);
+  const deposit=(id,n)=>Kitchen.deposit(kitchen,state.context,'pantry',id,n);
   assert(deposit('peanut',2));
   assert(!Production.start(production,'oilPress','pressPeanuts',state).ok);
-  assert.equal(Kitchen.amount(kitchen,state.context,'juju','peanut'),2);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','peanut'),2);
   assert(deposit('peanut',1));
   assert(Production.start(production,'oilPress','pressPeanuts',state).ok);
   assert(Production.tick(production,45));
   assert(Production.collect(production,'oilPress',state).ok);
-  assert.equal(Kitchen.amount(kitchen,state.context,'juju','peanut-oil'),1);
-  assert.equal(Kitchen.amount(kitchen,state.context,'juju','peanut-cake'),1);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','peanut-oil'),1);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','peanut-cake'),1);
   assert.deepEqual(Array.from(Production.recipesFor('oilPress'),([id])=>id),['grindChickpeas','pressPeanuts','pressSesame']);
 });
 
@@ -3399,13 +3399,12 @@ test('grinder and noodle press are paid upgrades and use shared rice stocks',()=
   assert(Production.start(production,'riceGrinder','riceFlour',state).ok);
   assert(Production.tick(production,30));
   assert(Production.collect(production,'riceGrinder',state).ok);
-  assert(Kitchen.deposit(kitchen,state.context,'juju','rice-flour',1));
   assert(!Production.start(production,'noodlePress','riceNoodles',state).ok);
   Economy.advanceDay(economy,++state.day);
   assert(Production.start(production,'noodlePress','riceNoodles',state).ok);
-  assert(Production.tick(production,40));
+  assert(Production.tick(production,30));
   assert(Production.collect(production,'noodlePress',state).ok);
-  assert.equal(Kitchen.amount(kitchen,state.context,'juju','rice-noodles'),2);
+  assert.equal(Kitchen.amount(kitchen,state.context,'pantry','rice-noodles'),2);
 });
 
 test('Myanmar recipes preserve shared fish specimens, ingredient reservations and cooked rice',()=>{
@@ -3576,21 +3575,21 @@ test('machine slots keep separate inputs, frozen timers and outputs across reloa
   assert(Production.start(production,'riceMill','mill',state).ok);
   assert(!Production.start(production,'riceMill','mill',state).ok);
   assert.equal(Production.atStation(production,'riceMill').length,2);
-  assert.equal(production.jobs.riceMill.total,30);
+  assert.equal(production.jobs.riceMill.total,40);
   assert.equal(production.jobs['riceMill:2'].total,25);
   assert.equal(Kitchen.amount(kitchen,context,'pantry','paddy'),0);
   assert(Production.tick(production,25));
   const saved=LocalGame.decode({version:LocalGame.version,...state,time:{lastOvernight:2,minutes:1800}});
   const stock={farm:saved.farm,fishing:saved.fishing,upgrades:saved.upgrades};
   const collect=key=>Production.collect(saved.production,key,{kitchen:saved.kitchen,context:stock}).ok;
-  assert.equal(saved.production.jobs.riceMill.remaining,5);
+  assert.equal(saved.production.jobs.riceMill.remaining,15);
   assert(!collect('riceMill'));
   assert(collect('riceMill:2'));
   assert(!collect('riceMill:2'));
-  assert(Production.tick(saved.production,5));
+  assert(Production.tick(saved.production,15));
   assert(collect('riceMill'));
-  assert.equal(Kitchen.amount(saved.kitchen,stock,'juju','rice'),4);
-  assert.equal(Kitchen.amount(saved.kitchen,stock,'juju','broken-rice'),2);
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','rice'),7);
+  assert.equal(Kitchen.amount(saved.kitchen,stock,'pantry','broken-rice'),2);
   assert.equal(Upgrades.machineSeconds({levels:{'oilPress-speed':4}},Production.machines.pressPeanuts),22.5);
 });
 
@@ -3605,7 +3604,7 @@ test('coop upgrades preserve legacy birds and improve later egg batches without 
   farm.money=8000;
   assert.equal(Economy.hens(Economy.restore(economy,2)).length,4);
   assert(!Economy.orderEquipment(state,'chicken').ok);
-  assert(Kitchen.deposit(kitchen,context,'pantry','chicken-feed',2));
+  assert(Kitchen.deposit(kitchen,context,'pantry','broken-rice',4));
   assert(Production.start(production,'hen-1','eggs',state).ok);
   upgrades.levels['coop-size']=2;
   upgrades.levels['egg-speed']=3;
@@ -3615,7 +3614,7 @@ test('coop upgrades preserve legacy birds and improve later egg batches without 
   assert(Production.start(production,'hen-2','eggs',state).ok);
   assert.equal(production.jobs['hen-1'].total,60);
   assert.equal(production.jobs['hen-2'].total,40);
-  assert.equal(Kitchen.amount(kitchen,context,'pantry','chicken-feed'),0);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','broken-rice'),0);
 });
 
 test('three kitchen slots reserve individual fish and shared stock, restore jobs and serve outputs once',()=>{
@@ -3976,7 +3975,7 @@ test('quantity-based bags, filtered fridge and partial shared deposits preserve 
   assert.equal(BagInventory.transferAll(kitchen,context,'thithi'),3);
 });
 
-test('kitchen, production and merchant connect only to the acting shoulder bag and Main Storage',()=>{
+test('kitchen, production and merchant keep the workshop on Main Storage and protect the other shoulder bag',()=>{
   const {BagInventory,CarryItems,Economy,Farm,Fishing,Kitchen,OutdoorProgress,Production,Upgrades}=load();
   const farm=Farm.initial(),fishing=Fishing.initial(),kitchen=Kitchen.initial(),upgrades=Upgrades.initial();
   const production=Production.initial(),economy=Economy.initial(2);
@@ -3988,29 +3987,32 @@ test('kitchen, production and merchant connect only to the acting shoulder bag a
   assert(Kitchen.deposit(kitchen,context,'pantry','paddy',2));
   assert(!Production.start(production,'riceMill','mill',state).ok);
   assert(Kitchen.deposit(kitchen,context,'juju','paddy',1));
+  assert(!Production.start(production,'riceMill','mill',state).ok);
+  assert(Kitchen.transfer(kitchen,context,'juju','pantry','paddy',1));
   assert(Production.start(production,'riceMill','mill',state).ok);
   assert.equal(Kitchen.amount(kitchen,context,'thithi','paddy'),9);
   assert.equal(Kitchen.amount(kitchen,context,'pantry','paddy'),0);
   assert(!Economy.offers(economy,kitchen,context,false,'sell').some(offer=>offer.place==='thithi'));
   assert(!Economy.trade(state,{kind:'sell',place:'thithi',id:'paddy',count:1}).ok);
-  assert(Production.tick(production,30));
-  assert(Kitchen.deposit(kitchen,context,'juju','wood',30));
+  assert(Production.tick(production,40));
+  assert(Kitchen.deposit(kitchen,context,'pantry','wood',92));
   assert(!Production.collect(production,'riceMill',state).ok);
   assert.equal(production.jobs.riceMill.remaining,0);
-  assert(Kitchen.transfer(kitchen,context,'juju','pantry','wood',3));
+  assert(Kitchen.transfer(kitchen,context,'pantry','juju','wood',3));
   assert(Production.collect(production,'riceMill',state).ok);
-  assert.equal(Kitchen.amount(kitchen,context,'juju','rice'),2);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','rice'),5);
   assert(!Production.collect(production,'riceMill',state).ok);
+  assert(Kitchen.transfer(kitchen,context,'pantry','juju','wood',1));
   assert(Kitchen.fillCookingWater(kitchen,context));
   assert(Kitchen.start(kitchen,context,'steamed','juju','lunch'));
-  assert.equal(Kitchen.amount(kitchen,context,'juju','rice'),1);
-  assert.equal(BagInventory.total(kitchen,context,'juju'),30);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','rice'),4);
+  assert.equal(BagInventory.total(kitchen,context,'juju'),4);
   assert(Kitchen.cancel(kitchen,context,'juju'));
-  assert.equal(Kitchen.amount(kitchen,context,'juju','rice'),2);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','rice'),5);
   assert(Kitchen.start(kitchen,context,'steamed','juju','lunch'));
   assert(Kitchen.progress(kitchen.job,30));
   assert(Kitchen.finish(kitchen,context));
-  assert.equal(Kitchen.amount(kitchen,context,'juju','rice'),1);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','rice'),4);
   assert(!Kitchen.finish(kitchen,context));
 });
 
@@ -4055,7 +4057,7 @@ test('inventory upgrades price and advance shoulder bags and Main Storage indepe
   assert.equal(BagInventory.capacity('pantry',upgrades),150);
 });
 
-test('Phase 5.4 locks recipes without an onion source and keeps cooking water in household storage',()=>{
+test('farm onion unlocks both curries while cooking water remains separate from the can',()=>{
   const {Farm,Fishing,Kitchen,Production}=load();
   const farm=Farm.initial(),fishing=Fishing.initial(),kitchen=Kitchen.initial();
   const context={farm,fishing,connected:true};
@@ -4067,7 +4069,6 @@ test('Phase 5.4 locks recipes without an onion source and keeps cooking water in
   assert.equal(Production.meals.chickpeaCurry.seconds,45);
   assert.equal(Kitchen.start(kitchen,context,'steamed','juju','dinner'),false);
   assert(Kitchen.fillCookingWater(kitchen,context));
-  assert(Kitchen.deposit(kitchen,context,'pantry','onion',2));
   assert(Kitchen.deposit(kitchen,context,'pantry','peanut-oil',2));
   assert(Kitchen.deposit(kitchen,context,'pantry','chickpea',2));
   assert(Fishing.addLegacy(fishing,'common','pantry',1));
@@ -4075,6 +4076,8 @@ test('Phase 5.4 locks recipes without an onion source and keeps cooking water in
     assert.equal(Kitchen.canCook(kitchen,context,id),false);
     assert.equal(Kitchen.start(kitchen,context,id,'juju','dinner'),false);
   }
+  assert(Kitchen.deposit(kitchen,context,'pantry','onion',2));
+  for(const id of ['fishCurry','chickpeaCurry']) assert(Kitchen.canCook(kitchen,context,id));
   assert.equal(Kitchen.amount(kitchen,context,'pantry','onion'),2);
   assert(Kitchen.start(kitchen,context,'steamed','juju','dinner'));
   assert.equal(Kitchen.amount(kitchen,context,'pantry','water'),0);
@@ -4198,4 +4201,102 @@ test('indoor Lucky retains his farm coordinates and care cooldowns while using i
   assert(!restored.indoor);
   assert.equal(restored.x,Lucky.spots.porch.x);
   assert.equal(restored.y,Lucky.spots.porch.y);
+});
+
+test('the nine illustrated crops follow the supplied timings and migrate older progress and harvested soil',()=>{
+  const {Farm,FarmTerrain,Economy,LocalGame}=load();
+  const pack=require('../assets/packs/farming/gameplay_config.json');
+  for(const [crop,seconds] of Object.entries(pack.crop_growth_seconds)) {
+    const id=crop.replaceAll('_','-');
+    assert.equal(Farm.duration(id),seconds);
+    assert.equal(FarmTerrain.limits[id],8);
+    assert(Economy.buy[`seed-${id}`]);
+  }
+  for(const [id,seconds] of Object.entries({chili:60,peanut:55,chickpea:50,sesame:60})) {
+    const old={crop:id,soil:'tilled',growth:seconds/2,moisture:1};
+    assert.equal(Farm.restorePlot(old,30).growth,Farm.duration(id)/2);
+    assert.equal(Farm.stage(Farm.restorePlot({...old,growth:seconds},30)),'harvestable');
+  }
+  const harvested=Farm.restorePlot({soil:'tilled',harvested:true,lastCrop:'paddy'},LocalGame.version);
+  assert.equal(harvested.lastCrop,'paddy');
+  assert.equal(Farm.describe(harvested).title,'Harvested soil');
+});
+
+test('workshop recipes match the supplied machine config and keep secondary outputs from older sesame batches',()=>{
+  const {Economy,Production}=load();
+  const pack=require('../assets/packs/farming/gameplay_config.json');
+  const ids={rice_mill:'riceMill',bean_oil_machine:'oilPress',rice_flour_grinder:'riceGrinder',noodle_press:'noodlePress'};
+  for(const offer of pack.shop.equipment.filter(offer=>ids[offer.id])) {
+    const id=ids[offer.id];
+    assert(Economy.atWorkshop(id));
+    assert.equal(Economy.config.equipmentPrices[id],offer.price);
+    assert.equal(Economy.equipment[id].requires,ids[offer.requires[0]]);
+  }
+  assert(Economy.atWorkshop('chickenCoop'));
+  assert(Economy.atWorkshop('chicken'));
+  const recipes={mill:'mill',grind_rice:'riceFlour',press_noodles:'riceNoodles',press_peanut:'pressPeanuts',grind_chickpea:'grindChickpeas',press_sesame:'pressSesame'};
+  const keys=record=>Object.fromEntries(Object.entries(record).map(([id,count])=>[id.replaceAll('_','-'),count]));
+  for(const recipe of pack.recipes.filter(recipe=>recipes[recipe.id])) {
+    const runtime=Production.machines[recipes[recipe.id]];
+    assert.equal(runtime.seconds,recipe.seconds);
+    assert.deepEqual({...runtime.needs},keys(recipe.inputs));
+    assert.deepEqual({...runtime.outputs},keys(recipe.outputs));
+  }
+  const saved=Production.restore({jobs:{oilPress:{id:'pressSesame',total:46,remaining:7,outputs:{'sesame-oil':1,'sesame-cake':1}}}});
+  assert.deepEqual({...saved.jobs.oilPress.outputs},{'sesame-oil':1,'sesame-cake':1});
+  assert.equal(saved.jobs.oilPress.remaining,7);
+});
+
+test('coop work and legacy eggs survive a reload without repeating a feed withdrawal',()=>{
+  const {Production,Farm,Fishing,Kitchen,Economy}=load();
+  const farm=Farm.initial(),economy=Economy.initial(3),kitchen=Kitchen.initial();
+  const context={farm,fishing:Fishing.initial()};
+  economy.equipment.chickenCoop={orderedDay:1,dueDay:2,installedDay:2,paid:5000};
+  economy.flock=[{id:'hen-1',orderedDay:2,dueDay:3,installedDay:3,paid:1000}];
+  const production=Production.restore({jobs:{'hen-1':{id:'eggs',total:60,remaining:18,outputs:{egg:1}}}});
+  Production.coopMorning(production,2,true);
+  Production.coopMorning(production,3,true);
+  Production.coopMorning(production,3,true);
+  assert.equal(production.coop.cleanliness,80);
+  assert(Production.cleanCoop(production,'thithi'));
+  assert(!Production.cleanCoop(production,'juju'));
+  assert(!Production.tick(production,7));
+  const resumed=Production.restore(production);
+  assert.equal(resumed.coop.cleaning.owner,'thithi');
+  assert.equal(resumed.coop.cleaning.remaining,8);
+  assert(Production.tick(resumed,8));
+  assert.equal(resumed.coop.cleanliness,100);
+  assert(Production.tick(resumed,3));
+  kitchen.stock.pantry={wood:100};
+  assert(!Production.collect(resumed,'hen-1',{kitchen,context}).ok);
+  assert.equal(resumed.jobs['hen-1'].remaining,0);
+  assert(Kitchen.withdraw(kitchen,context,'pantry','wood',1));
+  assert(Production.collect(resumed,'hen-1',{kitchen,context}).ok);
+  assert(!Production.collect(resumed,'hen-1',{kitchen,context}).ok);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','egg'),1);
+  assert(Kitchen.withdraw(kitchen,context,'pantry','wood',2));
+  assert(Kitchen.deposit(kitchen,context,'juju','broken-rice',2));
+  assert(!Production.start(resumed,'hen-1','eggs',{economy,kitchen,context}).ok);
+  assert(Kitchen.transfer(kitchen,context,'juju','pantry','broken-rice',1));
+  assert(!Production.start(resumed,'hen-1','eggs',{economy,kitchen,context}).ok);
+  assert(Kitchen.transfer(kitchen,context,'juju','pantry','broken-rice',1));
+  assert(Production.start(resumed,'hen-1','eggs',{economy,kitchen,context}).ok);
+  assert.equal(Kitchen.amount(kitchen,context,'pantry','broken-rice'),0);
+});
+
+test('hens use distinct authored activity poses within the relocated coop footprint',()=>{
+  const {Production,WorldScenes,FarmLayout}=load();
+  const coop={...WorldScenes.stations.chickenCoop,x:26.5,y:24};
+  const bounds=FarmLayout.footprint(coop,coop);
+  const poses=new Set();
+  for (let index=0;index<12;index++) for(let ms=0;ms<37000;ms+=173) {
+    const pose=Production.henState(coop,index,12,null,ms,false,true);
+    assert(pose.x>=coop.x&&pose.x<bounds.x+bounds.w);
+    assert(pose.y>coop.y+coop.d&&pose.y<bounds.y+bounds.d);
+    poses.add(pose.activity);
+  }
+  for(const activity of ['idle','walking','pecking','drinking','resting']) assert(poses.has(activity));
+  assert.equal(Production.henState(coop,0,1,{total:60,remaining:59},0,false,true).activity,'eating');
+  assert.equal(Production.henState(coop,0,1,{remaining:0},0,false,true).activity,'egg-ready');
+  assert.equal(Production.henState(coop,0,1,null,0,true,true).cel,'Sleep');
 });
