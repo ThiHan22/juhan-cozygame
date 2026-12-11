@@ -3824,7 +3824,7 @@ test('loading a different farm layout keeps the saved coordinates and identities
 test('expanded Village Road connects all twelve homes and three village landmarks to the farm gate',()=>{
   const {WorldScenes,MerchantNPC}=load();
   const {road,garden}=WorldScenes.maps;
-  assert.equal(road.width*road.depth,30*22*2);
+  assert.equal(road.width*road.depth,132*30);
   assert.equal(WorldScenes.villageHomes.length,12);
   assert.equal(WorldScenes.villageStops.length,3);
   assert.equal(new Set(WorldScenes.villageHomes.map(home=>home.id)).size,12);
@@ -4369,6 +4369,92 @@ test('Day 1, 2 and 5 slots restore stable scene IDs and usable routes after each
     if(day===5) break;
     slot.time.minutes=GameTime.midnight(day);
     slot.time.phase='night';
+    assert(GameTime.overnight(slot.time,slot.farm,Object.values(slot.people),day));
+  }
+});
+
+test('the full Village Road has one connected walkable surface across its three districts',()=>{
+  const {WorldScenes}=load();
+  const {road}=WorldScenes.maps;
+  assert.deepEqual(Array.from(Object.values(WorldScenes.layout.road.districts),district=>district.maxX-district.minX),[44,44,44]);
+  assert.equal(road.minX,-44);
+  assert.equal(road.width*road.depth,3960);
+  const step=.25,cols=road.width/step,rows=road.depth/step;
+  const point=index=>({x:road.minX+(index%cols+.5)*step,y:(Math.floor(index/cols)+.5)*step});
+  const standable=Uint8Array.from({length:cols*rows},(_,index)=>{
+    const {x,y}=point(index);
+    return road.canStand(x,y);
+  });
+  const {x,y}=WorldScenes.arrival('road','farmGate');
+  const start=Math.floor(y/step)*cols+Math.floor((x-road.minX)/step);
+  const reached=new Set([start]),queue=[start];
+  for(let i=0;i<queue.length;i++) {
+    const index=queue[i],from=point(index),col=index%cols;
+    const neighbors=[index-cols,index+cols];
+    if(col>0) neighbors.push(index-1);
+    if(col<cols-1) neighbors.push(index+1);
+    for(const next of neighbors) {
+      if(!standable[next]||reached.has(next)||!road.clearSegment(from,point(next))) continue;
+      reached.add(next);
+      queue.push(next);
+    }
+  }
+  assert.equal(reached.size,standable.reduce((sum,cell)=>sum+cell,0));
+  assert(Math.abs(reached.size*step**2-2986)<45);
+  assert.deepEqual(Array.from(WorldScenes.portals.road,gate=>gate.id),['farm-gate']);
+  assert.equal(road.objects.find(item=>item.id==='east-city-limit').kind,'road-note');
+});
+
+test('district roads and the pond bridge connect without portals and keep solid landmarks',()=>{
+  const {WorldScenes}=load();
+  const {road}=WorldScenes.maps;
+  const runs=[
+    [{x:-3.8,y:6.58},{x:2.65,y:6.5}],
+    [{x:41.4,y:7.82},{x:47.7,y:8.6}],
+    [{x:79.6,y:25.22},{x:87.45,y:25.22}],
+    [{x:-32,y:9.9},{x:84.35,y:25.23}],
+  ];
+  for(const [from,to] of runs) {
+    const path=road.findPath(from,to);
+    assert(path?.length,JSON.stringify({from,to}));
+    assert.equal(path.at(-1),to);
+    let last=from;
+    for(const point of path) {
+      assert(road.clearSegment(last,point));
+      last=point;
+    }
+  }
+  assert(!road.canStand(83,23));
+  assert(!road.canStand(83,27));
+  assert(!road.clearSegment({x:83,y:25.22},{x:83,y:28.95}));
+  assert(!road.canStand(-44.1,20));
+  assert(!road.canStand(88.1,20));
+  for(const landmark of ['west-monastery','west-school','east-mohinga','east-restaurant','east-grocery','east-snacks']) {
+    const box=road.byId[landmark];
+    assert(!road.canStand(box.x+box.w/2,box.y+box.d/2));
+  }
+});
+
+test('legacy central and current district road coordinates round-trip on Days 1, 2 and 5',()=>{
+  const {LocalGame,WorldScenes,GameTime,Farm}=load();
+  const legacy=LocalGame.decode({version:28,farm:Farm.initial(),done:[],active:'juju',
+    people:{juju:{zone:'road',x:42.75,y:7.94},thithi:{zone:'road',x:4.27,y:3.23}},
+    time:{lastOvernight:1,minutes:360,phase:'morning'}});
+  assert.equal(legacy.people.juju.x,42.75);
+  let slot={...legacy,people:{juju:{...legacy.people.juju,x:-28,y:10.4},thithi:{...legacy.people.thithi,x:83.8,y:25.22}}};
+  for(let day=1;day<=5;day++) {
+    if([1,2,5].includes(day)) {
+      assert(LocalGame.write(1,slot));
+      slot=LocalGame.read(1);
+      assert.equal(slot.time.lastOvernight,day);
+      for(const [id,x] of [['juju',-28],['thithi',83.8]]) {
+        assert.equal(slot.people[id].zone,'road');
+        assert.equal(WorldScenes.restorePoint('road',slot.people[id]).x,x);
+      }
+    }
+    if(day===5) break;
+    slot.time.phase='night';
+    slot.time.minutes=GameTime.midnight(day);
     assert(GameTime.overnight(slot.time,slot.farm,Object.values(slot.people),day));
   }
 });

@@ -163,8 +163,12 @@ const HomeCover = (() => {
       ctx.save();
       ctx.translate(x-frame.x*s,centerY-frame.y*s);
       ctx.scale(s,s);
-      ctx.drawImage(backdrops[zone],0,0,map.view.width,map.view.height);
-      HouseArt.dynamic(ctx,displayState(),[],null,[],time,zone,0,time);
+      const worldFrame={x:frame.x-x/s,y:frame.y-centerY/s,width:w/s,height:h/s};
+      if(zone==='road') {
+        WorldScenery.draw(ctx,worldFrame,zone);
+        HouseArt.drawRoadTerrain(ctx,worldFrame);
+      } else ctx.drawImage(backdrops[zone],0,0,map.view.width,map.view.height);
+      HouseArt.dynamic(ctx,{...displayState(),worldFrame},[],null,[],time,zone,0,time);
       ctx.restore();
     }
     const traveling=view==='travel';

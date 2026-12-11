@@ -977,6 +977,43 @@ const HouseArt = (() => {
     }
   }
 
+  const roadTiles=new Map();
+  const roadTileSize=768;
+  let roadRiceReady=false;
+
+  function drawRoadTerrain(context,frame) {
+    const map=WorldScenes.maps.road;
+    const {width,height}=map.view;
+    const ready=VillageArt.riceReady();
+    if(ready!==roadRiceReady) {
+      roadTiles.clear();
+      roadRiceReady=ready;
+    }
+    const maxX=Math.min(width,frame.x+frame.width),maxY=Math.min(height,frame.y+frame.height);
+    for(let y=Math.max(0,Math.floor(frame.y/roadTileSize)*roadTileSize);y<maxY;y+=roadTileSize) {
+      for(let x=Math.max(0,Math.floor(frame.x/roadTileSize)*roadTileSize);x<maxX;x+=roadTileSize) {
+        const key=x+','+y;
+        let tile=roadTiles.get(key);
+        if(!tile) {
+          tile=document.createElement('canvas');
+          tile.width=Math.min(roadTileSize,width-x)+4;
+          tile.height=Math.min(roadTileSize,height-y)+4;
+          ctx=tile.getContext('2d');
+          p=map.project;
+          ctx.translate(2-x,2-y);
+          ctx.lineJoin='round';
+          ctx.lineCap='round';
+          outdoors.roadBase(map,{x:x-2,y:y-2,width:tile.width,height:tile.height},ready);
+        }
+        roadTiles.delete(key);
+        roadTiles.set(key,tile);
+        const w=tile.width-4,h=tile.height-4;
+        context.drawImage(tile,2,2,w,h,x,y,w,h);
+      }
+    }
+    while(roadTiles.size>18) roadTiles.delete(roadTiles.keys().next().value);
+  }
+
   function bakeBuilding(item,scale) {
     const {x,y,w,d}=item;
     const left=Math.floor(p(x-1.2,y+d+1.4).x);
@@ -1523,5 +1560,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
+  return {makeBase,makeOutdoorBase,drawRoadTerrain,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
 })();

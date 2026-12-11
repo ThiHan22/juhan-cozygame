@@ -22,6 +22,7 @@
 | 5.5.1–5.5.2 | Illustrated crop stages and timers, U Htun’s machine shop, six shared-storage production recipes | Implemented |
 | 5.5.3 | U Htun’s coop and chicken orders, penned behaviors, Broken Rice feeding, shared eggs and optional coop cleaning | Implemented |
 | 5.6.1A | Large-grid navigation, projected depth partitioning, reduced-motion gait and resident route yielding | Implemented |
+| 5.6.1B | Seamless West, Central and East districts under one Village Road scene | Implemented |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

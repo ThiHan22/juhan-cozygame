@@ -399,3 +399,32 @@ test('a wide travel boundary preserves local fit scale and keeps the far distric
   view.zoomBy(.001,far);
   assert(Math.abs(view.scale()-scale*Viewport.config.minZoom)<1e-8);
 });
+
+test('expanded village camera follows the ground strip and retains the central fit and zoom range',()=>{
+  const {view,Viewport,stage}=camera(true);
+  const frame={x:2219.8,y:1169,width:1710,height:984};
+  const art={x:2061.8,y:754,width:4554,height:2408,frame,
+    bounds:{x:2261.8,y:1234,width:4494,height:2308},
+    groundBounds:{minX:-50,maxX:94,minY:-9,maxY:39,tileX:27.2,tileY:13.5}};
+  view.setView(art);
+  const base=view.scale();
+  const old=Viewport.fit(stage.clientWidth,stage.clientHeight,{...frame,x:1023,y:575},true);
+  assert.equal(base,old.scale);
+  for(const x of [-43,86]) {
+    const y=14;
+    const focus={x:art.x+(x-y)*27.2,y:art.y+(x+y)*13.5};
+    view.reset(focus);
+    assert(view.visible(focus));
+    view.zoomBy(10,focus);
+    assert.equal(view.scale(),base*3);
+    assert(view.visible(focus));
+    view.zoomBy(.01,focus);
+    assert.equal(view.scale(),base*.75);
+    assert(view.visible(focus));
+  }
+  view.focus({x:-5000,y:8500});
+  const viewFrame=view.worldFrame();
+  const u=(viewFrame.x+viewFrame.width/2-art.x)/27.2;
+  const v=(viewFrame.y+viewFrame.height/2-art.y)/13.5;
+  assert((v-u)/2<=39+1e-8);
+});

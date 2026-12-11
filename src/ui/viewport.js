@@ -65,6 +65,16 @@ const GameViewport = (() => {
       const limits=art.bounds??frame;
       camera.x=bound(x,width,limits.x,limits.width);
       camera.y=bound(y,height,limits.y,limits.height);
+      if(art.groundBounds) {
+        // Bound the camera along the isometric land strip, including a scenery margin.
+        const {tileX,tileY,minX,maxX,minY,maxY}=art.groundBounds;
+        const u=((width/2-camera.x)/scale-art.x)/tileX;
+        const v=((height/2-camera.y)/scale-art.y)/tileY;
+        const x=clamp((v+u)/2,minX,maxX);
+        const y=clamp((v-u)/2,minY,maxY);
+        camera.x=width/2-(art.x+(x-y)*tileX)*scale;
+        camera.y=height/2-(art.y+(x+y)*tileY)*scale;
+      }
       positionMarkers();
     }
 

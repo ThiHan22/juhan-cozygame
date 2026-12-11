@@ -1,6 +1,6 @@
 'use strict';
 
-function makeNavigation(width, depth, furniture) {
+function makeNavigation(width, depth, furniture, minX=0) {
   const radius = .24;
   const solid=box=>box.blocks?.()??true;
   const bucketSize=4;
@@ -50,7 +50,7 @@ function makeNavigation(width, depth, furniture) {
   };
   const reach = item => item.reach ?? (item.target ? .93 : .92);
   function canStand(x, y, other) {
-    if (x < .27 || y < .27 || x > width - .27 || y > depth - .27) return false;
+    if (x < minX + .27 || y < .27 || x > minX + width - .27 || y > depth - .27) return false;
     if (other && Math.hypot(x - other.x, y - other.y) < .54) return false;
     return !someObstacle(x-radius,y-radius,x+radius,y+radius,box => solid(box)&&Math.hypot(
       Math.max(box.x - x, 0, x - box.x - box.w),
@@ -107,12 +107,46 @@ function makeNavigation(width, depth, furniture) {
     return segmentIsOpen(from,point,null,.045,item.target);
   }
 
+  // Earlier insertions win ties, as with the original ordered frontier.
+  function pathFrontier() {
+    const heap=[];
+    const earlier=(a,b)=>a.estimate<b.estimate||a.estimate===b.estimate&&a.order<b.order;
+    function push(entry) {
+      let index=heap.length;
+      heap.push(entry);
+      while(index>0) {
+        const parent=(index-1)>>1;
+        if(!earlier(entry,heap[parent])) break;
+        heap[index]=heap[parent];
+        index=parent;
+      }
+      heap[index]=entry;
+    }
+    function pop() {
+      const result=heap[0],last=heap.pop();
+      if(!heap.length) return result;
+      let index=0;
+      while(index*2+1<heap.length) {
+        let child=index*2+1;
+        if(child+1<heap.length&&earlier(heap[child+1],heap[child])) child++;
+        if(!earlier(heap[child],last)) break;
+        heap[index]=heap[child];
+        index=child;
+      }
+      heap[index]=last;
+      return result;
+    }
+    return {push,pop,get size(){return heap.length;}};
+  }
+
   function findPath(from, destination, other, interaction = null) {
     if (!interaction && !canStand(destination.x,destination.y,other)) return null;
     const step = .32;
-    const cols = Math.ceil(width / step);
+    // The district left edge can be negative. Retain the original lattice at x=0.
+    const firstCol = Math.floor(minX / step);
+    const cols = Math.ceil((minX+width) / step)-firstCol;
     const rows = Math.ceil(depth / step);
-    const pointAt = index => ({ x: (index % cols + .5) * step, y: (Math.floor(index / cols) + .5) * step });
+    const pointAt = index => ({ x: (index % cols + firstCol + .5) * step, y: (Math.floor(index / cols) + .5) * step });
     const nearby = point => Math.hypot(point.x - destination.x, point.y - destination.y);
     const goal = point => interaction ? canInteract(point,interaction,.045) : nearby(point) <= .25 && clearSegment(point,destination,other);
     if (!interaction && clearSegment(from, destination, other)) return [destination];
@@ -120,9 +154,15 @@ function makeNavigation(width, depth, furniture) {
 
     const scores = new Float64Array(cols * rows).fill(Infinity);
     const previous = new Int32Array(cols * rows).fill(-1);
-    const open = new Set();
+    const open = pathFrontier();
+    const opened = new Int32Array(cols * rows);
+    let insertions=0;
+    const enqueue=(index,cost,point)=>{
+      if(!opened[index]) opened[index]=++insertions;
+      open.push({index,cost,order:opened[index],estimate:cost+nearby(point)});
+    };
     const result = [];
-    const startCol = Math.floor(from.x / step);
+    const startCol = Math.floor(from.x / step)-firstCol;
     const startRow = Math.floor(from.y / step);
     for (let y = Math.max(0, startRow - 2); y <= Math.min(rows - 1, startRow + 2); y++) {
       for (let x = Math.max(0, startCol - 2); x <= Math.min(cols - 1, startCol + 2); x++) {
@@ -130,17 +170,13 @@ function makeNavigation(width, depth, furniture) {
         const p = pointAt(index);
         if (!clearSegment(from, p, other)) continue;
         scores[index] = Math.hypot(p.x - from.x, p.y - from.y);
-        open.add(index);
+        enqueue(index,scores[index],p);
       }
     }
     while (open.size) {
-      let current;
-      let best = Infinity;
-      for (const index of open) {
-        const value = scores[index] + nearby(pointAt(index));
-        if (value < best) { current = index; best = value; }
-      }
-      open.delete(current);
+      const {index:current,cost,order}=open.pop();
+      if(opened[current]!==order||scores[current]!==cost) continue;
+      opened[current]=0;
       const p = pointAt(current);
       if (goal(p)) {
         for (let index = current; index !== -1; index = previous[index]) result.push(pointAt(index));
@@ -163,10 +199,12 @@ function makeNavigation(width, depth, furniture) {
         if (x < 0 || x >= cols || y < 0 || y >= rows) continue;
         const next = y * cols + x;
         const cost = scores[current] + step * Math.hypot(dx, dy);
-        if (cost >= scores[next] || !clearSegment(p, pointAt(next), other)) continue;
+        if (cost >= scores[next]) continue;
+        const point=pointAt(next);
+        if(!clearSegment(p,point,other)) continue;
         scores[next] = cost;
         previous[next] = current;
-        open.add(next);
+        enqueue(next,cost,point);
       }
     }
     return null;

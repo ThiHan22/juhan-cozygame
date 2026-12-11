@@ -2,13 +2,13 @@
 
 const WorldScenes = (() => {
   const names={house:'House',garden:'Farmyard',road:'Village Road'};
-  function exteriorMap({width,depth,view,furniture,objects,tools,obstacles=[]}) {
+  function exteriorMap({width,depth,minX=0,view,furniture,objects,tools,obstacles=[]}) {
     const project=(x,y,z=0)=>({x:view.x+(x-y)*House.view.tileX,y:view.y+(x+y)*House.view.tileY-z});
     const unproject=(x,y)=>({
       x:((x-view.x)/House.view.tileX+(y-view.y)/House.view.tileY)/2,
       y:((y-view.y)/House.view.tileY-(x-view.x)/House.view.tileX)/2,
     });
-    return {width,depth,view,furniture,objects,tools,project,unproject,...makeNavigation(width,depth,[...furniture,...obstacles])};
+    return {width,depth,minX,view,furniture,objects,tools,project,unproject,...makeNavigation(width,depth,[...furniture,...obstacles],minX)};
   }
 
   const cottage={id:'cottage',type:'cottage',x:1.35,y:1.45,w:14,d:12,doorX:7.35,veranda:1.55};
@@ -171,9 +171,113 @@ const WorldScenes = (() => {
       ['lantern',31.14,15.62,57],['lantern',35.73,21.65,58],['lantern',42.19,7.55,53],
     ].map(([art,x,y,size],index)=>sceneDecor(`lane-decor-${index}`,art,x,y,.58,.52,size)),
   ];
-  const villageTargets=villageStops.map(item=>({
+  const districts={
+    west:{name:'West District',minX:-44,maxX:0},
+    central:{name:'Central District',minX:0,maxX:44},
+    east:{name:'East District',minX:44,maxX:88},
+  };
+  const landmark=(id,art,name,x,y,w,d,description)=>({
+    ...prop(id,'village-building',x,y,w,d),art,name,description,symbol:'house',
+  });
+  const districtLandmarks=[
+    landmark('west-monastery','monastery','Monastery',-34.3,2.9,8.7,6.1,
+      'The monastery courtyard is open for a quiet walk.'),
+    landmark('west-school','school','Village School',-20.5,12.2,7.5,4.4,
+      'The school looks out over the shaded playground.'),
+    landmark('east-mohinga','mohinga','Mohinga Shop',47.8,4.45,4,3.25,
+      'Bowls and cooking pots wait beneath the awning.'),
+    landmark('east-restaurant','restaurant','Rice and Curry Restaurant',61.3,10.7,6.25,4,
+      'The open dining room looks toward the rice fields.'),
+    landmark('east-grocery','grocery','Village Grocery',58.1,4.4,4.2,3.2,
+      'Baskets and jars line the grocery shelves.'),
+    landmark('east-snacks','snacks','Traditional Snack Stall',70.2,8.5,3.4,2.5,
+      'The little thatched stall has a bench for neighbors to rest.'),
+  ];
+  const districtHomes=[
+    ['west-tamarind-home',-12.2,2.05,5.05,3.3,'home5'],
+    ['west-courtyard-home',-40.1,12,5.5,3.65,'home1'],
+    ['west-garden-home',-31.55,18.2,5.05,3.95,'home4'],
+    ['west-shade-home',-12,19.8,5.7,4.15,'stilt'],
+    ['west-lane-home',-7.55,12.45,4.4,3.2,'home2'],
+    ['west-lower-home',-24.25,24.75,5.25,3.5,'home6'],
+    ['west-orchard-home',-39.4,23.2,4.35,3.75,'home3'],
+    ['east-lane-home',53.15,16.8,5.4,3.7,'stilt'],
+    ['east-field-home',75.9,6.3,5.6,3.2,'home2'],
+  ].map(([id,x,y,w,d,art])=>({...prop(id,'village-house',x,y,w,d),art}));
+  const riceFields=[
+    {x:60.25,y:20.6,w:8.6,d:6.5,stage:'ripe'},
+    {x:71.1,y:20.05,w:7.35,d:6.5,stage:'young'},
+    {x:78.25,y:13.55,w:6.4,d:3.85,stage:'ripe'},
+  ];
+  const pondBanks=[
+    {x:80.05,y:22.05,w:6.65,d:2.55},
+    {x:80.05,y:26.05,w:6.65,d:2.6},
+  ];
+  const districtPond={x:79.9,y:22,w:6.95,d:6.7};
+  const bridge={x:79.27,y:24.48,w:8.05,d:1.70};
+  const landscapeBeds=[
+    {id:'monastery-grove',x:-42.5,y:1.1,w:6.8,d:7.1},
+    {id:'school-bamboo',x:-8.9,y:25,w:7,d:3.7},
+    {id:'west-orchard',x:-34.85,y:25.3,w:8.7,d:3.3},
+    {id:'west-bamboo-bank',x:-25.4,y:1.55,w:9.5,d:3.52},
+    {id:'east-roadside-grove',x:45.8,y:22.05,w:9.4,d:6.1},
+  ];
+  const extraFences=[
+    [-35.5,11.4,7.5,.21],[-23.9,17.65,4.1,.19],[-15.8,18.35,4.0,.18],
+    [-32,22.4,6,.19],[-13,24.35,7.5,.19],[-42.4,17.55,7.1,.18],
+    [55,21.25,4.2,.18],[71.6,17.75,4.0,.19],[68.4,15.85,3.6,.18],
+  ].map(([x,y,w,d],i)=>fence(`district-fence-${i}`,x,y,w,d));
+  const newDistrictFurniture=[
+    ...districtLandmarks,...districtHomes,...extraFences,
+    ...districtHomes.flatMap((home,i)=>[
+      sceneDecor(`district-home-flowers-${i}`,i%2?'jasmine':'hibiscus',home.x-.7,home.y+home.d-.4,.6,.5,43),
+      sceneDecor(`district-home-pot-${i}`,'jar',home.x+home.w-.48,home.y+home.d+.28,.45,.45,30),
+      sceneDecor(`district-home-linen-${i}`,i%3?'clothesline':'fence',home.x+home.w+.45,home.y+home.d-.62,1.35,.4,48),
+    ]),
+    ...[
+      ['bench',-36,9.45,63],['bench',-30.5,12.9,63],['bench',-20.0,20.6,55],
+      ['bench',-16.2,19.45,59],['bench',-5.15,8.96,60],['bench',74.8,15.21,54],
+      ['bench',77.6,24.2,54],['lantern',-35.65,10.85,61],['lantern',-27.2,9.75,59],
+      ['lantern',-14.15,17.55,54],['lantern',54.2,9.15,56],['lantern',61.0,16.65,62],
+      ['lantern',68.75,11.25,57],['lantern',75,13.8,51],['lantern',86.9,24.3,59],
+      ['mango',-37.1,10.55,138],['palm',-24.65,11.3,135],['mango',-18.8,19.1,130],
+      ['palm',-11.9,10.15,128],['banana',-4.8,4.8,120],['mango',-3.4,21.75,142],
+      ['palm',-7.15,27,136],['banana',-36.3,21.9,118],['bamboo',-15.6,5.45,116],
+      ['banana',45.9,11.95,126],['mango',51.4,13.2,136],['palm',53.2,4.9,137],
+      ['banana',57.9,22.8,114],['palm',64.9,4.9,142],['mango',71.8,4.35,134],
+      ['mango',73.95,16.9,133],['palm',77.3,20.6,149],['bamboo',86.55,19.15,118],
+      ['bamboo',85.3,28.25,124],['palm',81.75,9.4,143],['mango',84.85,5.9,126],
+    ].map(([art,x,y,size],i)=>sceneDecor(`district-decor-${i}`,art,x,y,.67,.52,size)),
+    ...landscapeBeds.flatMap(({id,x,y,w,d},index)=>Array.from({length:12},(_,i)=>{
+      const art=['bamboo','mango','banana','hibiscus','bamboo','palm'][((i+index)%6)];
+      return sceneDecor(`${id}-plant-${i}`,art,x+w*((i%4+.26)/4),y+d*((Math.floor(i/4)+.12+(i%2)*.27)/3),
+        .42,.42,art==='hibiscus'?52:96+(i%4)*13,art==='mango'||art==='palm');
+    })),
+    fence('east-city-barrier',87.25,10.25,.2,3.3,'town-barrier'),
+    sign('city-gate-sign',86.0,11.2,'CITY CLOSED'),
+  ];
+  const districtObstacles=[
+    ...riceFields,...pondBanks,
+  ].map((box,i)=>({...box,id:`district-ground-${i}`}));
+  const districtPaths=[
+    [[[-43.65,13.6],[-39,11.15],[-34.7,11.35],[-29,10.65],[-24,8.3],[-18.5,8.95],[-12.1,7.7],[-6.1,6.5],[.45,6.5]],70],
+    [[[-35.2,11.35],[-33.5,9.55],[-30.4,9.65],[-28.1,11.75]],34],
+    [[[-26,9.4],[-24.1,12.25],[-24.2,15.75],[-22.05,18.3],[-18.1,18.28],[-14.05,18.75],[-11.4,17.45],[-6,17.05],[.5,17.15],[4.6,17.2]],35],
+    [[[-22.05,18.3],[-23.1,21.5],[-27.5,23.95],[-31.8,23.55],[-35.5,21.98],[-40.1,21.8],[-41.25,17.9],[-38.3,16.1]],30],
+    [[[-24.1,24.35],[-24.35,28.8],[-20.35,28.5],[-16.1,26.65],[-10.3,25.45]],26],
+    [[[-10.7,7.45],[-10.5,6.3],[-9.7,5.7]],26],
+    [[[-18.2,18.3],[-17.55,16.85]],35],
+    [[[43.6,7.77],[48.1,8.65],[52.85,9.1],[57.1,8.55],[62.4,8.08],[66.7,8.45],[70.3,7.05],[75.35,9.55],[81.45,10.52],[86.25,11.65]],68],
+    [[[48.8,8.8],[47.75,12.65],[49.85,15.75],[54.9,15.3],[58.85,17.85],[64.35,17.75],[69.69,17.78],[74.35,18.0],[76.5,20.4],[78.4,25.2],[87.4,25.2]],34],
+    [[[56.8,8.6],[60.4,11.0],[59.65,14.38],[62.25,15.52],[65.05,15.7]],34],
+    [[[71.8,7.8],[73.65,11.4],[71.72,13.2],[70.2,12.45]],30],
+    [[[54.9,15.3],[51.5,18.9],[47.8,19.25],[42.08,19.3]],27],
+    [[[59.1,17.7],[59.25,21.7],[59.1,26.7],[60.1,28.7],[66.0,28.6],[73.4,28.35],[77.2,27.75],[78.4,25.2]],28],
+    [[[74.35,18.0],[75.4,14.4],[77.25,11.4],[78.5,10.1]],23],
+  ];
+  const villageTargets=[...villageStops,...districtLandmarks].map(item=>({
     ...villageDoor(item),id:`visit-${item.id}`,building:item.id,kind:'village-stop',label:item.name,bubble:42,symbol:item.symbol,
-    touch:[{...item,z:item.art==='workshop'?96:60}],
+    touch:[{...item,z:item.art==='workshop'?96:item.id.startsWith('west-')||item.id.startsWith('east-')?Math.min(154,(item.w+item.d)*13):60}],
   }));
   const portals={
     house:[
@@ -218,7 +322,8 @@ const WorldScenes = (() => {
       [[[33.46,15.85],[34.65,16.83],[34.66,20.51],[34.28,23.61],[36.1,26.55],[38.4,27.91],[44.97,28.24]],25],
       [[[23.7,26.99],[23.1,29.46],[25.1,30.48],[30.5,30.05],[33.8,29.8]],24],
     ]},
-    road:{reserves:[reserves.village,reserves.villageEast],paths:[
+    road:{reserves:[reserves.village,reserves.villageEast],districts,riceFields,districtPond,bridge,landscapeBeds,paths:[
+      ...districtPaths,
       [[[-.2,6.52],[4.3,6.40],[8.1,6.14],[11.56,6.55],[16.39,6.12],[20.4,6.27],[24.84,5.72],[30.2,6.10],[35.3,7.15],[40.5,7.25],[44.2,7.85]],76],
       [[[4.28,1.75],[4.26,3.79],[5.38,5.12],[6.3,6.17]],38],
       [[[6.1,6.34],[6.67,7.80],[7.7,9.35],[9.6,8.30],[10.17,6.45]],32],
@@ -261,12 +366,19 @@ const WorldScenes = (() => {
     ],
   });
   const road=exteriorMap({
-    width:44,depth:30,
-    view:{x:865,y:160,width:2160,height:1220,frame:{x:1023,y:575,width:1710,height:984},
-      bounds:{x:1065,y:640,width:2100,height:1120}},
-    furniture:roadFurniture,tools:House.tools.slice(0,1),obstacles:gateWings(roadGate),
+    width:132,depth:30,minX:-44,
+    view:{x:2061.8,y:754,width:4554,height:2408,frame:{x:2219.8,y:1169,width:1710,height:984},
+      bounds:{x:2261.8,y:1234,width:4494,height:2308},
+      groundBounds:{minX:-50,maxX:94,minY:-9,maxY:39,tileX:House.view.tileX,tileY:House.view.tileY}},
+    furniture:[...roadFurniture,...newDistrictFurniture],tools:House.tools.slice(0,1),
+    obstacles:[...gateWings(roadGate),...districtObstacles],
     objects:[...portals.road,...villageTargets,
-      {id:'town-entrance',x:42.75,y:7.94,label:'Beyond the village',bubble:28,kind:'road-note',symbol:'gate'},
+      {id:'town-entrance',x:42.75,y:7.94,label:'Beyond the village',bubble:28,kind:'road-note',symbol:'gate',
+        text:'This lane continues through the eastern village. The city beyond it is still closed.'},
+      {id:'east-city-limit',x:86.4,y:11.9,label:'City road closed',bubble:28,kind:'road-note',symbol:'gate',
+        text:'The city road is closed. This is the end of Village Road for now.'},
+      {id:'east-pond-bank',x:79.64,y:25.22,label:'Ricefield Pond',bubble:30,kind:'road-note',symbol:'rod',
+        text:'A quiet spot for fishing someday. The farm pond is open for fishing now.'},
     ],
   });
   const maps={house:House,garden,road};

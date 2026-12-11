@@ -141,6 +141,7 @@
   let previous = performance.now();
 
   for(const [zone,backdrop] of Object.entries(backdrops)) {
+    if(zone==='road') continue;
     const {width,height}=maps[zone].view;
     const backdropScale=zone==='house'?2:Math.min(1.5,3072/width);
     backdrop.width=Math.round(width*backdropScale);
@@ -4106,7 +4107,7 @@
       household.render('village-place',building.name,'Village Road',content,person);
       return;
     } else if(item.kind==='road-note') {
-      const text='The road carries on toward the limestone hills. The tea shop and market are back along the lane.';
+      const text=item.text??'The road carries on toward the limestone hills.';
       speak(person,text,null,6200);
     } else if(item.kind==='plot') {
       usePlot(person,item);
@@ -5021,7 +5022,8 @@
     const worldFrame=viewport.worldFrame();
     if(active.zone!=='house') WorldScenery.draw(context,worldFrame,active.zone);
     const {width,height}=map().view;
-    context.drawImage(backdrops[active.zone],0,0,width,height);
+    if(active.zone==='road') HouseArt.drawRoadTerrain(context,worldFrame);
+    else context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
     HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecord:routine.meals[routine.dining?.id],lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,upgrades,farmEdit,active,worldFrame,villageLight:light},actors(),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,light.windows,animated?ambientTime:0);

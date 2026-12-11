@@ -7,6 +7,24 @@ const VillageArt = (() => {
     return [name,image];
   }));
 
+  const buildings={
+    monastery:'monastery',school:'school',mohinga:'mohinga_shop',restaurant:'rice_restaurant',
+    grocery:'grocery',snacks:'tea_stall',stilt:'house_stilt',
+  };
+  const buildingArt=frame=>buildings[frame]?VisualPacks.get(`environment/village/${buildings[frame]}.png`):null;
+  const rice=Object.fromEntries(['young','ripe'].map(stage=>[stage,()=>VisualPacks.get(`farming/crops/paddy_${stage}.png`)]));
+  const riceReady=()=>Object.values(rice).map(art=>VisualPacks.ready(art())).every(Boolean);
+  function paddy(ctx,point,stage,size) {
+    const art=rice[stage]();
+    return VisualPacks.draw(ctx,art,point.x,point.y,{scale:size/(art.bounds[3]-art.bounds[1])});
+  }
+
+  function spriteFit(art,size) {
+    const [left,top,right,bottom]=art.bounds;
+    const scale=size/(right-left);
+    return {scale,w:size,h:(bottom-top)*scale,anchor:[(left+right)/2,bottom]};
+  }
+
   function dimensions(sheet,frame,size,width,heightScale) {
     const source=VillageAtlas[sheet][frame];
     if(!source) return null;
@@ -45,9 +63,15 @@ const VillageArt = (() => {
 
   function paintedBounds(project,item) {
     if(item.draw&&!item.villageActor) return null;
+    if(!item.draw&&['fence-panel','town-panel'].includes(item.type)) {
+      const upper=project(item.x,item.y,32),bottom=project(item.x+item.w,item.y+item.d,0);
+      return {x:upper.x-item.d*House.view.tileX-6,y:upper.y-5,
+        width:(item.w+item.d)*House.view.tileX+12,height:bottom.y-upper.y+10};
+    }
     if(!item.draw&&!['village-house','village-building','village-decor'].includes(item.type)) return null;
     const {x,y,size,building}=item.draw?{...project(item.x,item.y),size:item.size}:placement(project,item);
-    const bounds=dimensions(item.draw?'life':'environment',item.frame??item.art,size,building,item.squat??1);
+    const art=building?buildingArt(item.art):null;
+    const bounds=art?spriteFit(art,size):dimensions(item.draw?'life':'environment',item.frame??item.art,size,building,item.squat??1);
     if(!bounds) return null;
     // Include projected props, foliage sway, shadows, steam and pool lighting.
     const pad=36,lift=item.draw?Math.max(0,item.z??0):0;
@@ -65,7 +89,9 @@ const VillageArt = (() => {
       ctx.transform(1,0,Math.sin(time*.00082+x*.1)*.012,1,0,0);
       ctx.translate(-x,-y);
     }
-    const bounds=draw(ctx,'environment',item.art,x,y,size,{width:building});
+    const art=building?buildingArt(item.art):null;
+    const fit=art?spriteFit(art,size):null;
+    const bounds=fit?(VisualPacks.draw(ctx,art,x,y,fit)?fit:null):draw(ctx,'environment',item.art,x,y,size,{width:building});
     if(bounds&&lit&&item.art==='lantern') {
       glow(ctx,x+8,y-bounds.h*.51,25,.62);
       glow(ctx,x+11,y-2,32,.19);
@@ -112,6 +138,14 @@ const VillageArt = (() => {
     canvas.width=232;
     canvas.height=166;
     canvas.setAttribute('aria-hidden','true');
+    const art=buildingArt(frame);
+    if(art) {
+      const preview=document.createElement('img');
+      preview.src=art.path;
+      preview.alt='';
+      preview.className='village-place-art';
+      return preview;
+    }
     const paint=()=>draw(canvas.getContext('2d'),'environment',frame,116,161,220,{width:true});
     if(sheets.environment.complete) paint();
     else sheets.environment.addEventListener('load',paint,{once:true});
@@ -128,5 +162,5 @@ const VillageArt = (() => {
     }
   }
 
-  return {place,renderActor,picture,ground,paintedBounds};
+  return {place,renderActor,picture,ground,paintedBounds,riceReady,paddy};
 })();

@@ -16,6 +16,7 @@
   .stage[data-touch=true] .touch-camera:has(#focus-character:not([hidden])) .icon-button { width:36px;height:36px; }
 }
 .village-place { display:grid; justify-items:start; gap:8px; }
+.village-place-art { justify-self:center; width:min(265px,100%); height:auto; }
 .village-place canvas { justify-self:center; max-width:100%; height:auto; }
 .village-place p { margin:0; }
 .village-display { display:flex; gap:10px; flex-wrap:wrap; }

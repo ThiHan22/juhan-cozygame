@@ -284,3 +284,8 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Validate large-grid routes, dense depth ordering and conservative viewport culling.
 - [x] Preserve essential gait under reduced motion and bound resident route retries.
 - [x] Exercise the existing village, camera gestures, day transitions and save compatibility.
+
+## Phase 5.6.1B · Village expansion
+
+- [x] Connect three districts in one Village Road scene while preserving older coordinates and the Farmyard gate.
+- [x] Validate connected ground, landmark routes, pond collision and the expanded camera bounds.

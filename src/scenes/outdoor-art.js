@@ -45,7 +45,7 @@ const OutdoorArt = (() => {
       }
     }
 
-    function terrain(map,road) {
+    function terrain(map,road,frame) {
       const ctx=context();
       // Village grass extends beyond its playable footprint in the scenery layer.
       if(!road) {
@@ -74,29 +74,38 @@ const OutdoorArt = (() => {
         ctx.fillRect(-94*scale,-94*scale,188*scale,188*scale);
         ctx.restore();
       }
-      for(let index=0;index<(road?1170:2800);index++) {
-        const x=.12+hash(index*2+1530)*(map.width-.24);
-        const y=.12+hash(index*2+1531)*(map.depth-.24);
-        const q=p(x,y,.11), size=hash(index*17+57);
+      const segments=road?[-44,0,44]:[0];
+      const segmentWidth=road?44:map.width;
+      for(const left of segments) for(let index=0;index<(road?1170:2800);index++) {
+        const key=index+Math.abs(left)*71+(left>0?127:0);
+        const x=left+.12+hash(key*2+1530)*(segmentWidth-.24);
+        const y=.12+hash(key*2+1531)*(map.depth-.24);
+        const q=p(x,y,.11),size=hash(key*17+57);
+        if(frame&&!within(q,frame,22)) continue;
         if(index%11===0) grass(q.x,q.y,.76+size*.74,'#627f42');
         else if(index%7===0) ellipse(q.x,q.y,3+size*7,1.1+size*2.9,'#738b494d',null);
         else ellipse(q.x,q.y,.55+size*1.65,.43+size*.6,index%3?'#90a14e7d':'#eddda97b',null);
         if(index%39===0) rock(q.x,q.y,.37+size*.25);
       }
-      for(let i=0;i<map.width;i+=.52) {
+      for(let i=map.minX;i<map.minX+map.width;i+=.52) {
         const q=p(i,.14+hash(i)*.85);
-        bush(q.x,q.y-1,.55+hash(i*23)*.41,i*82,i%2<.45);
+        if(!frame||within(q,frame,48)) bush(q.x,q.y-1,.55+hash(i*23)*.41,i*82,i%2<.45);
       }
       for(let i=0;i<map.depth;i+=.58) {
-        const q=p(map.width-.33-hash(i*.2)*.46,i);
-        bush(q.x,q.y-1,.68+hash(i*51)*.32,i*411,false);
+        const q=p(map.minX+map.width-.33-hash(i*.2)*.46,i);
+        if(!frame||within(q,frame,48)) bush(q.x,q.y-1,.68+hash(i*51)*.32,i*411,false);
       }
     }
 
-    function paths(map,routes) {
+    function within(point,frame,pad) {
+      return point.x>=frame.x-pad&&point.x<=frame.x+frame.width+pad&&
+        point.y>=frame.y-pad&&point.y<=frame.y+frame.height+pad;
+    }
+
+    function paths(map,routes,frame) {
       const ctx=context();
       ctx.save();
-      const border=[[0,0],[map.width,0],[map.width,map.depth],[0,map.depth]].map(([x,y])=>p(x,y,.15));
+      const border=[[map.minX,0],[map.minX+map.width,0],[map.minX+map.width,map.depth],[map.minX,map.depth]].map(([x,y])=>p(x,y,.15));
       shape(border,null,null);
       ctx.clip();
       const prepared=routes.map(([points,width])=>({
@@ -110,6 +119,7 @@ const OutdoorArt = (() => {
         const n=Math.max(1,Math.round(Math.hypot(endX-x,endY-y)*7.6));
         for(let j=1;j<n;j++) {
           const q=p(x+(endX-x)*j/n,y+(endY-y)*j/n,.26);
+          if(frame&&!within(q,frame,width)) continue;
           const dx=(hash(j+i*53)-.5)*width*.67;
           const dy=(hash(j+i*67)-.5)*width*.66;
           if(j%9===0) ellipse(q.x+dx,q.y+dy,1.2+hash(j)*1.9,.88,'#e6c895','#a58157',.55,-.32);
@@ -163,12 +173,64 @@ const OutdoorArt = (() => {
       }
     }
 
-    function roadBase(map) {
-      terrain(map,true);
-      paths(map,WorldScenes.layout.road.paths);
+    function roadBase(map,frame,riceReady) {
+      const {road}=WorldScenes.layout;
+      terrain(map,true,frame);
+      paths(map,road.paths,frame);
       for(const offset of [-.56,.53]) {
         line([[.4,6.52],[4.2,6.40],[8.1,6.14],[11.49,6.50],[16.5,6.13],[21.5,6.05],[28.6,5.92]]
           .map(([x,y])=>p(x,y+offset,.34)),'#af8f61a0',1.15);
+      }
+      surface(-34.6,9.15,8.1,2.08,.22,'#d9bf8a','#be9f6d',15);
+      surface(-22.0,17.0,7.1,3.4,.22,'#c6ae7c','#a29662',12);
+      for(let i=0;i<5;i++) {
+        const x=-21.5+i*.72,y=18.05+(i%2)*.54;
+        surface(x,y,.63,.49,.25,'#c6a778','#ebd5a9',4);
+      }
+      for(const {x,y,w,d} of road.landscapeBeds) {
+        const edge=[[.02,.25],[.25,.02],[.64,.08],[.92,.22],[1.07,.52],[.79,.89],[.32,1],[.08,.77]];
+        shape(edge.map(([a,b])=>p(x+w*a,y+d*b,.24)),'#768c5570',null,1,22);
+      }
+      for(const plot of road.riceFields) field(plot,frame,riceReady);
+      waterCrossing(road.districtPond,road.bridge);
+    }
+
+    function field({x,y,w,d,stage},frame,riceReady) {
+      surface(x-.13,y-.15,w+.26,d+.28,.24,'#9b835a','#766846',13);
+      surface(x+.16,y+.19,w-.3,d-.37,.35,stage==='ripe'?'#a79753':'#829956',null,10);
+      for(let row=.55;row<d-.4;row+=.85) {
+        line([p(x+.45,y+row,.38),p(x+w-.35,y+row,.38)],'#6f6b46',1.6);
+      }
+      for(let row=d-.7;row>=.45;row-=.95) {
+        for(let col=.58;col<w-.38;col+=.89) {
+          const q=p(x+col+hash(col*20+row)*.13,y+d-row,.39);
+          if(frame&&!within(q,frame,39)) continue;
+          const size=24+hash(col*13+row)*9;
+          if(riceReady) VillageArt.paddy(context(),q,stage,size);
+          else grass(q.x,q.y,1.1,stage==='ripe'?'#c9b461':'#557540');
+        }
+      }
+    }
+
+    // The pack has no standalone pond or bridge. Reuse the outdoor wood,
+    // lilies and bank colors on a painted water surface underneath the deck.
+    function waterCrossing(pond,bridge) {
+      const {x,y,w,d}=pond;
+      const rim=[[x+.26,y+.67],[x+w*.42,y-.12],[x+w-.15,y+.33],[x+w+.21,y+d*.55],
+        [x+w-.2,y+d-.16],[x+w*.54,y+d+.14],[x+.18,y+d-.46],[x-.16,y+d*.47]];
+      const q=p(x+w/2,y+d/2);
+      shape(rim.map(([a,b])=>p(a,b,.15)),'#b29b64','#788b52',4,27);
+      shape(rim.map(([a,b])=>p(x+w/2+(a-x-w/2)*.93,y+d/2+(b-y-d/2)*.91,.22)),
+        shade(q.y-90,'#8fb193','#3d827b',180),'#7a9c78',1.4,19);
+      for(let i=0;i<30;i++) {
+        const a=p(x+.44+hash(i*23+11)*(w-.88),y+.48+hash(i*31+4)*(d-.96),.3);
+        ellipse(a.x,a.y,3+hash(i)*6,.68,'#d3ead36b',null);
+        if(i%4===0) ellipse(a.x,a.y+4,6+hash(i)*2,3,'#93a75f','#679069',.8,-.2);
+      }
+      dock(bridge);
+      for(const dy of [.11,bridge.d-.10]) {
+        const edge=bridge.y+dy;
+        line([p(bridge.x+.1,edge,6),p(bridge.x+bridge.w-.09,edge,6)],'#d2a26a',2);
       }
     }
 
