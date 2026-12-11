@@ -1,0 +1,300 @@
+{
+  "version": "1-review",
+  "assets": [
+    {
+      "id": "house_stilt",
+      "file": "house_stilt.png",
+      "name_my": "ခြေတံရှည်အိမ်",
+      "width": 417,
+      "height": 392,
+      "source": "village/house_stilt.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "house_red_garden",
+      "file": "house_red_garden.png",
+      "name_my": "ဥယျာဉ်အိမ်",
+      "width": 405,
+      "height": 308,
+      "source": "village/house_red_garden.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "house_teal_garden",
+      "file": "house_teal_garden.png",
+      "name_my": "ဥယျာဉ်အိမ်",
+      "width": 420,
+      "height": 306,
+      "source": "village/house_teal_garden.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "house_red_banana",
+      "file": "house_red_banana.png",
+      "name_my": "ငှက်ပျောပင်နှင့်အိမ်",
+      "width": 393,
+      "height": 310,
+      "source": "village/house_red_banana.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "house_grey",
+      "file": "house_grey.png",
+      "name_my": "ရွာအိမ်",
+      "width": 363,
+      "height": 307,
+      "source": "village/house_grey.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "house_grey_lean_to",
+      "file": "house_grey_lean_to.png",
+      "name_my": "ရွာအိမ်",
+      "width": 384,
+      "height": 312,
+      "source": "village/house_grey_lean_to.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "house_teal_flowers",
+      "file": "house_teal_flowers.png",
+      "name_my": "ပန်းခြံအိမ်",
+      "width": 406,
+      "height": 301,
+      "source": "village/house_teal_flowers.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "carpenter_open",
+      "file": "carpenter_open.png",
+      "name_my": "လက်သမားဆိုင်",
+      "width": 440,
+      "height": 379,
+      "source": "village/carpenter_open.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "carpenter_workshop",
+      "file": "carpenter_workshop.png",
+      "name_my": "လက်သမားဆိုင်",
+      "width": 441,
+      "height": 311,
+      "source": "village/carpenter_workshop.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "school",
+      "file": "school.png",
+      "name_my": "ကျောင်း",
+      "width": 437,
+      "height": 359,
+      "source": "village/school.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "monastery",
+      "file": "monastery.png",
+      "name_my": "ဘုန်းကြီးကျောင်း",
+      "width": 436,
+      "height": 409,
+      "source": "village/monastery.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "grocery",
+      "file": "grocery.png",
+      "name_my": "ကုန်စုံဆိုင်",
+      "width": 425,
+      "height": 372,
+      "source": "village/grocery.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": false
+    },
+    {
+      "id": "mohinga_shop",
+      "file": "mohinga_shop.png",
+      "name_my": "မုန့်ဟင်းခါးဆိုင်",
+      "width": 1341,
+      "height": 982,
+      "source": "png_style_detailed_isometric_illustration_of_a_tr.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "tea_shop",
+      "file": "tea_shop.png",
+      "name_my": "လက်ဖက်ရည်ဆိုင်",
+      "width": 1316,
+      "height": 1000,
+      "source": "isometric_detailed_illustration_asset_of_a_tradit.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "rice_restaurant",
+      "file": "rice_restaurant.png",
+      "name_my": "ထမင်းဆိုင်",
+      "width": 1449,
+      "height": 958,
+      "source": "detailed_isometric_3d_stylized_illustration_of_a.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "vegetable_market",
+      "file": "vegetable_market.png",
+      "name_my": "ဟင်းသီးဟင်းရွက်ဈေး",
+      "width": 1272,
+      "height": 979,
+      "source": "a_detailed_isolated_3d_illustration_style_scene_o.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "snack_shop",
+      "file": "snack_shop.png",
+      "name_my": "မုန့်ဆိုင်",
+      "width": 1301,
+      "height": 997,
+      "source": "a_detailed_hand_painted_isometric_isometric_ish_i.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "school_large",
+      "file": "school_large.png",
+      "name_my": "အခြေခံပညာကျောင်း",
+      "width": 534,
+      "height": 211,
+      "source": "a_detailed_isometric_game_art_style_asset_sheet_o.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "monastery_large",
+      "file": "monastery_large.png",
+      "name_my": "ဘုန်းကြီးကျောင်း",
+      "width": 472,
+      "height": 244,
+      "source": "a_detailed_isometric_game_art_style_asset_sheet_o.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "market_gate",
+      "file": "market_gate.png",
+      "name_my": "ရွာဈေး",
+      "width": 273,
+      "height": 193,
+      "source": "a_detailed_isometric_game_art_style_asset_sheet_o.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    },
+    {
+      "id": "field_house",
+      "file": "field_house.png",
+      "name_my": "လယ်တဲ",
+      "width": 204,
+      "height": 161,
+      "source": "a_detailed_isometric_game_art_style_asset_sheet_o.png",
+      "anchor_normalized": [
+        0.5,
+        0.95
+      ],
+      "anchor_status": "provisional",
+      "sign_review": true
+    }
+  ],
+  "notes": "Static assets. Large atlas crops and sign spelling require visual review. Footprints and anchors are provisional; no in-game validation."
+}

@@ -23,6 +23,9 @@
 | 5.5.3 | U Htun’s coop and chicken orders, penned behaviors, Broken Rice feeding, shared eggs and optional coop cleaning | Implemented |
 | 5.6.1A | Large-grid navigation, projected depth partitioning, reduced-motion gait and resident route yielding | Implemented |
 | 5.6.1B | Seamless West, Central and East districts under one Village Road scene | Implemented |
+| 5.6.2 | Validate the nine final village asset packs and stage approved sprites with a developer preview | Complete · [validation report](docs/PHASE_5_6_2_ASSET_VALIDATION.md) |
+| 5.6.2A | Validate Asset Repair V3, publish before-and-after comparisons and record the refined layout | Complete · [repair report](docs/PHASE_5_6_2A_ASSET_VALIDATION.md) |
+| 5.6.3 | Reconstruct the village with approved final assets | Awaiting approval of the repair validation report |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

@@ -48,3 +48,7 @@ Juju and Thihan can clear and farm across three fields. Use **Build farmland** t
 On phones and tablets, tap the ground or a marker to walk, drag with two fingers to pan, and pinch to zoom. The world and HUD support portrait and landscape.
 
 Run regression tests with `node --test tests/*.cjs`. See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md), [controls and time](docs/TIME_MANAGEMENT.md) and [test report](TEST_REPORT.md).
+
+## Developer artwork preview
+
+With the local server running, open the [village asset validation preview](http://127.0.0.1:8000/dev/village-assets.html). See the [Phase 5.6.2 report](docs/PHASE_5_6_2_ASSET_VALIDATION.md) for the per-pack inventory and quarantine notes.

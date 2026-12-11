@@ -1,0 +1,98 @@
+{
+  "pack": "SweetHome_Bridges_Docks",
+  "assets": [
+    {
+      "id": "large_wooden_bridge",
+      "file": "assets/large_wooden_bridge.png",
+      "width": 712,
+      "height": 384,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        0,
+        730,
+        418
+      ]
+    },
+    {
+      "id": "small_wooden_bridge",
+      "file": "assets/small_wooden_bridge.png",
+      "width": 400,
+      "height": 245,
+      "source_sheet": 1,
+      "source_crop": [
+        710,
+        100,
+        1110,
+        390
+      ]
+    },
+    {
+      "id": "bamboo_bridge",
+      "file": "assets/bamboo_bridge.png",
+      "width": 421,
+      "height": 292,
+      "source_sheet": 1,
+      "source_crop": [
+        1100,
+        55,
+        1536,
+        390
+      ]
+    },
+    {
+      "id": "boat_dock",
+      "file": "assets/boat_dock.png",
+      "width": 493,
+      "height": 274,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        418,
+        555,
+        700
+      ]
+    },
+    {
+      "id": "fishing_platform",
+      "file": "assets/fishing_platform.png",
+      "width": 397,
+      "height": 332,
+      "source_sheet": 1,
+      "source_crop": [
+        570,
+        395,
+        990,
+        755
+      ]
+    },
+    {
+      "id": "myanmar_boat",
+      "file": "assets/myanmar_boat.png",
+      "width": 492,
+      "height": 255,
+      "source_sheet": 1,
+      "source_crop": [
+        990,
+        450,
+        1536,
+        745
+      ]
+    },
+    {
+      "id": "riverside_stairs",
+      "file": "assets/riverside_stairs.png",
+      "width": 501,
+      "height": 303,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        695,
+        580,
+        1024
+      ]
+    }
+  ],
+  "status": "draft sprites; inspect alpha edges and in-game scale",
+  "lighting_note": null
+}

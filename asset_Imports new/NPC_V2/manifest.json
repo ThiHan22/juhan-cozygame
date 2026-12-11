@@ -1,0 +1,236 @@
+[
+  {
+    "id": "ma_myat",
+    "name": "မမြတ်",
+    "role": "မုန့်ဟင်းခါးသည်",
+    "asset": "characters/01_ma_myat.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_clean_vector_cartoon_illustration_on_transparen.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "ko_phone",
+    "name": "ကိုဖုန်း",
+    "role": "လက်သမား",
+    "asset": "characters/02_ko_phone.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_clean_vector_cartoon_illustration_on_transparen.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "u_zin_paing",
+    "name": "ဦးဇင်းပိုင်",
+    "role": "ဘုန်းကြီး",
+    "asset": "characters/03_u_zin_paing.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_clean_vector_cartoon_illustration_on_transparen.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "gyi_gyi_moe",
+    "name": "ကြီးကြီးမို့",
+    "role": "ကုန်စုံဆိုင်ရှင်",
+    "asset": "characters/04_gyi_gyi_moe.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_clean_vector_cartoon_illustration_on_transparen.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "ko_ye",
+    "name": "ကိုရဲ",
+    "role": "လက်ဖက်ရည်ဆိုင်ရှင်",
+    "asset": "characters/05_ko_ye.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_clean_vector_cartoon_illustration_on_transparen.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "la_pyae",
+    "name": "လပြည့်",
+    "role": "ကျောင်းသား",
+    "asset": "characters/06_la_pyae.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_cute_cartoon_chibi_style_illustration_on_a_clea.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "u_pyaw",
+    "name": "ဥပျော့",
+    "role": "ကလေး",
+    "asset": "characters/07_u_pyaw.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "image_shows_a_cute_chibi_young_boy_burmese_style.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "phoe_pyae",
+    "name": "ဖိုးပြည့်",
+    "role": "လယ်ယာအလုပ်သမား",
+    "asset": "characters/08_phoe_pyae.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_cute_painted_chibi_cartoon_of_a_friendly_young_a.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "yadana",
+    "name": "ရတနာ",
+    "role": "ကျောင်းသူ",
+    "asset": "characters/09_yadana.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "png_like_illustration_of_a_cute_chibi_cartoon_sch.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "daw_than",
+    "name": "ဒေါ်သန်း",
+    "role": "အဘွား",
+    "asset": "characters/10_daw_than.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "cartoon_vector_chibi_illustration_of_an_elderly_b.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "u_boe_aung",
+    "name": "ဦးဘိုးအောင်",
+    "role": "ငါးမျှားသူ",
+    "asset": "characters/11_u_boe_aung.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_clean_cartoon_chibi_illustration_of_an_elderly_b.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "u_myint",
+    "name": "ဦးမြင့်",
+    "role": "လယ်သမား",
+    "asset": "characters/12_u_myint.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "illustration_seven_chibi_cartoon_characters_in_t.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "daw_khin",
+    "name": "ဒေါ်ခင်",
+    "role": "ဟင်းသီးဟင်းရွက်ဈေးသည်",
+    "asset": "characters/13_daw_khin.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_standalone_cutout_illustration_on_transparent_b.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "ma_nwe",
+    "name": "မနွယ်",
+    "role": "ထမင်းဆိုင်ရှင်",
+    "asset": "characters/14_ma_nwe.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_clean_hand_painted_chibi_cartoon_illustration_o.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "ma_cho",
+    "name": "မချို",
+    "role": "မြန်မာမုန့်သည်",
+    "asset": "characters/15_ma_cho.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_hand_painted_chibi_cartoon_illustration_of_a_che.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "teacher_thiri",
+    "name": "ဆရာမသီရိ",
+    "role": "ကျောင်းဆရာမ",
+    "asset": "characters/16_teacher_thiri.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "a_stylized_chibi_cute_hand_painted_illustration_of.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "ko_naing",
+    "name": "ကိုနိုင်",
+    "role": "ဆောက်လုပ်ရေးအလုပ်သမား",
+    "asset": "characters/17_ko_naing.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "chibi_style_illustrated_full_body_character_on_a.png",
+    "status": "review_required",
+    "animation": "static"
+  },
+  {
+    "id": "u_hla",
+    "name": "ဦးလှ",
+    "role": "လှေသမား",
+    "asset": "characters/18_u_hla.png",
+    "anchor": [
+      192,
+      496
+    ],
+    "source": "illustration_seven_chibi_cartoon_characters_in_t.png",
+    "status": "review_required",
+    "animation": "static"
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "holds": {
+    "bridges-docks": {
+      "large_wooden_bridge": "Adjacent artwork fragments at the right edge. Recut from the source sheet and mark both deck mouths.",
+      "small_wooden_bridge": "Adjacent artwork fragments at the left edge. Recut from the source sheet and mark both deck mouths.",
+      "boat_dock": "Detached crop remnant below the dock. Recut and mark shore and water contacts.",
+      "riverside_stairs": "Detached sliver in the upper margin. Recut and mark the top and bottom landings."
+    },
+    "buildings": {
+      "market_gate": "The opening contains a baked village street. Request an isolated gate with a transparent opening.",
+      "field_house": "A stray orange strip from the source sheet remains at the left border. Recut the shelter."
+    },
+    "lighting": {
+      "sunbeams": "Wide pale matte around the light cone. Return to the layered source for a smooth transparent falloff.",
+      "tree_shadow": "Detached material at the left edge and bright ground baked into the shadow.",
+      "roof_shadow": "Neighboring foliage at the right edge and a roof and soil baked into the shadow.",
+      "dappled_ground": "Detached roof sliver at upper left and an opaque grass-and-soil patch.",
+      "water_reflection": "Painted reflection colors remain solid. Obtain a translucent layer tuned to the water palette.",
+      "water_ripples": "Dark water and light rims are baked into a largely solid patch. Request a reflection-only layer.",
+      "water_sparkles": "Blue water and bright highlights are baked together. Separate the sparkles for blending.",
+      "window_light_pool": "Rendered terrain is baked into the light pool. Supply light alone for the village ground.",
+      "lantern_light": "Lamp, ground and orange glow are a single cutout. Separate the lamp sprite and reusable light layer.",
+      "warm_window": "A wall and floor are baked into the window light. Request separate building and emissive layers.",
+      "moonlit_ground": "Solid blue terrain patch. Use the scene lighting palette or supply an isolated translucent tint."
+    },
+    "nature": {
+      "double_palm": "Detached foliage from the adjacent tree at the right edge.",
+      "rain_tree": "Detached yellow-green pixels at the top left from the source crop.",
+      "fallen_log": "Detached blade of grass at the left border."
+    },
+    "terrain-roads": {
+      "cobblestone": "Neighboring tile fragments are visible on both sides.",
+      "muddy_puddle": "A detached crop strip is visible at the left edge.",
+      "straight_road": "Neighboring verge from another tile at the bottom right.",
+      "curved_road": "Detached fragment at the right and an abruptly cropped road edge."
+    },
+    "village-props": {
+      "lantern": "Detached orange sliver to the right of the post.",
+      "bullock_cart": "Detached brown fragment at the left edge."
+    },
+    "water-river": {
+      "flowing_river": "Neighboring tile pixels at the right edge.",
+      "sandy_riverbank": "A faint gray matte remains in the lower-right padding."
+    }
+  },
+  "notes": {
+    "npc": "Static artwork. The common foot registration is provisional. Compare standing height and hand-held props with Juju and Thihan before placement.",
+    "animals": "Static artwork. Suggested relative height is a starting point. Flying and swimming subjects need a separate elevation or waterline pivot when placed.",
+    "bridges-docks": "Align the crossing or shore contacts and author collision separately before placement.",
+    "buildings": "Buildings V2 is the master visual reference. Match scale by foundation and doorway. Set footprints and ground contacts separately.",
+    "lighting": "Source sheet includes a baked checkerboard and approximate extraction. The crops require compositing review at Morning, Afternoon, Evening and Night.",
+    "nature": "Use trunk or root contact for placement and compare foliage saturation with Buildings V2.",
+    "terrain-roads": "Standalone preview only until matched connector positions and repeat seams are confirmed. No connector metadata was supplied.",
+    "village-props": "Preview anchor is a placement hint. Author the ground contact and collision footprint before placing solid props.",
+    "water-river": "Standalone preview only. Shorelines, repeat seams and waterline contacts need placement tests."
+  }
+}

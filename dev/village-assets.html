@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Sweet Home · Village asset validation</title>
+  <link rel="stylesheet" href="dev/village-assets.css">
+  <script defer src="assets/packs/catalog.js"></script>
+  <script defer src="assets/packs/village-final/catalog.js"></script>
+  <script defer src="dev/village-asset-data.js"></script>
+  <script defer src="dev/village-assets.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="project">Sweet Home · Development</p>
+        <h1>Village asset validation</h1>
+      </div>
+      <nav aria-label="References"><a href="docs/PHASE_5_6_2A_ASSET_VALIDATION.md">Repair validation report</a><a id="layout-reference">Master layout reference</a></nav>
+    </header>
+    <form id="filters">
+      <button id="compare-repairs" type="button" aria-pressed="false">Compare 17 repairs</button>
+      <label id="category-filter">Category<select id="category"></select></label>
+      <label id="status-filter">Status<select id="status">
+        <option value="validated">Validated for staging</option>
+        <option value="quarantined">Quarantined</option>
+        <option value="reference">Reference sheets</option>
+        <option value="all">All statuses</option>
+      </select></label>
+      <label>Preview background<select id="background">
+        <option value="checker">Transparency grid</option>
+        <option value="dark">Dark</option>
+        <option value="daylight">Daylight</option>
+      </select></label>
+      <label class="check"><input id="anchors" type="checkbox" checked> Show ground anchors</label>
+    </form>
+    <p id="count" role="status"></p>
+    <section id="gallery" aria-label="Assets"></section>
+  </main>
+  <template id="asset-card">
+    <article class="asset">
+      <div class="sprite-preview">
+        <div class="sprite-frame"><img loading="lazy" decoding="async" alt=""><span class="anchor" aria-hidden="true"></span></div>
+      </div>
+      <div class="asset-info">
+        <h2></h2>
+        <code class="asset-id"></code>
+        <dl></dl>
+        <p class="issue" hidden></p>
+        <details><summary>Validation notes</summary><ul></ul></details>
+      </div>
+    </article>
+  </template>
+  <template id="repair-card">
+    <article class="asset comparison">
+      <div class="asset-info">
+        <h2></h2>
+        <code class="asset-id"></code>
+        <p class="decision"></p>
+      </div>
+      <div class="comparisons"></div>
+      <details class="asset-info"><summary>Registration and source notes</summary><ul></ul></details>
+    </article>
+  </template>
+  <noscript>This developer preview requires JavaScript.</noscript>
+</body>
+</html>

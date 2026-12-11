@@ -1,0 +1,1 @@
+20 static animal variants. Transparent PNG, 384x384. Suggested relative heights are provisional; tune in game. No animation. Original Lucky is not replaced.

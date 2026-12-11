@@ -1,0 +1,150 @@
+{
+  "pack": "SweetHome_Lighting",
+  "assets": [
+    {
+      "id": "sunbeams",
+      "file": "assets/sunbeams.png",
+      "width": 320,
+      "height": 327,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        0,
+        350,
+        390
+      ]
+    },
+    {
+      "id": "tree_shadow",
+      "file": "assets/tree_shadow.png",
+      "width": 412,
+      "height": 289,
+      "source_sheet": 1,
+      "source_crop": [
+        350,
+        60,
+        770,
+        370
+      ]
+    },
+    {
+      "id": "roof_shadow",
+      "file": "assets/roof_shadow.png",
+      "width": 407,
+      "height": 274,
+      "source_sheet": 1,
+      "source_crop": [
+        770,
+        50,
+        1190,
+        380
+      ]
+    },
+    {
+      "id": "dappled_ground",
+      "file": "assets/dappled_ground.png",
+      "width": 391,
+      "height": 232,
+      "source_sheet": 1,
+      "source_crop": [
+        1130,
+        130,
+        1536,
+        390
+      ]
+    },
+    {
+      "id": "water_reflection",
+      "file": "assets/water_reflection.png",
+      "width": 444,
+      "height": 221,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        395,
+        515,
+        650
+      ]
+    },
+    {
+      "id": "water_ripples",
+      "file": "assets/water_ripples.png",
+      "width": 418,
+      "height": 170,
+      "source_sheet": 1,
+      "source_crop": [
+        530,
+        410,
+        990,
+        650
+      ]
+    },
+    {
+      "id": "water_sparkles",
+      "file": "assets/water_sparkles.png",
+      "width": 415,
+      "height": 171,
+      "source_sheet": 1,
+      "source_crop": [
+        1010,
+        410,
+        1536,
+        650
+      ]
+    },
+    {
+      "id": "window_light_pool",
+      "file": "assets/window_light_pool.png",
+      "width": 407,
+      "height": 199,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        680,
+        420,
+        1000
+      ]
+    },
+    {
+      "id": "lantern_light",
+      "file": "assets/lantern_light.png",
+      "width": 330,
+      "height": 293,
+      "source_sheet": 1,
+      "source_crop": [
+        420,
+        660,
+        750,
+        1024
+      ]
+    },
+    {
+      "id": "warm_window",
+      "file": "assets/warm_window.png",
+      "width": 354,
+      "height": 270,
+      "source_sheet": 1,
+      "source_crop": [
+        750,
+        680,
+        1120,
+        1024
+      ]
+    },
+    {
+      "id": "moonlit_ground",
+      "file": "assets/moonlit_ground.png",
+      "width": 397,
+      "height": 238,
+      "source_sheet": 1,
+      "source_crop": [
+        1120,
+        680,
+        1536,
+        1024
+      ]
+    }
+  ],
+  "status": "draft sprites; inspect alpha edges and in-game scale",
+  "lighting_note": "Lighting source has baked checkerboard; approximate removal, not calibrated overlays."
+}

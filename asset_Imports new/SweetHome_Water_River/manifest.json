@@ -1,0 +1,47 @@
+{
+  "assets": [
+    {
+      "id": "lotus_pond",
+      "file": "assets/lotus_pond.png",
+      "width": 401,
+      "height": 331
+    },
+    {
+      "id": "flowing_river",
+      "file": "assets/flowing_river.png",
+      "width": 376,
+      "height": 349
+    },
+    {
+      "id": "waterfall",
+      "file": "assets/waterfall.png",
+      "width": 350,
+      "height": 372
+    },
+    {
+      "id": "rocky_stream",
+      "file": "assets/rocky_stream.png",
+      "width": 359,
+      "height": 308
+    },
+    {
+      "id": "reed_pond",
+      "file": "assets/reed_pond.png",
+      "width": 460,
+      "height": 377
+    },
+    {
+      "id": "open_water",
+      "file": "assets/open_water.png",
+      "width": 495,
+      "height": 384
+    },
+    {
+      "id": "sandy_riverbank",
+      "file": "assets/sandy_riverbank.png",
+      "width": 511,
+      "height": 417
+    }
+  ],
+  "notes": "Static artwork; seamless connections and in-game scale not validated."
+}

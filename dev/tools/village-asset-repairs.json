@@ -1,0 +1,26 @@
+{
+  "layout": "3632ffbd-9bf3-480d-bb68-f18afaa5c52a.png",
+  "sheets": {
+    "six": "a_six_asset_sheet_of_detailed_hand_painted_isomet.png",
+    "four": "four_isometric_style_game_asset_illustrations_on.png"
+  },
+  "review": {
+    "market_gate": {"anchor":[0.5,0.91],"note":"The opening is genuinely transparent and the timber gate has no lettering. Its pillars need separate footprints, leaving the opening walkable."},
+    "field_house": {"anchor":[0.49,0.89],"note":"The original stray orange strip is gone. Use the stilt feet for placement and reserve the stairs and hay lean-to when authoring collision."},
+    "large_wooden_bridge": {"anchor":[0.51,0.73],"contacts":{"Near deck mouth":[0.15,0.89],"Far deck mouth":[0.93,0.34]},"note":"Both end landings and the deck are intact. Bridge-mouth markers are estimates. Match the bank elevations and check passage between rails in the placement scene."},
+    "small_wooden_bridge": {"anchor":[0.51,0.76],"contacts":{"Near deck mouth":[0.18,0.83],"Far deck mouth":[0.84,0.33]},"note":"The neighboring foliage is gone. Both landings are visible. Match bank elevations and check the path between rails."},
+    "boat_dock": {"anchor":[0.35,0.84],"contacts":{"Shore stair foot":[0.1,0.94],"Outer deck":[0.72,0.57]},"note":"The lower crop fleck is gone. The boat is baked into this static composition. Use the independently staged Myanmar boat for an interactive boat."},
+    "riverside_stairs": {"anchor":[0.5,0.82],"contacts":{"Upper landing":[0.39,0.24],"Lower landing":[0.67,0.79]},"note":"The stray upper sliver is gone. Steps are complete and the static water apron needs blending with the destination shore."},
+    "double_palm": {"anchor":[0.5,0.93],"note":"The neighboring right-hand foliage is gone. Register at the shared root cluster and calibrate trunk height against Buildings V2."},
+    "rain_tree": {"sheet":"six","seed":[295,201],"anchor":[0.51,0.91],"note":"The full source recut restores the clipped eastern canopy. Place collision at the trunk cluster and preserve canopy overhang."},
+    "fallen_log": {"sheet":"six","seed":[820,278],"anchor":[0.5,0.86],"note":"The source recut excludes the neighboring canopy at left. Use the log body and roots to establish the footprint."},
+    "cobblestone": {"sheet":"six","seed":[1259,239],"anchor":[0.5,0.53],"usage":"standalone","note":"Recovered the intact diamond edge. Use as a standalone paving inset until seams and repeat scale are authored."},
+    "muddy_puddle": {"sheet":"six","seed":[262,730],"anchor":[0.5,0.6],"usage":"standalone","note":"The intact source cut excludes border fragments. The painted puddle works as a standalone ground decal."},
+    "straight_road": {"sheet":"six","seed":[770,722],"anchor":[0.5,0.57],"usage":"standalone","note":"The full source restores both verge ends. The illustrated strip can stand alone. Its end widths still need matching to a shared connector."},
+    "curved_road": {"sheet":"six","seed":[1222,719],"anchor":[0.37,0.57],"hold":"The source recut removes the stray piece, but the two dirt-road mouths differ substantially in width (roughly 115 px and 185 px on the recut). A single uniform scale cannot match both ends to the straight-road connector.","note":"Supply a curve with a shared connector width, or maintain the current procedural road bend."},
+    "lantern": {"sheet":"four","seed":[323,255],"anchor":[0.51,0.92],"note":"The recovered post excludes the adjacent ox and foliage. Warm color stays inside painted lantern panes. Dynamic light remains separate."},
+    "bullock_cart": {"sheet":"four","seed":[1100,280],"anchor":[0.51,0.88],"note":"The source recut recovers the cropped rear ox head and excludes road-edge fragments. Register contact between wheels and hooves. This is a static group."},
+    "flowing_river": {"sheet":"four","seed":[451,751],"anchor":[0.52,0.6],"hold":"The source recut restores the cropped right bank, but the winding bank and water edges do not form paired repeat connectors. Foam, rocks and lily pads meet irregular end edges, producing a seam when repeated or joined to the sandy bank.","note":"Supply a continuous-water section and matching bank masks, or retain the current water renderer during layout work."},
+    "sandy_riverbank": {"sheet":"four","seed":[1200,790],"anchor":[0.5,0.62],"usage":"standalone","note":"The source recut separates the neighboring stream. Use as one decorative shore patch. The foam and irregular water edge require a blend against the continuous river."}
+  }
+}

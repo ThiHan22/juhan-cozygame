@@ -1,0 +1,170 @@
+[
+  {
+    "id": "grass",
+    "file": "assets/grass.png",
+    "width": 363,
+    "height": 273,
+    "source_crop": [
+      0,
+      0,
+      405,
+      490
+    ]
+  },
+  {
+    "id": "dry_grass",
+    "file": "assets/dry_grass.png",
+    "width": 353,
+    "height": 269,
+    "source_crop": [
+      405,
+      0,
+      765,
+      490
+    ]
+  },
+  {
+    "id": "bare_soil",
+    "file": "assets/bare_soil.png",
+    "width": 359,
+    "height": 266,
+    "source_crop": [
+      765,
+      0,
+      1135,
+      490
+    ]
+  },
+  {
+    "id": "cracked_earth",
+    "file": "assets/cracked_earth.png",
+    "width": 357,
+    "height": 264,
+    "source_crop": [
+      1135,
+      0,
+      1536,
+      490
+    ]
+  },
+  {
+    "id": "dirt_track",
+    "file": "assets/dirt_track.png",
+    "width": 441,
+    "height": 357,
+    "source_crop": [
+      0,
+      490,
+      530,
+      1024
+    ]
+  },
+  {
+    "id": "cobblestone",
+    "file": "assets/cobblestone.png",
+    "width": 480,
+    "height": 352,
+    "source_crop": [
+      530,
+      490,
+      1010,
+      1024
+    ]
+  },
+  {
+    "id": "muddy_puddle",
+    "file": "assets/muddy_puddle.png",
+    "width": 457,
+    "height": 350,
+    "source_crop": [
+      1010,
+      490,
+      1536,
+      1024
+    ]
+  },
+  {
+    "id": "straight_road",
+    "file": "assets/straight_road.png",
+    "width": 420,
+    "height": 390,
+    "source_crop": [
+      0,
+      0,
+      440,
+      520
+    ]
+  },
+  {
+    "id": "curved_road",
+    "file": "assets/curved_road.png",
+    "width": 300,
+    "height": 349,
+    "source_crop": [
+      440,
+      0,
+      740,
+      520
+    ]
+  },
+  {
+    "id": "t_junction",
+    "file": "assets/t_junction.png",
+    "width": 375,
+    "height": 346,
+    "source_crop": [
+      740,
+      0,
+      1115,
+      520
+    ]
+  },
+  {
+    "id": "intersection",
+    "file": "assets/intersection.png",
+    "width": 403,
+    "height": 345,
+    "source_crop": [
+      1115,
+      0,
+      1536,
+      520
+    ]
+  },
+  {
+    "id": "narrow_footpath",
+    "file": "assets/narrow_footpath.png",
+    "width": 419,
+    "height": 379,
+    "source_crop": [
+      0,
+      520,
+      475,
+      1024
+    ]
+  },
+  {
+    "id": "grass_dirt_transition",
+    "file": "assets/grass_dirt_transition.png",
+    "width": 504,
+    "height": 357,
+    "source_crop": [
+      475,
+      520,
+      1000,
+      1024
+    ]
+  },
+  {
+    "id": "raised_edge",
+    "file": "assets/raised_edge.png",
+    "width": 491,
+    "height": 384,
+    "source_crop": [
+      1000,
+      520,
+      1536,
+      1024
+    ]
+  }
+]

@@ -1,5 +1,15 @@
 # Changelog
 
+## Phase 5.6.2A · Asset Repair V3
+
+- Staged 15 repaired village sprites under their original IDs, preserved their sources, and added three-background comparisons for all 17 candidates. Curved Road and Flowing River remain quarantined.
+
+## Phase 5.6.2 · Final village asset validation
+
+- Staged 112 byte-preserved sprites from nine approved packs through the existing asset registry. Kept 28 quarantined images and 13 reference sheets in their original source folders.
+- Added a developer-only category preview with transparency backgrounds, provisional ground anchors and validation notes.
+- Restored the seven tracked environment files needed to preserve the current artwork and village startup.
+
 ## Sweet Home 2.6.2 · Village panorama and camera gestures
 
 - Add the supplied Village rice-field panorama behind existing buildings using the world camera.

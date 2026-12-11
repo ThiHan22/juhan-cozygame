@@ -1,0 +1,338 @@
+[
+  {
+    "id": "coconut",
+    "file": "assets/coconut.png",
+    "width": 341,
+    "height": 469,
+    "source_crop": [
+      0,
+      0,
+      370,
+      500
+    ]
+  },
+  {
+    "id": "banana",
+    "file": "assets/banana.png",
+    "width": 310,
+    "height": 395,
+    "source_crop": [
+      370,
+      0,
+      680,
+      500
+    ]
+  },
+  {
+    "id": "banyan",
+    "file": "assets/banyan.png",
+    "width": 470,
+    "height": 464,
+    "source_crop": [
+      680,
+      0,
+      1150,
+      500
+    ]
+  },
+  {
+    "id": "mango",
+    "file": "assets/mango.png",
+    "width": 373,
+    "height": 415,
+    "source_crop": [
+      1150,
+      0,
+      1536,
+      500
+    ]
+  },
+  {
+    "id": "bamboo",
+    "file": "assets/bamboo.png",
+    "width": 419,
+    "height": 500,
+    "source_crop": [
+      0,
+      500,
+      500,
+      1024
+    ]
+  },
+  {
+    "id": "toddy_palm",
+    "file": "assets/toddy_palm.png",
+    "width": 294,
+    "height": 490,
+    "source_crop": [
+      500,
+      500,
+      875,
+      1024
+    ]
+  },
+  {
+    "id": "tamarind",
+    "file": "assets/tamarind.png",
+    "width": 573,
+    "height": 472,
+    "source_crop": [
+      875,
+      500,
+      1536,
+      1024
+    ]
+  },
+  {
+    "id": "coconut_small",
+    "file": "assets/coconut_small.png",
+    "width": 264,
+    "height": 349,
+    "source_crop": [
+      0,
+      0,
+      315,
+      480
+    ]
+  },
+  {
+    "id": "banana_cluster",
+    "file": "assets/banana_cluster.png",
+    "width": 281,
+    "height": 372,
+    "source_crop": [
+      315,
+      0,
+      600,
+      480
+    ]
+  },
+  {
+    "id": "banyan_large",
+    "file": "assets/banyan_large.png",
+    "width": 592,
+    "height": 455,
+    "source_crop": [
+      600,
+      0,
+      1195,
+      480
+    ]
+  },
+  {
+    "id": "mango_young",
+    "file": "assets/mango_young.png",
+    "width": 294,
+    "height": 320,
+    "source_crop": [
+      1195,
+      0,
+      1536,
+      480
+    ]
+  },
+  {
+    "id": "bamboo_large",
+    "file": "assets/bamboo_large.png",
+    "width": 430,
+    "height": 508,
+    "source_crop": [
+      0,
+      480,
+      480,
+      1024
+    ]
+  },
+  {
+    "id": "double_palm",
+    "file": "assets/double_palm.png",
+    "width": 321,
+    "height": 506,
+    "source_crop": [
+      480,
+      480,
+      805,
+      1024
+    ]
+  },
+  {
+    "id": "rain_tree",
+    "file": "assets/rain_tree.png",
+    "width": 712,
+    "height": 511,
+    "source_crop": [
+      805,
+      480,
+      1536,
+      1024
+    ]
+  },
+  {
+    "id": "green_bush",
+    "file": "assets/green_bush.png",
+    "width": 367,
+    "height": 283,
+    "source_crop": [
+      0,
+      0,
+      420,
+      470
+    ]
+  },
+  {
+    "id": "red_flower_bush",
+    "file": "assets/red_flower_bush.png",
+    "width": 320,
+    "height": 278,
+    "source_crop": [
+      420,
+      0,
+      770,
+      470
+    ]
+  },
+  {
+    "id": "yellow_flower_bush",
+    "file": "assets/yellow_flower_bush.png",
+    "width": 328,
+    "height": 286,
+    "source_crop": [
+      770,
+      0,
+      1130,
+      470
+    ]
+  },
+  {
+    "id": "pink_flower_bush",
+    "file": "assets/pink_flower_bush.png",
+    "width": 353,
+    "height": 294,
+    "source_crop": [
+      1130,
+      0,
+      1536,
+      470
+    ]
+  },
+  {
+    "id": "fern",
+    "file": "assets/fern.png",
+    "width": 381,
+    "height": 276,
+    "source_crop": [
+      0,
+      470,
+      550,
+      1024
+    ]
+  },
+  {
+    "id": "wild_grass",
+    "file": "assets/wild_grass.png",
+    "width": 360,
+    "height": 235,
+    "source_crop": [
+      550,
+      470,
+      960,
+      1024
+    ]
+  },
+  {
+    "id": "tall_grass",
+    "file": "assets/tall_grass.png",
+    "width": 403,
+    "height": 372,
+    "source_crop": [
+      960,
+      470,
+      1536,
+      1024
+    ]
+  },
+  {
+    "id": "mossy_rock",
+    "file": "assets/mossy_rock.png",
+    "width": 437,
+    "height": 282,
+    "source_crop": [
+      0,
+      0,
+      550,
+      450
+    ]
+  },
+  {
+    "id": "boulder",
+    "file": "assets/boulder.png",
+    "width": 439,
+    "height": 270,
+    "source_crop": [
+      550,
+      0,
+      1050,
+      450
+    ]
+  },
+  {
+    "id": "pebbles",
+    "file": "assets/pebbles.png",
+    "width": 359,
+    "height": 178,
+    "source_crop": [
+      1050,
+      0,
+      1536,
+      450
+    ]
+  },
+  {
+    "id": "lotus",
+    "file": "assets/lotus.png",
+    "width": 353,
+    "height": 298,
+    "source_crop": [
+      0,
+      450,
+      395,
+      1024
+    ]
+  },
+  {
+    "id": "water_lily",
+    "file": "assets/water_lily.png",
+    "width": 341,
+    "height": 239,
+    "source_crop": [
+      395,
+      450,
+      750,
+      1024
+    ]
+  },
+  {
+    "id": "reeds",
+    "file": "assets/reeds.png",
+    "width": 290,
+    "height": 369,
+    "source_crop": [
+      750,
+      450,
+      1040,
+      1024
+    ]
+  },
+  {
+    "id": "fallen_log",
+    "file": "assets/fallen_log.png",
+    "width": 478,
+    "height": 245,
+    "source_crop": [
+      1040,
+      450,
+      1536,
+      1024
+    ]
+  }
+]

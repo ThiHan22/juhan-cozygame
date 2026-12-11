@@ -1,0 +1,1 @@
+Draft extracted sprites. Alpha cleaned using threshold and rescaling. Review crop edges, scale, anchors and road tile seams before game integration. Original sheets included.

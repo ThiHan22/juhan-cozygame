@@ -1,5 +1,13 @@
 # Asset register
 
+## Phase 5.6.2A Asset Repair V3
+
+The existing developer preview now compares the original, supplied V3 and reviewed sprite. The [repair report](PHASE_5_6_2A_ASSET_VALIDATION.md) records decisions, provisional bridge contacts and the approved layout reference.
+
+## Phase 5.6.2 final village sprites
+
+The staged sprites extend the existing registry via `assets/packs/village-final/catalog.js`. The [developer preview](../dev/village-assets.html) loads that extension and displays verified PNGs, references and quarantined source images by status. The [validation report](PHASE_5_6_2_ASSET_VALIDATION.md) records per-pack results, provisional anchors, pending artwork fixes and texture budgets.
+
 ## Phase 5.1 artwork packs
 
 The four supplied Character, Animation, Environment and Farming packs are indexed by `assets/packs/catalog.js`. The catalog contains 695 artwork entries backed by 506 distinct original image files. The 184 animation-pack PNGs reuse their byte-identical Character-pack files. The original manifests, clip timings, pivot hints, source coordinates and review flags are available alongside the assets. Crop, equipment and recipe proposals are stored in `assets/packs/farming/gameplay_config.json` for their later phases.

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "market_gate",
+    "source": "png_style_isometric_pixel_art_detailed_illustrati.png",
+    "crop": null,
+    "dimensions": [
+      1242,
+      897
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "field_house",
+    "source": "png_style_detailed_isometric_3d_looking_illustrat.png",
+    "crop": null,
+    "dimensions": [
+      1210,
+      789
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "large_wooden_bridge",
+    "source": "detailed_isometric_hand_painted_illustration_of_a.png",
+    "crop": null,
+    "dimensions": [
+      1622,
+      832
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "small_wooden_bridge",
+    "source": "isometric_detailed_hand_painted_style_scene_a_sm.png",
+    "crop": null,
+    "dimensions": [
+      1190,
+      736
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "boat_dock",
+    "source": "png_style_isometric_detailed_illustration_of_a_wo.png",
+    "crop": null,
+    "dimensions": [
+      1001,
+      859
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "riverside_stairs",
+    "source": "aio_\u0564\u056b\u0574_\u10d8\u10d6ometric_hand_painted_game_asset_stone_e.png",
+    "crop": null,
+    "dimensions": [
+      1105,
+      761
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "double_palm",
+    "source": "png_style_illustration_of_two_tall_coconut_palm_t.png",
+    "crop": null,
+    "dimensions": [
+      929,
+      1110
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "rain_tree",
+    "source": "a_six_asset_sheet_of_detailed_hand_painted_isomet.png",
+    "crop": [
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.5
+    ],
+    "dimensions": [
+      491,
+      416
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "fallen_log",
+    "source": "a_six_asset_sheet_of_detailed_hand_painted_isomet.png",
+    "crop": [
+      0.3333333333333333,
+      0.0,
+      0.6666666666666666,
+      0.5
+    ],
+    "dimensions": [
+      480,
+      274
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "cobblestone",
+    "source": "a_six_asset_sheet_of_detailed_hand_painted_isomet.png",
+    "crop": [
+      0.6666666666666666,
+      0.0,
+      1.0,
+      0.5
+    ],
+    "dimensions": [
+      476,
+      279
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "muddy_puddle",
+    "source": "a_six_asset_sheet_of_detailed_hand_painted_isomet.png",
+    "crop": [
+      0.0,
+      0.5,
+      0.3333333333333333,
+      1.0
+    ],
+    "dimensions": [
+      493,
+      267
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "straight_road",
+    "source": "a_six_asset_sheet_of_detailed_hand_painted_isomet.png",
+    "crop": [
+      0.3333333333333333,
+      0.5,
+      0.6666666666666666,
+      1.0
+    ],
+    "dimensions": [
+      512,
+      334
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "curved_road",
+    "source": "a_six_asset_sheet_of_detailed_hand_painted_isomet.png",
+    "crop": [
+      0.6666666666666666,
+      0.5,
+      1.0,
+      1.0
+    ],
+    "dimensions": [
+      491,
+      408
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "lantern",
+    "source": "four_isometric_style_game_asset_illustrations_on.png",
+    "crop": [
+      0.0,
+      0.0,
+      0.5,
+      0.5
+    ],
+    "dimensions": [
+      588,
+      461
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "bullock_cart",
+    "source": "four_isometric_style_game_asset_illustrations_on.png",
+    "crop": [
+      0.5,
+      0.0,
+      1.0,
+      0.5
+    ],
+    "dimensions": [
+      612,
+      457
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "flowing_river",
+    "source": "four_isometric_style_game_asset_illustrations_on.png",
+    "crop": [
+      0.0,
+      0.5,
+      0.5,
+      1.0
+    ],
+    "dimensions": [
+      715,
+      479
+    ],
+    "status": "candidate_requires_validation"
+  },
+  {
+    "id": "sandy_riverbank",
+    "source": "four_isometric_style_game_asset_illustrations_on.png",
+    "crop": [
+      0.5,
+      0.5,
+      1.0,
+      1.0
+    ],
+    "dimensions": [
+      745,
+      484
+    ],
+    "status": "candidate_requires_validation"
+  }
+]

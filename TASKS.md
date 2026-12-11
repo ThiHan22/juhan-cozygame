@@ -289,3 +289,15 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 
 - [x] Connect three districts in one Village Road scene while preserving older coordinates and the Farmyard gate.
 - [x] Validate connected ground, landmark routes, pond collision and the expanded camera bounds.
+
+## Phase 5.6.2 · Final village asset validation
+
+- [x] Audit all nine approved packs and publish the per-file validation inventory.
+- [x] Stage validated sprites through the existing asset registry and provide a developer preview.
+- [x] Keep the existing village playable and verify texture paths and save compatibility.
+
+## Phase 5.6.2A · Asset Repair V3
+
+- [x] Inspect all 17 repair candidates and register only the validated replacements.
+- [x] Publish side-by-side comparisons and preserve the approved layout reference.
+- [ ] Review the [repair validation report](docs/PHASE_5_6_2A_ASSET_VALIDATION.md) and approve Phase 5.6.3.

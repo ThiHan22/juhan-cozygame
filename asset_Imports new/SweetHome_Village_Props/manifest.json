@@ -1,0 +1,189 @@
+{
+  "pack": "SweetHome_Village_Props",
+  "assets": [
+    {
+      "id": "bamboo_fence",
+      "file": "assets/bamboo_fence.png",
+      "width": 491,
+      "height": 374,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        130,
+        540,
+        550
+      ]
+    },
+    {
+      "id": "wooden_gate",
+      "file": "assets/wooden_gate.png",
+      "width": 502,
+      "height": 487,
+      "source_sheet": 1,
+      "source_crop": [
+        540,
+        0,
+        1065,
+        540
+      ]
+    },
+    {
+      "id": "water_well",
+      "file": "assets/water_well.png",
+      "width": 406,
+      "height": 440,
+      "source_sheet": 1,
+      "source_crop": [
+        1070,
+        40,
+        1536,
+        545
+      ]
+    },
+    {
+      "id": "clay_pots",
+      "file": "assets/clay_pots.png",
+      "width": 354,
+      "height": 311,
+      "source_sheet": 1,
+      "source_crop": [
+        0,
+        610,
+        395,
+        1024
+      ]
+    },
+    {
+      "id": "wooden_bench",
+      "file": "assets/wooden_bench.png",
+      "width": 374,
+      "height": 242,
+      "source_sheet": 1,
+      "source_crop": [
+        395,
+        690,
+        800,
+        990
+      ]
+    },
+    {
+      "id": "lantern",
+      "file": "assets/lantern.png",
+      "width": 201,
+      "height": 418,
+      "source_sheet": 1,
+      "source_crop": [
+        800,
+        535,
+        1010,
+        1024
+      ]
+    },
+    {
+      "id": "bullock_cart",
+      "file": "assets/bullock_cart.png",
+      "width": 515,
+      "height": 356,
+      "source_sheet": 1,
+      "source_crop": [
+        1000,
+        605,
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "vegetable_stall",
+      "file": "assets/vegetable_stall.png",
+      "width": 523,
+      "height": 450,
+      "source_sheet": 2,
+      "source_crop": [
+        0,
+        0,
+        560,
+        540
+      ]
+    },
+    {
+      "id": "tea_seating",
+      "file": "assets/tea_seating.png",
+      "width": 397,
+      "height": 446,
+      "source_sheet": 2,
+      "source_crop": [
+        560,
+        0,
+        1000,
+        540
+      ]
+    },
+    {
+      "id": "cooking_area",
+      "file": "assets/cooking_area.png",
+      "width": 511,
+      "height": 442,
+      "source_sheet": 2,
+      "source_crop": [
+        1000,
+        0,
+        1536,
+        515
+      ]
+    },
+    {
+      "id": "firewood_storage",
+      "file": "assets/firewood_storage.png",
+      "width": 375,
+      "height": 345,
+      "source_sheet": 2,
+      "source_crop": [
+        0,
+        555,
+        395,
+        1024
+      ]
+    },
+    {
+      "id": "drying_rack",
+      "file": "assets/drying_rack.png",
+      "width": 366,
+      "height": 318,
+      "source_sheet": 2,
+      "source_crop": [
+        390,
+        560,
+        770,
+        1024
+      ]
+    },
+    {
+      "id": "clothesline",
+      "file": "assets/clothesline.png",
+      "width": 416,
+      "height": 320,
+      "source_sheet": 2,
+      "source_crop": [
+        770,
+        560,
+        1200,
+        1024
+      ]
+    },
+    {
+      "id": "buddhist_shrine",
+      "file": "assets/buddhist_shrine.png",
+      "width": 307,
+      "height": 433,
+      "source_sheet": 2,
+      "source_crop": [
+        1200,
+        505,
+        1536,
+        1024
+      ]
+    }
+  ],
+  "status": "draft sprites; inspect alpha edges and in-game scale",
+  "lighting_note": null
+}

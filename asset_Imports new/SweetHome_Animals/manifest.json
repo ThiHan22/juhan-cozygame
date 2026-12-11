@@ -1,0 +1,222 @@
+[
+  {
+    "id": "cat_white",
+    "name_mm": "ကြောင်ဖြူ",
+    "file": "cat_white.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.48,
+    "animation": "static"
+  },
+  {
+    "id": "cat_orange",
+    "name_mm": "ကြောင်ဝါ",
+    "file": "cat_orange.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.48,
+    "animation": "static"
+  },
+  {
+    "id": "cat_calico",
+    "name_mm": "ကြောင်သုံးရောင်",
+    "file": "cat_calico.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.48,
+    "animation": "static"
+  },
+  {
+    "id": "dog_tan",
+    "name_mm": "ခွေးညို",
+    "file": "dog_tan.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.65,
+    "animation": "static"
+  },
+  {
+    "id": "dog_spotted",
+    "name_mm": "ခွေးပြောက်",
+    "file": "dog_spotted.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.65,
+    "animation": "static"
+  },
+  {
+    "id": "rooster",
+    "name_mm": "ကြက်ဖ",
+    "file": "rooster.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.45,
+    "animation": "static"
+  },
+  {
+    "id": "hen",
+    "name_mm": "ကြက်မ",
+    "file": "hen.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.38,
+    "animation": "static"
+  },
+  {
+    "id": "chick",
+    "name_mm": "ကြက်ပေါက်",
+    "file": "chick.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.2,
+    "animation": "static"
+  },
+  {
+    "id": "duck_white",
+    "name_mm": "ဘဲဖြူ",
+    "file": "duck_white.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.4,
+    "animation": "static"
+  },
+  {
+    "id": "duck_brown",
+    "name_mm": "ဘဲညို",
+    "file": "duck_brown.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.4,
+    "animation": "static"
+  },
+  {
+    "id": "duckling",
+    "name_mm": "ဘဲပေါက်",
+    "file": "duckling.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.2,
+    "animation": "static"
+  },
+  {
+    "id": "cow",
+    "name_mm": "နွား",
+    "file": "cow.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 1.15,
+    "animation": "static"
+  },
+  {
+    "id": "buffalo",
+    "name_mm": "ကျွဲ",
+    "file": "buffalo.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 1.15,
+    "animation": "static"
+  },
+  {
+    "id": "goat",
+    "name_mm": "ဆိတ်",
+    "file": "goat.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.75,
+    "animation": "static"
+  },
+  {
+    "id": "bird_brown",
+    "name_mm": "ငှက်ညို",
+    "file": "bird_brown.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.2,
+    "animation": "static"
+  },
+  {
+    "id": "bird_blue",
+    "name_mm": "ငှက်ပြာ",
+    "file": "bird_blue.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.2,
+    "animation": "static"
+  },
+  {
+    "id": "fish_silver",
+    "name_mm": "ငါးငွေရောင်",
+    "file": "fish_silver.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.25,
+    "animation": "static"
+  },
+  {
+    "id": "fish_gold",
+    "name_mm": "ငါးရွှေရောင်",
+    "file": "fish_gold.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.25,
+    "animation": "static"
+  },
+  {
+    "id": "butterfly_yellow",
+    "name_mm": "လိပ်ပြာဝါ",
+    "file": "butterfly_yellow.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.12,
+    "animation": "static"
+  },
+  {
+    "id": "butterfly_blue",
+    "name_mm": "လိပ်ပြာပြာ",
+    "file": "butterfly_blue.png",
+    "anchor_px": [
+      192,
+      368
+    ],
+    "suggested_height_relative_to_player": 0.12,
+    "animation": "static"
+  }
+]

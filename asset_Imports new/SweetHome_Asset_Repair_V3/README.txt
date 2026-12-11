@@ -1,0 +1,1 @@
+17 replacement candidates, not runtime approved. Inspect alpha halos, crop clipping, road/water seams, scale and anchors. Market gate intentionally has no lettering; use verified Burmese text separately. Lighting excluded. Original sources preserved in source/. Do not overwrite existing validated assets until reviewed.

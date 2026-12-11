@@ -1,0 +1,1 @@
+Refined large compounds replace previous large variants; small variants retained. Collision and anchors require in-game review.

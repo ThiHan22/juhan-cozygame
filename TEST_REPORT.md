@@ -1,5 +1,16 @@
 # Living Together test report
 
+## Phase 5.6.2A · Asset Repair V3
+
+- Complete suite passed **183/183** before repairs and **184/184** afterward. The registry check preserves previous source hashes, validates stable replacement IDs, and excludes the two held V3 cuts and all 11 lighting cuts.
+- Chrome decoded 188 distinct image paths and rendered all 17 comparisons against three backdrops. The playable smoke test passed travel, inventory and version-28 reload with zero staging requests or missing image paths. See the [repair validation report](docs/PHASE_5_6_2A_ASSET_VALIDATION.md).
+
+## Phase 5.6.2 final village assets
+
+- The initially missing environment files blocked the baseline. Restoring their tracked versions produced a passing **181/181** baseline. After adding asset validation coverage, **183/183** tests passed.
+- Local Chrome decoded all 153 reviewed image paths. It passed preview category, quarantine, background and anchor controls. The playable smoke test passed House, Farmyard and Village Road travel, inventory and a version-28 save reload. The game requested zero staged textures and reported zero unexpected errors or missing paths.
+- [Asset validation report](docs/PHASE_5_6_2_ASSET_VALIDATION.md) documents the nine packs, quarantined images and placement checks for the next phase.
+
 ## Phase 5.5.3 chicken and livestock
 
 - A playable desktop Chrome run bought the 5,000-coin coop, received it the next morning, installed it through Edit Farm, bought three 1,000-coin chickens in the workshop’s Livestock tab, and blocked a fourth order. The paid flock arrived at the installed coop.
