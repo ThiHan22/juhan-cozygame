@@ -324,7 +324,7 @@ const MarketUI = (() => {
             confirming=true;
             render('confirm');
           },{primary:true,disabled:!!remaining||!!selected.reason}));
-          else controls.append(button('Visit U Htun',()=>model.visit(selected.id),{primary:true}));
+          else controls.append(button('Visit Ko Phone',()=>model.visit(selected.id),{primary:true}));
         }
       }
       if(!confirming) controls.append(economy.goal===selected.id?button('Remove savings goal',()=>changeGoal(null)):
@@ -354,8 +354,8 @@ const MarketUI = (() => {
       }
       shell.append(list,details);
       if(goal) shell.append(savingsCard(model,goal));
-      shell.append(model.back?button('Back to the lane',model.back):button('Household finances',()=>finances(household,model)));
-      household.render('equipment-shop',model.shop==='workshop'?'U Htun’s workshop':'Equipment catalog',
+      shell.append(model.back?button(model.backLabel??'Back to the lane',model.back):button('Household finances',()=>finances(household,model)));
+      household.render('equipment-shop',model.shop==='workshop'?'Ko Phone’s workshop':'Equipment catalog',
         model.shop==='workshop'?'Village Road':'Shared household',shell);
       if(focus==='confirm') details.querySelector('[data-confirm-equipment]').focus();
       else if(focus==='details') heading.focus();

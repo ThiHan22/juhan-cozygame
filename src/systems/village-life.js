@@ -1,211 +1,125 @@
 'use strict';
 
 const VillageLife = (() => {
-  const residents=[
-    {id:'u-htun',name:'U Htun',sprite:'htun',home:'village-house-a',
-      morning:{x:9.5,y:5.64,poses:['hammer','saw']},afternoon:{x:9.5,y:5.64,poses:['saw','hammer']},
-      evening:{x:12.25,y:9.24,poses:['idle']},walk:'walk'},
-    {id:'daw-mya',name:'Daw Mya',sprite:'mya',home:'village-house-d',
-      morning:{x:24.25,y:4.8,poses:['water','idle']},afternoon:{x:17.65,y:16.88,poses:['sit','idle']},
-      evening:{x:17.65,y:16.88,poses:['sit']},walk:'walk'},
-    {id:'u-aung',name:'U Aung',sprite:'aung',home:'village-house-b',
-      morning:{x:17.95,y:15.64,poses:['carry','idle']},afternoon:{x:23.65,y:9.11,poses:['carry','idle']},
-      evening:{x:31.95,y:13.83,poses:['sit','idle']},walk:'walk'},
-    {id:'ma-thida',name:'Ma Thida',sprite:'thida',home:'village-house-h',
-      morning:{x:14.58,y:10.72,poses:['pour','idle']},afternoon:{x:14.58,y:10.72,poses:['pour','tea']},
-      evening:{x:14.58,y:10.72,poses:['tea','idle']},walk:'walk'},
+  const settings=Object.freeze({maximum:100,rewards:Object.freeze({pet:2,feed:5,play:3}),
+    food:Object.freeze({cat:'fish',dog:'dog-food'})});
+  const rows=[
+    ['veranda-cat','cat_white','central homes',[1458,1118],23,{name:'Pearl',kind:'cat'}],
+    ['orchard-cat','cat_orange','east homes',[2895,1195],24,{name:'Ginger',kind:'cat'}],
+    ['garden-cat','cat_calico','southwest homes',[1281,1494],24,{name:'Patch',kind:'cat'}],
+    ['lane-dog','dog_tan','central homes',[1660,1056],33,{name:'Tamarind',kind:'dog'}],
+    ['veranda-dog','dog_spotted','east homes',[2849,1208],32,{name:'Pip',kind:'dog'}],
+    ['garden-rooster','rooster','southwest homes',[1154,1462],27],
+    ['garden-hen','hen','southwest homes',[1187,1467],23],
+    ['garden-chick-1','chick','southwest homes',[1205,1469],10],
+    ['garden-chick-2','chick','southwest homes',[1194,1481],10],
+    ['meadow-hen','hen','fields',[2246,1454],22],
+    ['meadow-chick','chick','fields',[2261,1461],10],
+    ['shore-duck','duck_white','pond shore',[934,1199],23],
+    ['reed-duck','duck_brown','pond shore',[916,1181],24],
+    ['shore-duckling-1','duckling','pond shore',[927,1180],11],
+    ['shore-duckling-2','duckling','pond shore',[950,1195],11],
+    ['field-cow','cow','fields',[2053,1482],77],
+    ['field-buffalo','buffalo','fields',[2135,1456],82],
+    ['field-goat','goat','fields',[2169,1463],42],
+    ['lane-sparrow','bird_brown','central garden',[1455,1089],14,null,'daylight'],
+    ['orchard-bird','bird_blue','east gardens',[2785,1160],14,null,'daylight'],
+    ['pond-butterfly','butterfly_yellow','pond garden',[897,1194],11,null,'air'],
+    ['garden-butterfly','butterfly_blue','central garden',[1482,1109],12,null,'air'],
+    ['meadow-butterfly','butterfly_yellow','fields',[2175,1460],11,null,'air'],
+    ['pond-fish','fish_gold','pond',[953,1092],21,null,'water'],
+    ['pond-silver-fish','fish_silver','pond',[1011,1114],24,null,'water'],
+    ['stream-fish','fish_silver','stream',[2575,1495],25,null,'water'],
+    ['river-fish','fish_silver','river',[2035,1710],26,null,'water'],
   ];
-  const wildlife=[
-    {id:'veranda-cat',kind:'cat',x:19,y:14.7,radius:2.1},
-    {id:'orchard-cat',kind:'cat',x:39,y:6.2,radius:2.1},
-    {id:'garden-hen',kind:'hen',x:8.8,y:18.45,radius:1.8},
-    {id:'meadow-hen',kind:'hen',x:19.5,y:28.55,radius:1.65},
-    {id:'lane-sparrow',kind:'bird',x:11.8,y:11.5,radius:2.6},
-    {id:'orchard-sparrow',kind:'bird',x:34.4,y:7.1,radius:2.1},
-    {id:'meadow-sparrow',kind:'bird',x:32.7,y:26.2,radius:2.8},
-  ];
-  const flowers=[[4.8,10],[15,12.3],[21.3,21.1],[32.4,11.2],[39,19],[36.1,25],[9,24.6]];
-  const distance=(from,to)=>Math.hypot(to.x-from.x,to.y-from.y);
-  const residentClearance=.50;
-  const stopSpacing=.8;
-  const routeAttempts=3;
-  const phaseNames=['morning','afternoon','evening','night'];
-  const daySprites={
-    cat:{idle:'idle',rest:'sleep',work:'sit',walk:'walk'},
-    hen:{idle:'idle',rest:'idle',work:'peck',walk:'walk'},
-    bird:{idle:'idle',rest:'idle',work:'hop',walk:'hop'},
-    chick:{idle:'',rest:'',work:'',walk:''},
-  };
-  const sizes={resident:56,cat:26,hen:24,bird:16,chick:13,butterfly:15,firefly:11};
+  const pets=new Set(rows.filter(row=>row[5]).map(([id])=>id));
+  const dayNumber=value=>Number.isSafeInteger(value)&&value>=1?value:0;
+  const portrait=id=>`village-final/animals/${id}`;
 
-  function nearest(map,point,available=()=>true) {
-    const open=(x,y)=>map.canStand(x,y)&&available({x,y});
-    if(open(point.x,point.y)) return {x:point.x,y:point.y};
-    for(let r=.3;r<=2.1;r+=.3) for(let i=0;i<12;i++) {
-      const angle=i*Math.PI/6;
-      const x=point.x+Math.cos(angle)*r,y=point.y+Math.sin(angle)*r;
-      if(open(x,y)) return {x,y};
-    }
-    return null;
-  }
-
-  function create(map,homes,door,random=Math.random) {
-    const roster=residents.map((resident,index)=>{
-      const origin=nearest(map,door(homes.find(home=>home.id===resident.home)));
-      return {...resident,...origin,origin,kind:'resident',size:sizes.resident,wait:index*.7,path:[],face:1,pose:'idle',retryDelay:.65+index*.17};
+  function place(point) {
+    return rows.map(([id,sprite,habitat,at,size,pet,medium='ground'],index)=>{
+      const asset=portrait(sprite);
+      const art=SweetHomePackData.assets[asset];
+      const [l,t,r,b]=art.bounds;
+      const anchor=medium==='air'||medium==='water'?[(l+r)/2,(t+b)/2]:art.anchor;
+      const factor=size/(r-l);
+      const position=point(at);
+      const artItem={id:`animal-${id}`,type:'village-decor',art:'animal',asset,at,size,anchor,
+        x:position.x-.17,y:position.y-.24,w:.34,d:.48,blocks:()=>false};
+      // Only approved frame sequences belong here. Ambient movement leaves the pose intact.
+      const poses={idle:{frames:[asset],fps:1}};
+      const target=pet?{...position,id:`village-pet-${id}`,kind:'village-pet',pet:id,reach:.92,
+        label:pet.name,symbol:'paw',bubble:Math.ceil((anchor[1]-t)*factor)+11,
+        screenHit:{x:at[0]+(l-anchor[0])*factor-4,y:at[1]+(t-anchor[1])*factor-3,width:size+8,height:(b-t)*factor+7}}:null;
+      return {id,sprite,habitat,at,medium,pet,poses,target,artItem,offset:index*1.37};
     });
-    const animals=wildlife.map(animal=>{
-      const origin=nearest(map,animal);
-      return {...animal,...origin,origin,kind:animal.kind,size:sizes[animal.kind],wait:random()*3,path:[],face:1,pose:'idle'};
-    });
-    for(const hen of animals.filter(actor=>actor.kind==='hen')) for(let i=0;i<2;i++) {
-      const origin=nearest(map,{x:hen.x+.55+i*.28,y:hen.y+.42});
-      animals.push({id:`${hen.id}-chick-${i+1}`,...origin,origin,follow:hen,kind:'chick',size:sizes.chick,
-        wait:0,path:[],face:1,pose:'idle',offset:i});
-    }
-    return {map,roster,animals,random,phase:null,time:0};
   }
 
-  function step(actor,seconds,speed,allow) {
-    const next=actor.path[0];
-    if(!next) return false;
-    const length=distance(actor,next);
-    const amount=Math.min(length,seconds*speed);
-    const arrives=length<=.02||amount===length;
-    const point=arrives?next:{x:actor.x+(next.x-actor.x)*amount/length,y:actor.y+(next.y-actor.y)*amount/length};
-    if(allow&&!allow(point)) return null;
-    if(arrives) {
-      Object.assign(actor,next);
-      actor.path.shift();
-    } else {
-      actor.face=(next.x-actor.x)-(next.y-actor.y)<0?-1:1;
-      Object.assign(actor,point);
-    }
-    return true;
-  }
-
-  function blocksStep(actor,point,peer) {
-    const dx=point.x-actor.x,dy=point.y-actor.y;
-    const length=dx*dx+dy*dy;
-    if(!length) return false;
-    const t=Math.min(1,Math.max(0,((peer.x-actor.x)*dx+(peer.y-actor.y)*dy)/length));
-    // Let actors already too close move apart, including after a scene load.
-    return t>0&&Math.hypot(actor.x+t*dx-peer.x,actor.y+t*dy-peer.y)<residentClearance;
-  }
-
-  function delayRoute(actor,state) {
-    actor.path=[];
-    actor.pose='idle';
-    actor.routeAt=actor.attempts<routeAttempts?state.time+actor.retryDelay:Infinity;
-    if(actor.attempts>=routeAttempts) actor.goal=null;
-  }
-
-  function updateResident(actor,state,seconds) {
-    const mode=actor[state.phase]??actor.origin;
-    const peers=state.roster.filter(peer=>peer!==actor);
-    if(state.time>=actor.routeAt) {
-      actor.attempts++;
-      const goal=nearest(state.map,mode,point=>peers.every(peer=>
-        distance(peer.goal??peer,point)>=stopSpacing));
-      const path=goal&&state.map.findPath(actor,goal,actor.blocker);
-      if(!path) {
-        delayRoute(actor,state);
-        return;
-      }
-      actor.goal=goal;
-      actor.path=path;
-      actor.routeAt=Infinity;
-      actor.wait=1;
-    }
-    if(!actor.goal) return;
-    const moved=step(actor,seconds,1.48,point=>{
-      actor.blocker=peers.find(peer=>blocksStep(actor,point,peer))??null;
-      return !actor.blocker&&state.map.clearSegment(actor,point,null);
-    });
-    if(moved===null) {
-      delayRoute(actor,state);
-      return;
-    }
-    if(moved) {
-      actor.pose=actor.walk;
-      return;
-    }
-    if(actor.routeAt!==Infinity) return;
-    actor.wait-=seconds;
-    if(actor.wait<=0) {
-      const poses=mode.poses??['idle'];
-      actor.pose=poses[Math.floor(state.random()*poses.length)];
-      actor.wait=2.5+state.random()*3.75;
-    }
-  }
-
-  function moveAnimal(actor,state,seconds) {
-    const {map,random,phase}=state;
-    if(phase==='night') {
-      actor.path=[];
-      actor.pose=daySprites[actor.kind].rest;
-      return;
-    }
-    if(step(actor,seconds,actor.kind==='bird'?2.25:1.28)) {
-      actor.pose=daySprites[actor.kind].walk;
-      return;
-    }
-    actor.wait-=seconds;
-    if(actor.wait>0) return;
-    if(actor.follow) {
-      const next=nearest(map,{x:actor.follow.x+.43+actor.offset*.32,y:actor.follow.y+.44});
-      if(next&&distance(actor,next)>.24&&map.clearSegment(actor,next,null)) actor.path=[next];
-      actor.wait=.18+random()*.33;
-      return;
-    }
-    actor.wait=1.1+random()*3.6;
-    const angle=random()*Math.PI*2,reaching=.6+random()*(actor.radius-.6);
-    const target={x:actor.origin.x+Math.cos(angle)*reaching,y:actor.origin.y+Math.sin(angle)*reaching};
-    if(random()<.64&&map.canStand(target.x,target.y)&&map.clearSegment(actor,target,null)) actor.path=[target];
-    actor.pose=daySprites[actor.kind][random()<.64?'work':'idle'];
-    actor.flight=actor.kind==='bird'&&actor.path.length>0&&random()<.38;
+  function create(sites) {
+    return {phase:'morning',time:0,moving:sites.filter(site=>site.medium!=='ground')};
   }
 
   function tick(state,phase,seconds) {
-    if(seconds<=0) return;
-    const activePhase=phaseNames.includes(phase)?phase:'morning';
-    const changed=activePhase!==state.phase;
-    state.phase=activePhase;
-    state.time+=seconds;
-    if(changed) for(const actor of state.roster) {
-      Object.assign(actor,{attempts:0,routeAt:state.time,path:[],goal:null,blocker:null});
-    }
-    for(const actor of state.roster) updateResident(actor,state,seconds);
-    for(const actor of state.animals) moveAnimal(actor,state,seconds);
+    state.phase=phase;
+    state.time+=Math.max(0,seconds);
   }
 
-  function visibleActors(state,motion) {
-    if(!state) return [];
-    const time=state.time;
-    const night=state.phase==='night';
-    const critters=night?state.animals.filter(actor=>actor.kind==='cat'||actor.kind==='hen'||actor.kind==='chick'):state.animals;
-    const living=[...state.roster,...critters].map(actor=>{
-      let pose=actor.pose,z=0,squat=1;
-      if(motion&&actor.kind==='bird'&&actor.flight&&actor.path.length) {
-        pose=Math.floor(time*7)%2?'up':'down';
-        z=13+3*Math.sin(time*7);
-      } else if(motion&&actor.kind==='cat'&&pose==='walk'&&Math.floor(time*6)%2) pose='step';
-      else if(actor.kind==='cat'&&pose==='sit') {pose='idle';squat=.81;}
-      else if(motion&&actor.kind==='hen'&&pose==='walk'&&Math.floor(time*6)%2) pose='idle';
-      if(motion&&(pose==='hammer'||pose==='saw')) z=.65+.62*Math.sin(time*(pose==='hammer'?16:12));
-      const sprite=actor.kind==='chick'?'chick':`${actor.sprite??actor.kind}-${pose}`;
-      return {...actor,frame:sprite,z,squat};
-    });
-    for(const [index,[x,y]] of flowers.entries()) {
-      if(night&&index%2===0) continue;
-      const kind=night?'firefly':'butterfly';
-      const t=(motion?time:0)*(.6+(index%4)*.14)+index*1.31;
-      living.push({id:`${kind}-${index+1}`,kind,frame:night?'firefly':`butterfly-${Math.floor(t*12)%2?'open':'shut'}`,
-        x:x+Math.cos(t)*.65,y:y+Math.sin(t*.84)*.40,z:13+Math.sin(t*1.7)*5,size:sizes[kind],face:1,
-        alpha:night?.53+Math.sin(t*3.5)*.37:1,squat:1});
+  function visibleActors(state,motion,frame) {
+    const result=[];
+    for(const {artItem,medium,poses,offset,at:[x,y]} of state.moving) {
+      if(medium!=='water'&&!['morning','afternoon'].includes(state.phase)) continue;
+      if(frame&&(x+55<frame.x||x-55>frame.x+frame.width||y+55<frame.y||y-55>frame.y+frame.height)) continue;
+      const {frames,fps}=poses.idle;
+      const asset=frames[motion?Math.floor(state.time*fps)%frames.length:0];
+      const flight=medium==='air',water=medium==='water';
+      const time=(motion?state.time:0)*.85+offset;
+      const dx=medium==='daylight'?0:Math.sin(time)*(flight?10:13);
+      const dy=flight?-16+Math.cos(time*.74)*5:water?Math.cos(time*.81)*4:0;
+      result.push({...artItem,asset,at:[x+dx,y+dy],villageAnimal:true,underwater:water,opacity:water?.58:1});
     }
-    return living;
+    return result;
   }
 
-  return {residents,create,tick,visibleActors};
+  function foodPortion(source,owner,kind) {
+    const id=settings.food[kind];
+    if(!id) return null;
+    if(id==='fish') {
+      const [fish]=Fishing.at(source.fishing,owner);
+      return fish?()=>Fishing.move(source.fishing,fish.id,owner,'consumed'):null;
+    }
+    const {kitchen,context}=source;
+    return Kitchen.amount(kitchen,context,owner,id)>0?()=>Kitchen.withdraw(kitchen,context,owner,id,1):null;
+  }
+
+  function restorePets(raw) {
+    const state={};
+    for(const id of pets) {
+      const saved=raw?.[id];
+      if(!saved||typeof saved!=='object') continue;
+      state[id]={friendship:Number.isFinite(saved.friendship)?Math.max(0,Math.min(settings.maximum,Math.floor(saved.friendship))):0,
+        days:Object.fromEntries(Object.keys(settings.rewards).map(action=>[action,dayNumber(saved.days?.[action])]))};
+    }
+    return state;
+  }
+
+  const progress=(state,id)=>state[id]??{friendship:0,days:{}};
+  function problem(state,id,action,day) {
+    if(!pets.has(id)||!Object.hasOwn(settings.rewards,action)||!dayNumber(day)) return 'This action is unavailable.';
+    const record=progress(state,id);
+    if((record.days[action]??0)>=day) return 'Already done today.';
+    if(record.friendship>=settings.maximum) return 'Your friendship is already full.';
+    return '';
+  }
+
+  function reward(state,id,action,day,consumeFood) {
+    const message=problem(state,id,action,day);
+    if(message) return {ok:false,message};
+    if(action==='feed'&&!consumeFood?.()) return {ok:false,message:'Bring suitable food in your bag.'};
+    const record=progress(state,id);
+    const gain=Math.min(settings.rewards[action],settings.maximum-record.friendship);
+    state[id]={friendship:record.friendship+gain,days:{...record.days,[action]:day}};
+    return {ok:true,message:`+${gain} Friendship`};
+  }
+
+  return {settings,place,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
 })();

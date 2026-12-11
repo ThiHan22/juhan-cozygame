@@ -25,7 +25,11 @@
 | 5.6.1B | Seamless West, Central and East districts under one Village Road scene | Implemented |
 | 5.6.2 | Validate the nine final village asset packs and stage approved sprites with a developer preview | Complete · [validation report](docs/PHASE_5_6_2_ASSET_VALIDATION.md) |
 | 5.6.2A | Validate Asset Repair V3, publish before-and-after comparisons and record the refined layout | Complete · [repair report](docs/PHASE_5_6_2A_ASSET_VALIDATION.md) |
-| 5.6.3 | Reconstruct the village with approved final assets | Awaiting approval of the repair validation report |
+| 5.6.3 | Reconstruct the village with approved final assets | Implemented · [reconstruction and validation report](docs/PHASE_5_6_3_VILLAGE_RECONSTRUCTION.md) |
+| 5.6.4 | Refine village decoration and landmark placement | Implemented · [decoration report](docs/PHASE_5_6_4_VILLAGE_DECORATION.md) |
+| 5.6.5 | Village navigation, camera and player movement | Implemented · [movement report](docs/PHASE_5_6_5_VILLAGE_MOVEMENT.md) |
+| 5.6.6 | Village NPC integration | Implemented · [NPC report](docs/PHASE_5_6_6_VILLAGE_NPCS.md) · awaiting review |
+| 5.6.7 | Animals and wildlife | Awaiting approval of Phase 5.6.6 |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

@@ -62,7 +62,8 @@ test('quarantine and previews exclude source sheets and suspect sprites from the
   }
   const game=read('index.html','utf8');
   const preview=read('dev/village-assets.html','utf8');
-  assert(!game.includes('village-final/catalog.js'));
+  assert(game.includes('village-final/catalog.js'));
+  assert(!game.includes('asset_Imports new'));
   assert(!game.includes('dev/village-assets'));
   assert(preview.includes('village-final/catalog.js'));
 });
@@ -93,4 +94,34 @@ test('reviewed V3 repairs preserve source provenance, stable IDs and quarantine 
   assert.deepEqual(held.sort(),['village-final/terrain-roads/curved_road','village-final/water-river/flowing_river']);
   assert(fs.existsSync(path.join(root,repairs.layout)));
   assert(!read('index.html','utf8').includes(path.basename(repairs.layout)));
+});
+
+test('the runtime roster references all 18 NPC_V2 sprites byte for byte, including the corrected identity swap',()=>{
+  const {registry}=load();
+  const manifest=JSON.parse(read('asset_Imports new/NPC_V2/manifest.json','utf8'));
+  assert.equal(manifest.length,18);
+  assert.equal(new Set(manifest.map(npc=>npc.id)).size,18);
+  for(const {id,asset,anchor} of manifest) {
+    const entry=registry['village-final/npc/'+id];
+    assert.deepEqual(Array.from(entry.anchor),anchor,id);
+    assert.deepEqual(read(entry.path),read('asset_Imports new/NPC_V2/'+asset),id);
+  }
+  assert.equal(manifest.find(npc=>npc.id==='ma_myat').asset,'characters/01_ma_myat.png');
+  assert.equal(manifest.find(npc=>npc.id==='gyi_gyi_moe').asset,'characters/04_gyi_gyi_moe.png');
+});
+
+test('all 20 approved village animals are distinct RGBA cutouts with static metadata',()=>{
+  const {rows,resolve}=load();
+  const animals=rows.filter(row=>row.pack==='SweetHome_Animals');
+  const approved=animals.filter(row=>row.status==='validated');
+  assert.equal(approved.length,20);
+  assert.equal(animals.filter(row=>row.status==='reference').length,1);
+  assert.equal(new Set(approved.map(row=>row.sha256)).size,20);
+  for(const row of approved) {
+    const art=resolve(row.id);
+    assert.equal(art.animation,'static');
+    assert.equal(art.size.join(','),'384,384');
+    assert.equal(art.anchor.join(','),'192,368');
+    assert.equal(read(art.path)[25],6,row.id);
+  }
 });

@@ -11,6 +11,15 @@ const IsometricDepth = (() => {
   function compare(first,second) {
     if(first.on && first.on===second.id) return 1;
     if(second.on && second.on===first.id) return -1;
+    const tree=first.canopyWidth&&second.draw?first:second.canopyWidth&&first.draw?second:null;
+    if(tree) {
+      const actor=tree===first?second:first;
+      const lateral=tree.x+tree.w/2-tree.y-tree.d/2;
+      if(Math.abs(actor.x-actor.y-lateral)<=tree.canopyWidth/2+.18) {
+        const behind=actor.x+actor.y<tree.x+tree.y+(tree.w+tree.d)/2;
+        return (behind?1:-1)*(tree===first?1:-1);
+      }
+    }
     const a=foot(first),b=foot(second);
     // At a fixed projected x, the ray has y = x - offset. Compare the
     // occupied depth intervals along this ray, not the entire front edge.
@@ -29,7 +38,9 @@ const IsometricDepth = (() => {
 
   const span=(item,index)=>{
     const box=foot(item);
-    return {index,left:box.x-box.y-box.d,right:box.x+box.w-box.y};
+    const lateral=box.x+box.w/2-box.y-box.d/2;
+    const half=Math.max((box.w+box.d)/2,(item.canopyWidth??0)/2);
+    return {index,left:lateral-half,right:lateral+half};
   };
   const column=offset=>Math.floor(offset/4);
 

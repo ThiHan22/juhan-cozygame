@@ -14,13 +14,16 @@ function load(save=null,{rejectWrite=()=>false}={}) {
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>{if(rejectWrite()) throw Error('Storage limit');storage.set(key,value);}},
     Date:{now:()=>now++},
   });
+  for(const file of ['assets/packs/catalog.js','assets/packs/village-final/catalog.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+  }
   const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
-    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/bag-inventory','systems/kitchen','systems/repair','systems/village-life','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets'];
+    'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/bag-inventory','systems/kitchen','systems/repair','systems/village-life','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/village-layout','systems/village-npcs','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
     vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
   }
-  return vm.runInContext('({BagInventory,VillageLife,FarmLayout,QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
+  return vm.runInContext('({BagInventory,VillageLayout,VillageLife,VillageNPCs,FarmLayout,QuickHousekeeping,FarmTerrain,Relationships,PlantResources,PersonalNeeds,Bathroom,Bedtime,Companion,Farm,ContextActions,Fishing,Housekeeping,DishScene,Plates,LocalGame,WorldScenes,CharacterEnergy,GameTime,GameOptions,Onboarding,DailyRoutine,Laundry,Kitchen,Production,Upgrades,House,WorldTargets,Economy,MerchantNPC,OutdoorProgress,Repair,CarryItems,Lucky,ChapterStory})',context);
 }
 
 function harvestToHands(CarryItems,Farm,carry,farm,plot,person) {
@@ -681,11 +684,12 @@ test('touch targets distinguish floor, visible props, shared actions and charact
 
 test('visible porch, cottage door and gate artwork select the corresponding portal',()=>{
   const {WorldScenes,WorldTargets}=load();
+  const [home]=WorldScenes.portals.road[0].touch;
   for(const [zone,id,point] of [
     ['house','garden-door',[5.3,WorldScenes.maps.house.depth+.53,-16]],
     ['garden','house-door',[7.35,13.48,40]],
     ['garden','yard-gate',[13.3,21.77,60]],
-    ['road','farm-gate',[4.3,2.03,55]],
+    ['road','farm-gate',[home.x+home.w*.5,home.y+home.d*.5,home.z*.55]],
   ]) {
     const map=WorldScenes.maps[zone];
     const portals=WorldScenes.portals[zone];
@@ -3824,7 +3828,7 @@ test('loading a different farm layout keeps the saved coordinates and identities
 test('expanded Village Road connects all twelve homes and three village landmarks to the farm gate',()=>{
   const {WorldScenes,MerchantNPC}=load();
   const {road,garden}=WorldScenes.maps;
-  assert.equal(road.width*road.depth,132*30);
+  assert(road.width*road.depth>132*30);
   assert.equal(WorldScenes.villageHomes.length,12);
   assert.equal(WorldScenes.villageStops.length,3);
   assert.equal(new Set(WorldScenes.villageHomes.map(home=>home.id)).size,12);
@@ -3847,33 +3851,91 @@ test('expanded Village Road connects all twelve homes and three village landmark
   assert.equal(MerchantNPC.visit(2,2160,'afternoon').zone,'garden');
 });
 
-test('village residents keep stable homes and walk or work while decorative wildlife follows the phases',()=>{
-  const {WorldScenes,VillageLife}=load();
-  const {road}=WorldScenes.maps;
-  let seed=13;
-  const random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
-  const state=VillageLife.create(road,WorldScenes.villageHomes,WorldScenes.villageDoor,random);
-  const positions=state.roster.map(actor=>({x:actor.x,y:actor.y}));
-  assert.equal(state.roster.length,4);
-  assert.equal(new Set(state.roster.map(actor=>actor.home)).size,4);
-  let sawWork=false;
-  for(let i=0;i<720;i++) {
-    VillageLife.tick(state,'afternoon',.08);
-    assert(state.roster.every(actor=>road.canStand(actor.x,actor.y)));
-    assert(state.animals.every(actor=>road.canStand(actor.x,actor.y)));
-    if(state.roster.some(actor=>actor.pose==='hammer'||actor.pose==='saw')) sawWork=true;
+test('the approved village animal roster stays in bounded habitats without blocking travel',()=>{
+  const {WorldScenes,VillageLayout,VillageLife,WorldTargets}=load();
+  const {animals,maps:{road}}=WorldScenes;
+  const home=WorldScenes.arrival('road','farmGate');
+  const water=(x,y)=>VillageLayout.waters.some(body=>VillageLayout.contains(body,x,y));
+  assert.equal(animals.length,27);
+  assert.equal(new Set(animals.map(site=>site.sprite)).size,20);
+  assert.equal(new Set(animals.map(site=>site.id)).size,27);
+  for(const {id,artItem,at,medium,target,poses} of animals) {
+    assert.equal(artItem.blocks(),false,id);
+    assert.deepEqual(Object.keys(poses),['idle'],id);
+    assert.equal(poses.idle.frames.length,1,id);
+    assert.equal(poses.idle.frames[0],artItem.asset,id);
+    assert.equal(water(...at),medium==='water',id);
+    if(medium==='ground'||medium==='daylight') {
+      const {x,y}=VillageLayout.point(at);
+      assert(road.canStand(x,y),id);
+      assert(!road.objects.filter(item=>item!==target&&['portal','resident','pond'].includes(item.kind)).some(item=>road.distance({x,y},item)<.65),id);
+    }
+    if(target) {
+      const route=road.findPath(home,target,null,target);
+      assert(route&&road.canInteract(route.at(-1)??home,target),id);
+      const hit=target.screenHit;
+      assert(WorldTargets.objectAt({x:hit.x+hit.width*.5,y:hit.y+hit.height*.5},road,road.objects).includes(target),id);
+    }
   }
-  assert(sawWork,'carpenter reaches the bench');
-  assert(state.roster.some((actor,i)=>Math.hypot(actor.x-positions[i].x,actor.y-positions[i].y)>1));
-  assert(state.animals.filter(actor=>actor.kind==='chick').every(actor=>actor.follow.kind==='hen'));
-  const day=VillageLife.visibleActors(state,true);
-  assert(day.some(actor=>actor.kind==='butterfly')&&day.some(actor=>actor.kind==='bird'));
-  assert(!day.some(actor=>actor.kind==='firefly'));
-  VillageLife.tick(state,'night',.08);
-  const night=VillageLife.visibleActors(state,true);
-  assert(night.some(actor=>actor.kind==='firefly'));
-  assert(night.some(actor=>actor.frame==='cat-sleep'));
-  assert(!night.some(actor=>actor.kind==='butterfly'));
+  const state=VillageLife.create(animals);
+  const ground=JSON.stringify(road.furniture.filter(item=>item.art==='animal'));
+  const morning=VillageLife.visibleActors(state,true);
+  assert.equal(morning.length,9);
+  assert.equal(VillageLife.visibleActors(state,true,{x:0,y:0,width:50,height:50}).length,0);
+  const reduced=JSON.stringify(VillageLife.visibleActors(state,false));
+  for(let i=0;i<110;i++) {
+    VillageLife.tick(state,'afternoon',.25);
+    for(const actor of VillageLife.visibleActors(state,true).filter(actor=>actor.underwater)) {
+      const site=animals.find(entry=>entry.artItem.id===actor.id);
+      assert(VillageLayout.contains(VillageLayout[site.habitat],...actor.at),actor.id);
+    }
+  }
+  assert.equal(JSON.stringify(VillageLife.visibleActors(state,false)),reduced);
+  assert.notEqual(JSON.stringify(VillageLife.visibleActors(state,true)),JSON.stringify(morning));
+  VillageLife.tick(state,'night',.1);
+  assert.equal(VillageLife.visibleActors(state,true).length,4);
+  assert.equal(JSON.stringify(road.furniture.filter(item=>item.art==='animal')),ground);
+});
+
+test('village pet feeding uses the active bag and rewards each action once per animal each day',()=>{
+  const {VillageLife,Kitchen,Fishing,Farm,LocalGame,WorldScenes}=load();
+  const farm=Farm.initial();
+  const old=LocalGame.decode({version:28,farm,people:{juju:{zone:'road',...WorldScenes.arrival('road','farmGate')},thithi:{zone:'house',x:6,y:8}}});
+  assert.equal(Object.keys(old.villagePets).length,0);
+  const {villagePets,kitchen,fishing}=old;
+  const source={kitchen,fishing,context:{owner:'juju',farm,fishing,upgrades:old.upgrades,carriedItems:old.carriedItems}};
+  const cat='veranda-cat',dog='lane-dog';
+  const attempt=(id,kind,day,owner='juju')=>VillageLife.reward(villagePets,id,'feed',day,
+    ()=>VillageLife.foodPortion(source,owner,kind)?.());
+  assert(!attempt(cat,'cat',1).ok);
+  assert(Fishing.addLegacy(fishing,'common','juju',2));
+  assert(Kitchen.deposit(kitchen,source.context,'juju','dog-food',2));
+  assert(!attempt(dog,'dog',1,'thithi').ok);
+  assert(attempt(dog,'dog',1).ok);
+  assert(!attempt(dog,'dog',1).ok);
+  assert.equal(Kitchen.amount(kitchen,source.context,'juju','dog-food'),1);
+  assert(attempt(cat,'cat',1).ok);
+  assert(!attempt(cat,'cat',1).ok);
+  assert.equal(Fishing.at(fishing,'juju').length,1);
+  assert(VillageLife.reward(villagePets,cat,'pet',1).ok);
+  assert(!VillageLife.reward(villagePets,cat,'pet',1).ok);
+  assert(VillageLife.reward(villagePets,cat,'play',1).ok);
+  assert.equal(VillageLife.progress(villagePets,cat).friendship,10);
+  assert.equal(VillageLife.progress(villagePets,dog).friendship,5);
+  assert(attempt(cat,'cat',2).ok);
+  assert(!attempt(cat,'cat',1).ok);
+  assert(LocalGame.importSlot(0,old));
+  const saved=LocalGame.read(0);
+  assert.equal(saved.villagePets[cat].friendship,15);
+  assert.equal(saved.villagePets[cat].days.feed,2);
+  assert.equal(saved.farm.money,farm.money);
+  assert.equal(saved.lucky.stage,old.lucky.stage);
+  assert.equal(JSON.stringify(saved.production),JSON.stringify(old.production));
+  assert.equal(Fishing.at(saved.fishing,'juju').length,0);
+  const full=VillageLife.restorePets({[cat]:{friendship:98}});
+  assert(VillageLife.reward(full,cat,'play',5).ok);
+  assert.equal(full[cat].friendship,100);
+  assert(!VillageLife.reward(full,cat,'feed',5,()=>{throw Error('No extra food should be consumed');}).ok);
 });
 
 test('a V2.5 save resumes the expanded village edge and retains independent locations and farm state',()=>{
@@ -4301,50 +4363,42 @@ test('hens use distinct authored activity poses within the relocated coop footpr
   assert.equal(Production.henState(coop,0,1,null,0,true,true).cel,'Sleep');
 });
 
-test('residents reserve separate stops and yield to each other on scheduled crossings',()=>{
-  const {WorldScenes,VillageLife}=load();
+test('every approved resident has one passive sprite and one reachable dialogue target',()=>{
+  const {WorldScenes,VillageNPCs,WorldTargets}=load();
   const {road}=WorldScenes.maps;
-  const state=VillageLife.create(road,WorldScenes.villageHomes,WorldScenes.villageDoor,()=>.5);
-  const [first,second]=state.roster;
-  for(const actor of state.roster) actor.morning={x:4.27,y:3.23,poses:['idle']};
-  const minimum=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  for(let i=0;i<1200;i++) {
-    VillageLife.tick(state,'morning',.05);
-    for(const [index,actor] of state.roster.entries()) {
-      for(const peer of state.roster.slice(index+1)) assert(minimum(actor,peer)>=.50-1e-9);
-    }
-  }
-  assert(minimum(first,second)>=.50);
-  const stops=state.roster.map(({id,x,y,goal,attempts})=>({id,x,y,goal,attempts}));
-  assert(stops.every(actor=>actor.goal&&minimum(actor,actor.goal)<.03),JSON.stringify(stops));
-
-  for(const phase of ['afternoon','evening','night']) {
-    for(let i=0;i<1200;i++) VillageLife.tick(state,phase,.05);
-    assert(state.roster.every(actor=>actor.goal&&minimum(actor,actor.goal)<.03),phase);
+  const arrival=WorldScenes.arrival('road','farmGate');
+  const residents=road.objects.filter(item=>item.kind==='resident');
+  assert.equal(residents.length,18);
+  for(const item of residents) {
+    const npc=VillageNPCs.byId[item.resident];
+    const art=road.byId['resident-'+npc.id];
+    assert.equal(art.asset,npc.asset);
+    assert.equal(art.blocks(),false);
+    assert(road.canStand(item.x,item.y),npc.id);
+    const route=road.findPath(arrival,item,null,item);
+    assert(route&&road.canInteract(route.at(-1)??arrival,item),npc.id);
+    const {x,y,width,height}=item.screenHit;
+    assert.equal(WorldTargets.objectAt({x:x+width/2,y:y+height*.42},road,road.objects)[0]?.id,item.id,npc.id);
+    assert.notEqual(VillageNPCs.line(npc,1),VillageNPCs.line(npc,2),npc.id);
   }
 });
 
-test('blocked resident trips retry at bounded intervals and restart on a new phase',()=>{
-  const {WorldScenes,VillageLife}=load();
+test('approved service identities reuse the legacy workshop, tea and market targets',()=>{
+  const {WorldScenes,VillageNPCs,LocalGame,Farm}=load();
   const {road}=WorldScenes.maps;
-  let attempts=0;
-  let blocked=true;
-  const map={...road,findPath(...args) {
-    attempts++;
-    return blocked?null:road.findPath(...args);
-  }};
-  const state=VillageLife.create(map,WorldScenes.villageHomes,WorldScenes.villageDoor,()=>.5);
-  VillageLife.tick(state,'morning',.05);
-  assert.equal(attempts,4);
-  for(let i=0;i<8;i++) VillageLife.tick(state,'morning',.05);
-  assert.equal(attempts,4);
-  for(let i=0;i<1200;i++) VillageLife.tick(state,'morning',.05);
-  assert.equal(attempts,12);
-  assert(state.roster.every(actor=>actor.pose==='idle'));
-  blocked=false;
-  for(let i=0;i<1200;i++) VillageLife.tick(state,'afternoon',.05);
-  assert(state.roster.every(actor=>actor.goal&&Math.hypot(actor.x-actor.goal.x,actor.y-actor.goal.y)<.03));
-  assert(attempts<=24);
+  for(const [id,service] of [['ko_phone','carpenter-workshop'],['ko_ye','tea-shop'],['daw_khin','village-market']]) {
+    const resident=road.objects.find(item=>item.resident===id);
+    const site=road.objects.find(item=>item.building===service);
+    assert.equal(VillageNPCs.byId[id].service,service);
+    assert(VillageNPCs.canUseService(road,resident,site,resident));
+    assert(VillageNPCs.serviceActions[service]);
+  }
+  const farm=Farm.initial();
+  farm.money=827;
+  const slot=LocalGame.decode({version:28,farm,people:{juju:{zone:'road',x:42.75,y:7.94}},time:{lastOvernight:2,minutes:1800}});
+  assert.equal(slot.farm.money,827);
+  assert.equal(slot.people.juju.zone,'road');
+  assert(road.canStand(slot.people.juju.x,slot.people.juju.y));
 });
 
 test('Day 1, 2 and 5 slots restore stable scene IDs and usable routes after each overnight',()=>{
@@ -4373,12 +4427,15 @@ test('Day 1, 2 and 5 slots restore stable scene IDs and usable routes after each
   }
 });
 
-test('the full Village Road has one connected walkable surface across its three districts',()=>{
-  const {WorldScenes}=load();
+test('the broad village has one connected walkable surface near triple the original usable area',()=>{
+  const {WorldScenes,VillageLayout}=load();
   const {road}=WorldScenes.maps;
-  assert.deepEqual(Array.from(Object.values(WorldScenes.layout.road.districts),district=>district.maxX-district.minX),[44,44,44]);
-  assert.equal(road.minX,-44);
-  assert.equal(road.width*road.depth,3960);
+  assert(road.width/road.depth<1.2);
+  assert(road.view.bounds.width/road.view.bounds.height<2);
+  assert(VillageLayout.homeGate.at[1]<VillageLayout.homes[0].at[1]);
+  const school=road.byId['west-school'],monastery=road.byId['west-monastery'];
+  assert(school.at[0]<VillageLayout.homeGate.at[0]&&monastery.at[0]>VillageLayout.homeGate.at[0]);
+  assert(school.size>road.byId['village-house-a'].size*2.5);
   const step=.25,cols=road.width/step,rows=road.depth/step;
   const point=index=>({x:road.minX+(index%cols+.5)*step,y:(Math.floor(index/cols)+.5)*step});
   const standable=Uint8Array.from({length:cols*rows},(_,index)=>{
@@ -4400,56 +4457,65 @@ test('the full Village Road has one connected walkable surface across its three 
     }
   }
   assert.equal(reached.size,standable.reduce((sum,cell)=>sum+cell,0));
-  assert(Math.abs(reached.size*step**2-2986)<45);
+  assert(Math.abs(reached.size*step**2-2986)<150);
   assert.deepEqual(Array.from(WorldScenes.portals.road,gate=>gate.id),['farm-gate']);
   assert.equal(road.objects.find(item=>item.id==='east-city-limit').kind,'road-note');
 });
 
-test('district roads and the pond bridge connect without portals and keep solid landmarks',()=>{
-  const {WorldScenes}=load();
+test('both bridge decks and both dock approaches connect while pond, stream, river and walls block movement',()=>{
+  const {WorldScenes,VillageLayout}=load();
   const {road}=WorldScenes.maps;
-  const runs=[
-    [{x:-3.8,y:6.58},{x:2.65,y:6.5}],
-    [{x:41.4,y:7.82},{x:47.7,y:8.6}],
-    [{x:79.6,y:25.22},{x:87.45,y:25.22}],
-    [{x:-32,y:9.9},{x:84.35,y:25.23}],
-  ];
-  for(const [from,to] of runs) {
-    const path=road.findPath(from,to);
-    assert(path?.length,JSON.stringify({from,to}));
-    assert.equal(path.at(-1),to);
-    let last=from;
-    for(const point of path) {
-      assert(road.clearSegment(last,point));
-      last=point;
-    }
+  for(const deck of [...VillageLayout.bridges,VillageLayout.dock,VillageLayout.stairs]) {
+    const from=VillageLayout.point(deck.near),to=VillageLayout.point(deck.far);
+    assert(road.canStand(from.x,from.y),deck.id+' near landing');
+    assert(road.clearSegment(from,to),deck.id+' uninterrupted deck');
+    const route=road.findPath(from,to);
+    assert(route?.length,deck.id);
+    assert.equal(route.at(-1),to);
   }
-  assert(!road.canStand(83,23));
-  assert(!road.canStand(83,27));
-  assert(!road.clearSegment({x:83,y:25.22},{x:83,y:28.95}));
-  assert(!road.canStand(-44.1,20));
-  assert(!road.canStand(88.1,20));
-  for(const landmark of ['west-monastery','west-school','east-mohinga','east-restaurant','east-grocery','east-snacks']) {
-    const box=road.byId[landmark];
-    assert(!road.canStand(box.x+box.w/2,box.y+box.d/2));
+  for(const screen of [[985,1015],[2505,1142],[2180,1780],[2570,1691],[2025,153]]) {
+    const {x,y}=VillageLayout.point(screen);
+    assert(!road.canStand(x,y),screen.join(','));
+  }
+  assert(VillageLayout.contains(VillageLayout.river,2570,1691));
+  assert(VillageLayout.contains(VillageLayout.stream,2570,1691));
+  assert(!road.clearSegment(VillageLayout.point([2440,1177]),VillageLayout.point([2640,1177])));
+  for(const id of ['west-monastery','west-school','east-mohinga','east-restaurant','east-grocery','east-snacks']) {
+    const box=road.byId[id];
+    assert(!road.canStand(box.x+box.w/2,box.y+box.d/2),id);
   }
 });
 
-test('legacy central and current district road coordinates round-trip on Days 1, 2 and 5',()=>{
-  const {LocalGame,WorldScenes,GameTime,Farm}=load();
+test('the rebuilt village keeps legacy arrival IDs and recovers unsafe positions while valid coordinates round-trip',()=>{
+  const {LocalGame,WorldScenes,VillageLayout,GameTime,Farm}=load();
+  const {road}=WorldScenes.maps;
   const legacy=LocalGame.decode({version:28,farm:Farm.initial(),done:[],active:'juju',
     people:{juju:{zone:'road',x:42.75,y:7.94},thithi:{zone:'road',x:4.27,y:3.23}},
     time:{lastOvernight:1,minutes:360,phase:'morning'}});
   assert.equal(legacy.people.juju.x,42.75);
-  let slot={...legacy,people:{juju:{...legacy.people.juju,x:-28,y:10.4},thithi:{...legacy.people.thithi,x:83.8,y:25.22}}};
+  const home=WorldScenes.arrival('road','farmGate');
+  const fallback=WorldScenes.restorePoint('road',legacy.people.thithi);
+  assert.equal(fallback.x,home.x);
+  assert.equal(fallback.y,home.y);
+  for(const portal of VillageLayout.portals) {
+    const arrival=WorldScenes.arrival('road',portal.arrival);
+    assert(arrival&&road.canStand(arrival.x,arrival.y),portal.id);
+    assert(road.findPath(home,portal,null,portal),portal.id);
+    assert(!WorldScenes.portals.road.includes(portal));
+  }
+  const current=['school','village3'].map(key=>WorldScenes.arrival('road',key));
+  let slot={...legacy,people:{juju:{...legacy.people.juju,...current[0]},thithi:{...legacy.people.thithi,...current[1]}}};
   for(let day=1;day<=5;day++) {
     if([1,2,5].includes(day)) {
       assert(LocalGame.write(1,slot));
       slot=LocalGame.read(1);
       assert.equal(slot.time.lastOvernight,day);
-      for(const [id,x] of [['juju',-28],['thithi',83.8]]) {
-        assert.equal(slot.people[id].zone,'road');
-        assert.equal(WorldScenes.restorePoint('road',slot.people[id]).x,x);
+      for(const [i,id] of ['juju','thithi'].entries()) {
+        const person=slot.people[id];
+        assert.equal(person.zone,'road');
+        const point=WorldScenes.restorePoint('road',person);
+        assert.equal(point.x,current[i].x);
+        assert.equal(point.y,current[i].y);
       }
     }
     if(day===5) break;
@@ -4457,4 +4523,99 @@ test('legacy central and current district road coordinates round-trip on Days 1,
     slot.time.minutes=GameTime.midnight(day);
     assert(GameTime.overnight(slot.time,slot.farm,Object.values(slot.people),day));
   }
+});
+
+test('the village dock shares the same fishing state and restores the original pond as the default',()=>{
+  const {Fishing,WorldScenes,VillageLayout,LocalGame}=load();
+  const state=Fishing.initial();
+  state.rod=true;
+  const dock=WorldScenes.maps.road.objects.find(item=>item.id==='river-fishing');
+  assert.equal(dock.pondAction,'fish');
+  assert(WorldScenes.maps.road.canStand(dock.x,dock.y));
+  const water=WorldScenes.maps.road.project(VillageLayout.fishingWater.x,VillageLayout.fishingWater.y);
+  assert(VillageLayout.contains(VillageLayout.river,water.x,water.y));
+  assert(Fishing.start(state,'thithi',()=>.5,1,'road'));
+  assert(!Fishing.start(state,'thithi',()=>.5,1));
+  assert.equal(LocalGame.decode({version:LocalGame.version,fishing:state}).fishing.attempt.zone,'road');
+  assert.equal(Fishing.tick(state,6,()=>.5),'bite');
+  const garden=Fishing.initial();
+  garden.rod=true;
+  assert(Fishing.start(garden,'thithi',()=>.5,1));
+  assert.equal(LocalGame.decode({version:LocalGame.version,fishing:garden}).fishing.attempt.zone,undefined);
+});
+
+test('authored village decoration leaves every house approach and reserved gathering place reachable',()=>{
+  const {VillageLayout,WorldScenes}=load();
+  const {road}=WorldScenes.maps;
+  const arrival=WorldScenes.arrival('road','farmGate');
+  for(const item of road.furniture.filter(item=>item.type==='village-house')) {
+    const door=VillageLayout.door(item);
+    const route=road.findPath(arrival,door,null,door);
+    assert(route,item.id);
+    assert(road.canInteract(route.at(-1)??arrival,door),item.id);
+  }
+  for(const [name,position] of Object.entries(VillageLayout.gatheringSpots)) {
+    const target=VillageLayout.point(position);
+    assert(road.canStand(target.x,target.y),name);
+    assert(road.findPath(arrival,target),name);
+  }
+});
+
+test('decorated banks leave solid props on dry land and low planting out of collision',()=>{
+  const {VillageLayout,WorldScenes}=load();
+  const {road}=WorldScenes.maps;
+  const detail=road.furniture.filter(item=>item.id.startsWith('detail-'));
+  assert.equal(new Set(detail.map(item=>item.id)).size,detail.length);
+  for(const item of detail) {
+    assert(item.asset.startsWith('village-final/'),item.id);
+    if(item.id.startsWith('detail-verge-')||item.id.startsWith('detail-plant-')) {
+      assert.equal(item.blocks(),false,item.id);
+    }
+    if(item.blocks?.()??true) {
+      assert(VillageLayout.contains(VillageLayout.land,...item.at),item.id);
+      assert(!VillageLayout.waters.some(body=>VillageLayout.contains(body,...item.at)),item.id);
+      assert(!road.canStand(item.x+item.w/2,item.y+item.d/2),item.id);
+    }
+  }
+  assert(VillageLayout.fields.filter(field=>field.garden).length>=6);
+});
+
+test('village routes reach negative coordinates, field-house doors and both directions on every landing',()=>{
+  const {VillageLayout,WorldScenes}=load();
+  const road=WorldScenes.maps.road;
+  const home=WorldScenes.arrival('road','farmGate');
+  const negative=VillageLayout.point([536,716]);
+  assert(negative.x<0&&road.inBounds(negative.x,negative.y));
+  assert(road.findPath(home,negative));
+  assert(!road.inBounds(road.minX+road.width+.01,1));
+  for(const id of ['field-house-west','field-house-east']) {
+    const door=VillageLayout.door(road.byId[id]);
+    const route=road.findPath(home,door,null,door);
+    assert(route&&road.canInteract(route.at(-1),door),id);
+  }
+  for(const deck of [...VillageLayout.bridges,VillageLayout.dock,VillageLayout.stairs]) {
+    const a=VillageLayout.point(deck.near),b=VillageLayout.point(deck.far);
+    assert(road.clearSegment(a,b)&&road.clearSegment(b,a),deck.id);
+  }
+  const water=VillageLayout.point([975,1010]);
+  assert(VillageLayout.blocksGroundTap({x:975,y:1010}));
+  assert.equal(road.findPath(home,water),null);
+  assert.equal(road.nearbyStanding(water,null,.75),null);
+});
+
+test('village save restoration moves a blocked actor within its lane and keeps stored progress',()=>{
+  const {VillageLayout,WorldScenes,LocalGame,Farm}=load();
+  const road=WorldScenes.maps.road, original=road.byId['village-canopy-5'];
+  const blocked={x:original.x+original.w/2,y:original.y+original.d/2};
+  const farm=Farm.initial();
+  farm.money=1764;
+  const decoded=LocalGame.decode({version:28,farm,people:{juju:{...blocked,zone:'road'},thithi:{x:5,y:7,zone:'house'}}});
+  const restored=WorldScenes.restorePoint('road',decoded.people.juju);
+  assert.equal(decoded.farm.money,1764);
+  assert(!road.canStand(blocked.x,blocked.y));
+  assert(road.canStand(restored.x,restored.y));
+  assert(Math.hypot(restored.x-blocked.x,restored.y-blocked.y)<=2);
+  assert(road.findPath(WorldScenes.arrival('road','farmGate'),restored));
+  const screen=road.project(restored.x,restored.y),roundTrip=road.unproject(screen.x,screen.y);
+  assert(Math.hypot(roundTrip.x-restored.x,roundTrip.y-restored.y)<1e-8);
 });

@@ -428,3 +428,70 @@ test('expanded village camera follows the ground strip and retains the central f
   const v=(viewFrame.y+viewFrame.height/2-art.y)/13.5;
   assert((v-u)/2<=39+1e-8);
 });
+
+function villageView() {
+  const context=vm.createContext({House:{view:{tileX:27.2,tileY:13.5}}});
+  for(const file of ['assets/packs/catalog.js','assets/packs/village-final/catalog.js','src/systems/village-layout.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context);
+  }
+  return vm.runInContext('VillageLayout.view',context);
+}
+
+test('the village camera fits the entire scene for overview and can center each edge at 3×',()=>{
+  const art=villageView();
+  const {view,Viewport,stage}=camera(true);
+  view.setView(art);
+  const base=view.scale();
+  for(const point of [{x:430,y:1050},{x:3050,y:1120},{x:2070,y:1610}]) {
+    view.reset(point);
+    assert(view.visible(point));
+    view.zoomBy(12,point);
+    view.focus(point);
+    assert.equal(view.scale(),base*Viewport.config.maxZoom);
+    assert(view.visible(point));
+    view.zoomBy(.01,point);
+    assert.equal(view.scale(),Viewport.fit(stage.clientWidth,stage.clientHeight,art.overview,true).scale);
+    assert(view.visible(point));
+  }
+});
+
+
+test('the village overview and camera scouting stay detached until an explicit movement command',()=>{
+  const {view,stage,canvas,pointer,end}=camera(true);
+  const art=villageView(),player={x:490,y:1060};
+  view.setView(art,player);
+  const point={x:487,y:1063};
+  const initial=view.toScreen(point);
+  const world=view.toArt(initial.x,initial.y);
+  assert(Math.hypot(world.x-point.x,world.y-point.y)<1e-8);
+  pointer('pointerdown',{pointerType:'touch'});
+  pointer('pointermove',{pointerType:'touch',clientX:210,clientY:280});
+  end({pointerType:'touch',clientX:210,clientY:280});
+  const pan=view.worldFrame();
+  view.follow({x:3000,y:1300});
+  assert.deepEqual(view.worldFrame(),pan);
+  view.resumeFollow();
+  view.follow({x:3000,y:1300});
+  assert.notDeepEqual(view.worldFrame(),pan);
+
+  view.overview();
+  const overview=view.worldFrame();
+  assert(overview.x<=art.overview.x-art.overview.width/2);
+  assert(overview.x+overview.width>=art.overview.x+art.overview.width/2);
+  view.resumeFollow();
+  view.follow(player);
+  assert.deepEqual(view.worldFrame(),overview);
+  stage.fire('wheel',{target:canvas,ctrlKey:true,deltaY:-80,clientX:440,clientY:180});
+  assert(view.worldFrame().width<overview.width);
+});
+
+test('a mouse release beyond the drag threshold suppresses the world click even without a move event',()=>{
+  const {stage,canvas,pointer,end}=camera();
+  pointer('pointerdown',{clientX:420});
+  end({clientX:460});
+  const synthetic=stage.fire('click',{target:canvas,clientX:460,clientY:190});
+  assert(synthetic.stopped);
+  pointer('pointerdown',{clientX:460});
+  end({clientX:460});
+  assert(!stage.fire('click',{target:canvas,clientX:460,clientY:190}).stopped);
+});

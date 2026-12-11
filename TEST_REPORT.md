@@ -1,5 +1,29 @@
 # Living Together test report
 
+## Phase 5.6.6 · Village NPC integration
+
+- The baseline passed **194/194** and the final suite passed **196/196**. Verified source assets and approach positions for all 18 residents, including the corrected Ma Myat and Gyi Gyi Moe mappings.
+- Chrome verified dialogue, an 8-coin tea purchase and reload, a 10,000-coin mill order, and the existing market panel. Chrome iPad emulation verified that dragging and pinching leave dialogue closed and a deliberate zoomed tap opens it.
+- See the [NPC report](docs/PHASE_5_6_6_VILLAGE_NPCS.md) for texture and performance comparisons.
+
+## Phase 5.6.5 · Navigation, camera and player movement
+
+- The baseline passed **188/188** and the final suite passed **194/194**. The flood reached **2,867.81 tile²** and found no disconnected sample. Route tests cover field-house approaches, wet targets, both deck directions, invalid saves, and alternating route searches.
+- Desktop Chrome crossed both bridges in both directions, verified both characters’ four directional six-frame walks and idle transitions, and passed destination replacement, water rejection, portal travel and dock cast reload. Chrome iPad emulation passed pan, pinch, and a tap crossing. Native Safari automation was disabled.
+- See the [movement report](docs/PHASE_5_6_5_VILLAGE_MOVEMENT.md) for camera and route measurements, comparison against Phase 5.6.4, and device coverage.
+
+## Phase 5.6.4 · Village decoration
+
+- The baseline passed **186/186** and the final suite passed **188/188**. Decoration checks cover all house entrances, reserved gathering spaces, dry footprints, and passable ground planting.
+- Desktop Chrome passed both playable bridge crossings, the three existing shop panels, portal travel, and a dock fishing save and reload. Chrome iPad emulation passed pan, pinch and tap-to-walk across the upper bridge. Physical iPad and Safari were unavailable.
+- Village Road retained **2,864 tile²** of connected standing ground. See the [decoration report](docs/PHASE_5_6_4_VILLAGE_DECORATION.md) for Phase 5.6.3 comparisons and texture measurements.
+
+## Phase 5.6.3 · Master village reconstruction
+
+- The baseline passed **184/184** and the reconstruction passed **186/186**. Coverage includes connected area, water and building collision, both bridges, dock and stairs, portal arrivals, the live village's camera bounds, resident route recovery, and legacy and current save round trips on Days 1, 2 and 5.
+- Playable desktop Chrome passed both bridge crossings, the Village 1 portal, Village Road–Farmyard and Farmyard–House travel, and a river cast save and reload. Chrome iPad emulation passed pan, pinch, fixed HUD and an upper-bridge tap crossing. Physical iPad and Safari were unavailable.
+- The gallery and playable market displayed the registered vegetable market image. There were no missing texture paths or unexpected browser errors. The [reconstruction report](docs/PHASE_5_6_3_VILLAGE_RECONSTRUCTION.md) records layout, texture and performance measurements.
+
 ## Phase 5.6.2A · Asset Repair V3
 
 - Complete suite passed **183/183** before repairs and **184/184** afterward. The registry check preserves previous source hashes, validates stable replacement IDs, and excludes the two held V3 cuts and all 11 lighting cuts.

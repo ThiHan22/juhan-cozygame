@@ -300,4 +300,36 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 
 - [x] Inspect all 17 repair candidates and register only the validated replacements.
 - [x] Publish side-by-side comparisons and preserve the approved layout reference.
-- [ ] Review the [repair validation report](docs/PHASE_5_6_2A_ASSET_VALIDATION.md) and approve Phase 5.6.3.
+- [x] Review the [repair validation report](docs/PHASE_5_6_2A_ASSET_VALIDATION.md) and approve Phase 5.6.3.
+
+
+## Phase 5.6.3 · Master village reconstruction
+
+- [x] Rebuild the broad village around the school, market, pond, My Home, residential lanes, monastery and river.
+- [x] Connect both bridges, dock and stairs to the existing navigation and align paths with the world camera.
+- [x] Validate portal destinations, legacy saves, registered texture loading and the vegetable market preview.
+- [x] Review the playable layout and approve Phase 5.6.4.
+
+
+## Phase 5.6.4 · Detailed environment and village decoration
+
+- [x] Dress all three residential clusters, market, school, monastery, My Home, fields and riverbank with approved assets.
+- [x] Verify solid footprints, house doors, gathering areas, bridge crossings, and fishing access.
+- [x] Capture the district views and compare scene size, texture memory, and frame timing with Phase 5.6.3.
+- [x] Review the decorated village and approve Phase 5.6.5.
+
+
+## Phase 5.6.5 · Navigation, camera and player movement
+
+- [x] Audit the continuous navigation surface, entrances, crossings, fishing and saved positions.
+- [x] Refine ground taps, route movement, camera gestures, overview and prop occlusion.
+- [x] Compare playable Chrome timing, route performance and texture retention.
+- [x] Review movement and camera changes and approve NPC integration.
+
+
+## Phase 5.6.6 · Village NPC integration
+
+- [x] Place all 18 NPC_V2 residents with approved sprites, ground anchors and reachable dialogue.
+- [x] Connect the workshop, tea shop and market interactions and verify saved transactions.
+- [x] Capture the roster and district views and measure normal and overview texture usage.
+- [ ] Review the resident placements and interactions and approve Phase 5.6.7.

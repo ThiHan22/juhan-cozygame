@@ -61,7 +61,7 @@ select {
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-#gallery[data-anchors="false"] .anchor { display: none; }
+#gallery[data-anchors="false"] .anchor, .sprite-frame.is-pending .anchor { display: none; }
 .asset-info { padding: 11px 13px 14px; }
 h2 { margin: 0 0 2px; font-size: 1.08rem; }
 .asset-id { overflow-wrap: anywhere; color: #516459; font-size: .76rem; }

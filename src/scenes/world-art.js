@@ -956,7 +956,7 @@ const HouseArt = (() => {
     ctx.lineJoin='round';
     ctx.lineCap='round';
     if(zone==='garden') outdoors.gardenBase(map);
-    else outdoors.roadBase(map);
+    else VillageTerrain.draw(ctx,map,{x:0,y:0,width:map.view.width,height:map.view.height},false);
     // Blend the finite terrain canvas into the fullscreen field at camera limits.
     ctx.save();
     ctx.globalCompositeOperation='destination-out';
@@ -985,10 +985,11 @@ const HouseArt = (() => {
     const map=WorldScenes.maps.road;
     const {width,height}=map.view;
     const ready=VillageArt.riceReady();
-    if(ready!==roadRiceReady) {
+    if(VillageTerrain.update()||ready!==roadRiceReady) {
       roadTiles.clear();
       roadRiceReady=ready;
     }
+    VillageTerrain.drawWaterMargins(context,frame);
     const maxX=Math.min(width,frame.x+frame.width),maxY=Math.min(height,frame.y+frame.height);
     for(let y=Math.max(0,Math.floor(frame.y/roadTileSize)*roadTileSize);y<maxY;y+=roadTileSize) {
       for(let x=Math.max(0,Math.floor(frame.x/roadTileSize)*roadTileSize);x<maxX;x+=roadTileSize) {
@@ -1003,7 +1004,7 @@ const HouseArt = (() => {
           ctx.translate(2-x,2-y);
           ctx.lineJoin='round';
           ctx.lineCap='round';
-          outdoors.roadBase(map,{x:x-2,y:y-2,width:tile.width,height:tile.height},ready);
+          VillageTerrain.draw(ctx,map,{x:x-2,y:y-2,width:tile.width,height:tile.height},ready);
         }
         roadTiles.delete(key);
         roadTiles.set(key,tile);
@@ -1012,6 +1013,10 @@ const HouseArt = (() => {
       }
     }
     while(roadTiles.size>18) roadTiles.delete(roadTiles.keys().next().value);
+  }
+
+  function roadTerrainStats() {
+    return {tiles:roadTiles.size,marginBytes:VillageTerrain.marginBytes(),bytes:[...roadTiles.values()].reduce((sum,tile)=>sum+tile.width*tile.height*4,0)};
   }
 
   function bakeBuilding(item,scale) {
@@ -1254,7 +1259,7 @@ const HouseArt = (() => {
   const roadPaintedBounds=new WeakMap();
   const orders={
     house:IsometricDepth.prepare(House.furniture),
-    road:IsometricDepth.prepare([...WorldScenes.maps.road.furniture.flatMap(segmentFences),WorldScenes.roadGate]),
+    road:IsometricDepth.prepare(WorldScenes.maps.road.furniture.filter(item=>!item.rail).flatMap(segmentFences)),
   };
   function refreshGardenDepth() {
     orders.garden=IsometricDepth.prepare([
@@ -1356,13 +1361,14 @@ const HouseArt = (() => {
     }
   }
 
-  function fishingLine(state,time,rodTip) {
+  function fishingLine(state,time,rodTip,zone) {
     const cast=state.fishing.attempt;
     const person=state.people.find(person=>person.id===cast?.owner);
-    if(!person||cast.suspended||person.zone!=='garden') return;
+    if(!person||cast.suspended||person.zone!==zone||(cast.zone??'garden')!==zone) return;
     const at=p(person.x,person.y);
     const pond=WorldScenes.pond;
-    const water=p(pond.x+pond.w*.53,pond.y+pond.d*.53);
+    const river=VillageLayout.fishingWater;
+    const water=zone==='road'?p(river.x,river.y):p(pond.x+pond.w*.53,pond.y+pond.d*.53);
     const biting=cast.phase==='bite';
     const pulse=Math.sin(time*(biting?.022:.006));
     const tension=biting?2+cast.progress*.5:0;
@@ -1437,7 +1443,20 @@ const HouseArt = (() => {
       kitchenPiece('woven_mat',p(sofa.x+sofa.w+.28,sofa.y+sofa.d*.55),.285);
       cleaningFloor(state,time);
     }
-    if(zone==='road') VillageArt.ground(ctx,p);
+    if(zone==='road') {
+      VillageArt.beginFrame();
+      const fish=actors.filter(actor=>actor.underwater);
+      if(fish.length) {
+        ctx.save();
+        VillageTerrain.clipWater(ctx);
+        for(const actor of fish) VillageArt.place(ctx,p,actor,0,state.villageLight);
+        ctx.restore();
+        actors=actors.filter(actor=>!actor.underwater);
+      }
+      for(const {object} of VillageLayout.bridges) {
+        if(!state.worldFrame||WorldScenery.intersects(state.worldFrame,VillageArt.paintedBounds(p,object))) VillageArt.place(ctx,p,object,0,state.villageLight);
+      }
+    }
     if(zone==='garden'&&state.farm.terrain) actors.push(...farmTiles(state));
     if(zone==='garden'&&state.farmEdit) {
       farmPlacementGrid();
@@ -1450,23 +1469,37 @@ const HouseArt = (() => {
     }
     if(marker&&(!marker.until||marker.until>time)) route(marker,time,ambientTime!==0);
     const drawables=orders[zone](actors);
+    const deckActors=new Map();
+    if(zone==='road') {
+      for(const item of drawables) {
+        if(!item.draw) continue;
+        const at=p(item.x,item.y);
+        const actorArea={x:at.x-42,y:at.y-100,width:84,height:112};
+        if(state.worldFrame&&!WorldScenery.intersects(state.worldFrame,actorArea)) continue;
+        const deck=VillageLayout.bridges.find(bridge=>VillageLayout.onDeck(bridge,at.x,at.y));
+        if(deck) deckActors.set(deck,item);
+      }
+    }
     const playerIndex=drawables.findIndex(item=>item.draw&&item.id===state.active?.id);
     const pillows=zone==='house'?bedPillows(House.byId.bed,state.done.has('bedmake')):null;
     let rodTip=null;
     for(const [index,item] of drawables.entries()) {
       if(zone==='road'&&state.worldFrame) {
         // Retain offscreen nodes in the depth graph. Their constraints can order visible objects.
-        if(!item.draw&&!roadPaintedBounds.has(item)) roadPaintedBounds.set(item,VillageArt.paintedBounds(p,item));
-        const bounds=item.draw?VillageArt.paintedBounds(p,item):roadPaintedBounds.get(item);
+        if(!item.draw&&!item.villageAnimal&&!roadPaintedBounds.has(item)) roadPaintedBounds.set(item,VillageArt.paintedBounds(p,item));
+        const bounds=item.draw||item.villageAnimal?VillageArt.paintedBounds(p,item):roadPaintedBounds.get(item);
         if(bounds&&!WorldScenery.intersects(state.worldFrame,bounds)) continue;
       }
-      const obscures=zone!=='house'&&index>playerIndex&&playerIndex>=0&&!item.draw&&foregroundObstruction(item,state.active);
+      const obscures=zone==='garden'&&index>playerIndex&&playerIndex>=0&&!item.draw&&foregroundObstruction(item,state.active);
       const source=!!state.farmEdit?.preview&&state.farmEdit.selected?.id===item.id;
       if(obscures||source) {ctx.save();ctx.globalAlpha=source?.43:.46;}
       if(item.draw) {
         const pillow=item.pose==='sleep'&&item.on==='bed'?pillows?.[item.id]:null;
         const visual=item.draw(ctx,p(item.x,item.y),pillow?p(pillow.x+.36,pillow.y+.52,36):null);
         if(item.id===state.fishing?.attempt?.owner) rodTip=visual?.tip;
+        for(const [deck,last] of deckActors) {
+          if(last===item) VillageArt.foregroundRail(ctx,deck.object);
+        }
         if(item.pose==='sleep'&&pillow&&ambientTime>0&&item.id==='juju') {
           const head=p(pillow.x+.36,pillow.y+.52,36);
           const phase=ambientTime%3000/3000;
@@ -1494,10 +1527,11 @@ const HouseArt = (() => {
       else if(!outdoors.piece(item,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,state.villageLight)) gardenPiece(item,state.farm,ambientTime,state.outdoors.repaired.shed,state.upgrades);
       if(obscures||source) ctx.restore();
     }
+    if(zone==='road') VillageArt.endFrame();
     if(zone==='garden'&&state.farmEdit) farmPlacementGuide(state);
     if(zone==='house'&&state.lamps) roomGlow();
     if(zone!=='house') outdoors.ambience(WorldScenes.maps[zone],ambientTime);
-    if(zone==='garden') fishingLine(state,ambientTime,rodTip);
+    if(zone!=='house') fishingLine(state,ambientTime,rodTip,zone);
     for(const effect of effects) {
       if(time<effect.start) continue;
       const progress=(time-effect.start)/(effect.duration??790);
@@ -1560,5 +1594,5 @@ const HouseArt = (() => {
     ctx.lineCap='round';
     gardenPiece(bed,farm,0);
   }
-  return {makeBase,makeOutdoorBase,drawRoadTerrain,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
+  return {makeBase,makeOutdoorBase,drawRoadTerrain,roadTerrainStats,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
 })();

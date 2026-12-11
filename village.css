@@ -34,3 +34,34 @@
   .stage[data-zone=road][data-touch=true] :is(.player-hud,.tasks-button) { top:calc(var(--top) + 134px); }
   .stage[data-zone=road][data-touch=true] .hud .onboarding { top:calc(var(--top) + 242px); }
 }
+.village-resident { display:grid;grid-template-columns:minmax(74px,110px) minmax(0,1fr);gap:16px;align-items:center; }
+.village-resident > img { width:100%;max-height:168px;object-fit:contain; }
+.resident-conversation { display:grid;gap:9px;justify-items:start; }
+.resident-conversation p { font-size:1rem;line-height:1.45;margin:0 0 5px; }
+#household-title[lang=my] { font-family:"Noto Sans Myanmar","Myanmar Sangam MN","Myanmar Text",sans-serif;line-height:1.55; }
+
+.village-pet .village-place-art {
+  object-fit: contain;
+  object-position: center;
+  background: #ede8d7;
+}
+
+.village-pet progress {
+  width: 100%;
+  accent-color: #627c4b;
+}
+
+.village-pet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.village-pet-feedback {
+  color: #466336;
+  font-weight: 700;
+}
+
+.village-pet-feedback:empty {
+  display: none;
+}

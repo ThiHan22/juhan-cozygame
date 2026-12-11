@@ -21,10 +21,12 @@ const VisualPacks = (() => {
     const art=assets[id];
     return art?.kind==='sprite'?art:null;
   }
-  function ready(art) {
+  function bitmap(art) {
     const image=art&&load(art);
-    return !!(image?.complete&&image.naturalWidth);
+    return image?.complete&&image.naturalWidth?image:null;
   }
+  const ready=art=>!!bitmap(art);
+  const release=art=>images.delete(art.path);
   function warmWardrobe() {
     load(maskAtlas);
     load(smileAtlas);
@@ -101,5 +103,5 @@ const VisualPacks = (() => {
     readyClips.add(frames);
     return true;
   }
-  return {get,clip,draw,ready,warm,clipReady,warmWardrobe};
+  return {get,clip,draw,ready,bitmap,release,warm,clipReady,warmWardrobe};
 })();

@@ -28,6 +28,7 @@ const GameViewport = (() => {
     let selectedFrame;
     let pixelRatio;
     let zoom=1;
+    let detached=false;
     let trackpadPinch=null;
     let lastWheelZoom=-Infinity;
     let lastNativePinchEnd=-Infinity;
@@ -53,11 +54,21 @@ const GameViewport = (() => {
       markers.style.height=`${art.height*camera.scale}px`;
     }
 
+    function minZoom() {
+      if(!art.overview) return config.minZoom;
+      return Math.min(config.minZoom,fit(camera.width,camera.height,art.overview,touch).scale/camera.baseScale);
+    }
+
+    function scout() {
+      if(art.overview) detached=true;
+    }
+
     function placeCamera(scale,x,y) {
       const {width,height}=camera;
       // Allow some framing room at overview and keep the edges reachable when zoomed.
       function bound(offset,size,center,extent) {
         const middle=size/2-center*scale;
+        if(art.overview&&extent*scale<=size) return middle;
         const travel=Math.max(size*.09,(extent*scale-size*.62)/2);
         return clamp(offset,middle-travel,middle+travel);
       }
@@ -121,6 +132,7 @@ const GameViewport = (() => {
       canvas.height=Math.round(height*pixelRatio);
       if(selectedFrame) frameRoom(selectedFrame);
       else if(oldCenter) {
+        zoom=clamp(zoom,minZoom(),config.maxZoom);
         const scale=zoom*overview.scale;
         placeCamera(scale,width/2-oldCenter.x*scale,height/2-oldCenter.y*scale);
       } else positionMarkers();
@@ -134,6 +146,7 @@ const GameViewport = (() => {
 
     function reset(point) {
       selectedFrame=null;
+      detached=false;
       zoom=1;
       clearPointers();
       const overview=fit(camera.width,camera.height,frame,touch);
@@ -142,15 +155,16 @@ const GameViewport = (() => {
       else positionMarkers();
     }
 
-    function setView(view) {
+    function setView(view,point) {
       art=view;
       frame=view.frame??houseFrame;
       resize();
-      if(camera) reset();
+      if(camera) reset(point);
     }
 
     function transform(next,from,to=from) {
-      const level=clamp(next,config.minZoom,config.maxZoom);
+      scout();
+      const level=clamp(next,minZoom(),config.maxZoom);
       const scale=camera.baseScale*level;
       const factor=scale/camera.scale;
       zoom=level;
@@ -170,6 +184,16 @@ const GameViewport = (() => {
       transform(zoom*factor,anchor);
     }
 
+    function overview() {
+      if(!art.overview) return;
+      clearPointers();
+      scout();
+      const {width,height,baseScale}=camera;
+      zoom=minZoom();
+      const scale=zoom*baseScale;
+      placeCamera(scale,width/2-art.overview.x*scale,height/2-art.overview.y*scale);
+    }
+
     function frameRoom(room) {
       selectedFrame=room;
       const {width,height,baseScale}=camera;
@@ -181,7 +205,7 @@ const GameViewport = (() => {
     }
 
     function follow(point,easing=1) {
-      if(selectedFrame||(!art.bounds&&(!touch||zoom<=1))||contacts.size||mouseDrag?.dragging||trackpadPinch) return;
+      if(selectedFrame||detached||art.overview&&zoom<=minZoom()+1e-6||(!art.bounds&&(!touch||zoom<=1))||contacts.size||mouseDrag?.dragging||trackpadPinch) return;
       const {width,height,scale,x,y}=camera;
       const sx=x+point.x*scale, sy=y+point.y*scale;
       const dx=clamp(sx,width*.24,width*.76)-sx;
@@ -201,7 +225,10 @@ const GameViewport = (() => {
         if(event.type==='pointermove') stage.setPointerCapture(event.pointerId);
       }
       if(drag.object) drag.object.move(event);
-      else placeCamera(camera.scale,camera.x+point.x-drag.last.x,camera.y+point.y-drag.last.y);
+      else {
+        scout();
+        placeCamera(camera.scale,camera.x+point.x-drag.last.x,camera.y+point.y-drag.last.y);
+      }
       drag.last=point;
     }
     function beginPinch() {
@@ -228,7 +255,10 @@ const GameViewport = (() => {
         if(baseline>10&&Math.abs(next.distance-baseline)>=Math.max(9,baseline*.065)) {
           gesture.mode='zoom';
           transform(zoom*next.distance/baseline,prior,next);
-        } else placeCamera(camera.scale,camera.x+dx,camera.y+dy);
+        } else {
+          scout();
+          placeCamera(camera.scale,camera.x+dx,camera.y+dy);
+        }
       } else if(prior.distance>10) transform(zoom*next.distance/prior.distance,prior,next);
       gesture.position=next;
     }
@@ -278,7 +308,7 @@ const GameViewport = (() => {
       if(event.type==='lostpointercapture'&&event.target!==stage&&stage.hasPointerCapture(event.pointerId)) return;
       const released=event.type==='pointerup';
       if(mouseDrag?.id===event.pointerId) {
-        if(released&&mouseDrag.dragging) moveDrag(mouseDrag,local(event),7,event);
+        if(released) moveDrag(mouseDrag,local(event),7,event);
         mouseDrag.object?.finish(!released);
         if(mouseDrag.dragging) {
           suppressClick={x:event.clientX,y:event.clientY,until:performance.now()+500};
@@ -339,6 +369,7 @@ const GameViewport = (() => {
         zoomAt(zoom*Math.exp(-clamp(dy,-160,160)*.008),event);
         return;
       }
+      scout();
       const horizontal=event.shiftKey&&!dx;
       placeCamera(camera.scale,camera.x-(horizontal?dy:dx),camera.y-(horizontal?0:dy));
     },{passive:false});
@@ -379,6 +410,7 @@ const GameViewport = (() => {
     const toScreen=point=>({x:camera.x+point.x*camera.scale,y:camera.y+point.y*camera.scale});
     function focus(point) {
       selectedFrame=null;
+      detached=false;
       clearPointers();
       placeCamera(camera.scale,camera.width/2-point.x*camera.scale,camera.height/2-point.y*camera.scale);
     }
@@ -391,7 +423,7 @@ const GameViewport = (() => {
       const {x,y,width,height,scale}=camera;
       return {x:-x/scale,y:-y/scale,width:width/scale,height:height/scale};
     }
-    return {gestureRevision:()=>gestureRevision,worldFrame,startFrame,toArt,toScreen,reset,setView,zoomBy,follow,focus,visible,frameRoom,scale:()=>camera?.scale??1};
+    return {gestureRevision:()=>gestureRevision,worldFrame,startFrame,toArt,toScreen,reset,setView,zoomBy,overview,follow,resumeFollow:()=>{detached=false;},focus,visible,frameRoom,scale:()=>camera?.scale??1};
   }
 
   return {fit,attach,config};

@@ -90,7 +90,7 @@ const LocalGame = (() => {
     if(lucky.stage==='waiting') Lucky.worldMorning(lucky,time.lastOvernight);
     return {lucky,chapterProgress,merchant:MerchantNPC.visit(time.lastOvernight,time.minutes,time.phase),version:data.version,farm,
       outdoors,legacyGarden:data.version===1,normalizedItems:true,done,plates,housekeeping:data.housekeeping,
-      fishing,bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight,data.version),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
+      fishing,villagePets:VillageLife.restorePets(data.villagePets),bathroom:Bathroom.restore(data.bathroom),bedtime:Bedtime.restore(data.bedtime,time.lastOvernight),companion:Companion.restore(data.companion),quick:QuickHousekeeping.restore(data.quick,time.lastOvernight,data.version),people:data.people,active:data.active,laundry:data.laundry,carriedItems,
       chapter:1,time,farmLayout,production:Production.restore(data.production),economy,upgrades,routine,
       laundryState:Laundry.restore(data.laundryState,time.lastOvernight),kitchen,
       plantResources:PlantResources.restore(data.plantResources,WorldScenes.plants,time.lastOvernight),

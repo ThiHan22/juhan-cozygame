@@ -34,10 +34,12 @@
     frame.style.setProperty('--preview-width',Math.min(225,156*width/height));
     img.width=width;
     img.height=height;
-    img.src=path;
-    img.addEventListener('error',()=>{
-      frame.closest('.sprite-preview').textContent='Preview unavailable';
+    frame.classList.add('is-pending');
+    img.addEventListener('load',()=>{
+      img.decode().then(()=>frame.classList.remove('is-pending'),unavailable);
     },{once:true});
+    img.addEventListener('error',unavailable,{once:true});
+    img.src=path;
     ground.hidden=!anchor;
     if(anchor) placeMarker(ground,anchor);
     for(const [label,point] of Object.entries(contacts??{})) {
@@ -46,6 +48,10 @@
       marker.title=label;
       placeMarker(marker,point);
       frame.append(marker);
+    }
+
+    function unavailable() {
+      frame.closest('.sprite-preview')?.replaceChildren('Preview unavailable');
     }
 
     function placeMarker(marker,[x,y]) {

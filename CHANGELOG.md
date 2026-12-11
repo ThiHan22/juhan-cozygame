@@ -1,5 +1,27 @@
 # Changelog
 
+## Phase 5.6.6 · Village NPC integration
+
+- Add all 18 approved NPC_V2 residents with fixed workplaces and neighborhood dialogue.
+- Use Ko Phone and Ko Ye for existing workshop orders and tea purchases. Keep the Village Market and Farmyard cart interactions.
+
+## Phase 5.6.5 · Navigation, camera and player movement
+
+- Accept taps at the village’s negative logical edge and keep routed walking continuous through turns.
+- Add a fitted Village overview and preserve a manually scouted view during movement. Continue the river into the scenery margins at wide zoom.
+- Align trunk-only collision and canopy depth, refine bridge rail ordering, and recover invalid village save positions nearby.
+
+## Phase 5.6.4 · Village decoration
+
+- Dress Village Road with household gardens, market courtyards, field workyards, shoreline planting and neighborhood paths using the approved artwork.
+- Refine dirt shoulders, soil beds and sandy banks while retaining the existing map dimensions and crossing geometry.
+
+## Phase 5.6.3 · Master village reconstruction
+
+- Rebuild Village Road as a broad connected map with approved compounds, market buildings, homes and field houses. Add an irregular pond, a stream feeding the bottom river, two walkable bridges, a dock and riverside stairs.
+- Preserve My Home travel and village services. Add explicit local courtyard and district portals, and reuse the existing fishing interaction at the dock.
+- Render approved sprites through viewport culling and bounded texture retention. Show developer preview anchors after their images decode.
+
 ## Phase 5.6.2A · Asset Repair V3
 
 - Staged 15 repaired village sprites under their original IDs, preserved their sources, and added three-background comparisons for all 17 candidates. Curved Road and Flowing River remain quarantined.

@@ -32,7 +32,9 @@ const HouseholdUI = (() => {
       const fresh=!dialog.open;
       owner=person;
       dialog.dataset.mode=mode;
-      el('household-title').textContent=title;
+      const heading=el('household-title');
+      heading.textContent=title;
+      heading.lang=mode==='resident'?'my':'';
       el('household-kicker').textContent=kicker;
       releaseDrag?.();
       releaseDrag=null;

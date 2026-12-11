@@ -23,7 +23,10 @@ const WorldTargets = (() => {
       const center=map.center(item);
       const anchor=map.project(center.x,center.y);
       const box=boxes.find(shape=>inFootprint(point,map.project,shape));
-      const hit=box||(!boxes.length&&Math.hypot(point.x-anchor.x,(point.y-anchor.y+3)*1.35)<=15);
+      const hitBox=item.screenHit;
+      const hit=hitBox?point.x>=hitBox.x&&point.x<=hitBox.x+hitBox.width&&
+        point.y>=hitBox.y&&point.y<=hitBox.y+hitBox.height:
+        box||(!boxes.length&&Math.hypot(point.x-anchor.x,(point.y-anchor.y+3)*1.35)<=15);
       if(!hit) continue;
       const id=item.prop??item.target??item.id;
       if(!hits.has(id)) hits.set(id,{depth:box?map.project(box.x+box.w,box.y+box.d).y:anchor.y,items:[]});

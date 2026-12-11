@@ -82,3 +82,28 @@ test('depth keeps occlusion across viewport edges and respects an offscreen atta
   assert(!intersects({...roofViewport,x:500},paintedBounds(project,house)));
   assert.equal(paintedBounds(project,attached),null,'unknown art must remain drawable');
 });
+
+test('consecutive detours can reuse one navigation workspace without carrying over predecessors',()=>{
+  const nav=engine('makeNavigation')(25,16,[{x:11,y:3,w:1,d:10}]);
+  const a={x:8,y:6},b={x:15,y:9};
+  const expected=nav.findPath(a,b);
+  assert(expected.length>1);
+  assert(nav.findPath(b,a).length>1);
+  assert.equal(nav.findPath(a,{x:11.5,y:6}),null);
+  assert.deepEqual(nav.findPath(a,b),expected);
+});
+
+test('canopy edges occlude a character behind the trunk and stay behind a character in front',()=>{
+  const {prepare}=engine('IsometricDepth');
+  const tree={id:'tree',x:10,y:10,w:.5,d:.5,canopyWidth:4};
+  const behind={id:'behind',x:10,y:8.9,draw(){}};
+  const ahead={id:'ahead',x:11.25,y:10,draw(){}};
+  assert.deepEqual(Array.from(prepare([tree])([ahead,behind]),item=>item.id),['behind','tree','ahead']);
+});
+
+test('a stationary resident sorts between player feet in front and behind at the same screen column',()=>{
+  const order=engine('IsometricDepth').prepare([{id:'resident',x:10-.13,y:10-.13,w:.26,d:.26}]);
+  const before={id:'before',x:9.5,y:9.5,draw(){}};
+  const after={id:'after',x:10.5,y:10.5,draw(){}};
+  assert.deepEqual(Array.from(order([after,before]),item=>item.id),['before','resident','after']);
+});

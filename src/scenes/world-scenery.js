@@ -10,8 +10,8 @@ const WorldScenery = (() => {
     },
     road:{
       src:'assets/environment/village/road-panorama.webp?v=world262',
-      x:786.8,y:474,width:2980,height:900,
-      sky:'#b2cfe0',mist:'#a5b89e',foregroundFade:.68,
+      x:-120,y:-330,width:3640,height:1820,
+      sky:'#b2cfe0',mist:'#a5b89e',foregroundFade:.35,
     },
   };
   const paintings=new Map();
@@ -56,41 +56,18 @@ const WorldScenery = (() => {
     return a.x<=b.x+b.width&&a.x+a.width>=b.x&&a.y<=b.y+b.height&&a.y+a.height>=b.y;
   }
 
-  function horizonGradient(context,x,y,above,below) {
-    const slope=House.view.tileY/House.view.tileX;
-    return context.createLinearGradient(x+slope*above,y-above,x-slope*below,y+below);
-  }
-
   function drawRoad(context,frame,scene,painting) {
-    const {view}=WorldScenes.maps.road;
-    const field=[frame.x-1,frame.y-1,frame.width+2,frame.height+2];
-    context.fillStyle=MyanmarMaterials.pattern(context,'grass');
-    context.fillRect(...field);
-    const sky=horizonGradient(context,view.x,view.y,245,48);
-    sky.addColorStop(0,scene.sky);
-    sky.addColorStop(.56,scene.mist);
-    sky.addColorStop(1,'#a5b89e00');
-    context.fillStyle=sky;
-    context.fillRect(...field);
-
+    const gradient=context.createLinearGradient(0,80,0,720);
+    gradient.addColorStop(0,scene.sky);
+    gradient.addColorStop(.56,scene.mist);
+    gradient.addColorStop(1,'#a1aa68');
+    context.fillStyle=gradient;
+    context.fillRect(frame.x-1,frame.y-1,frame.width+2,frame.height+2);
+    if(!intersects(frame,scene)) return;
     if(!painting.canvas&&painting.image.complete&&painting.image.naturalWidth) {
-      const canvas=prepare(painting.image,scene.foregroundFade);
-      const mask=canvas.getContext('2d');
-      mask.setTransform(canvas.width/scene.width,0,0,canvas.height/scene.height,0,0);
-      const edge=horizonGradient(mask,view.x-scene.x,view.y-scene.y,60,126);
-      edge.addColorStop(0,'#000');
-      edge.addColorStop(1,'#0000');
-      mask.fillStyle=edge;
-      mask.fillRect(0,0,scene.width,scene.height);
-      painting.canvas=canvas;
+      painting.canvas=prepare(painting.image,scene.foregroundFade);
     }
-    if(!painting.canvas) return;
-    const distance=53;
-    for(const index of [-1,1,0]) {
-      const panel={x:scene.x+index*distance*House.view.tileX,y:scene.y+index*distance*House.view.tileY,
-        width:scene.width,height:scene.height};
-      if(intersects(frame,panel)) context.drawImage(painting.canvas,panel.x,panel.y,panel.width,panel.height);
-    }
+    if(painting.canvas) context.drawImage(painting.canvas,scene.x,scene.y,scene.width,scene.height);
   }
 
   function draw(context,frame,zone) {

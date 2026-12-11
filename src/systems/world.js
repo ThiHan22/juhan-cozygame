@@ -49,14 +49,29 @@ function makeNavigation(width, depth, furniture, minX=0) {
     );
   };
   const reach = item => item.reach ?? (item.target ? .93 : .92);
+  const inBounds=(x,y,margin=0)=>x>=minX+margin&&y>=margin&&x<=minX+width-margin&&y<=depth-margin;
   function canStand(x, y, other) {
-    if (x < minX + .27 || y < .27 || x > minX + width - .27 || y > depth - .27) return false;
+    if (!inBounds(x,y,.27)) return false;
     if (other && Math.hypot(x - other.x, y - other.y) < .54) return false;
     return !someObstacle(x-radius,y-radius,x+radius,y+radius,box => solid(box)&&Math.hypot(
       Math.max(box.x - x, 0, x - box.x - box.w),
       Math.max(box.y - y, 0, y - box.y - box.d),
     ) < radius);
   }
+  function nearbyStanding(point,other,limit) {
+    if(!inBounds(point.x,point.y)) return null;
+    if(canStand(point.x,point.y,other)) return point;
+    for(let radius=.25;radius<=limit;radius+=.25) {
+      const count=Math.ceil(12+radius*8);
+      for(let index=0;index<count;index++) {
+        const angle=index*2*Math.PI/count;
+        const x=point.x+Math.cos(angle)*radius,y=point.y+Math.sin(angle)*radius;
+        if(canStand(x,y,other)) return {x,y};
+      }
+    }
+    return null;
+  }
+
   function segmentIsOpen(from, to, other, padding, ignored = null) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
@@ -139,23 +154,28 @@ function makeNavigation(width, depth, furniture, minX=0) {
     return {push,pop,get size(){return heap.length;}};
   }
 
+  const step=.32;
+  const firstCol=Math.floor(minX/step);
+  const cols=Math.ceil((minX+width)/step)-firstCol;
+  const rows=Math.ceil(depth/step);
+  const cells=cols*rows;
+  let workspace;
+
   function findPath(from, destination, other, interaction = null) {
-    if (!interaction && !canStand(destination.x,destination.y,other)) return null;
-    const step = .32;
-    // The district left edge can be negative. Retain the original lattice at x=0.
-    const firstCol = Math.floor(minX / step);
-    const cols = Math.ceil((minX+width) / step)-firstCol;
-    const rows = Math.ceil(depth / step);
+    if(!interaction&&!canStand(destination.x,destination.y,other)) return null;
     const pointAt = index => ({ x: (index % cols + firstCol + .5) * step, y: (Math.floor(index / cols) + .5) * step });
     const nearby = point => Math.hypot(point.x - destination.x, point.y - destination.y);
     const goal = point => interaction ? canInteract(point,interaction,.045) : nearby(point) <= .25 && clearSegment(point,destination,other);
     if (!interaction && clearSegment(from, destination, other)) return [destination];
     if (goal(from)) return [];
 
-    const scores = new Float64Array(cols * rows).fill(Infinity);
-    const previous = new Int32Array(cols * rows).fill(-1);
-    const open = pathFrontier();
-    const opened = new Int32Array(cols * rows);
+    // Keep one workspace per map. Repeated clicks reuse the arrays, while
+    // independent maps and direct-line routes need no additional allocations.
+    workspace??={scores:new Float64Array(cells),previous:new Int32Array(cells),opened:new Int32Array(cells)};
+    const {scores,previous,opened}=workspace;
+    scores.fill(Infinity);
+    opened.fill(0);
+    const open=pathFrontier();
     let insertions=0;
     const enqueue=(index,cost,point)=>{
       if(!opened[index]) opened[index]=++insertions;
@@ -169,6 +189,7 @@ function makeNavigation(width, depth, furniture, minX=0) {
         const index = y * cols + x;
         const p = pointAt(index);
         if (!clearSegment(from, p, other)) continue;
+        previous[index]=-1;
         scores[index] = Math.hypot(p.x - from.x, p.y - from.y);
         enqueue(index,scores[index],p);
       }
@@ -210,7 +231,7 @@ function makeNavigation(width, depth, furniture, minX=0) {
     return null;
   }
 
-  return { byId, center, distance, reach, canStand, canInteract, clearSegment, findPath, reindexCollision };
+  return { byId, center, distance, reach, inBounds, canStand, nearbyStanding, canInteract, clearSegment, findPath, reindexCollision };
 }
 
 const House = (() => {

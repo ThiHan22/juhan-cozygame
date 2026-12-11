@@ -53,10 +53,11 @@ const Fishing = (() => {
     return true;
   }
 
-  function start(state,owner,random=Math.random,chance=.60) {
+  function start(state,owner,random=Math.random,chance=.60,zone='garden') {
     if(!ContextActions.allowed(owner,'fish')||!state.rod||state.attempt||held(state,owner)||pending(state,owner)) return false;
     const wait=duration.min+random()*(duration.max-duration.min);
     state.attempt={owner,phase:'waiting',wait,remaining:wait,progress:0,chance};
+    if(zone==='road') state.attempt.zone=zone;
     return true;
   }
 
@@ -147,6 +148,7 @@ const Fishing = (() => {
     state.attempt={owner:cast.owner,phase:bite?'bite':'waiting',wait,
       remaining:bite?0:Math.min(Number.isFinite(cast.remaining)?Math.max(0,cast.remaining):wait,wait),
       progress:0,suspended:cast.suspended===true};
+    if(cast.zone==='road') state.attempt.zone=cast.zone;
     if(Number.isFinite(cast.chance)&&cast.chance>=0&&cast.chance<1) state.attempt.chance=cast.chance;
     if(hooked) state.attempt.hooked=hooked;
     if(bite) {
