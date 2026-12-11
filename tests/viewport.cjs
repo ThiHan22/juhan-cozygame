@@ -382,3 +382,20 @@ test('camera gestures invalidate a ground double-tap candidate while ordinary ta
   touch('pointerdown',{pointerId:2,clientX:448});
   assert(view.gestureRevision()>afterDrag);
 });
+
+test('a wide travel boundary preserves local fit scale and keeps the far district reachable',()=>{
+  const {view,Viewport}=camera(true);
+  const frame={x:450,y:275,width:850,height:500};
+  view.setView({width:900,height:550,frame,bounds:{x:450,y:275,width:900,height:550}});
+  const scale=view.scale();
+  view.setView({width:3600,height:1700,frame,bounds:{x:1800,y:850,width:3600,height:1700}});
+  assert.equal(view.scale(),scale);
+  const far={x:3200,y:1250};
+  view.focus(far);
+  assert(view.visible(far));
+  view.zoomBy(40,far);
+  assert(Math.abs(view.scale()-scale*Viewport.config.maxZoom)<1e-8);
+  assert(view.visible(far));
+  view.zoomBy(.001,far);
+  assert(Math.abs(view.scale()-scale*Viewport.config.minZoom)<1e-8);
+});

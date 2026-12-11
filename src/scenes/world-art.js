@@ -1214,6 +1214,7 @@ const HouseArt = (() => {
     }));
   }
 
+  const roadPaintedBounds=new WeakMap();
   const orders={
     house:IsometricDepth.prepare(House.furniture),
     road:IsometricDepth.prepare([...WorldScenes.maps.road.furniture.flatMap(segmentFences),WorldScenes.roadGate]),
@@ -1416,9 +1417,11 @@ const HouseArt = (() => {
     const pillows=zone==='house'?bedPillows(House.byId.bed,state.done.has('bedmake')):null;
     let rodTip=null;
     for(const [index,item] of drawables.entries()) {
-      if(zone==='road'&&state.visible) {
-        const anchor=item.draw?p(item.x,item.y):p(item.x+item.w/2,item.y+item.d/2);
-        if(!state.visible(anchor,item.draw?85:220)) continue;
+      if(zone==='road'&&state.worldFrame) {
+        // Retain offscreen nodes in the depth graph. Their constraints can order visible objects.
+        if(!item.draw&&!roadPaintedBounds.has(item)) roadPaintedBounds.set(item,VillageArt.paintedBounds(p,item));
+        const bounds=item.draw?VillageArt.paintedBounds(p,item):roadPaintedBounds.get(item);
+        if(bounds&&!WorldScenery.intersects(state.worldFrame,bounds)) continue;
       }
       const obscures=zone!=='house'&&index>playerIndex&&playerIndex>=0&&!item.draw&&foregroundObstruction(item,state.active);
       const source=!!state.farmEdit?.preview&&state.farmEdit.selected?.id===item.id;

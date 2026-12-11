@@ -26,6 +26,9 @@ const VillageLife = (() => {
   ];
   const flowers=[[4.8,10],[15,12.3],[21.3,21.1],[32.4,11.2],[39,19],[36.1,25],[9,24.6]];
   const distance=(from,to)=>Math.hypot(to.x-from.x,to.y-from.y);
+  const residentClearance=.50;
+  const stopSpacing=.8;
+  const routeAttempts=3;
   const phaseNames=['morning','afternoon','evening','night'];
   const daySprites={
     cat:{idle:'idle',rest:'sleep',work:'sit',walk:'walk'},
@@ -35,12 +38,13 @@ const VillageLife = (() => {
   };
   const sizes={resident:56,cat:26,hen:24,bird:16,chick:13,butterfly:15,firefly:11};
 
-  function nearest(map,point) {
-    if(map.canStand(point.x,point.y)) return {x:point.x,y:point.y};
+  function nearest(map,point,available=()=>true) {
+    const open=(x,y)=>map.canStand(x,y)&&available({x,y});
+    if(open(point.x,point.y)) return {x:point.x,y:point.y};
     for(let r=.3;r<=2.1;r+=.3) for(let i=0;i<12;i++) {
       const angle=i*Math.PI/6;
       const x=point.x+Math.cos(angle)*r,y=point.y+Math.sin(angle)*r;
-      if(map.canStand(x,y)) return {x,y};
+      if(open(x,y)) return {x,y};
     }
     return null;
   }
@@ -48,7 +52,7 @@ const VillageLife = (() => {
   function create(map,homes,door,random=Math.random) {
     const roster=residents.map((resident,index)=>{
       const origin=nearest(map,door(homes.find(home=>home.id===resident.home)));
-      return {...resident,...origin,origin,kind:'resident',size:sizes.resident,wait:index*.7,path:[],face:1,pose:'idle'};
+      return {...resident,...origin,origin,kind:'resident',size:sizes.resident,wait:index*.7,path:[],face:1,pose:'idle',retryDelay:.65+index*.17};
     });
     const animals=wildlife.map(animal=>{
       const origin=nearest(map,animal);
@@ -62,33 +66,71 @@ const VillageLife = (() => {
     return {map,roster,animals,random,phase:null,time:0};
   }
 
-  function step(actor,seconds,speed) {
+  function step(actor,seconds,speed,allow) {
     const next=actor.path[0];
     if(!next) return false;
     const length=distance(actor,next);
     const amount=Math.min(length,seconds*speed);
-    if(length<=.02||amount===length) {
+    const arrives=length<=.02||amount===length;
+    const point=arrives?next:{x:actor.x+(next.x-actor.x)*amount/length,y:actor.y+(next.y-actor.y)*amount/length};
+    if(allow&&!allow(point)) return null;
+    if(arrives) {
       Object.assign(actor,next);
       actor.path.shift();
     } else {
       actor.face=(next.x-actor.x)-(next.y-actor.y)<0?-1:1;
-      actor.x+=(next.x-actor.x)*amount/length;
-      actor.y+=(next.y-actor.y)*amount/length;
+      Object.assign(actor,point);
     }
     return true;
   }
 
-  function updateResident(actor,state,seconds,changed) {
+  function blocksStep(actor,point,peer) {
+    const dx=point.x-actor.x,dy=point.y-actor.y;
+    const length=dx*dx+dy*dy;
+    if(!length) return false;
+    const t=Math.min(1,Math.max(0,((peer.x-actor.x)*dx+(peer.y-actor.y)*dy)/length));
+    // Let actors already too close move apart, including after a scene load.
+    return t>0&&Math.hypot(actor.x+t*dx-peer.x,actor.y+t*dy-peer.y)<residentClearance;
+  }
+
+  function delayRoute(actor,state) {
+    actor.path=[];
+    actor.pose='idle';
+    actor.routeAt=actor.attempts<routeAttempts?state.time+actor.retryDelay:Infinity;
+    if(actor.attempts>=routeAttempts) actor.goal=null;
+  }
+
+  function updateResident(actor,state,seconds) {
     const mode=actor[state.phase]??actor.origin;
-    if(changed) {
-      const finish=nearest(state.map,mode);
-      actor.path=finish?state.map.findPath(actor,finish,null)??[]:[];
+    const peers=state.roster.filter(peer=>peer!==actor);
+    if(state.time>=actor.routeAt) {
+      actor.attempts++;
+      const goal=nearest(state.map,mode,point=>peers.every(peer=>
+        distance(peer.goal??peer,point)>=stopSpacing));
+      const path=goal&&state.map.findPath(actor,goal,actor.blocker);
+      if(!path) {
+        delayRoute(actor,state);
+        return;
+      }
+      actor.goal=goal;
+      actor.path=path;
+      actor.routeAt=Infinity;
       actor.wait=1;
     }
-    if(step(actor,seconds,1.48)) {
+    if(!actor.goal) return;
+    const moved=step(actor,seconds,1.48,point=>{
+      actor.blocker=peers.find(peer=>blocksStep(actor,point,peer))??null;
+      return !actor.blocker&&state.map.clearSegment(actor,point,null);
+    });
+    if(moved===null) {
+      delayRoute(actor,state);
+      return;
+    }
+    if(moved) {
       actor.pose=actor.walk;
       return;
     }
+    if(actor.routeAt!==Infinity) return;
     actor.wait-=seconds;
     if(actor.wait<=0) {
       const poses=mode.poses??['idle'];
@@ -130,7 +172,10 @@ const VillageLife = (() => {
     const changed=activePhase!==state.phase;
     state.phase=activePhase;
     state.time+=seconds;
-    for(const actor of state.roster) updateResident(actor,state,seconds,changed);
+    if(changed) for(const actor of state.roster) {
+      Object.assign(actor,{attempts:0,routeAt:state.time,path:[],goal:null,blocker:null});
+    }
+    for(const actor of state.roster) updateResident(actor,state,seconds);
     for(const actor of state.animals) moveAnimal(actor,state,seconds);
   }
 

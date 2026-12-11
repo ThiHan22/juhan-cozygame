@@ -278,7 +278,7 @@ test('rest and sleep use furniture poses while a gesture never overrides ongoing
   assert.equal(CharacterVisual.resolve({...person,gesture},2000).pose,'repair');
   assert.equal(CharacterVisual.resolve({...person,gesture},2500).pose,'idle');
   assert.equal(CharacterVisual.resolve({...person,gesture,householdPose:'cook'},2000).pose,'cook');
-  assert.equal(CharacterVisual.resolve({...person,moving:true,still:true,stride:3},2000).frame,0);
+  assert.equal(CharacterVisual.resolve({...person,householdPose:'mop'},2000,{reduceMotion:true}).frame,0);
 });
 
 test('both characters use eight fixed-scale running cels and mirror from their authored facing',()=>{
@@ -330,5 +330,31 @@ test('gentle expression overlays fit their source cels and leave authored emotio
     const state=CharacterVisual.resolve(person,1000);
     assert(GentleMouths[state.sprite.art.path]);
     assert.match(CharacterVisual.resolve(person,1000,{mood:'happy'}).head,/happy-face/);
+  }
+});
+
+
+test('normal and reduced motion share the six grounded gait frames and keep idle registration',()=>{
+  const {CharacterVisual}=load();
+  for(const id of ['juju','thithi']) for(const zone of ['house','garden','road']) {
+    for(const facing of ['se','sw','ne','nw']) {
+      const person={id,zone,facing,energy:100,outfitId:0};
+      const idle=CharacterVisual.resolve(person,1000,{reduceMotion:true});
+      for(let index=0;index<6;index++) {
+        const stride=(index+.1)*CharacterVisual.walkSpeed/8;
+        const moving={...person,moving:true,stride};
+        const normal=CharacterVisual.resolve(moving,1000);
+        const reduced=CharacterVisual.resolve(moving,1000,{reduceMotion:true});
+        assert.equal(reduced.frame,index);
+        assert.deepEqual(reduced.step,normal.step);
+        assert.equal(reduced.sharedBody,true);
+        assert.equal(reduced.head,idle.head);
+        assert.equal(reduced.wearBag,idle.wearBag);
+      }
+      const stopped=CharacterVisual.resolve({...person,stride:4},1000,{reduceMotion:true});
+      assert.equal(stopped.pose,'idle');
+      assert.equal(stopped.facing,facing);
+      assert.deepEqual(stopped.step,idle.step);
+    }
   }
 });

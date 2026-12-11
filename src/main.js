@@ -4467,7 +4467,6 @@
 
   function actors() {
     const drawables=people.filter(person=>person.zone===active.zone&&bathroom.privacy?.owner!==person.id).map(person => {
-      person.still=!settings.animations||reduced();
       person.dampCarry=Laundry.held(clothing,person.id).length;
       const householdPose=household.owner()===person&&household.dialog.open?
         ({laundry:'wash',cook:kitchen.job?cookingPose(kitchen.job):null})[household.dialog.dataset.mode]:null;
@@ -4479,6 +4478,7 @@
       return {id:person.id,...anchor,
         draw:(ctx,point,pillow)=>PeopleArt.draw(ctx,point,person,now,person===active,liveCast(person),
           {pose,floorSeat:anchor.floorSeat,seatHeight:anchor.seatHeight,pillow,tension,
+            reduceMotion:!settings.animations||reduced(),
             mood:anchor.floorSeat&&person.householdPose==='eat'?'neutral':undefined,
             wearBag:person.zone!=='house',clock:ambientTime})};
     });
@@ -4493,9 +4493,7 @@
     }
     if(active.zone==='road'&&villageLife) {
       for(const actor of VillageLife.visibleActors(villageLife,settings.animations&&!reduced())) {
-        if(viewport.visible(map().project(actor.x,actor.y),78)) {
-          drawables.push({...actor,draw:(ctx,point)=>VillageArt.renderActor(ctx,point,actor)});
-        }
+        drawables.push({...actor,villageActor:true,draw:(ctx,point)=>VillageArt.renderActor(ctx,point,actor)});
       }
     }
     for(const site of Object.values(WorldScenes.resourceSites[active.zone]??{})) {
@@ -5020,11 +5018,12 @@
     if(active.moving&&!farmEdit&&!pause&&!overlayOpen()) viewport.follow(map().project(active.x,active.y,22),.24);
     layoutMarkers();
     viewport.startFrame(context);
-    if(active.zone!=='house') WorldScenery.draw(context,viewport.worldFrame(),active.zone);
+    const worldFrame=viewport.worldFrame();
+    if(active.zone!=='house') WorldScenery.draw(context,worldFrame,active.zone);
     const {width,height}=map().view;
     context.drawImage(backdrops[active.zone],0,0,width,height);
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
-    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecord:routine.meals[routine.dining?.id],lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,upgrades,farmEdit,active,visible:viewport.visible,villageLight:light},actors(),marker,
+    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecord:routine.meals[routine.dining?.id],lamps:light.lamps,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,upgrades,farmEdit,active,worldFrame,villageLight:light},actors(),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,light.windows,animated?ambientTime:0);
     hint();
     const cast=liveCast(active)?fishing.attempt:null;

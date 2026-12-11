@@ -52,6 +52,10 @@ const WorldScenery = (() => {
     return canvas;
   }
 
+  function intersects(a,b) {
+    return a.x<=b.x+b.width&&a.x+a.width>=b.x&&a.y<=b.y+b.height&&a.y+a.height>=b.y;
+  }
+
   function draw(context,frame,zone) {
     const scene=scenes[zone];
     const painting=paintings.get(zone)??load(zone,scene);
@@ -67,11 +71,12 @@ const WorldScenery = (() => {
     gradient.addColorStop(1,scene.ground);
     context.fillStyle=gradient;
     context.fillRect(...field);
+    if(!intersects(frame,scene)) return;
     if(!painting.canvas&&painting.image.complete&&painting.image.naturalWidth) {
       painting.canvas=prepare(painting.image,scene.foregroundFade);
     }
     if(painting.canvas) context.drawImage(painting.canvas,x,y,width,height);
   }
 
-  return {draw};
+  return {draw,intersects};
 })();

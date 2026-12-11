@@ -3,6 +3,37 @@
 function makeNavigation(width, depth, furniture) {
   const radius = .24;
   const solid=box=>box.blocks?.()??true;
+  const bucketSize=4;
+  const bucket=coordinate=>Math.floor(coordinate/bucketSize);
+  const buckets=new Map();
+
+  function reindexCollision() {
+    buckets.clear();
+    for(const box of furniture) {
+      const left=bucket(box.x),top=bucket(box.y);
+      const entry={box,left,top};
+      for(let y=top;y<=bucket(box.y+box.d);y++) for(let x=left;x<=bucket(box.x+box.w);x++) {
+        const key=x+','+y;
+        if(!buckets.has(key)) buckets.set(key,[]);
+        buckets.get(key).push(entry);
+      }
+    }
+  }
+
+  function someObstacle(minX,minY,maxX,maxY,intersects) {
+    const left=bucket(minX),top=bucket(minY);
+    for(let y=top;y<=bucket(maxY);y++) for(let x=left;x<=bucket(maxX);x++) {
+      const entries=buckets.get(x+','+y);
+      if(!entries) continue;
+      for(const entry of entries) {
+        // Test a box at the first bucket shared by the query and the box.
+        if(x===Math.max(left,entry.left)&&y===Math.max(top,entry.top)&&intersects(entry.box)) return true;
+      }
+    }
+    return false;
+  }
+
+  reindexCollision();
   const byId = Object.fromEntries(furniture.map(item => [item.id,item]));
   const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
   const center = item => {
@@ -21,7 +52,7 @@ function makeNavigation(width, depth, furniture) {
   function canStand(x, y, other) {
     if (x < .27 || y < .27 || x > width - .27 || y > depth - .27) return false;
     if (other && Math.hypot(x - other.x, y - other.y) < .54) return false;
-    return !furniture.some(box => solid(box)&&Math.hypot(
+    return !someObstacle(x-radius,y-radius,x+radius,y+radius,box => solid(box)&&Math.hypot(
       Math.max(box.x - x, 0, x - box.x - box.w),
       Math.max(box.y - y, 0, y - box.y - box.d),
     ) < radius);
@@ -52,7 +83,7 @@ function makeNavigation(width, depth, furniture) {
     const minY = Math.min(from.y, to.y);
     const maxY = Math.max(from.y, to.y);
     // Inflate the furniture by the player's radius using two strips and four corner circles.
-    return !furniture.some(box => {
+    return !someObstacle(minX-padding,minY-padding,maxX+padding,maxY+padding,box => {
       const {id,x,y,w,d}=box;
       if(id===ignored||!solid(box)) return false;
       const right = x + w;
@@ -88,7 +119,7 @@ function makeNavigation(width, depth, furniture) {
     if (goal(from)) return [];
 
     const scores = new Float64Array(cols * rows).fill(Infinity);
-    const previous = new Int16Array(cols * rows).fill(-1);
+    const previous = new Int32Array(cols * rows).fill(-1);
     const open = new Set();
     const result = [];
     const startCol = Math.floor(from.x / step);
@@ -141,7 +172,7 @@ function makeNavigation(width, depth, furniture) {
     return null;
   }
 
-  return { byId, center, distance, reach, canStand, canInteract, clearSegment, findPath };
+  return { byId, center, distance, reach, canStand, canInteract, clearSegment, findPath, reindexCollision };
 }
 
 const House = (() => {

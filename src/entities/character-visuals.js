@@ -168,7 +168,7 @@ const CharacterVisual = (() => {
   }
 
   function resolve(person,now,{fishing=false,pose:previewPose,facing:previewFacing,mood:previewMood,
-    wearBag=person.zone==='garden'||person.zone==='road',forceRig=false,sourceFrames=false,tension=0,clock=now}={}) {
+    wearBag=person.zone==='garden'||person.zone==='road',forceRig=false,sourceFrames=false,tension=0,clock=now,reduceMotion=false}={}) {
     const {action}=person;
     const castElapsed=now-person.castAt;
     const cast=fishing&&castElapsed>=0&&castElapsed<450;
@@ -203,7 +203,7 @@ const CharacterVisual = (() => {
     const cycle=animation.frameDuration*animation.frameCount;
     const position=moving?walkSeconds*1000/animation.frameDuration:
       fitted?Math.min(animation.frameCount-1,progress*animation.frameCount):elapsed/animation.frameDuration;
-    const frame=person.still||(sharedBody&&!moving)?0:moving||animation.loop?Math.floor(position)%animation.frameCount:
+    const frame=!moving&&(reduceMotion||sharedBody)?0:moving||animation.loop?Math.floor(position)%animation.frameCount:
       Math.min(Math.floor(position),animation.frameCount-1);
     const seated=pose==='sit'||pose==='eat'||pose==='tea';
     // The two seats face the table. An eating sprite keeps its face visible above the table edge.
@@ -211,9 +211,9 @@ const CharacterVisual = (() => {
     const mirror=seated&&facing==='nw'?-1:direction.mirror;
     const sprite=animation.selection?CharacterPackPoses.show(animation.selection,frame):null;
     const runCel=illustratedRun?CharacterAssets.runFrames[person.id][frame]:null;
-    const step=sharedBody&&moving&&!person.still?(pose==='run'?runGait:gait)[frame]:standing;
+    const step=sharedBody&&moving?(pose==='run'?runGait:gait)[frame]:standing;
     return {id:person.id,state:visualState(pose,mood),pose,facing,view,mirror,mood,animation,frame,sprite,runCel,elapsed,seated,
-      outfitId,wearBag,moving,sharedBody,step,steps:person.still?0:walkSeconds*Math.PI*2*8/6,
+      outfitId,wearBag,moving,sharedBody,step,steps:walkSeconds*Math.PI*2*8/6,
       progress:timed?progress:Math.min(1,elapsed/cycle),clock,
       head:CharacterAssets.head(person.id,view,mood)};
   }

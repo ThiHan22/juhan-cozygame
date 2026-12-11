@@ -7,17 +7,26 @@ const VillageArt = (() => {
     return [name,image];
   }));
 
+  function dimensions(sheet,frame,size,width,heightScale) {
+    const source=VillageAtlas[sheet][frame];
+    if(!source) return null;
+    const [, ,w,h]=source;
+    return {w:width?size:size*w/h,h:(width?size*h/w:size)*heightScale};
+  }
+
   function draw(ctx,sheet,frame,x,y,size,{width=false,face=1,heightScale=1}={}) {
     const image=sheets[sheet];
-    if(!image.complete||!image.naturalWidth||!Object.hasOwn(VillageAtlas[sheet],frame)) return null;
+    if(!image.complete||!image.naturalWidth) return null;
+    const bounds=dimensions(sheet,frame,size,width,heightScale);
+    if(!bounds) return null;
     const [left,top,w,h]=VillageAtlas[sheet][frame];
-    const dw=width?size:size*w/h,dh=(width?size*h/w:size)*heightScale;
+    const {w:dw,h:dh}=bounds;
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(face,1);
     ctx.drawImage(image,left,top,w,h,-dw/2,-dh,dw,dh);
     ctx.restore();
-    return {w:dw,h:dh};
+    return bounds;
   }
 
   function glow(ctx,x,y,size,strength,color='255,204,125') {
@@ -28,12 +37,28 @@ const VillageArt = (() => {
     ctx.fillRect(x-size,y-size,size*2,size*2);
   }
 
-  function place(ctx,project,item,time,light) {
+  function placement(project,item) {
     const building=item.type!=='village-decor';
-    const {x,y}=project(item.x+item.w*(building?.59:.50),item.y+item.d*(building?.86:.50));
+    return {...project(item.x+item.w*(building?.59:.50),item.y+item.d*(building?.86:.50)),
+      size:building?(item.w+item.d)*26.4:item.size,building};
+  }
+
+  function paintedBounds(project,item) {
+    if(item.draw&&!item.villageActor) return null;
+    if(!item.draw&&!['village-house','village-building','village-decor'].includes(item.type)) return null;
+    const {x,y,size,building}=item.draw?{...project(item.x,item.y),size:item.size}:placement(project,item);
+    const bounds=dimensions(item.draw?'life':'environment',item.frame??item.art,size,building,item.squat??1);
+    if(!bounds) return null;
+    // Include projected props, foliage sway, shadows, steam and pool lighting.
+    const pad=36,lift=item.draw?Math.max(0,item.z??0):0;
+    const halfWidth=bounds.w/2+pad+bounds.h*.012;
+    return {x:x-halfWidth,y:y-bounds.h-pad-lift,width:2*halfWidth,height:bounds.h+2*pad+lift};
+  }
+
+  function place(ctx,project,item,time,light) {
+    const {x,y,size,building}=placement(project,item);
     const foliage=['mango','palm','banana','bamboo','hibiscus','jasmine'].includes(item.art);
     const lit=light?.phase==='night'||light?.phase==='evening';
-    const size=building?(item.w+item.d)*26.4:item.size;
     ctx.save();
     if(foliage&&time) {
       ctx.translate(x,y);
@@ -103,5 +128,5 @@ const VillageArt = (() => {
     }
   }
 
-  return {place,renderActor,picture,ground};
+  return {place,renderActor,picture,ground,paintedBounds};
 })();

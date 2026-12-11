@@ -267,8 +267,8 @@ const PeopleArt = (() => {
   }
 
   function draw(ctx,point,person,now,active,fishing=false,visual={}) {
-    const still=person.still||preferStill.matches;
-    const state=CharacterVisual.resolve(still&&!person.still?{...person,still}:person,now,{...visual,forceRig:visual.floorSeat||visual.forceRig,fishing});
+    const still=visual.reduceMotion||preferStill.matches;
+    const state=CharacterVisual.resolve(person,now,{...visual,forceRig:visual.floorSeat||visual.forceRig,fishing,reduceMotion:still});
     const {pose,view,mirror,seated,mood,elapsed,frame}=state;
     const juju=person.id==='juju';
     const wear=juju&&!state.outfitId&&(state.sharedBody||pose==='run')?{...person,...gentleClothes}:person;

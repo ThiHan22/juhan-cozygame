@@ -284,6 +284,7 @@ const WorldScenes = (() => {
 
   function setFarmLayout(positions) {
     for(const [id,item] of Object.entries(movable)) Object.assign(item,positions[id]??originalPositions[id]);
+    garden.reindexCollision();
     Object.assign(Lucky.spots.doghouse,doghouseFoot(movable.doghouse));
     for(const site of Object.values(resourceSites.garden)) PlantResources.moveFallen(site,garden);
   }

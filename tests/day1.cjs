@@ -4300,3 +4300,75 @@ test('hens use distinct authored activity poses within the relocated coop footpr
   assert.equal(Production.henState(coop,0,1,{remaining:0},0,false,true).activity,'egg-ready');
   assert.equal(Production.henState(coop,0,1,null,0,true,true).cel,'Sleep');
 });
+
+test('residents reserve separate stops and yield to each other on scheduled crossings',()=>{
+  const {WorldScenes,VillageLife}=load();
+  const {road}=WorldScenes.maps;
+  const state=VillageLife.create(road,WorldScenes.villageHomes,WorldScenes.villageDoor,()=>.5);
+  const [first,second]=state.roster;
+  for(const actor of state.roster) actor.morning={x:4.27,y:3.23,poses:['idle']};
+  const minimum=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  for(let i=0;i<1200;i++) {
+    VillageLife.tick(state,'morning',.05);
+    for(const [index,actor] of state.roster.entries()) {
+      for(const peer of state.roster.slice(index+1)) assert(minimum(actor,peer)>=.50-1e-9);
+    }
+  }
+  assert(minimum(first,second)>=.50);
+  const stops=state.roster.map(({id,x,y,goal,attempts})=>({id,x,y,goal,attempts}));
+  assert(stops.every(actor=>actor.goal&&minimum(actor,actor.goal)<.03),JSON.stringify(stops));
+
+  for(const phase of ['afternoon','evening','night']) {
+    for(let i=0;i<1200;i++) VillageLife.tick(state,phase,.05);
+    assert(state.roster.every(actor=>actor.goal&&minimum(actor,actor.goal)<.03),phase);
+  }
+});
+
+test('blocked resident trips retry at bounded intervals and restart on a new phase',()=>{
+  const {WorldScenes,VillageLife}=load();
+  const {road}=WorldScenes.maps;
+  let attempts=0;
+  let blocked=true;
+  const map={...road,findPath(...args) {
+    attempts++;
+    return blocked?null:road.findPath(...args);
+  }};
+  const state=VillageLife.create(map,WorldScenes.villageHomes,WorldScenes.villageDoor,()=>.5);
+  VillageLife.tick(state,'morning',.05);
+  assert.equal(attempts,4);
+  for(let i=0;i<8;i++) VillageLife.tick(state,'morning',.05);
+  assert.equal(attempts,4);
+  for(let i=0;i<1200;i++) VillageLife.tick(state,'morning',.05);
+  assert.equal(attempts,12);
+  assert(state.roster.every(actor=>actor.pose==='idle'));
+  blocked=false;
+  for(let i=0;i<1200;i++) VillageLife.tick(state,'afternoon',.05);
+  assert(state.roster.every(actor=>actor.goal&&Math.hypot(actor.x-actor.goal.x,actor.y-actor.goal.y)<.03));
+  assert(attempts<=24);
+});
+
+test('Day 1, 2 and 5 slots restore stable scene IDs and usable routes after each overnight',()=>{
+  const {LocalGame,WorldScenes,GameTime,Farm}=load();
+  let slot=LocalGame.decode({version:LocalGame.version,farm:Farm.initial(),done:[],active:'juju',
+    people:{juju:{zone:'road',x:4.27,y:3.23},thithi:{zone:'house',x:7.7,y:9.7}},
+    time:{lastOvernight:1,minutes:360,phase:'morning'}});
+  slot.farm.money=725;
+  for(let day=1;day<=5;day++) {
+    assert(LocalGame.write(0,slot));
+    slot=LocalGame.read(0);
+    assert.equal(slot.time.lastOvernight,day);
+    assert.equal(slot.farm.money,725);
+    if([1,2,5].includes(day)) {
+      for(const [id,zone] of [['juju','road'],['thithi','house']]) {
+        const point=WorldScenes.restorePoint(zone,slot.people[id]);
+        assert.equal(slot.people[id].zone,zone);
+        const map=WorldScenes.maps[zone];
+        assert(map.findPath(point,{x:point.x+.32,y:point.y}));
+      }
+    }
+    if(day===5) break;
+    slot.time.minutes=GameTime.midnight(day);
+    slot.time.phase='night';
+    assert(GameTime.overnight(slot.time,slot.farm,Object.values(slot.people),day));
+  }
+});

@@ -278,3 +278,9 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Integrate the supplied Village panorama into the shared camera transform.
 - [x] Use ordinary scrolling for pan and explicit gestures for zoom.
 - [x] Preserve touch taps, camera limits and native panel scrolling.
+
+## Phase 5.6.1A · Engine foundation
+
+- [x] Validate large-grid routes, dense depth ordering and conservative viewport culling.
+- [x] Preserve essential gait under reduced motion and bound resident route retries.
+- [x] Exercise the existing village, camera gestures, day transitions and save compatibility.
