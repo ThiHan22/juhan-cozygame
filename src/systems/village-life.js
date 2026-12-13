@@ -36,8 +36,10 @@ const VillageLife = (() => {
   const dayNumber=value=>Number.isSafeInteger(value)&&value>=1?value:0;
   const portrait=id=>`village-final/animals/${id}`;
 
-  function place(point) {
-    return rows.map(([id,sprite,habitat,at,size,pet,medium='ground'],index)=>{
+  function place(point,placement={}) {
+    return rows.map(([id,sprite,habitat,originalAt,size,pet,medium='ground'],index)=>{
+      const metadata=placement[id];
+      const at=metadata?.at??metadata?.spawn??originalAt;
       const asset=portrait(sprite);
       const art=SweetHomePackData.assets[asset];
       const [l,t,r,b]=art.bounds;
@@ -48,10 +50,10 @@ const VillageLife = (() => {
         x:position.x-.17,y:position.y-.24,w:.34,d:.48,contact:medium==='ground'||medium==='daylight',blocks:()=>false};
       // Only approved frame sequences belong here. Ambient movement leaves the pose intact.
       const poses={idle:{frames:[asset],fps:1}};
-      const target=pet?{...position,id:`village-pet-${id}`,kind:'village-pet',pet:id,reach:.92,
+      const target=pet?{...point(metadata?.interaction??at),id:`village-pet-${id}`,kind:'village-pet',pet:id,reach:.92,
         label:pet.name,symbol:'paw',bubble:Math.ceil((anchor[1]-t)*factor)+11,
         screenHit:{x:at[0]+(l-anchor[0])*factor-4,y:at[1]+(t-anchor[1])*factor-3,width:size+8,height:(b-t)*factor+7}}:null;
-      return {id,sprite,habitat,at,medium,pet,poses,target,artItem,offset:index*1.37};
+      return {id,sprite,habitat,at,medium,pet,poses,target,artItem,metadata,offset:index*1.37};
     });
   }
 

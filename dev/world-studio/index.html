@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#263d33">
+  <title>Sweet Home World Studio</title>
+  <link rel="icon" href="/assets/home.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/studio.css">
+  <script defer src="/panels.js"></script>
+  <script defer src="/area-editor.js"></script>
+  <script defer src="/studio.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="identity"><img src="/assets/home.svg" alt=""><div><h1>Sweet Home <span>World Studio</span></h1><p>Local developer workspace</p></div></div>
+    <div class="file-actions">
+      <button id="undo" title="Undo (⌘/Ctrl Z)">Undo</button><button id="redo" title="Redo (⌘/Ctrl Shift Z)">Redo</button>
+      <button id="open-preview">Play draft ↗</button><button id="save" class="primary">Save draft</button><button id="publish" class="publish">Publish locally</button>
+      <button id="publish-repository" class="publish" hidden>Publish to Git files</button>
+    </div>
+  </header>
+
+  <nav class="toolbar" aria-label="World tools">
+    <label for="area">Area</label><select id="area" aria-label="Area"></select>
+    <div class="tools" aria-label="Edit mode">
+      <button data-tool="select" aria-pressed="true">Select</button><button data-tool="hand" aria-pressed="false">Pan</button>
+      <button data-tool="place" aria-pressed="false">Place asset</button><button data-tool="terrain" aria-pressed="false">Terrain</button>
+    </div>
+    <button id="overview">Overview</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+    <label class="check"><input id="snap" type="checkbox"> Snap to ½ tile</label>
+    <label for="time">Light</label><select id="time"><option value="">Draft game clock</option><option value="660">Daylight</option><option value="1050">Sunset</option><option value="1260">Night</option></select>
+    <button id="home-reference" aria-pressed="false">My Home reference</button>
+    <button id="versions">Versions</button>
+    <div class="panel-controls" aria-label="Workspace layout">
+      <button id="toggle-library" aria-controls="library-panel" aria-expanded="true">Library</button>
+      <button id="toggle-inspector" aria-controls="inspector-panel" aria-expanded="true">Inspector</button>
+      <button id="expand-canvas" aria-controls="stage" aria-pressed="false" title="Expand canvas (F)">Expand canvas</button>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <aside id="library-panel" class="sidebar library" aria-label="Asset library">
+      <div class="pane-head"><h2>Asset library</h2><output id="asset-count"></output></div>
+      <input id="search" type="search" placeholder="Search assets" aria-label="Search assets">
+      <select id="category" aria-label="Asset category"></select>
+      <p class="hint">Drag a sprite onto the map, or select it and click to place.</p>
+      <div id="assets" class="assets"></div>
+    </aside>
+
+    <section id="stage" class="stage" aria-label="Village canvas">
+      <canvas id="world" tabindex="0" aria-label="Interactive Village Road map"></canvas>
+      <div id="markers" aria-hidden="true"></div>
+      <div id="stage-name" class="scene-label">Village Road</div>
+      <div id="canvas-hint" class="canvas-hint">Click an object to inspect it. Drag empty ground to pan.</div>
+    </section>
+
+    <aside id="inspector-panel" class="sidebar inspector" aria-label="Object and map properties">
+      <div class="pane-head"><h2>Inspector</h2><button id="validate" class="small">Validate</button></div>
+      <label class="stack">Find a placed object<select id="find"></select></label>
+      <section id="selection" class="selection"><p class="hint">Select an object on the map or in the list.</p></section>
+      <details id="visual-environment">
+        <summary>Visual Environment</summary>
+        <div class="visual-controls">
+          <p class="hint">Save draft to keep this area’s visual settings.</p>
+          <label class="stack" id="visual-mode-row">Rendering<select id="visual-mode"><option value="original">Original</option><option value="enhanced">Enhanced</option></select></label>
+          <label class="stack">Preview light<select id="visual-time"><option value="">Draft game clock</option><option value="660">Daylight</option><option value="1050">Sunset</option><option value="1260">Night</option></select></label>
+          <div id="visual-effect-fields"></div>
+          <details id="water-panel">
+            <summary>Water &amp; Bridges</summary>
+            <p class="hint">Live water is shown in Enhanced rendering.</p>
+            <label class="stack">Water body<select id="water-body"></select></label>
+            <div id="water-controls"></div>
+            <button type="button" id="water-reset">Reset water settings</button>
+            <label id="bridge-debug-row" class="check"><input id="bridge-debug" type="checkbox"> Bridge deck, routes and layers</label>
+          </details>
+          <details id="background-panel">
+            <summary>Background</summary>
+            <label class="stack">Background image<select id="background-image"></select></label>
+            <img id="background-preview" class="background-preview" alt="Background asset preview">
+            <div id="background-fields"></div>
+            <div class="visual-actions"><button id="background-import" type="button">Import image</button>
+              <button id="background-reset" type="button">Reset background</button></div>
+            <input id="background-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </details>
+          <div class="visual-actions">
+            <button id="visual-frame" type="button">Frame prototype</button>
+            <button id="visual-reset" type="button">Reset settings</button>
+          </div>
+          <div id="visual-route" hidden>
+            <label class="stack">Juju’s route position<input id="visual-position" type="range" min="0" max="1" step="0.001" value="0"></label>
+            <button id="visual-walk" type="button" aria-pressed="false">Walk Juju</button>
+          </div>
+        </div>
+      </details>
+      <details id="movement-panel">
+        <summary>Character Movement &amp; Animation</summary>
+        <div class="visual-controls">
+          <label class="stack">Character<select id="movement-character"><option value="juju">Juju</option><option value="thithi">Thihan</option></select></label>
+          <label class="stack">Preset<select id="movement-preset"><option value="shared">Shared defaults</option><option value="actor">Character override</option></select></label>
+          <label class="stack">Direction<select id="movement-direction"><option value="se">South-east · front right</option><option value="sw">South-west · front left</option><option value="ne">North-east · rear right</option><option value="nw">North-west · rear left</option></select></label>
+          <label class="stack">Preview<select id="movement-pose"><option value="idle">Idle</option><option value="walk">Walk</option><option value="run">Run</option></select></label>
+          <label class="check"><input id="movement-anchor" type="checkbox"> Show ground anchor</label>
+          <canvas id="movement-preview" width="256" height="144" aria-label="Gameplay character animation preview"></canvas>
+          <output id="movement-frame"></output>
+          <div id="movement-fields"></div>
+          <button id="movement-reset" type="button">Reset this preset</button>
+        </div>
+      </details>
+      <details id="local-area-panel" hidden>
+        <summary>Area settings</summary><div id="area-tools"></div>
+      </details>
+      <details id="terrain-panel">
+        <summary>Terrain and map edges</summary>
+        <div id="terrain-controls"></div>
+      </details>
+      <details>
+        <summary>Layers and overlays</summary>
+        <div class="checks" id="layers"></div>
+      </details>
+      <details id="validation-panel">
+        <summary>Validation</summary>
+        <div id="validation-results" class="results">Validate to check connected routes and crossings.</div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="status">
+    <span id="map-size">Loading village…</span><span id="cursor">Cursor —</span><span id="zoom">Zoom —</span>
+    <span id="validation-status">Validation pending</span><span id="message" role="status"></span>
+  </footer>
+
+  <dialog id="replace-dialog">
+    <form method="dialog"><button class="dismiss" aria-label="Close Replace Asset">×</button></form>
+    <h2>Replace Asset</h2>
+    <label class="stack">Scope<select id="replace-scope"><option value="selection">Selected objects</option><option value="matching">All matching unlocked instances</option></select></label>
+    <label class="stack">Replacement<select id="replace-target"></select></label>
+    <div class="replacement-preview" id="replace-preview"></div>
+    <p id="replace-count" aria-live="polite"></p>
+    <button id="replace-apply" class="primary">Confirm replacement</button>
+  </dialog>
+
+  <dialog id="versions-dialog">
+    <form method="dialog"><button class="dismiss" aria-label="Close versions">×</button></form>
+    <h2>World versions</h2>
+    <p>Drafts and published versions are stored in this local Studio. The playable site uses its own browser origin and save slots.</p>
+    <div class="dialog-actions">
+      <button id="load">Load saved draft</button><button id="export">Export JSON</button><button id="import">Import JSON</button>
+      <input type="file" id="map-file" accept=".json,application/json" hidden>
+    </div>
+    <div class="dialog-actions">
+      <button id="load-repository" type="button" hidden>Load repository map</button>
+      <a id="repository-link" target="_blank" rel="noopener">Open repository game ↗</a>
+    </div>
+    <a id="published-link" target="_blank" rel="noopener">Open locally published game ↗</a>
+    <label class="stack">Published versions<select id="history"></select></label>
+    <button id="restore">Restore selected version</button>
+  </dialog>
+
+  <dialog id="confirm-dialog">
+    <form id="confirm-form" method="dialog">
+      <h2 id="confirm-title"></h2><p id="confirm-text"></p>
+      <label class="stack">Confirmation<input id="confirm-input" maxlength="12" autocomplete="off"></label>
+      <div class="dialog-actions"><button value="cancel">Cancel</button><button id="confirm-submit" value="ok" class="publish">Confirm</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

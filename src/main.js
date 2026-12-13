@@ -78,7 +78,6 @@
   const keys = new Set();
   const heldOnHandoff = new Set();
   const directionTaps = new Set();
-  let groundTap=null;
   const customerTarget=WorldScenes.farmCustomer;
   const morningCustomer=()=>Economy.morningCustomer(economy,timeState.phase);
   const merchantTarget=WorldScenes.maps.garden.objects.find(item=>item.kind==='merchant');
@@ -119,7 +118,7 @@
   const touchLayout=matchMedia('(any-pointer: coarse), (max-width: 1050px) and (max-height: 520px) and (orientation: landscape), (max-width: 1050px) and (orientation: portrait)');
   const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout,{objectDrag:beginFarmDrag});
   let people, active, done, carriedItems, effects, now, marker, currentNearby, currentRoom, currentHint;
-  let villageLife=null,villagePets={};
+  let villageLife=null,residentMotion=null,villagePets={};
   let upgrades, upgradeNoticeUntil=0, production, openStation, economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship;
   let bedtime, companion, quick, toolSet, farm, outdoors, plantResources, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
   let bathroom,brushGather,paintBrushing,brushOpened;
@@ -128,6 +127,8 @@
   const selectedTool=()=>toolSet[active.id][active.zone];
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const settings=GameOptions.read();
+  const areaDocs=AreaLayout.initial();
+  const roomLamps=Object.fromEntries([...House.rooms.map(({id})=>id),'bathroom'].map(id=>[id,areaDocs[id]?.light]));
   const reduced=()=>settings.reduced||motion.matches;
   const audio=HomeAudio.create(settings);
   const front=HomeEntry.create({backdrops,settings,motion:reduced,onStart:index=>enter(index,null),
@@ -413,6 +414,7 @@
 
   function reset(stored=null) {
     villageLife=null;
+    residentMotion=null;
     villagePets=stored?.villagePets??{};
     radioOn=false;
     now=performance.now();
@@ -689,7 +691,6 @@
     });
   }
   function stopWalk() {
-    groundTap=null;
     stopBrushGather();
     closeWorldActions();
     closePond();
@@ -699,6 +700,7 @@
     active.followTask=null;
     active.moving=false;
     active.running=false;
+    resetLocomotion(active);
     marker=null;
     for(const key of keys) heldOnHandoff.add(key);
     keys.clear();
@@ -1584,8 +1586,14 @@
     const path=from?map(person).findPath(from,destination,collisionPeer(person),item):null;
     person.intent=null;
     person.route=[];
-    if(run&&!person.running) person.stride=0;
-    person.running=!!path?.length&&run;
+    person.running=!!path?.length&&run&&CharacterVisual.canRun(person);
+    let last=from;
+    person.routeDistance=(path??[]).reduce((total,point)=>{
+      const distance=Math.hypot(point.x-last.x,point.y-last.y);
+      last=point;
+      return total+distance;
+    },0);
+    if(!path?.length) person.motionSpeed=0;
     marker=null;
     if(path===null) {person.moving=false;return false;}
     leaveRest(person,from);
@@ -1647,6 +1655,8 @@
     person.intent=null;
     person.route=[];
     person.moving=false;
+    person.running=false;
+    resetLocomotion(person);
     marker=null;
     const action=contextAction(item);
     if(!gate(person,item,action)) return;
@@ -4086,6 +4096,7 @@
     conversation.append(button('Close',household.close));
     content.append(portrait,conversation);
     household.render('resident',resident.name,resident.role,content,person);
+
   }
 
   function showVillagePet(person,site,feedback='') {
@@ -4133,7 +4144,7 @@
     if(person!==active||person.zone!=='road') return false;
     const site=maps.road.objects.find(item=>item.building===id);
     const resident=villageResidents.find(item=>item.resident===npc);
-    return !!(site&&maps.road.canInteract(person,site)||resident&&maps.road.canInteract(person,resident));
+    return VillageNPCs.canUseService(maps.road,person,site,resident);
   }
 
   function villageCommerceModel(person,npc) {
@@ -4466,9 +4477,28 @@
     return true;
   }
 
-  function walkingSpeed(person) {
-    if(person.running&&CharacterVisual.canRun(person)) return CharacterVisual.runSpeed;
-    return person.carried.length||person.mealCarry?CharacterVisual.carrySpeed:CharacterVisual.walkSpeed;
+  function tuneMovement(person) {
+    const area=person.zone==='house'?AreaLayout.areaOf(person.x,person.y)??'house':person.zone;
+    if(person.movement&&person.movementArea===area) return person.movement;
+    const scene=person.zone==='road'?VillageLayout:areaDocs[person.zone];
+    const room=area!==person.zone?areaDocs[area]?.movement:null;
+    person.movementArea=area;
+    person.movement=MovementSettings.resolve(person.id,scene?.movement,room);
+    return person.movement;
+  }
+
+  function movementSpeed(person,dx,dy,settings) {
+    const facing=CharacterVisual.movementFacing(dx,dy,person.facing);
+    const running=person.running&&CharacterVisual.canRun(person)&&CharacterVisual.hasRunArtwork(person.id,facing)&&
+      Feelings.get(person,now)==='neutral'&&CharacterAssets.runFrames[person.id].every(VisualPacks.ready);
+    const carrying=person.carried.length||person.mealCarry||person.heldFish||person.dampCarry||person.plateCarry?.length;
+    return {running,speed:MovementSettings.pace(settings,person.zone,running,carrying)};
+  }
+
+  function resetLocomotion(person) {
+    person.motionSpeed=0;
+    person.keyHeading=null;
+    person.locomotion='idle';
   }
 
   function steer(person,dx,dy,budget,slide=false) {
@@ -4490,7 +4520,13 @@
     if(moved>.0001) {
       person.moving=true;
       person.stride+=moved;
-      person.facing=CharacterVisual.movementFacing(person.x-x,person.y-y,person.facing);
+      const actualX=person.x-x,actualY=person.y-y;
+      const tuning=person.movement??tuneMovement(person);
+      const {running,speed}=movementSpeed(person,actualX,actualY,tuning);
+      const facing=CharacterVisual.movementFacing(actualX,actualY,person.facing);
+      person.gaitPhase+=moved/speed*(running?tuning.runFPS/8:tuning.walkFPS/6);
+      person.locomotion=facing!==person.facing?'turning':running?'running':'walking';
+      person.facing=facing;
       noteTutorial('move');
       ChapterStory.record(chapterProgress,'move');
     }
@@ -4500,6 +4536,7 @@
   function move(person,dt) {
     person.moving=false;
     if(person.action||liveCast(person)) {
+      resetLocomotion(person);
       directionTaps.clear();
       return;
     }
@@ -4517,20 +4554,29 @@
       dy+=direction[code][1];
     }
     directionTaps.clear();
+    const tuning=tuneMovement(person);
     if(dx || dy) {
       person.queued=null;
-      person.running=false;
+      person.running=CharacterVisual.canRun(person);
+      person.keyHeading=[Math.sign(dx),Math.sign(dy)];
       if(!leaveRest(person,standingPoint(person))) return;
       person.route=[];
       person.intent=null;
       person.followTask=null;
       marker=null;
       viewport.resumeFollow();
-      steer(person,Math.sign(dx)*2,Math.sign(dy)*2,walkingSpeed(person)*dt,true);
+      const target=movementSpeed(person,dx,dy,tuning).speed;
+      const motion=MovementSettings.advance(person.motionSpeed,target,Infinity,tuning,dt);
+      person.motionSpeed=steer(person,Math.sign(dx)*2,Math.sign(dy)*2,motion.distance,true)?motion.speed:0;
       return;
     }
     if(person.route.length) {
-      let budget=walkingSpeed(person)*dt;
+      person.keyHeading=null;
+      const next=person.route[0];
+      const target=movementSpeed(person,next.x-person.x,next.y-person.y,tuning).speed;
+      const motion=MovementSettings.advance(person.motionSpeed,target,person.routeDistance,tuning,dt);
+      person.motionSpeed=motion.speed;
+      let budget=motion.distance;
       while(person.route.length&&budget>.0001) {
         const next=person.route[0];
         const dx=next.x-person.x,dy=next.y-person.y;
@@ -4544,6 +4590,7 @@
           const destination=goal?map(person).center(goal):person.route.at(-1);
           if(!person.replanned&&goTo(person,destination,goal,true,person.running)) return;
           person.running=false;
+          resetLocomotion(person);
           person.route=[];
           person.intent=null;
           person.followTask=null;
@@ -4552,19 +4599,37 @@
           return;
         }
         budget-=moved;
+        person.routeDistance=Math.max(0,person.routeDistance-moved);
         if(Math.hypot(next.x-person.x,next.y-person.y)<.001) person.route.shift();
       }
       if(!person.route.length) {
         person.moving=false;
         person.running=false;
+        resetLocomotion(person);
         if(person.intent&&map(person).canInteract(person,person.intent)) begin(person,person.intent);
         else if(marker) marker={...marker,until:now+340};
       }
+      else if(person.locomotion!=='turning'&&motion.speed<target&&person.routeDistance<target*target/(2*tuning.deceleration)) person.locomotion='stopping';
     } else if(person.intent) {
+      resetLocomotion(person);
       const item=person.intent;
       if(map(person).canInteract(person,item)) begin(person,item);
       else if(!goTo(person,map(person).center(item),item)) person.followTask=null;
-    } else if(!marker?.until||now>=marker.until) marker=null;
+    } else {
+      if(person.keyHeading&&person.motionSpeed>0) {
+        const [dx,dy]=person.keyHeading;
+        const effectiveDt=Math.min(dt,person.motionSpeed/tuning.deceleration);
+        const motion=MovementSettings.advance(person.motionSpeed,0,Infinity,tuning,effectiveDt);
+        if(steer(person,dx,dy,motion.distance,true)&&motion.speed>.01) {
+          person.motionSpeed=motion.speed;
+          person.locomotion='stopping';
+          return;
+        }
+      }
+      person.running=false;
+      resetLocomotion(person);
+      if(!marker?.until||now>=marker.until) marker=null;
+    }
   }
 
   function interactionLabel(item) {
@@ -4660,6 +4725,7 @@
     }
     if(active.zone==='road'&&villageLife) {
       drawables.push(...VillageLife.visibleActors(villageLife,settings.animations&&!reduced(),worldFrame));
+      if(residentMotion) drawables.push(...ResidentMotion.actors(residentMotion));
     }
     for(const site of Object.values(WorldScenes.resourceSites[active.zone]??{})) {
       const phase=plantResources.entries[site.id].phase;
@@ -4886,7 +4952,11 @@
     const next=trip.path[0];
     if(!next||dt<=0) return false;
     person.moving=false;
-    steer(person,next.x-person.x,next.y-person.y,walkingSpeed(person)*dt,true);
+    resetLocomotion(person);
+    person.running=false;
+    const dx=next.x-person.x,dy=next.y-person.y;
+    const {speed}=movementSpeed(person,dx,dy,tuneMovement(person));
+    steer(person,dx,dy,speed*dt,true);
     if(Math.hypot(next.x-person.x,next.y-person.y)<.01) trip.path.shift();
     else if(!person.moving) trip.path=[];
     return false;
@@ -5104,6 +5174,14 @@
       if(active.zone==='road'&&!travelLoading.open) {
         villageLife??=VillageLife.create(WorldScenes.animals);
         VillageLife.tick(villageLife,timeState.phase,dt);
+        residentMotion??=ResidentMotion.create(WorldScenes.residents,maps.road, {
+          bridges:VillageLayout.bridges,portals:maps.road.objects.filter(item=>item.kind==='portal'),
+        },frame=>VisualPacks.ready(frame));
+        const interacting=(active.intent??active.queued?.item)?.resident;
+        if(!household.dialog.open) ResidentMotion.tick(residentMotion,{phase:timeState.phase,day:routine.day,dt,peer:active,
+          holdId:interacting,awayId:morningCustomer()});
+        if(residentMotion.actors.some(actor=>actor.status==='walking')) markerLayoutKey='';
+
       }
       tickUpgrades(seconds);
       const passed=GameTime.activityMinutes(seconds);
@@ -5192,10 +5270,17 @@
     layoutMarkers();
     viewport.startFrame(context);
     const worldFrame=viewport.worldFrame();
-    HouseArt.frameBase(context,active.zone,worldFrame,backdrops[active.zone]);
-    const look=lighting.update(timeState.minutes,time,animated&&!pause);
+    const sceneDoc=active.zone==='road'?VillageLayout:areaDocs[active.zone];
+    HouseArt.frameBase(context,active.zone,worldFrame,backdrops[active.zone],sceneDoc?.background);
+    const draft=globalThis.SweetHomeDraftPlaytest===true;
+    const environment=EnvironmentPreview.resolve(active.zone,draft,sceneDoc?.visuals,settings.environmentStyle);
+    const room=active.zone==='house'?AreaLayout.areaOf(active.x,active.y):null;
+    const draftLight=draft?(room?areaDocs[room]?.visuals?.previewMinute??areaDocs.house?.visuals?.previewMinute:environment?.previewMinute):undefined;
+    const sampledLook=lighting.update(draftLight??timeState.minutes,time,animated&&!pause);
+    const lightScale=sceneDoc?.light??1;
+    const look=lightScale===1&&active.zone!=='house'?sampledLook:{...sampledLook,lamps:sampledLook.lamps*lightScale,roomLamps};
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
-    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecord:routine.meals[routine.dining?.id],lamps:look.lamps>.37,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,upgrades,farmEdit,active,worldFrame,lighting:look,awayResident:active.zone==='road'?'resident-'+morningCustomer():null},actors(worldFrame),marker,
+    HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecord:routine.meals[routine.dining?.id],lamps:look.lamps>.37,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,upgrades,farmEdit,active,worldFrame,lighting:look,environment,environmentGlobal:true,waterSettings:sceneDoc?.waterSettings??sceneDoc?.water,visualFocus:currentNearby?.kind==='resident'?{id:'resident-'+currentNearby.resident}:null,awayResident:active.zone==='road'?'resident-'+morningCustomer():null},actors(worldFrame),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,look.lamps,animated?ambientTime:0);
     hint();
     const cast=liveCast(active)?fishing.attempt:null;
@@ -5254,7 +5339,6 @@
       return;
     }
     if(direction[event.code]) {
-      groundTap=null;
       if(bedtime.day!==null) cancelBedtime();
       if(togetherBusy(active)&&['relax','sit','tea'].includes(chapterProgress.together.kind)) finishTogether();
       if(kitchen.gift&&active.id==='juju') cancelGiftErrand();
@@ -5328,12 +5412,7 @@
     farmHover=null;
     if(active.zone==='garden') updateGardenReadout();
   });
-  document.addEventListener('click',event=>{
-    if(event.target!==canvas) groundTap=null;
-  },true);
   canvas.addEventListener('click',event => {
-    const prior=groundTap;
-    groundTap=null;
     if(pause||overlayOpen()) return;
     if(farmEdit) {
       farmEditClick(event);
@@ -5414,24 +5493,21 @@
     }
     pauseQuickForControl(active);
     if(active.action && active.action.pose!=='celebrate') return;
-    const position=map().unproject(art.x,art.y);
+    const ground=active.zone==='road'?VillageLayout.bridgeGround(art):art;
+    const position=map().unproject(ground.x,ground.y);
     const world=map(),peer=collisionPeer(active);
     const valid=world.inBounds(position.x,position.y);
     const onFoot=valid&&world.canStand(position.x,position.y,peer);
-    const destination=!onFoot&&active.zone==='road'&&valid&&!VillageLayout.blocksGroundTap(art)?
+    const waterBlocked=active.zone==='road'&&VillageLayout.blocksGroundTap(ground);
+    const destination=!onFoot&&active.zone==='road'&&valid&&!waterBlocked?
       world.nearbyStanding(position,peer,.75):position;
     active.queued=null;
     active.followTask=null;
-    const tap={actor:active,zone:active.zone,x:event.clientX,y:event.clientY,time:performance.now(),
-      gesture:viewport.gestureRevision()};
-    const eligible=CharacterVisual.canRun(active);
-    const run=eligible&&prior?.actor===active&&prior.zone===tap.zone&&prior.gesture===tap.gesture&&
-      tap.time-prior.time<=325&&Math.hypot(tap.x-prior.x,tap.y-prior.y)<=24;
-    if(!goTo(active,destination??position,null,false,run&&onFoot)) {
+    const run=CharacterVisual.canRun(active);
+    if(waterBlocked||!goTo(active,destination??position,null,false,run&&onFoot)) {
       marker=null;
       speak(active,'That spot is blocked. Try an open part of the floor.','puzzled',3000);
     } else {
-      if(eligible&&!run&&onFoot) groundTap=tap;
       if(marker) marker={...marker,until:now+1050};
     }
   });

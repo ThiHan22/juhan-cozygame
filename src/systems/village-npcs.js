@@ -51,24 +51,30 @@ const VillageNPCs = (() => {
     'village-market':'Trade at the vegetable market',
   };
 
-  function place(project) {
-    return roster.map(npc=>{
+  function place(project,placement={}) {
+    return roster.map(original=>{
+      const npc={...original,...placement[original.id]};
       const {x,y}=project(npc.at);
+      const service=project(npc.interaction??npc.at);
       const art=SweetHomePackData.assets[npc.asset];
       const [left,top,right,bottom]=art.bounds;
       const scale=npc.height/(bottom-top);
       const anchor=[npc.footX??art.anchor[0],art.anchor[1]];
-      const item={id:'npc-'+npc.id,kind:'resident',resident:npc.id,x,y,reach:1.15,label:npc.name,
+      const item={id:'npc-'+npc.id,kind:'resident',resident:npc.id,x:service.x,y:service.y,reach:1.15,label:npc.name,
         bubble:npc.height+7,symbol:'speech',
         screenHit:{x:npc.at[0]+(left-anchor[0])*scale,y:npc.at[1]+(top-anchor[1])*scale,
           width:(right-left)*scale,height:(bottom-top)*scale}};
       const artItem={id:'resident-'+npc.id,type:'village-decor',art:'resident',asset:npc.asset,anchor,at:npc.at,
         x:x-.13,y:y-.13,w:.26,d:.26,size:(right-left)*scale,blocks:()=>false};
-      return {item,artItem};
+      if(npc.motion?.mode==='animated'&&ResidentMotion.complete(npc.motion)) {
+        artItem.npcDynamic=true;
+        item.servicePoint={...item};
+      }
+      return {item,artItem,npc,screenHit:item.screenHit};
     });
   }
 
-  const canUseService=(map,person,site,resident)=>map.canInteract(person,site)||!!resident&&map.canInteract(person,resident);
+  const canUseService=(map,person,site,resident)=>!!site&&map.canInteract(person,site)||!!resident&&(map.canInteract(person,resident)||!!resident.servicePoint&&map.canInteract(person,resident.servicePoint));
 
   return {roster,byId,line,place,serviceActions,canUseService};
 })();

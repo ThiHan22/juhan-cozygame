@@ -33,7 +33,13 @@
 | 5.6.8 | Village shops, trading, orders and morning customers | Implemented · [economy report](docs/PHASE_5_6_8_VILLAGE_ECONOMY.md) |
 | 5.6.9 | Dynamic lighting, atmosphere and environmental life | Implemented · [lighting report](docs/PHASE_5_6_9_LIGHTING.md) |
 | 5.6.9A | Night lighting and warm village atmosphere revision | Implemented · [night lighting report](docs/PHASE_5_6_9A_NIGHT_LIGHTING.md) · awaiting visual approval |
-| 5.7.0 | Final gameplay testing, optimization and bug fixing | Awaiting visual approval of Phase 5.6.9A |
+| 5.7.0A | Developer-only World Studio with draft editing, playable preview and local version publishing | Implemented · [World Studio guide](docs/PHASE_5_7_0A_WORLD_STUDIO.md) · awaiting owner review |
+| 5.7.0B | Isolated 2.5D Village Road rendering prototype and Studio visual controls | Approved · [prototype report](docs/PHASE_5_7_0B_RENDERING.md) |
+| 5.7.0B.1 | Global Studio area drafts, default Enhanced rendering and background management | Implemented · [area report](docs/PHASE_5_7_0B_1_GLOBAL_STUDIO.md) · awaiting review |
+| 5.7.0C | Living water, shared water settings and bridge layering | Implemented · [water and bridge report](docs/PHASE_5_7_0C_LIVING_WATER.md) · awaiting visual review |
+| 5.7.0D | Player locomotion, directional animation and World Studio tuning | Implemented · [movement and artwork report](docs/PHASE_5_7_0D_PLAYER_MOVEMENT.md) · awaiting visual review |
+| 5.7.0E.1 | NPC animation asset audit and implementation plan | Audit complete · [NPC audit and artwork requirements](docs/PHASE_5_7_0E_1_NPC_AUDIT.md) · awaiting approval and artwork |
+| 5.7.0E.2 | Shared resident movement, schedule authoring and PNG workflow | Foundation implemented · [technical report and Ko Phone artwork order](docs/PHASE_5_7_0E_2_RESIDENT_FOUNDATION.md) · awaiting artwork integration approval |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

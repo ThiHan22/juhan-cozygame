@@ -1,5 +1,59 @@
 # Living Together test report
 
+## World Studio Git publishing
+
+- Full suite passed **274/274** with both browser regressions enabled.
+- A disposable Git checkout verified that saving a draft and canceling publication leave the tracked file unchanged. Confirmed publication produced a one-file Git diff, preserved the previous bytes in a backup, and kept the local draft and publication unchanged.
+- The repository game loaded the new map with separate preview save slots. A static deployment-shaped server loaded the map and returned HTTP 404 for editor files, Studio endpoints and the private store.
+
+## Phase 5.7.0E.2 · Living NPC foundation
+
+- Full regression suite passed **269/269** with both World Studio browser tests enabled. Zero failures or skips.
+- The seven new tests cover stationary fallback, four-direction frames, route and clock behavior, dynamic depth, transparency and frame ordering, and draft persistence.
+- Isolated Chrome verification exercised Ko Phone’s Inspector, preview overlays, an incomplete import, undo and redo, draft reload and Play Draft. The approved still and existing published map were preserved.
+
+## Phase 5.7.0E.1 · NPC asset and animation audit
+
+- Full regression suite passed **262/262**, including both isolated World Studio Chrome tests. Zero failures, skips or timeouts.
+- The approved Village Road map passed 23 validation checks with zero warnings. All 18 resident stands were valid and their dialogue targets were reachable from the Farmyard arrival. See the [NPC audit](docs/PHASE_5_7_0E_1_NPC_AUDIT.md).
+
+## Phase 5.7.0D · Player movement and animation
+
+- All 261 automated tests passed across the final runs. The combined run passed 260 and timed out on the cache-bypassing Studio startup test. That test passed when rerun by itself against the same release. Coverage includes isometric facing, rear art fallback under reduced motion, braking, dawn animation reset, area and character presets, and Play Draft persistence.
+- Playable Chrome verification completed the four headings for both actors indoors and outdoors, eight bridge crossings, scene portals, a mid-route destination change, and four overnight transitions through Day 5. Landscape iPad emulation covered touch locomotion and camera isolation.
+- Matched Village Road samples held a 16.7 ms median frame interval before and after in desktop and tablet profiles. See the [movement and artwork report](docs/PHASE_5_7_0D_PLAYER_MOVEMENT.md).
+
+### Focused bridge visual verification
+
+- All 262 automated tests passed across the core and browser runs. The combined browser run timed out on startup. The startup regression passed by itself, and draft persistence and Play Draft passed.
+- Recorded 16 approach-to-exit crossings with both characters at 1× and 1.95×. Across 2,107 sampled mid-deck frames, the recorded feet used the calibrated deck anchor and the foreground rail drew after the actor.
+- Verified both characters’ four-direction indoor gait and outdoor jog/fallback. An actual click on the raised lower deck reached the unchanged walkable midpoint.
+
+## Phase 5.7.0C · Living water and bridges
+
+- Full suite **255/255** with the browser regressions enabled. Chrome Play Draft verified eight bridge trips, dock fishing, water collision and saved water overrides. Touch checks used landscape iPad emulation. See the [water and bridge report](docs/PHASE_5_7_0C_LIVING_WATER.md).
+
+## Phase 5.7.0B.1 · Studio initialization hotfix
+
+- Full suite **246/246** including the 241-test baseline, three release tests and two browser tests.
+- The installed macOS launcher restarted the permanent Studio. Chrome bypassed cache, rendered all eight workspaces and verified thumbnails, inspector, scaling, undo and redo, visual controls and Play Draft. The browser save and load check used a disposable store. See the [hotfix report](docs/PHASE_5_7_0B_1_STARTUP_HOTFIX.md).
+
+## Phase 5.7.0B.1 · Global World Studio
+
+- The full suite passed **241/241**, including the 234-test baseline and seven additional area tests.
+- Desktop Chrome verified matched camera screenshots, separate drafts, interior and Farmyard editing, restart persistence and every Area menu entry in Play Draft. See the [global Studio report](docs/PHASE_5_7_0B_1_GLOBAL_STUDIO.md).
+
+## Phase 5.7.0B · Village rendering prototype
+
+- Baseline **229/229** and final **234/234** automated tests passed.
+- Desktop Chrome checked three matched lighting comparisons, foreground opacity, settings history, restart persistence and the actual Play Draft renderer. Landscape iPad Chrome emulation checked the Studio touch controls. See the [rendering report](docs/PHASE_5_7_0B_RENDERING.md).
+
+## Phase 5.7.0A · Sweet Home World Studio
+
+- The baseline passed **213/213** and the final suite passed **222/222**. Added schema, anchor and footprint transforms, four-direction expansion, negative navigation rows, bridge validation, save relocation, and save-isolation coverage.
+- Desktop Chrome verified editor operations, draft reload, JSON import and export, actual gameplay preview, local publication and restoration. A blocked Village 1 portal was rejected. The corrected test map passed **23** route and crossing checks.
+- Median Studio frame interval was **16.7 ms** for the approved and expanded overviews. See the [World Studio report](docs/PHASE_5_7_0A_WORLD_STUDIO.md) for measurements, controls and limitations.
+
 ## Phase 5.6.9A · Night lighting revision
 
 - The baseline passed **209/209** and the revision passed **213/213**. Added coverage for 23 residence and field-house descriptors, night activation, shared camera coordinates, scene isolation and clipped reflections.

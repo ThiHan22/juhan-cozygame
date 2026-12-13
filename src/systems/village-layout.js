@@ -1,6 +1,6 @@
 'use strict';
 
-const VillageLayout = (() => {
+let VillageLayout = (() => {
   const width=104,depth=94,minX=-35;
   const view={x:2090,y:100,width:3400,height:2020,
     frame:{x:1700,y:1000,width:1710,height:984},
@@ -28,19 +28,23 @@ const VillageLayout = (() => {
     return samples;
   }
 
-  const land=curve([[373,724],[650,560],[1120,514],[1550,489],[2000,469],[2430,484],
+  const landNodes=[[373,724],[650,560],[1120,514],[1550,489],[2000,469],[2430,484],
     [2780,528],[3012,665],[3135,920],[3140,1230],[3020,1510],[2915,1640],
-    [2475,1682],[2025,1670],[1630,1638],[1125,1610],[695,1560],[440,1440],[326,1160],[336,905]]);
-  const pond=curve([[716,1028],[754,923],[918,864],[1070,861],[1228,908],[1290,987],
-    [1256,1081],[1126,1145],[951,1157],[787,1117]]);
-  const river=curve([[-940,1510],[-390,1515],[60,1518],[456,1514],[695,1545],[999,1560],[1345,1602],[1644,1610],
+    [2475,1682],[2025,1670],[1630,1638],[1125,1610],[695,1560],[440,1440],[326,1160],[336,905]];
+  const land=curve(landNodes);
+  const pondNodes=[[716,1028],[754,923],[918,864],[1070,861],[1228,908],[1290,987],
+    [1256,1081],[1126,1145],[951,1157],[787,1117]];
+  const pond=curve(pondNodes);
+  const riverNodes=[[-940,1510],[-390,1515],[60,1518],[456,1514],[695,1545],[999,1560],[1345,1602],[1644,1610],
     [1856,1644],[1920,1615],[1985,1536],[2045,1550],[2140,1617],[2415,1638],[2630,1670],[2950,1655],[3280,1620],[3720,1612],[4400,1610],
-    [4400,3200],[-940,3200]]);
-  const stream=curve([[2020,425],[2060,507],[2120,610],[2152,705],[2197,776],[2280,836],
+    [4400,3200],[-940,3200]];
+  const river=curve(riverNodes);
+  const streamNodes=[[2020,425],[2060,507],[2120,610],[2152,705],[2197,776],[2280,836],
     [2330,914],[2320,989],[2395,1060],[2470,1130],[2485,1210],[2475,1298],[2520,1400],
     [2540,1502],[2515,1608],[2515,1760],[2660,1760],[2645,1610],[2665,1510],[2655,1400],
     [2615,1318],[2585,1230],[2595,1154],[2550,1070],[2460,1005],[2425,953],[2436,878],
-    [2385,797],[2290,729],[2240,673],[2230,589],[2160,511],[2090,437],[2050,393]]);
+    [2385,797],[2290,729],[2240,673],[2230,589],[2160,511],[2090,437],[2050,393]];
+  const stream=curve(streamNodes);
   const waters=[pond,river,stream];
 
   function item(id,type,category,name,at,size,w=1,d=1,details={}) {
@@ -104,7 +108,7 @@ const VillageLayout = (() => {
     building('field-house-east','field_house',[2175,1369],174,3.8,2.7),
   ];
 
-  function crossing(id,file,near,size,halfWidth,contacts,rail=null) {
+  function crossing(id,file,near,size,halfWidth,contacts,rail=null,deckSurface=null) {
     const texture=SweetHomePackData.assets[asset('bridges-docks',file)];
     const scale=size/(texture.bounds[2]-texture.bounds[0]);
     const [from,to]=contacts.map(contact=>texture.contacts[contact]);
@@ -112,14 +116,23 @@ const VillageLayout = (() => {
     const far=offset(to),at=offset(texture.anchor);
     const object=decor(id,'bridges-docks',file,at,size);
     if(rail) object.rail=rail;
-    return {id,near,far,halfWidth,object};
+    // Deck center samples were traced on 640 px-wide proofs of the approved sprites.
+    // Store lift as a fraction of source width so a Studio scale edit scales elevation too.
+    const elevation=deckSurface&&[[0,0],...deckSurface.map(([x,y])=>{
+      const progress=(x*texture.size[0]/640-from[0])/(to[0]-from[0]);
+      const flatY=from[1]+(to[1]-from[1])*progress;
+      return [progress,(flatY-y*texture.size[0]/640)/(texture.bounds[2]-texture.bounds[0])];
+    }),[1,0]];
+    return {id,near,far,halfWidth,object,elevation};
   }
   const mouths=['Near deck mouth','Far deck mouth'];
   const bridges=[
     crossing('upper-bridge','small_wooden_bridge',[2111,786],306,29,mouths,
-      [[.28,.63],[.41,.50],[.55,.36],[.74,.24],[.84,.13],[.90,.33]]),
+      [[.28,.63],[.41,.50],[.55,.36],[.74,.24],[.84,.13],[.90,.33]],
+      [[136,303],[165,266],[208,231],[256,203],[305,177],[355,153],[405,133],[453,119],[493,115],[520,120]]),
     crossing('lower-bridge','large_wooden_bridge',[2406,1455],351,29,mouths,
-      [[.19,.78],[.26,.65],[.38,.50],[.54,.40],[.68,.30],[.80,.21],[.89,.29],[.98,.40]]),
+      [[.19,.78],[.26,.65],[.38,.50],[.54,.40],[.68,.30],[.80,.21],[.89,.29],[.98,.40]],
+      [[117,262],[145,226],[187,190],[240,156],[296,129],[350,107],[409,88],[467,77],[515,77],[554,91],[578,102]]),
   ];
   const dock=crossing('village-dock','boat_dock',[1873,1611],192,28,['Shore stair foot','Outer deck']);
   dock.endBuffer=27;
@@ -127,7 +140,7 @@ const VillageLayout = (() => {
   stairs.endBuffer=27;
   const crossings=[...bridges,dock,stairs];
 
-  const road=([size,...stops])=>({size,points:curve(stops,false)});
+  const road=([size,...stops])=>({size,nodes:stops,points:curve(stops,false)});
   const paths=[
     [45,[520,779],[602,790],[803,827],[1098,801],[1390,758],[1574,719],[1835,743],[2051,805],bridges[0].near],
     [37,bridges[0].far,[2418,745],[2589,789],[2735,789],[2885,810],[3005,922],[3023,1090],[2960,1198],[2805,1320],[2710,1336],bridges[1].far],
@@ -184,7 +197,8 @@ const VillageLayout = (() => {
   ];
   // Ground offsets are measured from the approved sprite anchors. The canopy
   // remains at its original position, while only the trunk occupies the ground.
-  const trunks={mango:[-.015,-.045,.57,.52],coconut:[-.086,-.056,.39,.36],
+  const trunks={padauk_bloom:[0,0,.68,.58],mango_depleted_candidate:[0,0,.57,.52],
+    banana_depleted_candidate:[0,0,.62,.54],coconut_depleted_candidate:[0,0,.39,.36],mango:[-.015,-.045,.57,.52],coconut:[-.086,-.056,.39,.36],
     bamboo:[.027,-.047,.79,.62],banana:[.015,-.048,.62,.54],rain_tree:[.026,-.017,.73,.63]};
   function tree(id,file,at,size) {
     const [u,v,w,d]=trunks[file];
@@ -349,7 +363,8 @@ const VillageLayout = (() => {
     return inside;
   }
   function blocksGroundTap(art) {
-    return waters.some(body=>contains(body,art.x,art.y));
+    return this.waters.some(body=>contains(body,art.x,art.y))&&
+      ![...this.bridges,this.dock,this.stairs].some(deck=>onDeck(deck,art.x,art.y));
   }
 
   function onDeck({near,far,halfWidth,endBuffer=12},x,y) {
@@ -358,12 +373,53 @@ const VillageLayout = (() => {
     return along>=-14&&along<=length+endBuffer&&Math.abs((x-near[0])*dy-(y-near[1])*dx)/length<halfWidth;
   }
 
+  // Navigation includes room for the collision radius. The visible planks
+  // are narrower, so map lateral offsets into their width through the span.
+  const bridgeWidthAt=t=>1-.55*Math.max(0,Math.min(1,t*10,(1-t)*10));
+
+  function bridgeFoot(deck,point) {
+    const {near,far,elevation,object}=deck;
+    if(!elevation) return point;
+    const dx=far[0]-near[0],dy=far[1]-near[1],length2=dx*dx+dy*dy;
+    const x=point.x-near[0],y=point.y-near[1];
+    const t=Math.abs(dx)>1?x/dx:(x*dx+y*dy)/length2;
+    if(t<=0||t>=1) return point;
+    const index=elevation.findIndex(([at])=>at>=t);
+    const [start,low]=elevation[index-1],[end,high]=elevation[index];
+    const lift=low+(high-low)*(t-start)/(end-start);
+    // A character can step off the side near either bank. Blend the last part
+    // of the corridor to ground level without moving its collision coordinates.
+    const offset=Math.abs(x*dy-y*dx)/Math.sqrt(length2);
+    const edge=Math.max(0,Math.min(1,(1-offset/deck.halfWidth)*4));
+    const lateral=Math.abs(dx)>1?(y-dy*t)*(1-bridgeWidthAt(t)):0;
+    return {x:point.x,y:point.y-(Math.max(0,lift)*object.size+lateral)*edge};
+  }
+
+  function bridgeGround(point) {
+    for(const deck of this.bridges) {
+      const {near,far}=deck,dx=far[0]-near[0];
+      if(Math.abs(dx)<1) continue;
+      const t=(point.x-near[0])/dx;
+      if(t<0||t>1) continue;
+      const center={x:point.x,y:near[1]+(far[1]-near[1])*t};
+      const surface=bridgeFoot(deck,center);
+      if(Math.abs(point.y-surface.y)<=deck.halfWidth*.55) {
+        const ground={x:point.x,y:center.y+(point.y-surface.y)/bridgeWidthAt(t)};
+        if(onDeck(deck,ground.x,ground.y)) return ground;
+      }
+    }
+    return point;
+  }
+
   // Rasterize the irregular boundary into row runs. Existing navigation inflates
   // these rectangles by the player radius, including for continuous path segments.
   function collision() {
     const step=.5,rectangles=[];
-    const polygons=[land,...waters].map(polygon=>polygon.map(point));
-    for(let y=0;y<depth;y+=step) {
+    const {width,depth,minX,minY=0,land,landAreas=[],waters,bridges,dock,stairs}=this;
+    const ground=[land,...landAreas].map(polygon=>polygon.map(point));
+    const polygons=[...ground,...waters.map(polygon=>polygon.map(point))];
+    const crossings=[...bridges,dock,stairs];
+    for(let y=minY;y<minY+depth;y+=step) {
       const v=y+step/2;
       const rows=polygons.map(polygon=>{
         const intersections=[];
@@ -373,13 +429,13 @@ const VillageLayout = (() => {
         }
         return intersections.sort((a,b)=>a-b);
       });
-      const [landRow,...waterRows]=rows;
+      const landRows=rows.slice(0,ground.length),waterRows=rows.slice(ground.length);
       const inside=(row,u)=>row.some((edge,i)=>i%2===0&&u>=edge&&u<row[i+1]);
       let start=null;
       for(let x=minX;x<=minX+width;x+=step) {
         const u=x+step/2;
         const passable=x<minX+width&&(
-          inside(landRow,u)&&!waterRows.some(row=>inside(row,u))||
+          landRows.some(row=>inside(row,u))&&!waterRows.some(row=>inside(row,u))||
           crossings.some(deck=>onDeck(deck,view.x+(u-v)*tileX,view.y+(u+v)*tileY)));
 
         if(!passable&&start===null) start=x;
@@ -391,7 +447,8 @@ const VillageLayout = (() => {
     }
     return rectangles;
   }
-  return {width,depth,minX,view,point,land,pond,river,stream,waters,paths,fields,bridges,dock,stairs,
+  return {width,depth,minX,minY:0,view,point,land,pond,river,stream,waters,paths,fields,bridges,dock,stairs,
+    controls:{land:landNodes,pond:pondNodes,river:riverNodes,stream:streamNodes},curve,trunks,
     furniture,earthPatches,homes,stops,landmarks,door,arrivals,homeGate,homePortal,portals,notes,gatheringSpots,fishingWater,
-    contains,blocksGroundTap,onDeck,collision};
+    contains,blocksGroundTap,onDeck,bridgeFoot,bridgeGround,collision};
 })();

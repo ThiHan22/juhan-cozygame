@@ -1,21 +1,33 @@
 'use strict';
 
 const VillageTerrain = (() => {
-  const {view,land,pond,river,stream,paths,fields,earthPatches}=VillageLayout;
+  let view,water,terrain,dry,roadPaths,fields,earthPatches;
   const path=(points,closed=true,target=new Path2D())=>{
     target.moveTo(...points[0]);
     for(const point of points.slice(1)) target.lineTo(...point);
     if(closed) target.closePath();
     return target;
   };
-  const water=new Path2D();
-  for(const polygon of [pond,river,stream]) {
-    // The nonzero fill rule joins the stream and river without an internal bank.
-    const area=polygon.reduce((sum,[x,y],i)=>sum+x*polygon[(i+1)%polygon.length][1]-y*polygon[(i+1)%polygon.length][0],0);
-    path(area>0?polygon:[...polygon].reverse(),true,water);
+  function union(polygons) {
+    const result=new Path2D();
+    for(const polygon of polygons) {
+      const area=polygon.reduce((sum,[x,y],i)=>sum+x*polygon[(i+1)%polygon.length][1]-y*polygon[(i+1)%polygon.length][0],0);
+      path(area>0?polygon:[...polygon].reverse(),true,result);
+    }
+    return result;
   }
-  const terrain=path(land);
-  const roadPaths=paths.map(({points,size})=>({shape:path(points,false),size}));
+  function configure(layout) {
+    ({view,fields,earthPatches}=layout);
+    water=union(layout.waters);
+    dry=layout.waters.map(polygon=>{
+      const mask=new Path2D();
+      mask.rect(-30000,-30000,60000,60000);
+      return path(polygon,true,mask);
+    });
+    terrain=layout.landAreas?.length?union([layout.land,...layout.landAreas]):path(layout.land);
+    roadPaths=layout.paths.map(({points,size})=>({shape:path(points,false),size}));
+    farWater=null;
+  }
   const noise=n=>{const value=Math.sin(n*12.9898+78.233)*43758.5453;return value-Math.floor(value);};
   const materials=[
     ['grass','terrain-roads/grass',[132,80,99,83],.18],
@@ -25,12 +37,13 @@ const VillageTerrain = (() => {
     ['sand','water-river/sandy_riverbank',[306,305,54,25],.38],
   ];
   const textures=new Map();
-  let farWater;
+  let farWater,farGrass;
+  configure(VillageLayout);
 
-  function update() {
+  function update(only) {
     let changed=false;
     for(const [name,id,[x,y,w,h],alpha] of materials) {
-      if(textures.has(name)) continue;
+      if(only&&name!==only||textures.has(name)) continue;
       const art=VisualPacks.get('village-final/'+id);
       const image=VisualPacks.bitmap(art);
       if(!image) continue;
@@ -58,6 +71,40 @@ const VillageTerrain = (() => {
     ctx.globalAlpha=sample.alpha;
     ctx.fillStyle=ctx.createPattern(sample.tile,'repeat');
     ctx.fillRect(box.x,box.y,box.width,box.height);
+    ctx.restore();
+  }
+
+  function drawGrassland(ctx,frame,start) {
+    const sample=textures.get('grass')?.tile;
+    if(!sample||frame.y+frame.height<=start) return;
+    const fade=sample.height*2;
+    if(!farGrass) {
+      farGrass=document.createElement('canvas');
+      farGrass.width=sample.width;
+      farGrass.height=fade;
+      const paint=farGrass.getContext('2d');
+      paint.drawImage(sample,0,0);
+      paint.drawImage(sample,0,sample.height);
+      paint.globalCompositeOperation='destination-in';
+      const mask=paint.createLinearGradient(0,0,0,fade);
+      mask.addColorStop(0,'#0000');
+      mask.addColorStop(1,'#000');
+      paint.fillStyle=mask;
+      paint.fillRect(0,0,farGrass.width,fade);
+    }
+    ctx.save();
+    ctx.translate(0,start);
+    ctx.globalAlpha*=.23;
+    if(frame.y<start+fade) {
+      ctx.fillStyle=ctx.createPattern(farGrass,'repeat-x');
+      ctx.fillRect(frame.x,0,frame.width,fade);
+    }
+    const low=Math.max(fade,frame.y-start);
+    const height=frame.y+frame.height-start-low;
+    if(height>0) {
+      ctx.fillStyle=ctx.createPattern(sample,'repeat');
+      ctx.fillRect(frame.x,low,frame.width,height);
+    }
     ctx.restore();
   }
 
@@ -256,7 +303,9 @@ const VillageTerrain = (() => {
   function drawWaterMargins(ctx,frame) {
     // At overview the camera includes a little more than the terrain tiles.
     // Extend the same river surface into that scenery margin in world space.
-    if(frame.y+frame.height<1450||frame.x>=0&&frame.x+frame.width<=view.width&&frame.y+frame.height<=view.height) return;
+    const tiles=view.terrainBounds??{x:0,y:0,width:view.width,height:view.height};
+    if(frame.y+frame.height<1450||frame.x>=tiles.x&&frame.y>=tiles.y&&
+      frame.x+frame.width<=tiles.x+tiles.width&&frame.y+frame.height<=tiles.y+tiles.height) return;
     const edge={x:-910,y:1410,width:5220,height:1390};
     if(!farWater) {
       const canvas=document.createElement('canvas');
@@ -272,13 +321,13 @@ const VillageTerrain = (() => {
     ctx.beginPath();
     ctx.rect(edge.x,edge.y,edge.width,edge.height);
     // Underlap the last terrain pixels to avoid a subpixel gap while zooming.
-    ctx.rect(2,2,view.width-4,view.height-4);
+    ctx.rect(tiles.x+2,tiles.y+2,tiles.width-4,tiles.height-4);
     ctx.clip('evenodd');
     ctx.drawImage(farWater,edge.x,edge.y,edge.width,edge.height);
     ctx.restore();
   }
 
-  const marginBytes=()=>farWater?farWater.width*farWater.height*4:0;
+  const marginBytes=()=>[farWater,farGrass].reduce((bytes,image)=>bytes+(image?image.width*image.height*4:0),0);
 
-  return {draw,update,drawWaterMargins,marginBytes,clipWater:ctx=>ctx.clip(water)};
+  return {draw,update,configure,drawWaterMargins,drawGrassland,marginBytes,clipGround:ctx=>{ctx.clip(terrain);for(const mask of dry) ctx.clip(mask,'evenodd');},clipWater:ctx=>ctx.clip(water)};
 })();

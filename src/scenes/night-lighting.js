@@ -40,15 +40,17 @@ const NightLighting = (() => {
   let stats={width:0,height:0,emitters:0};
   const key=item=>item.asset?.split('/').at(-1);
   function sources(item,art,fit,x,y) {
-    const name=key(item),house=homes[name],spec=house??fixtures[name];
+    const name=key(item),house=homes[name],original=house??fixtures[name];
+    const spec=item.light?{windows:[],...original,...item.light}:original;
     if(!spec) return null;
     const [ax,ay]=item.anchor??art.anchor;
     const s=fit.scale;
-    const project=([px,py])=>[x+(px-ax)*s,y+(py-ay)*s];
-    const aperture=([px,py,w,h,tilt])=>[...project([px,py]),w*s,h*s,tilt*s];
-    const strength=house?occupancy[item.id]??0:spec.intensity;
+    const project=([px,py])=>[x+(px-ax)*s*(item.flipX?-1:1),y+(py-ay)*s];
+    const aperture=([px,py,w,h,tilt])=>item.flipX?
+      [...project([px+w,py+tilt]),w*s,h*s,-tilt*s]:[...project([px,py]),w*s,h*s,tilt*s];
+    const strength=spec.intensity??(house?occupancy[item.id]??(item.id.startsWith('studio-')?.78:0):.65);
     const windows=spec.windows.map(aperture);
-    return {id:item.id,house:!!house,strength,windows,door:spec.door&&aperture(spec.door),
+    return {id:item.id,house:!!house,strength,windows,radius:spec.radius,color:spec.color,start:spec.start,end:spec.end,door:spec.door&&aperture(spec.door),
       landings:spec.landing?[project(spec.landing)]:windows.map(([x,y,w,h])=>[x+w*.5,y+h*1.8])};
   }
 
@@ -58,9 +60,11 @@ const NightLighting = (() => {
       canvas.width=canvas.height=64;
       const ctx=canvas.getContext('2d');
       const gradient=ctx.createRadialGradient(32,32,0,32,32,32);
-      for(const [color,stop] of palettes[kind]) gradient.addColorStop(stop,color);
+      const colors=palettes[kind]??[[kind,0],[kind+'58',.38],[kind+'00',1]];
+      for(const [color,stop] of colors) gradient.addColorStop(stop,color);
       ctx.fillStyle=gradient;
       ctx.fillRect(0,0,64,64);
+      if(stamps.size>=35) stamps.delete(stamps.keys().next().value);
       stamps.set(kind,canvas);
     }
     return stamps.get(kind);
@@ -85,7 +89,7 @@ const NightLighting = (() => {
   function roadLights() {
     if(!roadSources) {
       const descriptors=WorldScenes.maps.road.furniture.map(item=>{
-        if(!item.asset||!homes[key(item)]&&!fixtures[key(item)]) return null;
+        if(!item.asset||!item.light&&!homes[key(item)]&&!fixtures[key(item)]) return null;
         const art=VisualPacks.get(item.asset);
         const width=art.bounds[2]-art.bounds[0];
         return sources(item,art,{scale:item.size/width},...item.at);
@@ -98,6 +102,11 @@ const NightLighting = (() => {
       roadSources=new Map(descriptors.filter(source=>source?.strength).map(source=>[source.id,source]));
     }
     return roadSources;
+  }
+
+  function active(source) {
+    const start=source.start??992,end=source.end??425,minute=look.minute;
+    return start>end?minute>=start||minute<end:minute>=start&&minute<end;
   }
 
   function begin(zone,worldFrame,preset) {
@@ -124,11 +133,12 @@ const NightLighting = (() => {
     const strength=look.night*look.lamps*(look.mode==='cinematic'?1:.84);
     if(zone==='road') {
       for(const source of roadLights().values()) {
+        if(!active(source)) continue;
         for(const [x,y] of source.landings) {
           if(source.house) {
-            spill(x,y,39,17,source.strength*strength*.77,'house');
-            spill(x-7,y+18,58,24,source.strength*strength*.70,'house');
-          } else spill(x,y+7,57,27,source.strength*strength*.86,'lantern');
+            spill(x,y,source.radius??39,(source.radius??39)*.44,source.strength*strength*.77,source.color??'house');
+            spill(x-7,y+18,(source.radius??39)*1.48,(source.radius??39)*.62,source.strength*strength*.70,source.color??'house');
+          } else spill(x,y+7,source.radius??57,(source.radius??57)*.47,source.strength*strength*.86,source.color??'lantern');
         }
       }
     } else {
@@ -142,13 +152,15 @@ const NightLighting = (() => {
     stats={width,height,emitters:regions.length};
   }
 
-  function erase(image,x,y,w,h,opacity=1) {
-    if(!light||!regions.some(([l,t,r,b])=>x+w>l&&y+h>t&&x<r&&y<b)) return;
+  function erase(image,x,y,w,h,opacity=1,mirrorAt) {
+    const left=mirrorAt===undefined?x:2*mirrorAt-x-w;
+    if(!light||!regions.some(([l,t,r,b])=>left+w>l&&y+h>t&&left<r&&y<b)) return;
+    light.save();
+    if(mirrorAt!==undefined) {light.translate(2*mirrorAt,0);light.scale(-1,1);}
     light.globalCompositeOperation='destination-out';
     light.globalAlpha=opacity;
     light.drawImage(image,x,y,w,h);
-    light.globalAlpha=1;
-    light.globalCompositeOperation='source-over';
+    light.restore();
   }
   function aperture(shape,door,color,alpha,lattice=false) {
     const [x,y,w,h,d]=shape;
@@ -175,11 +187,11 @@ const NightLighting = (() => {
   }
 
   function emitSprite(source) {
-    if(!source) return;
+    if(!source||!active(source)) return;
     const {windows,door,strength,house}=source;
     const energy=look.night*look.lamps*strength*(look.mode==='cinematic'?1:.88);
-    for(const pane of windows) aperture(pane,false,house?'#ffc581':'#ffe2a0',energy*(house?.78:.87),house);
-    if(door) aperture(door,true,'#ffbd6e',energy*.46);
+    for(const pane of windows) aperture(pane,false,source.color??(house?'#ffc581':'#ffe2a0'),energy*(house?.78:.87),house);
+    if(door) aperture(door,true,source.color??'#ffbd6e',energy*.46);
   }
 
   function moonRim(ctx,art,image,x,y,w,h) {
@@ -207,14 +219,14 @@ const NightLighting = (() => {
     ctx.restore();
   }
 
-  function sprite(ctx,item,art,image,x,y,w,h) {
+  function sprite(ctx,item,art,image,x,y,w,h,anchorX) {
     if(!light) return;
     const category=item.asset.split('/').at(-2);
     if(['buildings','nature','bridges-docks'].includes(category)&&w>=64) moonRim(ctx,art,image,x,y,w,h);
-    if(!item.underwater) erase(image,x,y,w,h,ctx.globalAlpha);
+    if(!item.underwater) erase(image,x,y,w,h,ctx.globalAlpha,item.flipX?anchorX:undefined);
     const source=roadLights().get(item.id);
     emitSprite(source);
-    if(item.id==='lower-bridge') {
+    if(item.id==='lower-bridge'&&source&&active(source)) {
       for(const [x,y] of source.landings) {
         spill(x,y+8,22,14,look.night*look.lamps*.40,'lantern');
       }
@@ -276,21 +288,25 @@ const NightLighting = (() => {
     ctx.save();
     WorldLighting.waterClip(ctx,zone);
     for(const [x,y,rx,ry] of visibleSites) {
+      const rule=look.livingWater?WorldLighting.waterResponse(look,zone,x,y):{reflection:1,animation:true};
+      if(!rule.reflection) continue;
       const seed=x*.31+y*.17;
       for(let i=0;i<7;i++) {
-        const wave=seed+i*2.23,beat=wave+seconds*.75;
+        const wave=seed+i*2.23,beat=wave+(rule.animation?seconds:0)*.75;
         const cx=x+Math.sin(wave)*rx*.58+Math.sin(beat)*3;
         const cy=y+Math.cos(wave*.74)*ry*.77;
         const length=6+(Math.sin(wave*2)+1)*8;
-        streak(ctx,cx,cy,length,strength*(.095+.13*(.5+.5*Math.sin(beat))),'#a5c6e8',1.2);
+        streak(ctx,cx,cy,length,rule.reflection*strength*(.095+.13*(.5+.5*Math.sin(beat))),'#a5c6e8',1.2);
       }
       register(x-rx-20,y-ry-5,x+rx+20,y+ry+5);
     }
     for(const [x,y] of warm) {
+      const rule=look.livingWater?WorldLighting.waterResponse(look,zone,x,y):{reflection:1,animation:true};
+      if(!rule.reflection) continue;
       for(let i=0;i<14;i++) {
-        const beat=i*1.93+seconds*.88;
+        const beat=i*1.93+(rule.animation?seconds:0)*.88;
         streak(ctx,x+Math.sin(beat)*(4+i*.54),y+i*5.6,3+i*.77+Math.cos(beat)*2.5,
-          strength*(.44-i*.019)*(.76+.24*Math.sin(beat)),'#ffc67c',1.6+i*.034);
+          rule.reflection*strength*(.44-i*.019)*(.76+.24*Math.sin(beat)),'#ffc67c',1.6+i*.034);
       }
       register(x-35,y,x+35,y+80);
     }
@@ -311,6 +327,6 @@ const NightLighting = (() => {
     ctx.stroke();
   }
 
-  return {begin,sprite,home,actor,finish,moon,reflect,reflections,sources,occupancy,stats:()=>stats,
+  return {invalidate:()=>{roadSources=null;},begin,sprite,home,actor,finish,moon,reflect,reflections,sources,templates:{...homes,...fixtures},occupancy,stats:()=>stats,
     memoryBytes:()=>((layer?.width??0)*(layer?.height??0)+[...rimMasks.values()].reduce((total,mask)=>total+mask.width*mask.height,0)+stamps.size*4096)*4};
 })();

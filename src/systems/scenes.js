@@ -2,13 +2,13 @@
 
 const WorldScenes = (() => {
   const names={house:'House',garden:'Farmyard',road:'Village Road'};
-  function exteriorMap({width,depth,minX=0,view,furniture,objects,tools,obstacles=[]}) {
+  function exteriorMap({width,depth,minX=0,minY=0,view,furniture,objects,tools,obstacles=[]}) {
     const project=(x,y,z=0)=>({x:view.x+(x-y)*House.view.tileX,y:view.y+(x+y)*House.view.tileY-z});
     const unproject=(x,y)=>({
       x:((x-view.x)/House.view.tileX+(y-view.y)/House.view.tileY)/2,
       y:((y-view.y)/House.view.tileY-(x-view.x)/House.view.tileX)/2,
     });
-    return {width,depth,minX,view,furniture,objects,tools,project,unproject,...makeNavigation(width,depth,[...furniture,...obstacles],minX)};
+    return {width,depth,minX,minY,view,furniture,objects,tools,project,unproject,...makeNavigation(width,depth,[...furniture,...obstacles],minX,minY)};
   }
 
   const cottage={id:'cottage',type:'cottage',x:1.35,y:1.45,w:14,d:12,doorX:7.35,veranda:1.55};
@@ -23,7 +23,7 @@ const WorldScenes = (() => {
     id:`${opening.id}-wing-${index}`,x,y:opening.y-.87,w:.20,d:1.07,
   }));
   const fence=(id,x,y,w,d,type='fence')=>({id,type,x,y,w,d});
-  const plant=(id,x,y,species,scale=1)=>({id,type:'tropical',x,y,w:.70,d:.66,species,scale});
+  const plant=(id,x,y,species,scale=1)=>({id,type:'tropical',x,y,w:.70,d:.66,species,scale,paintedGarden:true});
   const house=(id,x,y,w,d,roof)=>({id,type:'village-house',x,y,w,d,roof,doorX:x+w*.44,veranda:d*.20});
   const prop=(id,type,x,y,w,d)=>({id,type,x,y,w,d});
   const reserves={
@@ -53,6 +53,8 @@ const WorldScenes = (() => {
   function station(equipment,id,x,y,w,d) {
     return {...prop(id,'production',x,y,w,d),equipment,blocks:()=>Economy.installed(equipmentState,equipment)};
   }
+  const areaEditor=typeof AreaLayout==='undefined'?null:AreaLayout;
+  const areaDocs=areaEditor?.initial();
   const stations={
     riceMill:station('riceMill','rice-mill',39.4,17.25,1.75,1.25),
     riceGrinder:station('riceGrinder','rice-grinder',42.1,16.5,1.45,1.25),
@@ -106,9 +108,19 @@ const WorldScenes = (() => {
     fence('back-rail',15.60,.67,10.8,.18),
     fence('east-yard-rail',28.25,20.88,6.6,.18),
   ];
+  areaEditor?.capture('garden',gardenFurniture);
+  const originalGarden=new Map(gardenFurniture.map(item=>[item.id,item]));
+  function configureGarden(documents) {
+    if(!areaEditor) return;
+    const furniture=areaEditor.compile('garden',documents).map(item=>{
+      const original=originalGarden.get(item.id);
+      return original?Object.assign(original,areaEditor.geometry(item)):item;
+    });
+    gardenFurniture.splice(0,gardenFurniture.length,...furniture);
+  }
   const {homes:villageHomes,stops:villageStops,door:villageDoor}=VillageLayout;
-  const villageTargets=[...villageStops,...VillageLayout.landmarks].map(item=>({
-    ...villageDoor(item),id:`visit-${item.id}`,building:item.id,kind:'village-stop',label:Economy.villageShops[item.id]?.my??(item.id==='carpenter-workshop'?'လက်သမားဆိုင်':item.name),bubble:40,symbol:item.symbol,
+  const targetsFor=layout=>[...layout.stops,...layout.landmarks].map(item=>({
+    ...layout.door(item),id:`visit-${item.id}`,building:item.id,kind:'village-stop',label:Economy.villageShops[item.id]?.my??(item.id==='carpenter-workshop'?'လက်သမားဆိုင်':item.name),bubble:40,symbol:item.symbol,
     touch:[{...item,z:item.size*.63}],
   }));
   const portals={
@@ -156,12 +168,22 @@ const WorldScenes = (() => {
     ]},
     road:VillageLayout,
   };
+  const approvedPaths=layout.garden.paths;
+  const portalLocations=Object.fromEntries(portals.garden.map(item=>[item.id,[item.x,item.y]]));
+  function configureGardenEnvironment(documents) {
+    const doc=documents?.garden;
+    layout.garden.ground=doc?.ground??[];
+    layout.garden.paths=approvedPaths.map((path,index)=>doc?.paths?.[index]?[doc.paths[index].nodes,doc.paths[index].width]:path);
+    for(const portal of portals.garden) [portal.x,portal.y]=doc?.portals?.[portal.id]??portalLocations[portal.id];
+  }
   const gardenView={x:1070,y:211,width:2420,height:1436,frame:{x:1170,y:587,width:1690,height:902},
     bounds:{x:1187,y:743,width:2340,height:1290}};
   // Keep the original field lattice so old cultivated IDs remain valid.
   const terrainObstacles=FarmTerrain.configure(layout.garden.fields,gardenFurniture.filter(item=>item.type!=='plot'),
     layout.garden.paths,(x,y)=>({x:gardenView.x+(x-y)*House.view.tileX,y:gardenView.y+(x+y)*House.view.tileY}));
   const gardenObstacles=[...gateWings(gateOpening),...terrainObstacles];
+  configureGarden(areaDocs);
+  configureGardenEnvironment(areaDocs);
   const garden=exteriorMap({
     width:46,depth:38,view:gardenView,
     furniture:gardenFurniture,tools:[...Farm.tools,{id:'sickle',label:'Sickle',key:'7'},{id:'hammer',label:'Hammer',key:'8'},
@@ -179,14 +201,18 @@ const WorldScenes = (() => {
       ...Repair.tasks,
     ],
   });
-  const residents=VillageNPCs.place(VillageLayout.point);
-  const animals=VillageLife.place(VillageLayout.point);
-  const road=exteriorMap({
-    ...VillageLayout,tools:[{id:'hands',label:'Hands',key:'1'},{id:'rod',label:'Fishing rod',key:'2'}],
-    furniture:[...VillageLayout.furniture,...residents.map(entry=>entry.artItem),...animals.filter(VillageLife.staticGround).map(site=>site.artItem)],
-    obstacles:VillageLayout.collision(),
-    objects:[...portals.road,...villageTargets,...VillageLayout.portals,...VillageLayout.notes,...residents.map(entry=>entry.item),...animals.flatMap(site=>site.target?[site.target]:[])],
-  });
+  function createRoad(layout) {
+    const residents=VillageNPCs.place(layout.point,layout.residents);
+    const animals=VillageLife.place(layout.point,layout.animalPlacement);
+    const road=exteriorMap({
+      ...layout,tools:[{id:'hands',label:'Hands',key:'1'},{id:'rod',label:'Fishing rod',key:'2'}],
+      furniture:[...layout.furniture,...residents.map(entry=>entry.artItem),...animals.filter(VillageLife.staticGround).map(site=>site.artItem)],
+      obstacles:[...layout.collision(),...(layout.blockedAreas??[])],
+      objects:[layout.homePortal,...targetsFor(layout),...layout.portals,...layout.notes,...residents.map(entry=>entry.item),...animals.flatMap(site=>site.target?[site.target]:[])],
+    });
+    return {road,residents,animals};
+  }
+  const {road,animals,residents}=createRoad(VillageLayout);
   const maps={house:House,garden,road};
   const resourceSites={garden:PlantResources.sitesFor(garden),road:PlantResources.sitesFor(road)};
   const plants={...resourceSites.garden,...resourceSites.road};
@@ -215,6 +241,16 @@ const WorldScenes = (() => {
     const obstacles=gardenObstacles.filter(item=>!item.id.startsWith('ground-cover-')||!terrain?.[item.id.slice(13)]?.cleared)
       .map(item=>({...item,blocks:undefined}));
     return makeNavigation(garden.width,garden.depth,[...furniture,...obstacles]);
+  }
+  function applyStudioGarden(documents) {
+    configureGarden(documents);
+    configureGardenEnvironment(documents);
+    Object.assign(garden,makeNavigation(garden.width,garden.depth,[...gardenFurniture,...gardenObstacles]));
+    for(const site of Object.values(resourceSites.garden)) PlantResources.moveFallen(site,garden);
+  }
+  function inspectGarden(furniture) {
+    return makeNavigation(garden.width,garden.depth,[...furniture.filter(item=>item.type!=='plot')
+      .map(item=>({...item,blocks:item.equipment?undefined:item.blocks})),...gardenObstacles]);
   }
   const nextPortal=(from,to)=>portals[from].find(item=>item.to===to)??portals[from][0];
 
@@ -261,5 +297,5 @@ const WorldScenes = (() => {
     }
     return inside;
   }
-  return {maps,animals,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,cartRoute,farmCart,farmCustomer,farmLanes,arrivals,debris,stations,riceMill,setEquipment,movable,originalPositions,setFarmLayout,farmNavigation,doghouseFoot,henFoot,villageHomes,villageStops,villageDoor};
+  return {maps,animals,residents,createRoad,applyStudioGarden,inspectGarden,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,cartRoute,farmCart,farmCustomer,farmLanes,arrivals,debris,stations,riceMill,setEquipment,movable,originalPositions,setFarmLayout,farmNavigation,doghouseFoot,henFoot,villageHomes,villageStops,villageDoor};
 })();

@@ -8,10 +8,10 @@ const root=path.resolve(__dirname,'..');
 function load() {
   const context=vm.createContext({});
   for(const module of ['assets/packs/catalog','assets/characters/wardrobe-masks','assets/characters/gentle-mouths','src/scenes/visual-packs','src/systems/energy','src/systems/needs','src/systems/laundry',
-    'src/entities/character-pack-poses','src/entities/character-visuals']) {
+    'src/entities/character-pack-poses','src/systems/movement-settings','src/entities/character-visuals']) {
     vm.runInContext(fs.readFileSync(path.join(root,module+'.js'),'utf8'),context);
   }
-  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy,SweetHomePackData,VisualPacks,WardrobeMasks,GentleMouths,Laundry})',context);
+  return vm.runInContext('({CharacterAssets,CharacterVisual,Feelings,CharacterEnergy,SweetHomePackData,VisualPacks,WardrobeMasks,GentleMouths,Laundry,MovementSettings})',context);
 }
 
 test('both actors have all twelve expression portraits and transparent registered cutouts',()=>{
@@ -210,7 +210,7 @@ test('six gait cels in every direction share the neutral idle head, facing and g
       const poses=new Set();
       assert.equal(movementFacing(dx,dy,'front'),facing);
       for(let frame=0;frame<7;frame++) {
-        const stride=walkSpeed*(frame+.05)/8;
+        const stride=walkSpeed*(frame+.05)/9;
         const visual=CharacterVisual.resolve({...person,stride,moving:true},2000);
         assert.equal(visual.state,'walking');
         assert.equal(visual.frame,frame%6);
@@ -283,7 +283,7 @@ test('rest and sleep use furniture poses while a gesture never overrides ongoing
 
 test('both characters use eight fixed-scale running cels and mirror from their authored facing',()=>{
   const {CharacterVisual,WardrobeMasks}=load();
-  assert.equal(CharacterVisual.runSpeed/CharacterVisual.walkSpeed,1.6);
+  assert(CharacterVisual.runSpeed/CharacterVisual.walkSpeed>=1.35&&CharacterVisual.runSpeed/CharacterVisual.walkSpeed<=1.5);
   for(const [id,folder,ground,originalFacing] of [['juju','juju',424,1],['thithi','thihan',426,-1]]) {
     const person={id,zone:'garden',energy:100,moving:true,running:true,facing:'se',outfitId:2};
     for(let frame=0;frame<8;frame++) {
@@ -303,7 +303,7 @@ test('both characters use eight fixed-scale running cels and mirror from their a
       assert.equal(png.readUInt32BE(20),443);
     }
     const rear=CharacterVisual.resolve({...person,zone:'road',facing:'ne'},1000);
-    assert.equal(rear.pose,'run');
+    assert.equal(rear.pose,'walk');
     assert.equal(rear.runCel,null);
     assert.equal(rear.view,'back');
     assert.equal(CharacterVisual.resolve({...person,zone:'house'},1000).pose,'walk');
@@ -341,7 +341,7 @@ test('normal and reduced motion share the six grounded gait frames and keep idle
       const person={id,zone,facing,energy:100,outfitId:0};
       const idle=CharacterVisual.resolve(person,1000,{reduceMotion:true});
       for(let index=0;index<6;index++) {
-        const stride=(index+.1)*CharacterVisual.walkSpeed/8;
+        const stride=(index+.1)*CharacterVisual.walkSpeed/9;
         const moving={...person,moving:true,stride};
         const normal=CharacterVisual.resolve(moving,1000);
         const reduced=CharacterVisual.resolve(moving,1000,{reduceMotion:true});
@@ -356,5 +356,81 @@ test('normal and reduced motion share the six grounded gait frames and keep idle
       assert.equal(stopped.facing,facing);
       assert.deepEqual(stopped.step,idle.step);
     }
+  }
+});
+
+test('isometric headings select both front and rear quarters and keep diagonal facing stable',()=>{
+  const {CharacterVisual}=load();
+  for(const [x,y,direction] of [[1,0,'se'],[0,1,'sw'],[-1,0,'nw'],[0,-1,'ne']]) {
+    assert.equal(CharacterVisual.movementFacing(x,y,'front'),direction);
+    assert.equal(CharacterVisual.movementFacing(0,0,direction),direction);
+  }
+  assert.equal(CharacterVisual.movementFacing(.91,1,'se'),'se');
+  assert.equal(CharacterVisual.movementFacing(.6,1,'se'),'sw');
+});
+
+test('rear jog requests and unloaded running art use the complete walking gait, including reduced motion',()=>{
+  const {CharacterVisual}=load();
+  for(const id of ['juju','thithi']) for(const facing of ['se','sw','ne','nw']) {
+    assert.equal(CharacterVisual.hasRunArtwork(id,facing),facing==='se'||facing==='sw');
+    const frames=Array.from({length:6},(_,i)=>CharacterVisual.resolve({
+      id,zone:'road',facing,moving:true,running:true,gaitPhase:(i+.1)/6,energy:100,
+    },1000,{runReady:false,reduceMotion:true}));
+    assert(frames.every(frame=>frame.pose==='walk'&&frame.animation.frameCount===6&&!frame.runCel));
+    assert.deepEqual(frames.map(frame=>frame.frame),[0,1,2,3,4,5]);
+    assert(frames.every(frame=>frame.step.feet.some(([,y])=>y===-2)));
+  }
+});
+
+test('fresh motion state clears speed, routes and gait on every wake or reload without changing facing',()=>{
+  const {CharacterVisual}=load();
+  for(const day of [1,2,3,5]) for(const id of ['juju','thithi']) {
+    const person={id,zone:'house',day,energy:100,facing:'nw',route:[{x:2,y:4}],motionSpeed:1.7,gaitPhase:.8,running:true};
+    Object.assign(person,CharacterVisual.freshMotion());
+    assert.equal(person.route.length,0);
+    assert.equal(person.motionSpeed,0);
+    const idle=CharacterVisual.resolve(person,1000);
+    assert.equal(idle.pose,'idle');
+    assert.equal(idle.facing,'nw');
+    const walk=CharacterVisual.resolve({...person,moving:true,gaitPhase:.5},1200);
+    assert.equal(walk.pose,'walk');
+    assert.equal(walk.frame,3);
+  }
+});
+
+test('locomotion accelerates and brakes without overshooting short or long destinations',()=>{
+  const {MovementSettings}=load();
+  const settings=MovementSettings.defaults;
+  for(const distance of [.035,.14,1,12]) {
+    let remaining=distance,speed=0,peak=0;
+    const history=[];
+    for(let tick=0;tick<900&&remaining>.001;tick++) {
+      const step=MovementSettings.advance(speed,settings.outdoorRun,remaining,settings,1/60);
+      assert(step.speed<=settings.outdoorRun);
+      assert(step.distance<=remaining);
+      remaining-=step.distance;
+      speed=step.speed;
+      history.push(speed);
+      peak=Math.max(peak,speed);
+    }
+    assert(remaining<=.001);
+    assert(history[0]<peak);
+    assert(history.at(-1)<peak);
+  }
+  assert.equal(MovementSettings.pace(settings,'road',false,false),2.43);
+  assert.equal(MovementSettings.pace(settings,'house',false,false),2.25);
+});
+
+test('per-character and room movement settings inherit valid values without affecting other actors',()=>{
+  const {MovementSettings}=load();
+  const home={shared:{indoorWalk:2.6,walkFPS:10},juju:{walkFPS:12}};
+  const kitchen={shared:{indoorWalk:1.65},thithi:{walkFPS:7}};
+  assert(MovementSettings.valid(home));
+  assert(MovementSettings.valid(kitchen));
+  assert.equal(MovementSettings.resolve('juju',home,kitchen).walkFPS,12);
+  assert.equal(MovementSettings.resolve('thithi',home,kitchen).walkFPS,7);
+  assert.equal(MovementSettings.resolve('juju',home,kitchen).indoorWalk,1.65);
+  for(const invalid of [{juju:{walkFPS:100}}, {juju:{unknown:1}}, {all:{walkFPS:7}}, {shared:{walkFPS:'9'}}]) {
+    assert(!MovementSettings.valid(invalid));
   }
 });

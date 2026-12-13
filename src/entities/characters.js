@@ -268,7 +268,8 @@ const PeopleArt = (() => {
 
   function draw(ctx,point,person,now,active,fishing=false,visual={}) {
     const still=visual.reduceMotion||preferStill.matches;
-    const state=CharacterVisual.resolve(person,now,{...visual,forceRig:visual.floorSeat||visual.forceRig,fishing,reduceMotion:still});
+    const runReady=!person.running||CharacterAssets.runFrames[person.id]?.every(VisualPacks.ready);
+    const state=CharacterVisual.resolve(person,now,{runReady,...visual,forceRig:visual.floorSeat||visual.forceRig,fishing,reduceMotion:still});
     const {pose,view,mirror,seated,mood,elapsed,frame}=state;
     const juju=person.id==='juju';
     const wear=juju&&!state.outfitId&&(state.sharedBody||pose==='run')?{...person,...gentleClothes}:person;
@@ -300,7 +301,7 @@ const PeopleArt = (() => {
         }
       }
     }
-    if(state.runCel&&CharacterAssets.runFrames[person.id].every(VisualPacks.ready)&&VisualPacks.draw(ctx,state.runCel,0,0,{
+    if(state.runCel&&VisualPacks.draw(ctx,state.runCel,0,0,{
       scale:state.runCel.scale,flip:mirror!==state.runCel.facing,
       fabric:!visual.sourceFrames&&(state.outfitId||juju)?wear:null,
     })) {

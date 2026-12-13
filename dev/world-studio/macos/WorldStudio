@@ -1,0 +1,26 @@
+#!/bin/sh
+# Launched by macOS Finder. Finder has a smaller PATH than an interactive shell.
+set -eu
+contents=$(/usr/bin/dirname "$0")/..
+project=$(/bin/cat "$contents/Resources/project-path")
+export PATH="$HOME/.local/bin:$HOME/.volta/bin:$HOME/.asdf/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+show_error() {
+  /usr/bin/osascript - "$1" <<'APPLESCRIPT'
+on run argv
+  display alert "Sweet Home World Studio" message (item 1 of argv) as critical buttons {"OK"} default button "OK"
+end run
+APPLESCRIPT
+}
+node_bin=$(command -v node || true)
+if [ -z "$node_bin" ]; then
+  show_error 'Node.js 18 or newer is required. Install Node.js, then open World Studio again.'
+  exit 1
+fi
+if [ ! -f "$project/dev/world-studio/manage.cjs" ]; then
+  show_error 'The Sweet Home repository moved. Reinstall the launcher from the current project folder.'
+  exit 1
+fi
+if ! result=$("$node_bin" "$project/dev/world-studio/manage.cjs" open 2>&1); then
+  show_error "$result"
+  exit 1
+fi

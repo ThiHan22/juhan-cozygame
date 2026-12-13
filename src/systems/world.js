@@ -1,6 +1,6 @@
 'use strict';
 
-function makeNavigation(width, depth, furniture, minX=0) {
+function makeNavigation(width, depth, furniture, minX=0, minY=0) {
   const radius = .24;
   const solid=box=>box.blocks?.()??true;
   const bucketSize=4;
@@ -49,7 +49,7 @@ function makeNavigation(width, depth, furniture, minX=0) {
     );
   };
   const reach = item => item.reach ?? (item.target ? .93 : .92);
-  const inBounds=(x,y,margin=0)=>x>=minX+margin&&y>=margin&&x<=minX+width-margin&&y<=depth-margin;
+  const inBounds=(x,y,margin=0)=>x>=minX+margin&&y>=minY+margin&&x<=minX+width-margin&&y<=minY+depth-margin;
   function canStand(x, y, other) {
     if (!inBounds(x,y,.27)) return false;
     if (other && Math.hypot(x - other.x, y - other.y) < .54) return false;
@@ -157,13 +157,14 @@ function makeNavigation(width, depth, furniture, minX=0) {
   const step=.32;
   const firstCol=Math.floor(minX/step);
   const cols=Math.ceil((minX+width)/step)-firstCol;
-  const rows=Math.ceil(depth/step);
+  const firstRow=Math.floor(minY/step);
+  const rows=Math.ceil((minY+depth)/step)-firstRow;
   const cells=cols*rows;
   let workspace;
 
   function findPath(from, destination, other, interaction = null) {
     if(!interaction&&!canStand(destination.x,destination.y,other)) return null;
-    const pointAt = index => ({ x: (index % cols + firstCol + .5) * step, y: (Math.floor(index / cols) + .5) * step });
+    const pointAt = index => ({ x: (index % cols + firstCol + .5) * step, y: (Math.floor(index / cols) + firstRow + .5) * step });
     const nearby = point => Math.hypot(point.x - destination.x, point.y - destination.y);
     const goal = point => interaction ? canInteract(point,interaction,.045) : nearby(point) <= .25 && clearSegment(point,destination,other);
     if (!interaction && clearSegment(from, destination, other)) return [destination];
@@ -183,7 +184,7 @@ function makeNavigation(width, depth, furniture, minX=0) {
     };
     const result = [];
     const startCol = Math.floor(from.x / step)-firstCol;
-    const startRow = Math.floor(from.y / step);
+    const startRow = Math.floor(from.y / step)-firstRow;
     for (let y = Math.max(0, startRow - 2); y <= Math.min(rows - 1, startRow + 2); y++) {
       for (let x = Math.max(0, startCol - 2); x <= Math.min(cols - 1, startCol + 2); x++) {
         const index = y * cols + x;
@@ -311,7 +312,15 @@ const House = (() => {
     { id: 'soap', label: 'Laundry soap', key: '5' },
     { id: 'cloth', label: 'Cleaning cloth', key: '6' },
   ];
-  const navigation = makeNavigation(width, depth, furniture);
+  const areaEditor=typeof AreaLayout==='undefined'?null:AreaLayout;
+  areaEditor?.capture('house',furniture);
+  areaEditor?.captureRooms(rooms,width,depth,furniture.find(item=>item.id==='bathroom-partition'));
+  function replaceFurniture(documents) {
+    if(!areaEditor) return;
+    furniture.splice(0,furniture.length,...areaEditor.compile('house',documents));
+  }
+  replaceFurniture(areaEditor?.initial());
+  let navigation = makeNavigation(width, depth, furniture);
   const stove=navigation.byId.stove;
   const cookStand={id:'cook-at-burners',x:stove.x+stove.w*.66,y:stove.y+stove.d+.52,reach:.28};
   const diningSeats={
@@ -340,5 +349,20 @@ const House = (() => {
     return rooms.find(room=>point.x>=room.x&&point.x<room.x+room.w&&
       point.y>=room.y&&point.y<room.y+room.d);
   }
-  return {setPrivacy:closed=>{privacyClosed=closed;},view,width,depth,rooms,roomFrame,roomAt,cookStand,diningSeats,sleepPlaces,relaxSeats,sharedRests,furniture,chores,rests,tools,project,unproject,...navigation};
+  const home={setPrivacy:closed=>{privacyClosed=closed;},view,width,depth,rooms,roomFrame,roomAt,cookStand,diningSeats,sleepPlaces,relaxSeats,sharedRests,furniture,chores,rests,tools,project,unproject,...navigation};
+  function alignStops() {
+    const bed=navigation.byId.bed,sofa=navigation.byId.sofa;
+    Object.assign(sleepPlaces.juju,{x:bed.x+3.39,y:bed.y+3.19});
+    Object.assign(sleepPlaces.thithi,{x:bed.x+1.86,y:bed.y+3.19});
+    Object.assign(relaxSeats.juju,{x:sofa.x+1.94,y:sofa.y+.44});
+    Object.assign(relaxSeats.thithi,{x:sofa.x+1.94,y:sofa.y+2.93});
+  }
+  alignStops();
+  home.applyStudio=documents=>{
+    replaceFurniture(documents);
+    navigation=makeNavigation(width,depth,furniture);
+    Object.assign(home,navigation);
+    alignStops();
+  };
+  return home;
 })();

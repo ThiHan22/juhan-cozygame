@@ -77,7 +77,7 @@ const VillageArt = (() => {
     const [left,top,right,bottom]=art.bounds;
     const w=right-left,h=bottom-top;
     // Keep roughly three raster pixels per world unit for close-up zoom.
-    const scale=Math.min(1,(widths.get(id)*3)/w);
+    const scale=Math.min(1,((widths.get(id)??w)*3)/w);
     const canvas=document.createElement('canvas');
     canvas.width=Math.ceil(w*scale);
     canvas.height=Math.ceil(h*scale);
@@ -119,13 +119,16 @@ const VillageArt = (() => {
         width:(item.w+item.d)*House.view.tileX+12,height:bottom.y-upper.y+10};
     }
     if(item.asset) {
-      const {x,y,size}=placement(project,item);
+      const visual=item.at?item:{...item,at:Object.values(project(item.x+item.w/2,item.y+item.d/2))};
+      const {x,y,size}=placement(project,visual);
       const {w,h,left,top}=finalFit(VisualPacks.get(item.asset),size,item.anchor),pad=44;
-      return {x:x+left-pad,y:y+top-pad,width:w+2*pad,height:h+2*pad};
+      return {x:x+(item.flipX?-left-w:left)-pad,y:y+top-pad,width:w+2*pad,height:h+2*pad};
     }
-    if(item.type==='tropical') {
-      const base=project(item.x+item.w/2,item.y+item.d/2);
-      return {x:base.x-133,y:base.y-230,width:266,height:277};
+    if(item.type==='tropical'||item.type==='landscape-plant') {
+      const base=item.visualAt?{x:item.visualAt[0],y:item.visualAt[1]}:project(item.x+item.w/2,item.y+item.d/2);
+      const height=({banana:121,palm:173,mango:146,bamboo:129,padauk:140,hibiscus:68}[item.species]??140)*(item.scale??1);
+      const width=height*(item.species==='padauk'||item.species==='hibiscus'?1.18:.83);
+      return {x:base.x-width/2-44,y:base.y-height-44,width:width+88,height:height+92};
     }
     if(!['village-house','village-building','village-decor'].includes(item.type)) return null;
     const {x,y,size,building}=placement(project,item);
@@ -138,19 +141,27 @@ const VillageArt = (() => {
     return {x:x-halfWidth,y:y-bounds.h-pad,width:2*halfWidth,height:bounds.h+2*pad};
   }
 
-  function place(ctx,project,item,time,light) {
+  function place(ctx,project,item,time,light,environment) {
     const {x,y,size,building}=placement(project,item);
     ctx.save();
     ctx.globalAlpha*=item.opacity??1;
+    if(item.flipX) {ctx.translate(2*x,0);ctx.scale(-1,1);}
     const final=item.asset&&VisualPacks.get(item.asset);
     const art=final||(building?buildingArt(item.art):null);
     let bounds;
-    if(final) {
+    if(item.residentFrame&&final&&VisualPacks.ready(item.residentFrame)) {
+      const scale=size/(final.bounds[2]-final.bounds[0]);
+      VisualPacks.draw(ctx,item.residentFrame,x,y,{scale});
+    } else if(final) {
       const image=finalImage(item.asset,final);
       if(image) {
         bounds=finalFit(final,size,item.anchor);
-        ctx.drawImage(image,x+bounds.left,y+bounds.top,bounds.w,bounds.h);
-        NightLighting.sprite(ctx,item,final,image,x+bounds.left,y+bounds.top,bounds.w,bounds.h);
+        const left=x+bounds.left,top=y+bounds.top;
+        if(!environment||!EnvironmentEffects.sprite(ctx,environment,item,project,image,
+          [0,0,image.width,image.height],left,top,bounds.w,bounds.h)) {
+          ctx.drawImage(image,left,top,bounds.w,bounds.h);
+        }
+        NightLighting.sprite(ctx,item,final,image,left,top,bounds.w,bounds.h,x);
       }
     } else if(art) {
       const fit=spriteFit(art,size);
@@ -175,20 +186,40 @@ const VillageArt = (() => {
     ctx.restore();
   }
 
+  const masks=new WeakMap();
+  function bridgeBand(item,w,h,left,top) {
+    if(masks.has(item)) return masks.get(item);
+    const x=item.at[0]+left,y=item.at[1]+top;
+    const points=item.rail.map(([u,v])=>[x+w*u,y+h*v]);
+    const mask=new Path2D();
+    mask.moveTo(...points[0]);
+    for(const point of points.slice(1)) mask.lineTo(...point);
+    // Follow the authored rail silhouette. The bounded band leaves the lower
+    // supports and deck base behind characters rather than repainting the hull.
+    for(const [u,v] of [...points].reverse()) mask.lineTo(u,v+h*.145);
+    mask.closePath();
+    masks.set(item,mask);
+    return mask;
+  }
+  function bridgeBack(ctx,project,item,look) {
+    const art=VisualPacks.get(item.asset);
+    const {w,h,left,top}=finalFit(art,item.size,item.anchor);
+    const under=new Path2D();
+    under.rect(item.at[0]+left-1,item.at[1]+top-1,w+2,h+2);
+    under.addPath(bridgeBand(item,w,h,left,top));
+    ctx.save();
+    ctx.clip(under,'evenodd');
+    place(ctx,project,item,0,look);
+    ctx.restore();
+  }
   function foregroundRail(ctx,item) {
     const art=VisualPacks.get(item.asset);
     const image=finalImage(item.asset,art);
     if(!image) return;
-    const {w,h,left,top}=finalFit(art,item.size);
+    const {w,h,left,top}=finalFit(art,item.size,item.anchor);
     const x=item.at[0]+left,y=item.at[1]+top;
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x+w*item.rail[0][0],y+h*item.rail[0][1]);
-    for(const [u,v] of item.rail.slice(1)) ctx.lineTo(x+w*u,y+h*v);
-    ctx.lineTo(x+w,y+h);
-    ctx.lineTo(x+w*item.rail[0][0],y+h);
-    ctx.closePath();
-    ctx.clip();
+    ctx.clip(bridgeBand(item,w,h,left,top));
     ctx.drawImage(image,x,y,w,h);
     ctx.restore();
   }
@@ -224,5 +255,5 @@ const VillageArt = (() => {
   }
   const hasTexture=art=>!!retained.get(art)?.canvas;
 
-  return {place,foregroundRail,picture,paintedBounds,riceReady,paddy,beginFrame,endFrame,textureStats,hasTexture};
+  return {place,bridgeBack,foregroundRail,picture,paintedBounds,riceReady,paddy,beginFrame,endFrame,textureStats,hasTexture};
 })();

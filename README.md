@@ -12,6 +12,10 @@ Double-click `index.html` to open it in a modern browser. The game runs offline 
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
+## World Studio
+
+Open the Sweet Home World Studio desktop app or run `node dev/world-studio/manage.cjs open` from the game repository. The launcher opens the [local editor](http://127.0.0.1:4431/) and restarts an outdated instance of this project before opening the dashboard. The [World Studio guide](docs/PHASE_5_7_0A_WORLD_STUDIO.md) covers controls and playtesting. To deploy map edits, use [Publish to Git files](docs/WORLD_STUDIO_GIT_PUBLISHING.md), then commit and push in GitHub Desktop.
+
 ## Start playing
 
 **Play** starts Day 1 in a chosen save slot. Watch the illustrated opening or skip to the house. **Continue** resumes the latest valid save. **Load Game** shows all three slots and the JSON backup controls. **Settings** also opens from Pause. An earlier single save appears in Slot 1.

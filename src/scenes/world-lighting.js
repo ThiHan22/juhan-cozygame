@@ -91,7 +91,7 @@ const WorldLighting = (() => {
     return {scene,id,x,y,radius,depth,color:'amber',intensity,start,end};
   }
   let roadEmitters,roomEmitters,roomMats,groundObjects,gardenWater,gardenRipples;
-  const ownLantern=(item)=>emitter('road',item.id,item.at[0]+8,item.at[1]+4,64,24,.77);
+  const ownLantern=(item)=>emitter('road',item.id,item.at[0]+(item.flipX?-8:8),item.at[1]+4,64,24,.77);
   function localSources(zone) {
     if(zone==='road') {
       if(!roadEmitters) {
@@ -110,8 +110,11 @@ const WorldLighting = (() => {
           ['bedside','bedroom',5.25,1.62,184,109,.51],
           ['living-lamp','living',1.32,11.24,209,130,.56],
           ['kitchen-lamp','kitchen',14.45,1.31,204,125,.54],
+          ['laundry-lamp','laundry',9.88,8.44,110,67,.38],
+          ['bathroom-lamp','bathroom',14.66,12.14,82,45,.36],
         ].map(([id,room,x,y,radius,depth,intensity])=>{
-          const at=House.project(x,y);
+          const original=id==='bedside'?House.byId?.bedside:null;
+          const at=House.project(original?original.x+.35:x,original?original.y+1.04:y);
           return {...emitter(zone,id,at.x,at.y-13,radius,depth,intensity),room};
         });
       }
@@ -121,7 +124,8 @@ const WorldLighting = (() => {
   }
 
   function visibleSources(zone,frame,look) {
-    return localSources(zone).filter(source=>lit(look,source.start,source.end)&&
+    return localSources(zone).filter(source=>((!['laundry','bathroom'].includes(source.room))||look.roomLamps?.[source.room]>0)&&
+      lit(look,source.start,source.end)&&
       within(frame,source.x,source.y,source.radius,source.depth));
   }
 
@@ -137,10 +141,15 @@ const WorldLighting = (() => {
     if(!roomMats) roomMats=new Map(House.rooms.map(({id,x,y,w,d})=>[
       id,polygon([House.project(x,y),House.project(x+w,y),House.project(x+w,y+d),House.project(x,y+d)]),
     ]));
+    if(!roomMats.has('bathroom')&&typeof AreaLayout!=='undefined'&&AreaLayout.bounds('bathroom')) {
+      const [x,y,w,d]=AreaLayout.bounds('bathroom');
+      roomMats.set('bathroom',polygon([House.project(x,y),House.project(x+w,y),House.project(x+w,y+d),House.project(x,y+d)]));
+    }
     for(const source of visibleSources('house',frame,look)) {
+      if(!roomMats.has(source.room)) continue;
       ctx.save();
       ctx.clip(roomMats.get(source.room));
-      pool(ctx,source.color,source.x,source.y,source.radius,source.depth,source.intensity*look.lamps*strength);
+      pool(ctx,source.color,source.x,source.y,source.radius,source.depth,source.intensity*look.lamps*strength*(look.roomLamps?.[source.room]??1));
       ctx.restore();
     }
   }
@@ -164,6 +173,13 @@ const WorldLighting = (() => {
     ctx.clip(gardenWater);
   }
 
+  function waterResponse(look,zone,x,y) {
+    if(!look.livingWater) return {reflection:1,animation:true};
+    const name=zone==='garden'?'pond':
+      ['pond','stream','river'].find(id=>VillageLayout.contains(VillageLayout[id],x,y))??'river';
+    return WaterSettings.resolve(look.livingWater.config,zone,name);
+  }
+
   function water(ctx,zone,frame,look,seconds) {
     if(!look||look.water<=0) return;
     if(zone==='garden'&&!gardenRipples) {
@@ -183,13 +199,15 @@ const WorldLighting = (() => {
     ctx.lineWidth=1.05;
     for(const [index,[x,y,rx,ry]] of sites.entries()) {
       if(!within(frame,x,y,rx+20,ry+18)) continue;
+      const effect=waterResponse(look,zone,x,y);
+      if(!effect.reflection) continue;
       for(let j=0;j<5;j++) {
         const seed=index*2.73+j*2.11;
-        const beat=seconds*.674+seed;
+        const beat=(effect.animation?seconds:0)*.674+seed;
         const cx=x+Math.sin(seed*1.55)*rx*.80+Math.sin(beat)*5;
         const cy=y+Math.cos(seed*.96)*ry*.87+Math.cos(beat*.81)*2.7;
         const length=5+(Math.sin(seed)+1)*7.5;
-        ctx.globalAlpha=look.water*(.06+.14*(1+Math.sin(beat))*.5);
+        ctx.globalAlpha=effect.reflection*look.water*(.06+.14*(1+Math.sin(beat))*.5);
         ctx.beginPath();
         ctx.moveTo(cx-length,cy);
         ctx.quadraticCurveTo(cx,cy-2.2,cx+length,cy);
@@ -198,10 +216,11 @@ const WorldLighting = (() => {
     }
     if(zone==='road'&&lit(look)&&within(frame,1865,1635,82,52)) {
       ctx.strokeStyle='#ffe2a2';
+      const effect=waterResponse(look,zone,1865,1635);
       for(let i=0;i<8;i++) {
-        const beat=i*1.84+seconds*.76;
+        const beat=i*1.84+(effect.animation?seconds:0)*.76;
         const x=1861+Math.sin(beat)*12,y=1622+i*5.1,length=10+i*1.3+Math.sin(beat)*4;
-        ctx.globalAlpha=(1-look.night)*look.lamps*(.16+.10*Math.cos(beat));
+        ctx.globalAlpha=effect.reflection*(1-look.night)*look.lamps*(.16+.10*Math.cos(beat));
         ctx.beginPath();
         ctx.moveTo(x-length,y);
         ctx.lineTo(x+length,y+.7);
@@ -229,12 +248,13 @@ const WorldLighting = (() => {
     ctx.restore();
   }
 
-  function cast(ctx,zone,frame,look) {
+  function cast(ctx,zone,frame,look,replaced) {
     if(look.shadow<.26&&!look.night) return;
     const project=WorldScenes.maps[zone].project;
     const direction=mix(Math.max(-1,Math.min(1,(720-look.minute)/305)),-1,look.night);
     const strength=Math.max(look.shadow>=.26?look.shadow:0,look.night*.47);
     for(const item of shadows(zone)) {
+      if(replaced?.(item)) continue;
       const plant=item.type==='tropical'||item.type==='landscape-plant';
       const foot=item.at?{x:item.at[0],y:item.at[1]}:project(item.x+item.w*.60,item.y+item.d*.77);
       const span=plant?Math.min(52,(item.size??100)*.27):Math.min(112,(item.size??187)*.43);
@@ -244,14 +264,41 @@ const WorldLighting = (() => {
     }
   }
 
-  function ground(ctx,zone,frame,look,ambientTime) {
+  function buildingContacts(ctx,frame,look,hidden) {
+    for(const item of WorldScenes.maps.road.furniture) {
+      if(!item.at||hidden?.(item)) continue;
+      const art=SweetHomePackData.assets[item.asset];
+      if(!art?.groundTreatment) continue;
+      const [left,top,right,bottom]=art.bounds;
+      const [anchorX,anchorY]=item.anchor??art.anchor;
+      const scale=item.size/(right-left);
+      const x=item.at[0]+((left+right)/2-anchorX)*scale;
+      const y=item.at[1]+(top+(bottom-top)*.86-anchorY)*scale;
+      const width=item.size*.47,height=item.size*.125;
+      if(!within(frame,x,y,width,height)) continue;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(width,height);
+      const fade=ctx.createRadialGradient(0,0,0,0,0,1);
+      fade.addColorStop(0,'#2e3420');
+      fade.addColorStop(.45,'#2e342099');
+      fade.addColorStop(1,'#2e342000');
+      ctx.fillStyle=fade;
+      ctx.globalAlpha*=.23+(look?.night??0)*.08;
+      ctx.fillRect(-1,-1,2,2);
+      ctx.restore();
+    }
+  }
+
+  function ground(ctx,zone,frame,look,ambientTime,hidden,replaced) {
+    if(zone==='road') buildingContacts(ctx,frame,look,replaced?item=>hidden?.(item)||replaced(item):hidden);
     if(!look||look.id==='disabled') return;
     if(zone==='house') {interior(ctx,frame,look);return;}
     const seconds=ambientTime/1000;
     for(const [x,y,rx,ry] of mistSites[zone]) if(within(frame,x,y,rx,ry)) {
       pool(ctx,'mist',x,y,rx,ry,look.mist*.27);
     }
-    cast(ctx,zone,frame,look);
+    cast(ctx,zone,frame,look,replaced);
     if(look.night) NightLighting.moon(ctx,zone,frame,look);
     if(zone==='road'||look.night) water(ctx,zone,frame,look,seconds);
     for(const source of visibleSources(zone,frame,look)) {
@@ -351,6 +398,8 @@ const WorldLighting = (() => {
     ctx.restore();
   }
 
-  return {presets,disabled,sample,controller,ground,water,waterClip,contact,facade,atmosphere,visibleSources,within,
+  function invalidate() { roadEmitters=null;roomEmitters=null;groundObjects=null; }
+
+  return {waterResponse,invalidate,presets,disabled,sample,controller,ground,water,waterClip,contact,facade,atmosphere,visibleSources,within,
     memoryBytes:()=>stamps.size*64*64*4};
 })();

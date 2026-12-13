@@ -362,4 +362,54 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Audit residential openings and lanterns. Add localized warm light, cool directional moonlight and clipped water reflections.
 - [x] Add previous, soft and cinematic modes to the developer preview.
 - [x] Capture playable views and a gameplay recording. Verify desktop and emulated iPad input.
-- [ ] Review the revised lighting and approve Phase 5.7.0.
+- [ ] Review the revised lighting before final visual polish.
+
+## Phase 5.7.0A · World Studio
+
+- [x] Reuse approved map data, the actual world renderer, camera and navigation.
+- [x] Add object, character placement, terrain, lighting and collision controls.
+- [x] Add draft storage, isolated gameplay preview, local publishing and version restore.
+- [x] Validate old saves and critical routes and document how to run the editor.
+- [ ] Review World Studio and approve the next phase.
+
+## Phase 5.7.0B · Village rendering prototype
+
+- [x] Integrate scoped contact shadows, wind, terrain detail and foreground softening through the shared renderer.
+- [x] Add World Studio visual settings with undo, draft storage and playable preview.
+- [x] Verify the prototype at matched camera positions, review rendering cost and run regressions.
+- [ ] Review the isolated prototype and approve enabling Enhanced for normal gameplay.
+
+## Phase 5.7.0B.1 · Global World Studio
+
+- [x] Enable Enhanced for compatible outdoor scenes and retain Original and Lightweight.
+- [x] Add area-specific editing, validation, backups, drafts and playable previews for existing areas.
+- [x] Replace oversized Village Road panorama framing and integrate the background manager.
+- [x] Verify the Padauk source and preserve its gameplay states.
+- [ ] Review the changes and approve any further phase.
+
+## Phase 5.7.0C · Living water and bridges
+
+- [x] Audit and verify the existing water and navigation pipeline.
+- [x] Add curved currents, calm ponds, water lighting controls and bridge railing layers.
+- [x] Validate actual crossings, fishing, isolated draft settings and tablet emulation.
+- [ ] Approve the visual pass before Phase 5.7.0D.
+
+## Phase 5.7.0D · Player movement and animation
+
+- [x] Tune indoor walking and outdoor jogging with a six-pose rear walking fallback.
+- [x] Add shared and per-character presets to World Studio and Play Draft.
+- [ ] Review the movement pass and rear-angle artwork requirements.
+
+## Phase 5.7.0E.1 · Living NPC audit
+
+- [x] Audit 18 registered resident cutouts, animation sources and current runtime.
+- [x] Deliver contact sheet, reference ZIP, animation counts and schedule/editor plans.
+- [x] Run the existing 262-test suite with both browser regressions enabled.
+- [ ] Review the audit and supply approved artwork before the implementation phase.
+
+## Phase 5.7.0E.2 · Living NPC foundation
+
+- [x] Implement shared resident movement and scheduled routing behind complete artwork validation.
+- [x] Add the World Studio NPC Inspector panel, PNG workflow and Play Draft.
+- [x] Verify the stationary Ko Phone draft in an isolated profile and document the 24-cel order.
+- [ ] Review supplied Ko Phone artwork and approve integration.

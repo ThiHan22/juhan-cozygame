@@ -26,7 +26,8 @@ const PlantResources = (() => {
   const offsets=[[.76,.76],[1.04,.18],[.18,1.04],[-.78,.65],[.65,-.78],[-1.04,.18],[.18,-1.04],[-.76,-.76]];
   function fallenSpot(map,target) {
     const {x,y}=map.center(target);
-    return offsets.map(([dx,dy])=>({x:x+dx,y:y+dy})).find(point=>map.canStand(point.x,point.y));
+    const mirror=map.byId[target.target]?.flipX;
+    return offsets.map(([dx,dy])=>({x:x+(mirror?dy:dx),y:y+(mirror?dx:dy)})).find(point=>map.canStand(point.x,point.y));
   }
   function moveFallen(site,map) {
     if(!site.fallen) return;

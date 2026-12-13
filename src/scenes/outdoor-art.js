@@ -14,7 +14,14 @@ const OutdoorArt = (() => {
     const atlas=new Image();
     atlas.src='assets/environment/stylized-tropical-atlas.png?v=daily-plants1';
 
+    function paintedPlant(q,id,size) {
+      const art=VisualPacks.get(id);
+      return art&&VisualPacks.draw(context(),art,q.x,q.y,{scale:size/(art.bounds[3]-art.bounds[1])});
+    }
+
     function plantSprite(q,kind,size,time=0,fresh=false) {
+      const painted=kind==='shrub'?'green_bush':kind==='wildflower'?'yellow_flower_bush':null;
+      if(painted&&paintedPlant(q,'village-final/nature/'+painted,size*.72)) return;
       const ctx=context();
       const loaded=atlas.complete&&atlas.naturalWidth;
       if(!loaded) bush(q.x,q.y-4,Math.max(.25,size/92),q.x+q.y,false);
@@ -28,12 +35,54 @@ const OutdoorArt = (() => {
       ctx.restore();
     }
 
-    function tropical(o,time,phase) {
-      const q=p(o.x+o.w*.5,o.y+o.d*.5);
+    function tropical(o,time,phase,light,environment) {
+      const q=o.visualAt?{x:o.visualAt[0],y:o.visualAt[1]}:p(o.x+o.w*.5,o.y+o.d*.5);
       const size=foliage[o.species].height*o.scale;
-      ellipse(q.x+size*.12,q.y+size*.018,size*.31,size*.065,'#414d2b3c',null,1,.09);
-      ellipse(q.x,q.y+1,size*.11,size*.027,'#4b432c5a',null);
-      plantSprite(q,o.species,size,time,phase==='ready');
+      const species=o.species;
+      const nature='village-final/nature/';
+      const fruit={banana:'banana',palm:'coconut',mango:'mango'}[species];
+      const bloom={padauk:'padauk_bloom',hibiscus:'hibiscus_bloom'}[species];
+      let source=null;
+      if(fruit) {
+        const depleted=phase!=='ready'&&phase!=='wild';
+        const variant=o.replacement?.split('/').at(-1);
+        source=nature+(depleted?fruit+'_depleted_candidate':
+          variant&&!variant.endsWith('_depleted_candidate')?variant:fruit);
+      } else if(bloom&&(phase==='ready'||phase==='wild')) source=o.replacement??nature+bloom;
+      else if(species==='bamboo') source=o.replacement??(o.paintedGarden?nature+'bamboo':null);
+      const sprite=source&&VisualPacks.get(source),image=sprite&&VisualPacks.bitmap(sprite);
+      const enhanced=environment&&EnvironmentEffects.inside(o,p,environment);
+      if(image) {
+        const ctx=context();
+        if(!enhanced) {
+          ctx.save();
+          ctx.translate(q.x,q.y);
+          ctx.scale(size*.32,size*.078);
+          const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+          shade.addColorStop(0,light?.night>.5?'#26302261':'#36442b59');
+          shade.addColorStop(1,'#36442b00');
+          ctx.fillStyle=shade;
+          ctx.fillRect(-1,-1,2,2);
+          ctx.restore();
+        }
+        const [left,top,right,bottom]=sprite.bounds;
+        const scale=size*.85/(bottom-top);
+        if(!enhanced||!EnvironmentEffects.sprite(ctx,environment,o,p,image,[left,top,right-left,bottom-top],
+          q.x+(left-sprite.anchor[0])*scale,q.y+(top-sprite.anchor[1])*scale,(right-left)*scale,(bottom-top)*scale)) {
+          paintedPlant(q,source,size*.85);
+        }
+        if(phase==='ready'&&species==='bamboo') {
+          ctx.save();ctx.translate(q.x,q.y);
+          PlantResourceArt.attached(ctx,species,size);
+          ctx.restore();
+        }
+        return;
+      }
+      if(!enhanced) {
+        ellipse(q.x+size*.12,q.y+size*.018,size*.31,size*.065,'#414d2b3c',null,1,.09);
+        ellipse(q.x,q.y+1,size*.11,size*.027,'#4b432c5a',null);
+      }
+      plantSprite(q,o.species,size,enhanced?0:time,phase==='ready');
     }
 
     function flowers(o,time) {
@@ -134,6 +183,10 @@ const OutdoorArt = (() => {
       const ctx=context();
       ctx.save();
       ctx.lineJoin='round';
+      for(const {at:[x,y],w,d,surface} of WorldScenes.layout.garden.ground??[]) {
+        const corners=[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]];
+        shape(corners.map(point=>p(...point,.12)),surface==='grass'?'#a1ad6ba8':'#c3a377af',null,1,16);
+      }
       const apron=[p(4.5,13.2),p(11.2,13.1),p(12.88,16.42),p(7.68,17.32),p(3.90,15.7)];
       shape(apron,'#d5b181',null,1,32);
       ctx.restore();
@@ -194,6 +247,7 @@ const OutdoorArt = (() => {
         ellipse(x,y,2.5+hash(i+55)*11,.43+hash(i+22)*.59,'#d3ecd34c',null,0,-.1);
       }
       ctx.restore();
+      if(look?.livingWater) LivingWater.scene(ctx,'garden',look.livingWater.config,frame,look,time,look.livingWater.lightweight);
       WorldLighting.water(ctx,'garden',frame,look,time*.001);
       const flow=time*.0012;
       for(const [dx,dy,s] of [[-89,11,1.42],[-78,18,.86],[-101,9,.64],[57,29,1.22],[68,27,.91],[89,-14,1.2],[-42,-33,.69]]) rock(q.x+dx,q.y+dy,s);
@@ -312,9 +366,19 @@ const OutdoorArt = (() => {
       ProductionArt.draw(context(),art,point.x,point.y,largest,largest);
     }
 
-    function piece(o,state,time,resources,lucky,production,light,frame) {
+    function piece(o,state,time,resources,lucky,production,light,frame,environment) {
+      if(o.flipX&&!o.asset) {
+        const center=AreaLayout.center(o);
+        const anchorX=o.visualAt?.[0]??p(center.x,center.y).x;
+        const u={...AreaLayout.mirrorBox(o,center),longX:!o.longX,flipX:false};
+        let drawn;
+        AreaLayout.mirrorDrawing(context(),anchorX,()=>{
+          drawn=piece(u,state,time,resources,lucky,production,light,frame,environment);
+        });
+        return drawn;
+      }
       if(o.art&&['village-house','village-building','village-decor'].includes(o.type)) {
-        VillageArt.place(context(),p,o,time,light);
+        VillageArt.place(context(),p,o,time,light,environment);
         return true;
       }
       switch(o.type) {
@@ -326,8 +390,13 @@ const OutdoorArt = (() => {
         case 'pond': pond(o,time,light,frame); return true;
         case 'production': machines(o,production); return true;
         case 'steps': village.stairs(o); return true;
-        case 'tropical': tropical(o,time,resources?.entries[o.id]?.phase??'ready'); return true;
-        case 'landscape-plant': tropical(o,time,'wild'); return true;
+        case 'studio-sprite': {
+          const q=p(o.x+o.w/2,o.y+o.d/2);
+          VillageArt.place(context(),p,{...o,at:[q.x,q.y]},time,light,environment);
+          return true;
+        }
+        case 'tropical': tropical(o,time,resources?.entries[o.id]?.phase??'ready',light,environment); return true;
+        case 'landscape-plant': tropical(o,time,'wild',light,environment); return true;
         case 'flowers': flowers(o,time); return true;
         case 'water-jar': village.waterJar(o); return true;
         case 'bicycle': village.bicycle(o); return true;

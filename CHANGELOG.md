@@ -1,5 +1,36 @@
 # Changelog
 
+## Phase 5.7.0D · Player movement and animation
+
+- Slowed indoor movement and outdoor jogging, added acceleration and braking, and preserved gait across route waypoints and under reduced motion.
+- Used approved front-quarter run artwork and retained an animated walking fallback for rear-quarter travel.
+- Added World Studio movement presets, a gameplay-rendered character preview and Play Draft integration.
+
+## Phase 5.7.0C · Living water and bridges
+
+- Added moving river and stream highlights, calm pond ripples, lotus drift and shoreline disturbances.
+- Shared the new area and water-body settings with Studio and Play Draft. Preserved deck navigation and separated the foreground rail pass.
+
+## Phase 5.7.0B.1 · World Studio initialization hotfix
+
+- Keep startup files together and restart a stale local server when opening the desktop launcher. Added browser coverage for missing scripts and blank or errored startup.
+
+## Phase 5.7.0B.1 · Global World Studio
+
+- Enabled the approved Enhanced effects outdoors and kept Original and Lightweight display preferences.
+- Added Farmyard and interior workspaces with independent drafts, history, safe geometry editing and real gameplay previews.
+- Reused the distant mountain art for Village Road and added an area-specific Background Manager. Documented the baked Padauk ground cover.
+
+## Phase 5.7.0B · Village rendering prototype
+
+- Added an isolated Village Road preview with softer ground shadows, canopy wind and shading, terrain detail and depth-based foreground transparency.
+- Added Visual Environment controls to World Studio with undo, saved settings and the shared Play Draft renderer. Players continue to use Original.
+
+## Phase 5.7.0A · Sweet Home World Studio
+
+- Added a developer-only village editor for sprite placement, geometry, characters, lighting and collision.
+- Added versioned drafts, an isolated playable preview, route validation and local publishing with restoration.
+
 ## Phase 5.6.9A · Night lighting revision
 
 - Added individually positioned residential light masks and porch spill, localized lantern pools, cool directional moonlight and clipped water reflections.

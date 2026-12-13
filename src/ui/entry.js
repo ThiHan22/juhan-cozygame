@@ -199,6 +199,15 @@ const HomeEntry = (() => {
           group.append(row);
         }
         if(heading==='Display') {
+          const row=text('label','World rendering');
+          const select=document.createElement('select');
+          for(const [id,label] of [['enhanced','Enhanced'],['original','Original'],['lightweight','Lightweight']]) {
+            select.append(new Option(label,id));
+          }
+          select.value=settings.environmentStyle;
+          select.onchange=()=>{settings.environmentStyle=select.value;changed();};
+          row.append(select);
+          group.append(row);
           group.append(button(document.fullscreenElement?'Exit fullscreen':'Fullscreen',async()=>{
             try {
               if(document.fullscreenElement) await document.exitFullscreen();

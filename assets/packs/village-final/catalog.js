@@ -130,3 +130,115 @@ Object.assign(SweetHomePackData.assets, {
   "village-final/water-river/sandy_riverbank": {"path":"assets/packs/village-final/water-river/sandy_riverbank.png","kind":"sprite","category":"Water and river","size":[721,533],"bounds":[9,16,710,514],"anchor":[360,330],"anchorStatus":"provisional","placement":"standalone","repair":{"previous":"asset_Imports new/SweetHome_Water_River/assets/sandy_riverbank.png","candidate":"asset_Imports new/SweetHome_Asset_Repair_V3/candidates/sandy_riverbank.png","candidateSha256":"37399458ac07e1043dab9c89682ac607e567d5386a50c664c678d9ff64db098f","method":"Isolated component from supplied source sheet","sourceSheet":"asset_Imports new/SweetHome_Asset_Repair_V3/source/four_isometric_style_game_asset_illustrations_on.png","sourceBox":[803,481,1524,1014]}},
   "village-final/water-river/waterfall": {"path":"assets/packs/village-final/water-river/waterfall.png","kind":"sprite","category":"Water and river","size":[350,372],"bounds":[0,1,347,371],"anchor":[173,371],"anchorStatus":"provisional"}
 });
+
+// Derived alpha repairs retain the original sprite geometry and canonical PNGs.
+for(const name of ['house_grey','house_grey_lean_to','house_red_banana','house_red_garden',
+  'house_teal_flowers','house_teal_garden','carpenter_workshop']) {
+  SweetHomePackData.assets['village-final/buildings/'+name].groundTreatment={
+    path:'assets/packs/village-final/buildings-grounded/'+name+'.png',
+  };
+}
+
+// Approved Nature Review Pack. Original PNGs are preserved in the supplied ZIP.
+Object.assign(SweetHomePackData.assets, {
+  "village-final/nature/banana_depleted_candidate": {
+    "path": "assets/packs/village-final/nature-review/banana_depleted_candidate.png",
+    "kind": "sprite",
+    "category": "Nature",
+    "size": [
+      485,
+      554
+    ],
+    "bounds": [
+      4,
+      20,
+      455,
+      517
+    ],
+    "anchor": [
+      225,
+      514
+    ],
+    "anchorStatus": "provisional"
+  },
+  "village-final/nature/coconut_depleted_candidate": {
+    "path": "assets/packs/village-final/nature-review/coconut_depleted_candidate.png",
+    "kind": "sprite",
+    "category": "Nature",
+    "size": [
+      486,
+      573
+    ],
+    "bounds": [
+      8,
+      0,
+      458,
+      534
+    ],
+    "anchor": [
+      152,
+      531
+    ],
+    "anchorStatus": "provisional"
+  },
+  "village-final/nature/hibiscus_bloom": {
+    "path": "assets/packs/village-final/nature-review/hibiscus_bloom.png",
+    "kind": "sprite",
+    "category": "Nature",
+    "size": [
+      671,
+      430
+    ],
+    "bounds": [
+      28,
+      87,
+      434,
+      430
+    ],
+    "anchor": [
+      239,
+      427
+    ],
+    "anchorStatus": "provisional"
+  },
+  "village-final/nature/mango_depleted_candidate": {
+    "path": "assets/packs/village-final/nature-review/mango_depleted_candidate.png",
+    "kind": "sprite",
+    "category": "Nature",
+    "size": [
+      538,
+      543
+    ],
+    "bounds": [
+      4,
+      11,
+      521,
+      513
+    ],
+    "anchor": [
+      268,
+      510
+    ],
+    "anchorStatus": "provisional"
+  },
+  "village-final/nature/padauk_bloom": {
+    "path": "assets/packs/village-final/nature-review/padauk_bloom.png",
+    "kind": "sprite",
+    "category": "Nature",
+    "size": [
+      842,
+      470
+    ],
+    "bounds": [
+      198,
+      9,
+      803,
+      467
+    ],
+    "anchor": [
+      482,
+      464
+    ],
+    "anchorStatus": "provisional"
+  }
+});

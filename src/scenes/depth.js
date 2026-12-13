@@ -2,7 +2,8 @@
 
 const IsometricDepth = (() => {
   const foot=(item)=>item.draw?
-    {x:item.x-.18,y:item.y-.18,w:.36,d:.36}:item;
+    {x:item.x-.18,y:item.y-.18,w:.36,d:.36}:
+    item.depthBias?{...item,x:item.x+item.depthBias/2,y:item.y+item.depthBias/2}:item;
   const fallback=(item)=>{
     const box=foot(item);
     return box.x+box.y+box.w+box.d;

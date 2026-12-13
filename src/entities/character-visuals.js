@@ -105,9 +105,7 @@ const Feelings = (() => {
 })();
 
 const CharacterVisual = (() => {
-  const walkSpeed=3.88;
-  const carrySpeed=3.22;
-  const runSpeed=walkSpeed*1.6;
+  const {indoorWalk:walkSpeed,outdoorRun:runSpeed}=MovementSettings.defaults;
   const carryingItem=person=>!!(person.mealCarry||person.heldFish||person.carried?.length||person.dampCarry||person.plateCarry?.length);
   const canRun=person=>(person.zone==='garden'||person.zone==='road')&&!carryingItem(person);
   const directions={x:['nw','se'],y:['ne','sw']};
@@ -124,20 +122,9 @@ const CharacterVisual = (() => {
     {feet:[[-1.7,-4.2],[4.4,-2]],swing:.3,lift:.35},
   ];
 
-  const runGait=[
-    {feet:[[-8,-2],[9,-5]],swing:1,lift:0},
-    {feet:[[-6,-2],[6,-6]],swing:.7,lift:.4},
-    {feet:[[-3,-2],[1,-7]],swing:.2,lift:.8},
-    {feet:[[-7,-5],[4,-6]],swing:-.5,lift:1.25},
-    {feet:[[-9,-5],[8,-2]],swing:-1,lift:0},
-    {feet:[[-6,-6],[6,-2]],swing:-.7,lift:.4},
-    {feet:[[-1,-7],[3,-2]],swing:-.2,lift:.8},
-    {feet:[[-4,-6],[7,-5]],swing:.5,lift:1.25},
-  ];
-
   function freshMotion() {
     return {
-      action:null,rest:null,sleeping:false,moving:false,running:false,stride:0,route:[],intent:null,queued:null,
+      action:null,rest:null,sleeping:false,moving:false,running:false,stride:0,gaitPhase:0,motionSpeed:0,routeDistance:0,keyHeading:null,locomotion:'idle',route:[],intent:null,queued:null,
       followTask:null,householdTrip:null,quickTrip:null,replanned:false,activity:null,householdPose:null,
       gesture:null,notice:null,energyNotice:null,workProgress:null,workCheckUntil:0,
       switchAt:-Infinity,castAt:-Infinity,reelAt:-Infinity,
@@ -146,10 +133,15 @@ const CharacterVisual = (() => {
 
   function movementFacing(dx,dy,previous) {
     const x=Math.abs(dx),y=Math.abs(dy);
+    if(!x&&!y) return previous;
     const alongX=directions.x[Number(dx>0)],alongY=directions.y[Number(dy>0)];
     // A route corner near a diagonal can resolve the same way despite tiny rounding differences.
-    if(Math.abs(x-y)<=Math.max(x,y)*.07&&(previous===alongX||previous===alongY)) return previous;
+    if(Math.abs(x-y)<=Math.max(x,y)*.13&&(previous===alongX||previous===alongY)) return previous;
     return x>=y?alongX:alongY;
+  }
+
+  function hasRunArtwork(id,facing) {
+    return !!CharacterAssets.runFrames[id]&&['se','sw','right','left'].includes(facing);
   }
 
   function visualState(pose,mood) {
@@ -168,30 +160,35 @@ const CharacterVisual = (() => {
   }
 
   function resolve(person,now,{fishing=false,pose:previewPose,facing:previewFacing,mood:previewMood,
-    wearBag=person.zone==='garden'||person.zone==='road',forceRig=false,sourceFrames=false,tension=0,clock=now,reduceMotion=false}={}) {
+    wearBag=person.zone==='garden'||person.zone==='road',forceRig=false,sourceFrames=false,tension=0,clock=now,reduceMotion=false,runReady=true}={}) {
     const {action}=person;
     const castElapsed=now-person.castAt;
     const cast=fishing&&castElapsed>=0&&castElapsed<450;
     const carrying=carryingItem(person);
     const gesture=!person.moving&&person.gesture?.until>now?person.gesture:null;
     const activity=action?.artPose??action?.pose??(!person.moving?person.householdPose:null);
-    const pose=previewPose??(person.sleeping?'sleep':person.rest?.item.pose??activity??
+    const requestedPose=previewPose??(person.sleeping?'sleep':person.rest?.item.pose??activity??
       (fishing?(cast?'cast':now-person.reelAt<400?'reel':'fish'):person.cover?.embrace?'embrace':
         person.moving?(carrying?'carry':person.running&&canRun(person)?'run':'walk'):gesture?.pose??(person.cover?.linked?'linked':carrying?'carry':'idle')));
     const facing=previewFacing??action?.visualFacing??person.facing??'front';
     const direction=CharacterAssets.facings[facing]??CharacterAssets.facings.front;
-    const mood=pose==='sleep'||person.cover?.blink?'asleep':
+    const mood=requestedPose==='sleep'||person.cover?.blink?'asleep':
       previewMood??(person.cover?.emotion?Feelings.normalize(person.cover.emotion):Feelings.get(person,now));
     const outfitId=person.outfitId??0;
-    const illustratedRun=pose==='run'&&!!CharacterAssets.runFrames[person.id]&&wearBag&&direction.view!=='back'&&mood==='neutral'&&!forceRig;
-    const sharedBody=(locomotionPoses.has(pose)||pose==='run'&&!illustratedRun)&&!sourceFrames&&!person.cover;
+    const illustratedRun=requestedPose==='run'&&wearBag&&hasRunArtwork(person.id,facing)&&mood==='neutral'&&!forceRig&&runReady;
+    const pose=requestedPose==='run'&&!illustratedRun?'walk':requestedPose;
+    const sharedBody=locomotionPoses.has(pose)&&!sourceFrames&&!person.cover;
     const useRig=!!person.cover||sharedBody;
     const animation=CharacterAssets.animation(person.id,pose,facing,{
       outdoor:wearBag,mood,forceRig:forceRig||(!sourceFrames&&useRig),sourceFrames,
       refilling:action?.item?.id==='pond-refill',crop:action?.artCrop,bite:tension>0,
     });
-    if(illustratedRun) animation.mode='illustrated';
-    else if(sharedBody) animation.mode='keyframed';
+    const tuning=person.movement??MovementSettings.defaults;
+    if(illustratedRun) {animation.mode='illustrated';animation.frameDuration=1000/tuning.runFPS;}
+    else if(sharedBody) {
+      animation.mode='keyframed';
+      if(pose!=='idle') animation.frameDuration=1000/tuning.walkFPS;
+    }
     const started=action?.start??gesture?.start;
     const elapsed=cast?castElapsed:Math.max(0,started==null?clock:now-started);
     const moving=!!person.moving&&(pose==='walk'||pose==='carry'||pose==='ingredients'||pose==='run');
@@ -201,7 +198,7 @@ const CharacterVisual = (() => {
     const progress=timed?Math.min(1,elapsed/duration):0;
     const fitted=timed&&(!animation.loop||(action?.targetId!=null&&onePassWork.has(pose)));
     const cycle=animation.frameDuration*animation.frameCount;
-    const position=moving?walkSeconds*1000/animation.frameDuration:
+    const position=moving?(person.gaitPhase==null?walkSeconds*1000/animation.frameDuration:person.gaitPhase*animation.frameCount):
       fitted?Math.min(animation.frameCount-1,progress*animation.frameCount):elapsed/animation.frameDuration;
     const frame=!moving&&(reduceMotion||sharedBody)?0:moving||animation.loop?Math.floor(position)%animation.frameCount:
       Math.min(Math.floor(position),animation.frameCount-1);
@@ -211,11 +208,12 @@ const CharacterVisual = (() => {
     const mirror=seated&&facing==='nw'?-1:direction.mirror;
     const sprite=animation.selection?CharacterPackPoses.show(animation.selection,frame):null;
     const runCel=illustratedRun?CharacterAssets.runFrames[person.id][frame]:null;
-    const step=sharedBody&&moving?(pose==='run'?runGait:gait)[frame]:standing;
+    const step=sharedBody&&moving?gait[frame]:standing;
     return {id:person.id,state:visualState(pose,mood),pose,facing,view,mirror,mood,animation,frame,sprite,runCel,elapsed,seated,
-      outfitId,wearBag,moving,sharedBody,step,steps:walkSeconds*Math.PI*2*8/6,
+      locomotion:moving?person.locomotion??visualState(pose,mood):'idle',
+      outfitId,wearBag,moving,sharedBody,step,steps:(person.gaitPhase??walkSeconds*8/6)*Math.PI*2,
       progress:timed?progress:Math.min(1,elapsed/cycle),clock,
       head:CharacterAssets.head(person.id,view,mood)};
   }
-  return {resolve,freshMotion,movementFacing,walkSpeed,carrySpeed,runSpeed,canRun};
+  return {resolve,freshMotion,movementFacing,walkSpeed,runSpeed,canRun,hasRunArtwork};
 })();

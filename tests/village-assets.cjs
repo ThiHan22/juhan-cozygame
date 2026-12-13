@@ -27,7 +27,16 @@ test('the final village registry uses stable IDs, existing asset resolution and 
   const {existing,registry,rows,resolve}=load();
   const validated=rows.filter(row=>row.status==='validated');
   assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
-  assert.equal(Object.keys(registry).length,existing.size+validated.length);
+  const review=['padauk_bloom','hibiscus_bloom','mango_depleted_candidate','banana_depleted_candidate','coconut_depleted_candidate'];
+  assert.equal(Object.keys(registry).length,existing.size+validated.length+review.length);
+  for(const name of review) {
+    const art=resolve('village-final/nature/'+name),png=read(art.path);
+    assert(png.subarray(0,8).equals(pngSignature));
+    assert.deepEqual([...art.size],[png.readUInt32BE(16),png.readUInt32BE(20)]);
+    assert.equal(png[25],6,'RGBA nature cutout');
+    assert(art.bounds[0]<=art.anchor[0]&&art.anchor[0]<=art.bounds[2]);
+    assert(art.bounds[1]<=art.anchor[1]&&art.anchor[1]<=art.bounds[3]);
+  }
   assert.equal(new Set(rows.map(row=>row.pack)).size,9);
   assert(validated.length>0);
   for(const [id,entry] of existing) assert.equal(registry[id],entry);

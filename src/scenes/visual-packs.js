@@ -8,7 +8,9 @@ const VisualPacks = (() => {
   const tinted=new Map();
   const maskAtlas={path:'assets/characters/wardrobe-masks.png?v=gentle-run2'};
   const smileAtlas={path:'assets/characters/gentle-mouths.png?v=gentle-run2'};
-  function load({path}) {
+  const imagePath=art=>art.groundTreatment?.path??art.path;
+  function load(art) {
+    const path=imagePath(art);
     if(!images.has(path)) {
       const image=new Image();
       image.decoding='async';
@@ -26,7 +28,7 @@ const VisualPacks = (() => {
     return image?.complete&&image.naturalWidth?image:null;
   }
   const ready=art=>!!bitmap(art);
-  const release=art=>images.delete(art.path);
+  const release=art=>images.delete(imagePath(art));
   function warmWardrobe() {
     load(maskAtlas);
     load(smileAtlas);
