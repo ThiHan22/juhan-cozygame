@@ -39,7 +39,9 @@
 | 5.7.0C | Living water, shared water settings and bridge layering | Implemented · [water and bridge report](docs/PHASE_5_7_0C_LIVING_WATER.md) · awaiting visual review |
 | 5.7.0D | Player locomotion, directional animation and World Studio tuning | Implemented · [movement and artwork report](docs/PHASE_5_7_0D_PLAYER_MOVEMENT.md) · awaiting visual review |
 | 5.7.0E.1 | NPC animation asset audit and implementation plan | Audit complete · [NPC audit and artwork requirements](docs/PHASE_5_7_0E_1_NPC_AUDIT.md) · awaiting approval and artwork |
-| 5.7.0E.2 | Shared resident movement, schedule authoring and PNG workflow | Foundation implemented · [technical report and Ko Phone artwork order](docs/PHASE_5_7_0E_2_RESIDENT_FOUNDATION.md) · awaiting artwork integration approval |
+| 5.7.0E.2 | Shared resident movement, schedule authoring and PNG workflow | Foundation implemented · [technical report and Ko Phone artwork order](docs/PHASE_5_7_0E_2_RESIDENT_FOUNDATION.md) |
+| 5.7.0E | Living NPC System closure | Closed in draft · 13 approved animated residents · five animation sets deferred · [manual publication handoff](docs/PHASE_5_7_0E_CLOSURE.md) |
+| 5.7.0F | Living Animal System | Next phase · implementation pending |
 | Later art integration | Master integration roadmap for Myanmar interiors, farming and inventory visuals, workshop production, Myanmar cooking, village services and farm editing | Planned |
 | 8 | Early-game integration and economy playtesting | Planned |
 | Later | Household appliances, more machines, construction and farm upgrades, vehicles, deliveries, shops, restaurant, staff and family upgrades | Planned |

@@ -104,8 +104,9 @@ const VillageDocument = (() => {
       optional(patch.light,light)&&optional(patch.deck,deck=>properties(deck,['near','far','halfWidth'])&&
         position(deck.near)&&position(deck.far)&&Math.hypot(deck.near[0]-deck.far[0],deck.near[1]-deck.far[1])>=12&&finite(deck.halfWidth,6,140));
   }
-  function placement(value,buildingIds,resident) {
-    return properties(value,['at','home','interaction','spawn','waypoints','area','building','locked',...(resident?['motion']:[])])&&
+  function placement(value,buildingIds,resident,roaming) {
+    return properties(value,['at','home','interaction','spawn','waypoints','area','building','locked',...(resident?['motion']:[]),...(roaming?['roam']:[])])&&
+      optional(value.roam,VillageLife.validRoam)&&
       optional(value.motion,ResidentMotion.valid)&&
       ['at','home','interaction','spawn'].every(key=>optional(value[key],position))&&
       optional(value.waypoints,nodes=>points(nodes,0,32))&&optional(value.area,box)&&
@@ -143,7 +144,7 @@ const VillageDocument = (() => {
       const ids=new Set(people.map(item=>item.id));
       if(!map(doc[name])||Object.keys(doc[name]).length>ids.size) issues.push('Invalid '+name+' placement.');
       else for(const [id,value] of Object.entries(doc[name])) {
-        if(!ids.has(id)||!placement(value,buildingIds,name==='residents')) issues.push('Invalid placement: '+id);
+        if(!ids.has(id)||!placement(value,buildingIds,name==='residents',name==='animals'&&id===VillageLife.pilot)) issues.push('Invalid placement: '+id);
       }
     }
     if(!map(doc.roads)||Object.keys(doc.roads).length>80) issues.push('Invalid roads.');

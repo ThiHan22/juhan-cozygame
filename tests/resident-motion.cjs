@@ -73,6 +73,67 @@ test('scheduled residents accelerate, decelerate, face travel, hold dialogue, an
   assert(Math.abs(fast.actor.item.y-5)<.01);
 });
 
+test('calibrated resident clips preserve frame order, per-frame sole anchors, and uniform clip scale',()=>{
+  const sw={scale:1.1,soleY:[482,481,481,483,484,484],timing:[1.05,.8,1.05,.95,1,1.15]};
+  const walk={...walking,sw:[0,2,3,4,5,1].map(index=>walking.sw[index])};
+  const calibrated={...config,gait:{sw},walk};
+  assert(motion.complete(calibrated));
+  assert(!motion.valid({...calibrated,gait:{sw:{...sw,timing:[1,1]}}}));
+  assert(!motion.valid({...calibrated,gait:{sw:{...sw,scale:2}}}));
+  assert(!motion.valid({...calibrated,gait:{sw:{...sw,soleY:[482,481,481,483,484,512]}}}));
+  const sample=[1.02,1.1,1.9,3,4,5,6.01].map(phase=>motion.frameAt(calibrated,'sw',phase));
+  assert.deepEqual(sample,[0,1,2,3,4,5,0]);
+  sw.soleY.forEach((sole,index)=>{
+    const pose=motion.pose(calibrated,'sw',index);
+    assert.equal(pose.anchor[0],192);
+    assert.equal(pose.anchor[1],sole);
+    assert.equal(pose.scale,1.1);
+    assert(pose.path.endsWith(walk.sw[index]+'.png'));
+  });
+  assert.equal(motion.pose(calibrated,'se',0).scale,1);
+});
+
+test('calibrated gait follows distance during acceleration and braking and blends into a stationary idle',()=>{
+  const gait={se:{scale:1.085,soleY:[493,493,489,491,488,488]}};
+  const calibrated=fixture({gait}),legacy=fixture();
+  const state=calibrated.state,actor=state.actors[0];
+  let started=false,stopped=false;
+  for(let i=0;i<240;i++) {
+    const before=actor.point.x,phase=actor.phase,moving=actor.status==='walking';
+    motion.tick(state,{phase:'afternoon',dt:.02});
+    motion.tick(legacy.state,{phase:'afternoon',dt:.02});
+    const {residentFrame,residentBakedShadow}=motion.actors(state)[0];
+    assert.equal(actor.point.x,legacy.state.actors[0].point.x);
+    if(moving&&actor.point.x>before) {
+      const advanced=(actor.phase-phase+6)%6;
+      assert(Math.abs(advanced-(actor.point.x-before)*config.fps/config.speed)<1e-10);
+    }
+    if(residentFrame?.blend>0&&residentFrame.blend<1) {
+      assert.equal(residentFrame.blend,residentBakedShadow);
+      if(actor.status==='walking') started=true;
+      else stopped=true;
+    }
+  }
+  assert(started&&stopped);
+  assert.equal(actor.point.x,8);
+  assert.equal(actor.status,'idle');
+  assert.equal(motion.actors(state)[0].residentFrame,null);
+});
+
+test('calibrated clips without baked shadows retain shared ground shadows while stationary assignments stay still',()=>{
+  const gait={se:{scale:1.025,soleY:[491,491,490,489,490,491]}};
+  const live=fixture({gait,bakedShadow:false});
+  const staticNpc=fixture({gait,bakedShadow:false,mode:'static'});
+  advance(live.state,'afternoon',.4);
+  advance(staticNpc.state,'afternoon',.4);
+  const actor=motion.actors(live.state)[0];
+  assert(actor.residentFrame);
+  assert.equal(actor.residentBakedShadow,0);
+  assert.equal(staticNpc.actor.item.x,2);
+  assert.equal(staticNpc.state.actors.length,0);
+  assert(!motion.valid({...config,bakedShadow:'false'}));
+});
+
 test('resident navigation follows swept routes around solids and rejects out-of-bounds destinations',()=>{
   const wall={x:4,y:1,w:1,d:5};
   const {state,actor,map}=fixture({},()=>true,[wall]);
@@ -118,7 +179,7 @@ test('resident schedules survive serialized drafts and Play Draft without touchi
   t.after(()=>rmSync(directory,{recursive:true,force:true}));
   const open=()=>openWorldStore({directory,validateDocument:model.schema});
   const document=model.empty();
-  document.residents.ko_phone={motion:{mode:'animated',facing:'nw',speed:1.4,schedule:{evening:'walk'}},waypoints:[[565,958]]};
+  document.residents.ko_phone={motion:{mode:'animated',facing:'nw',speed:1.4,gait:{nw:{scale:1.047,soleY:[488,487,486,487,488,487]}},schedule:{evening:'walk'}},waypoints:[[565,958]]};
   assert.equal(model.schema(document).length,0);
   const saved=world({store:open(),token:'test',playOrigin:'http://localhost'});
   assert.equal(saved.actions.save({document,expectedDraft:saved.session().draftRevision})[0],200);
@@ -132,6 +193,7 @@ test('resident schedules survive serialized drafts and Play Draft without touchi
   const resident=road.residents.find(x=>x.npc.id==='ko_phone');
   assert.equal(resident.item.id,'npc-ko_phone');
   assert.equal(resident.npc.motion.facing,'nw');
+  assert.equal(resident.npc.motion.gait.nw.soleY[2],486);
   assert(!resident.artItem.npcDynamic);
   assert.equal(restarted.published(),'approved');
 });

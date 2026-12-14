@@ -1593,7 +1593,10 @@ const HouseArt = (() => {
       else {
         const foot=deckFeet.get(item);
         if(zone==='road'&&(item.art==='resident'||item.art==='animal'&&item.contact)) {
+          const alpha=ctx.globalAlpha;
+          ctx.globalAlpha*=1-(item.residentBakedShadow??0);
           WorldLighting.contact(ctx,look,zone,foot??{x:item.at[0],y:item.at[1]},Math.max(2.5,item.size*(item.art==='resident'?.24:.30)));
+          ctx.globalAlpha=alpha;
         }
         const renderItem=living&&zone==='road'&&item.at?
           LivingWater.foliage(item,WaterSettings.resolve(waterConfig,'road','pond'),ambientTime,state.environment.lightweight):item;

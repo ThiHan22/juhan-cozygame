@@ -17,7 +17,7 @@ function load(save=null,{rejectWrite=()=>false}={}) {
   for(const file of ['assets/packs/catalog.js','assets/packs/village-final/catalog.js']) {
     vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   }
-  const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/housekeeping','systems/fishing',
+  const modules=['systems/time','systems/laundry','systems/options','systems/needs','systems/bathroom','systems/energy','systems/world','systems/movement-settings','systems/housekeeping','systems/fishing',
     'systems/farm-terrain','systems/farm','systems/actions','systems/plant-resources','systems/production','systems/upgrades','systems/bag-inventory','systems/kitchen','systems/repair','systems/village-life','systems/merchant','systems/economy','systems/plates','systems/routine','systems/onboarding','systems/village-layout','systems/village-npcs','systems/scenes','systems/outdoors','systems/carry','scenes/dishes','systems/lucky','systems/chapter','systems/bedtime','systems/companion','systems/relationships','systems/quick-housekeeping','systems/farm-layout','systems/save','ui/world-targets','scenes/world-lighting','scenes/night-lighting'];
   for(const module of modules) {
     const file=path.join(root,'src',module+'.js');
@@ -3895,6 +3895,60 @@ test('the approved village animal roster stays in bounded habitats without block
   VillageLife.tick(state,'night',.1);
   assert.equal(VillageLife.visibleActors(state,true).length,4);
   assert.equal(JSON.stringify(road.furniture.filter(item=>item.art==='animal')),ground);
+});
+
+test('Pearl draft roaming preserves the pet identity, walks four headings, and anchors safe stops',()=>{
+  const {WorldScenes,VillageLayout,VillageLife}=load();
+  const {model}=require('../dev/world-studio/validation.cjs');
+  const doc=model.empty();
+  doc.animals['veranda-cat']={roam:{speed:1.12,radius:1.35,rest:2.2}};
+  assert.equal(model.schema(doc).length,0);
+  doc.animals['garden-cat']={roam:{}};
+  assert(model.schema(doc).length);
+  delete doc.animals['garden-cat'];
+  const {road,animals}=WorldScenes.createRoad({...VillageLayout,animalPlacement:doc.animals});
+  const site=animals.find(animal=>animal.id==='veranda-cat');
+  const origin=road.unproject(...site.at);
+  assert.equal(animals.filter(animal=>animal.roam).length,1);
+  assert.equal(site.target.id,'village-pet-veranda-cat');
+  assert.equal(site.artItem.asset,'village-final/animals/cat_white');
+  assert(!road.furniture.some(item=>item.id===site.artItem.id));
+  let available=false;
+  const state=VillageLife.create(animals,road,()=>available);
+  const actor=state.roamers[0],headings=new Map(),poses=new Set();
+  VillageLife.tick(state,'afternoon',1);
+  assert.equal(actor.pose,'sit');
+  assert(!VillageLife.visibleActors(state,true)[0].animalFrame);
+  available=true;
+  for(let i=0;i<1600;i++) {
+    const previous=actor.point,phase=actor.phase;
+    VillageLife.tick(state,'afternoon',.025);
+    assert(Math.hypot(actor.point.x-origin.x,actor.point.y-origin.y)<=1.35001);
+    assert(road.clearSegment(previous,actor.point));
+    poses.add(actor.pose);
+    if(actor.pose==='walk'&&phase!==actor.phase) {
+      const frames=headings.get(actor.direction)??new Set();
+      frames.add(Math.floor(actor.phase));
+      headings.set(actor.direction,frames);
+      const frame=VillageLife.visibleActors(state,true)[0].animalFrame;
+      assert(frame.path.includes('_walk_'+actor.direction));
+      assert.equal(frame.anchor.join(','),'192,496');
+    }
+    assert(Math.abs(site.target.x-actor.point.x)<1e-8&&Math.abs(site.target.y-actor.point.y)<1e-8);
+  }
+  assert.deepEqual([...headings.keys()].sort(),['ne','nw','se','sw']);
+  for(const frames of headings.values()) assert.equal(frames.size,6);
+  assert.deepEqual([...poses].sort(),['sit','stand','walk']);
+  const point=actor.point;
+  VillageLife.tick(state,'afternoon',5,{holdId:site.id});
+  assert.equal(actor.point,point);
+  assert.equal(actor.pose,'sit');
+  VillageLife.tick(state,'afternoon',5,{motion:false});
+  assert.equal(actor.point,point);
+  assert(!VillageLife.visibleActors(state,true)[0].animalFrame);
+  const reloaded=VillageLife.create(animals,road,()=>true);
+  assert.equal(reloaded.roamers[0].point.x,origin.x);
+  assert.equal(site.target.x,site.authoredTarget.x);
 });
 
 test('village pet feeding uses the active bag and rewards each action once per animal each day',()=>{

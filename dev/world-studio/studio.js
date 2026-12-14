@@ -81,7 +81,7 @@
   const empty=()=>area==='road'?VillageDocument.empty():AreaLayout.empty(area);
   const areaEditor=StudioAreaEditor.attach({canvas,viewport,getArea:()=>area,getDocument:()=>doc,getSession:()=>session,
     change,message,point:event=>eventPoint(event),getTool:()=>tool,verify:document=>api('validate',{document})});
-  let doc=session.draft??session.git?.document??VillageDocument.empty(),layout=base,road,life,residentLife,residentPreview,residents,animals,viewingHome=false,homeBackdrop;
+  let doc=session.draft??session.git?.document??VillageDocument.empty(),layout=base,road,life,residentLife,residentPreview,animalPreview,residents,animals,viewingHome=false,homeBackdrop;
   let scalePreview=null,visualPreview=null,waterPreview=null;
   let demonstration=false,walkStarted=null,walkSegments=[],walkLength=0;
   const prefersStill=matchMedia('(prefers-reduced-motion: reduce)');
@@ -177,7 +177,7 @@
     ({road,animals,residents}=WorldScenes.createRoad(layout));
     WorldScenes.maps.road=road;
     VillageLayout=layout;
-    life=VillageLife.create(animals);
+    life=VillageLife.create(animals,road,frame=>VisualPacks.ready(frame));
     residentLife=ResidentMotion.create(residents,road,residentTerrain(),frame=>VisualPacks.ready(frame));
     if(demonstration) buildWalk();
     const key=JSON.stringify([doc.edges,doc.roads,doc.banks,doc.ground,
@@ -438,6 +438,7 @@
     const pane=el('selection'),list=selected();
     const keepResidentOpen=residentPreview?.panel.open&&residentPreview.id===list[0]?.id;
     residentPreview=null;
+    animalPreview=null;
     el('find').value=selection.size===1?[...selection][0]:'';
     const buttons=(...pairs)=>{
       const row=element('div',{className:'dialog-actions'});
@@ -501,7 +502,7 @@
       routinePanel.append(text('summary','NPC Movement & Routine'),grid);
       form.append(routinePanel);
     }
-    let routine;
+    let routine,animalMovement;
     field(grid,'Position X (px)','x',round(x),'number');
     field(grid,'Position Y (px)','y',round(y),'number');
     if(entry.kind==='object') {
@@ -548,6 +549,7 @@
       }
       field(routinePanel??form,'Associated building ID','building',config.building??entry.record.service??'');
       if(resident) routine=residentControls(routinePanel,entry,config.motion,field,pair);
+      if(entry.kind==='animals'&&entry.id===VillageLife.pilot) animalMovement=pearlControls(form,entry,config.roam,field);
       const danger=issuesFor(entry);
       if(danger.length) form.append(text('p',danger.join(' '),'hint error'));
     }
@@ -579,6 +581,7 @@
         } else {
           for(const key of ['home','interaction','spawn','waypoints','area']) if(changed(key)) edit[key]=parse(key);
           if(changed('building')) edit.building=value('building')||null;
+          if(animalMovement) edit.roam=animalMovement(parse);
           if(routine) {
             const motion=routine.read(parse);
             if(!ResidentMotion.valid(motion)) throw Error('Check the walking speed, playback rate, bounds and ground anchor.');
@@ -588,6 +591,50 @@
         change(JSON.parse(JSON.stringify(next)),entry.id+' updated.');
       } catch(error) {errors(error);}
     };
+  }
+
+  function pearlControls(form,entry,roam,field) {
+    const panel=element('details',{id:'pearl-movement',open:true});
+    panel.append(text('summary','Pearl movement'));
+    const label=text('label','Enable Pearl roaming in this draft','toggle');
+    const enabled=element('input',{type:'checkbox',id:'pearl-enabled'});
+    enabled.checked=!!roam;
+    enabled.disabled=locked(entry);
+    label.prepend(enabled);
+    panel.append(label);
+    const cfg={...VillageLife.roamDefaults,...roam};
+    field(panel,'Walking speed (tiles/s)','pearl-speed',cfg.speed,'number');
+    field(panel,'Roaming radius (tiles)','pearl-radius',cfg.radius,'number');
+    field(panel,'Resting pause (seconds)','pearl-rest',cfg.rest,'number');
+    const direction=element('select',{id:'pearl-direction','aria-label':'Preview direction'});
+    for(const [key] of VillageLife.headings) direction.add(new Option(key.toUpperCase(),key));
+    const pose=element('select',{id:'pearl-pose','aria-label':'Preview pose'});
+    for(const name of ['Walk','Stand','Sit']) pose.add(new Option(name,name.toLowerCase()));
+    const canvas=element('canvas',{id:'pearl-preview',width:220,height:120,'aria-label':'Pearl animation preview'});
+    panel.append(direction,pose,canvas);
+    form.append(panel);
+    animalPreview={panel,direction,pose,canvas,entry};
+    return parse=>{
+      if(!enabled.checked) return undefined;
+      const movement={speed:parse('pearl-speed'),radius:parse('pearl-radius'),rest:parse('pearl-rest')};
+      if(Object.values(movement).some(value=>value===undefined)||!VillageLife.validRoam(movement)) {
+        throw Error('Use speed 0.4–2.2, radius 0.65–3 and rest 0.5–12 seconds.');
+      }
+      return movement;
+    };
+  }
+
+  function paintPearlPreview(now) {
+    if(!animalPreview?.panel.open) return;
+    const {direction,pose,canvas,entry}=animalPreview;
+    const ctx=canvas.getContext('2d');
+    const art=VisualPacks.get(entry.item.asset);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const walking=pose.value==='walk'&&!prefersStill.matches;
+    const frame=VillageLife.catFrame(direction.value,walking,walking?Math.floor(now*VillageLife.fps/1000)%6:0);
+    if(pose.value==='sit'||!VisualPacks.draw(ctx,frame,110,98,{scale:80/244})) {
+      VisualPacks.draw(ctx,art,110,98,{scale:80/(art.bounds[2]-art.bounds[0])});
+    }
   }
 
   const residentTerrain=()=>({bridges:layout.bridges,portals:road.objects.filter(item=>item.kind==='portal')});
@@ -620,7 +667,8 @@
     const canvas=element('canvas',{id:'npc-clip-preview',width:240,height:150});
     canvas.setAttribute('aria-label','NPC animation preview');
     const clipStatus=text('p','','hint');
-    const walk=clone(config.walk??{});
+    const walk=clone(config.walk??{}),gait=clone(config.gait??{});
+    const clearCalibration=direction=>{delete gait[direction];};
     const setStatus=()=>{
       const count=Object.keys(walk).filter(key=>ResidentMotion.validClip(walk[key])).length;
       clipStatus.textContent=count+' of 4 walking directions assigned. '+(count===4?'Ready after PNGs load.':'Resident remains stationary in Play Draft.');
@@ -635,7 +683,7 @@
     const files=element('input',{type:'file',accept:'image/png,.png',multiple:true,id:'npc-frame-files',disabled:true});
     approve.onchange=()=>{files.disabled=!approve.checked;};
     const remove=element('button',{type:'button',textContent:'Clear selected sequence',disabled:locked(entry)});
-    remove.onclick=()=>{delete walk[clipDirection.value];setStatus();};
+    remove.onclick=()=>{delete walk[clipDirection.value];clearCalibration(clipDirection.value);setStatus();};
     panel.append(canvas,clipStatus,overlayLabel,text('p','Assign six PNGs named with the direction and frame number, such as ko_phone_se_01.png through ko_phone_se_06.png. Apply properties to keep the sequence.','hint'),approval,files,remove);
     let uploading=false;
     files.onchange=async()=>{
@@ -664,13 +712,14 @@
         }
         if(!ResidentMotion.validClip(ids)) throw Error('Supply six distinct walking cels.');
         walk[selectedDirection]=ids;
+        clearCalibration(selectedDirection);
         setStatus();
       } catch(error) {errors(error);}
       finally { uploading=false;files.disabled=!approve.checked;files.value=''; }
     };
     const read=parse=>({
       mode:mode.value,facing:direction.value,speed:parse('npc-speed'),fps:parse('npc-fps'),
-      work:parse('npc-work'),bounds:parse('npc-bounds'),anchor:parse('npc-anchor'),walk,
+      work:parse('npc-work'),bounds:parse('npc-bounds'),anchor:parse('npc-anchor'),walk,gait:Object.keys(gait).length?gait:undefined,bakedShadow:config.bakedShadow,
       schedule:Object.fromEntries(Object.entries(schedule).map(([key,input])=>[key,input.value])),
     });
     residentPreview={id:entry.id,panel,entry,canvas,walk,overlay,clipDirection,previewPhase,read};
@@ -684,11 +733,12 @@
     const context=canvas.getContext('2d'),foot={x:120,y:123};
     context.clearRect(0,0,240,150);
     const staticArt=VisualPacks.get(entry.item.asset);
-    const frame=clip?.[Math.floor(now*(config.fps??8)/1000)%6];
-    const art=frame?ResidentMotion.frameArt(frame):null;
+    const phase=now*(config.fps??8)/1000;
+    const art=clip&&ResidentMotion.validAnchor(config.anchor)?
+      ResidentMotion.pose(config,clipDirection.value,ResidentMotion.frameAt(config,clipDirection.value,phase)):null;
     const walking=art&&ResidentMotion.validAnchor(config.anchor)&&VisualPacks.ready(art);
     const scale=90/(staticArt.bounds[3]-staticArt.bounds[1]);
-    VisualPacks.draw(context,walking?art:staticArt,foot.x,foot.y,{scale,anchor:walking?config.anchor:entry.item.anchor});
+    VisualPacks.draw(context,walking?art:staticArt,foot.x,foot.y,{scale:scale*(walking?art.scale:1),anchor:walking?art.anchor:entry.item.anchor});
     if(!overlay.checked||!ResidentMotion.valid(config)) return;
     context.strokeStyle='#b55735';
     context.beginPath();context.moveTo(110,123);context.lineTo(130,123);
@@ -1567,7 +1617,7 @@
     if(viewingHome) homeBackdrop??=HouseArt.backdrop('garden');
     HouseArt.frameBase(ctx,zone,frame,homeBackdrop,viewingHome?null:backgroundSettings());
     const ambient=prefersStill.matches?0:now;
-    if(!viewingHome) VillageLife.tick(life,minute>=1200?'night':'afternoon',Math.min(.05,(now-previous)/1000));
+    if(!viewingHome) VillageLife.tick(life,minute>=1200?'night':'afternoon',Math.min(.05,(now-previous)/1000),{motion:!prefersStill.matches});
     const actors=viewingHome?[]:VillageLife.visibleActors(life,true,frame).filter(item=>!hidden(item));
     const active=viewingHome?null:demonstrationActor(now);
     if(active) actors.push(active);
@@ -1591,7 +1641,7 @@
       HouseArt.previewRoadObject(ctx,entry.item,{...state,lighting:look,worldFrame:frame});
       ctx.restore();
     }
-    if(!viewingHome) {overlays(frame);paintResidentPreview(now);}
+    if(!viewingHome) {overlays(frame);paintResidentPreview(now);paintPearlPreview(now);}
     recordFrame(now,began);
   }
   function recordFrame(now,began) {

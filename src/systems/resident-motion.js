@@ -14,7 +14,12 @@ const ResidentMotion = (() => {
   const validAnchor=at=>pair(at)&&at.every(Number.isInteger)&&range(at[0],0,width-1)&&range(at[1],0,height-1);
   const validClip=clip=>Array.isArray(clip)&&clip.length===6&&new Set(clip).size===6&&
     clip.every(id=>typeof id==='string'&&pngId.test(id));
-  const valid=config=>keys(config,['mode','facing','speed','fps','work','bounds','schedule','anchor','walk'])&&
+  const six=(values,test)=>Array.isArray(values)&&values.length===6&&values.every(test);
+  const validGait=gait=>keys(gait,directions)&&Object.values(gait).every(clip=>
+    keys(clip,['scale','soleY','timing'])&&range(clip.scale,.8,1.2)&&
+    six(clip.soleY,y=>Number.isInteger(y)&&range(y,0,height-1))&&
+    (clip.timing===undefined||six(clip.timing,value=>range(value,.5,1.5))));
+  const valid=config=>keys(config,['mode','facing','speed','fps','work','bounds','schedule','anchor','walk','gait','bakedShadow'])&&
     (config.mode===undefined||['static','animated'].includes(config.mode))&&
     (config.facing===undefined||directions.includes(config.facing))&&
     (config.speed===undefined||range(config.speed,.5,3))&&(config.fps===undefined||range(config.fps,4,14))&&
@@ -23,6 +28,8 @@ const ResidentMotion = (() => {
       pair(config.bounds.slice(0,2))&&config.bounds.slice(2).every(v=>range(v,1,24000)))&&
     (config.schedule===undefined||keys(config.schedule,phases)&&Object.values(config.schedule).every(v=>destinations.includes(v)))&&
     (config.anchor===undefined||validAnchor(config.anchor))&&
+    (config.gait===undefined||validGait(config.gait))&&
+    (config.bakedShadow===undefined||typeof config.bakedShadow==='boolean')&&
     (config.walk===undefined||keys(config.walk,directions)&&Object.values(config.walk).every(validClip));
 
   const complete=config=>valid(config)&&validAnchor(config.anchor)&&directions.every(key=>validClip(config.walk?.[key]));
@@ -34,6 +41,25 @@ const ResidentMotion = (() => {
   }
   const pathFor=id=>'assets/world/npc-frames/'+id+'.png';
   const frameArt=id=>({path:pathFor(id)});
+  const transition=.11;
+  const transitionProgress=elapsed=>Math.min(1,elapsed/transition);
+  function frameAt(config,direction,phase) {
+    const timing=config.gait?.[direction]?.timing;
+    if(!timing) return Math.floor(phase%6);
+    let progress=(phase%6)/6*timing.reduce((sum,value)=>sum+value,0);
+    for(let i=0;i<5;i++) {
+      if(progress<timing[i]) return i;
+      progress-=timing[i];
+    }
+    return 5;
+  }
+  function pose(config,direction,frame) {
+    const id=config.walk?.[direction]?.[frame];
+    if(!id) return null;
+    const gait=config.gait?.[direction];
+    const anchor=gait?[config.anchor[0],gait.soleY[frame]]:config.anchor;
+    return {...frameArt(id),size:[width,height],anchor,scale:gait?.scale??1};
+  }
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function facing(dx,dy,last) {
     const x=dx<0?'nw':'se',y=dy<0?'ne':'sw';
@@ -76,7 +102,11 @@ const ResidentMotion = (() => {
     }
     return result;
   }
-  function hold(actor) {
+  function hold(actor,time) {
+    if(actor.status==='walking') {
+      actor.stoppedAt=time;
+      actor.stopBlend=transitionProgress(time-actor.startedAt);
+    }
     actor.speed=0;
     actor.status='idle';
   }
@@ -89,14 +119,14 @@ const ResidentMotion = (() => {
         actor.ready=actor.images.every(image=>state.ready(image));
         if(!actor.ready) continue;
       }
-      if(npc.id===awayId||npc.id===holdId) {hold(actor);continue;}
+      if(npc.id===awayId||npc.id===holdId) {hold(actor,state.time);continue;}
       const key=day+':'+phase;
       if(actor.key!==key) {
         actor.key=key;
         actor.path=[];
         actor.planAt=state.time+actor.delay;
         actor.tries=0;
-        hold(actor);
+        hold(actor,state.time);
       }
       const goal=config.schedule?.[phase]??stops[phase];
       if(actor.planAt!==undefined&&state.time>=actor.planAt) {
@@ -104,7 +134,7 @@ const ResidentMotion = (() => {
         actor.planAt=undefined;
       }
       while(actor.path.length&&distance(actor.point,actor.path[0])<.001) actor.path.shift();
-      if(!actor.path.length) {hold(actor);continue;}
+      if(!actor.path.length) {hold(actor,state.time);continue;}
       const to=actor.path[0],length=distance(actor.point,to);
       let remaining=length;
       for(let i=1;i<actor.path.length;i++) remaining+=distance(actor.path[i-1],actor.path[i]);
@@ -116,7 +146,7 @@ const ResidentMotion = (() => {
       const yielding=!safeStop(state,point)?false:state.actors.some(other=>other!==actor&&other.ready&&
         distance(point,other.point)<.46&&distance(point,other.point)<distance(actor.point,other.point));
       if(!inside(map,config.bounds,point)||!map.clearSegment(actor.point,point,peer)||yielding) {
-        hold(actor);
+        hold(actor,state.time);
         actor.path=[];
         if(actor.tries++<2) actor.planAt=state.time+.7+actor.delay;
         continue;
@@ -124,9 +154,16 @@ const ResidentMotion = (() => {
       actor.point=point;
       actor.speed=pace.speed;
       actor.facing=facing(dx,dy,actor.facing);
+      if(actor.status!=='walking') {
+        actor.startedAt=state.time;
+        if(config.gait) actor.phase=0;
+      }
       actor.status='walking';
-      actor.phase=(actor.phase+dt*(config.fps??8))%6;
-      actor.frame=Math.floor(actor.phase);
+      // A calibrated stride advances only for distance actually walked, even
+      // during acceleration, braking, and short segments at route corners.
+      const elapsed=config.gait?amount/(config.speed??1.65):dt;
+      actor.phase=(actor.phase+elapsed*(config.fps??8))%6;
+      actor.frame=frameAt(config,actor.facing,actor.phase);
       const ground=map.project(point.x,point.y);
       const deck=state.bridges.find(bridge=>VillageLayout.onDeck(bridge,ground.x,ground.y));
       const foot=deck?VillageLayout.bridgeFoot(deck,ground):ground;
@@ -135,7 +172,7 @@ const ResidentMotion = (() => {
       Object.assign(item,point,{screenHit:{...hit,x:hit.x+foot.x-start.x,y:hit.y+foot.y-start.y}});
       if(length-amount<.001) {
         actor.path.shift();
-        if(!actor.path.length) hold(actor);
+        if(!actor.path.length) hold(actor,state.time);
       }
     }
   }
@@ -144,10 +181,16 @@ const ResidentMotion = (() => {
     return state.actors.map(actor=>{
       const {entry:{artItem},point,config}=actor;
       const {x,y}=state.map.project(point.x,point.y);
-      const id=actor.status==='walking'?config.walk[actor.facing][actor.frame]:null;
+      const walking=actor.status==='walking';
+      let blend=Number(walking);
+      if(config.gait) {
+        if(walking) blend=transitionProgress(state.time-actor.startedAt);
+        else if(actor.stoppedAt!==undefined) blend=actor.stopBlend*(1-transitionProgress(state.time-actor.stoppedAt));
+      }
+      const artwork=blend>0?pose(config,actor.facing,actor.frame):null;
       return {...artItem,x:point.x-.13,y:point.y-.13,at:[x,y],npcDynamic:true,
-        residentFrame:id?{...frameArt(id),size:[width,height],anchor:config.anchor}:null};
+        residentFrame:artwork?{...artwork,blend}:null,residentBakedShadow:config.gait&&config.bakedShadow!==false?blend:0};
     });
   }
-  return {directions,phases,destinations,stops,width,height,validAnchor,validClip,valid,complete,orderedFiles,pathFor,frameArt,facing,create,route,tick,actors};
+  return {directions,phases,destinations,stops,width,height,validAnchor,validClip,valid,complete,orderedFiles,pathFor,frameArt,frameAt,pose,facing,create,route,tick,actors};
 })();

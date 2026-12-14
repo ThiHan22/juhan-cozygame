@@ -412,4 +412,13 @@ Reference [world design](docs/WORLD_DESIGN.md), [art direction](docs/ART_DIRECTI
 - [x] Implement shared resident movement and scheduled routing behind complete artwork validation.
 - [x] Add the World Studio NPC Inspector panel, PNG workflow and Play Draft.
 - [x] Verify the stationary Ko Phone draft in an isolated profile and document the 24-cel order.
-- [ ] Review supplied Ko Phone artwork and approve integration.
+- [x] Review and approve the Ko Phone pilot.
+
+## Phase 5.7.0E · Living NPC System closure
+
+- [x] Verify the 13 approved animation sets and routines in the Village Road draft.
+- [x] Preserve all 18 standing assets and resident interactions, and archive the five rejected sets.
+- [x] Validate the draft against the repository map and stage approved PNGs in World Studio.
+- [ ] Owner review and manual publication through World Studio.
+
+Deferred animation sets remain open for future artwork work. They are Daw Khin, Daw Than, Ko Naing, Phoe Pyae, and U Hla. Phase 5.7.0F · Living Animal System is next.

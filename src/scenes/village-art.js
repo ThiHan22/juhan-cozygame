@@ -146,13 +146,18 @@ const VillageArt = (() => {
     ctx.save();
     ctx.globalAlpha*=item.opacity??1;
     if(item.flipX) {ctx.translate(2*x,0);ctx.scale(-1,1);}
+    const animalFrame=item.animalFrame;
+    if(animalFrame&&VisualPacks.draw(ctx,animalFrame,x,y,{scale:animalFrame.scale})) {
+      ctx.restore();
+      return;
+    }
     const final=item.asset&&VisualPacks.get(item.asset);
     const art=final||(building?buildingArt(item.art):null);
     let bounds;
-    if(item.residentFrame&&final&&VisualPacks.ready(item.residentFrame)) {
-      const scale=size/(final.bounds[2]-final.bounds[0]);
-      VisualPacks.draw(ctx,item.residentFrame,x,y,{scale});
-    } else if(final) {
+    const walk=item.residentFrame&&final&&VisualPacks.ready(item.residentFrame)?item.residentFrame:null;
+    const opacity=ctx.globalAlpha,blend=walk?.blend??0;
+    if(final&&blend<1) {
+      ctx.globalAlpha=opacity*(1-blend);
       const image=finalImage(item.asset,final);
       if(image) {
         bounds=finalFit(final,size,item.anchor);
@@ -163,11 +168,16 @@ const VillageArt = (() => {
         }
         NightLighting.sprite(ctx,item,final,image,left,top,bounds.w,bounds.h,x);
       }
-    } else if(art) {
+    } else if(!final&&art) {
       const fit=spriteFit(art,size);
       if(VisualPacks.draw(ctx,art,x,y,fit)) bounds=fit;
-    } else bounds=draw(ctx,'environment',item.art,x,y,size,{width:building});
+    } else if(!final) bounds=draw(ctx,'environment',item.art,x,y,size,{width:building});
     if(bounds&&final) WorldLighting.facade(ctx,item,final,x,y,bounds,light);
+    if(walk) {
+      ctx.globalAlpha=opacity*blend;
+      const scale=size/(final.bounds[2]-final.bounds[0])*walk.scale;
+      VisualPacks.draw(ctx,walk,x,y,{scale});
+    }
     if(bounds&&item.art==='tea') {
       ctx.strokeStyle='#eee6cb';
       ctx.lineWidth=1.55;

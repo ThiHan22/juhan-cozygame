@@ -3,6 +3,23 @@
 const VillageLife = (() => {
   const settings=Object.freeze({maximum:100,rewards:Object.freeze({pet:2,feed:5,play:3}),
     food:Object.freeze({cat:'fish',dog:'dog-food'})});
+  const pilot='veranda-cat';
+  const roamDefaults=Object.freeze({speed:1.12,radius:1.35,rest:2.2});
+  const headings=[['se',1,0],['sw',0,1],['nw',-1,0],['ne',0,-1]];
+  const anchor=[192,496];
+  const fps=8, travel={acceleration:6,deceleration:8};
+  const range=(value,min,max)=>Number.isFinite(value)&&value>=min&&value<=max;
+  const validRoam=cfg=>!!cfg&&typeof cfg==='object'&&!Array.isArray(cfg)&&
+    Object.keys(cfg).every(key=>['speed','radius','rest'].includes(key))&&
+    (cfg.speed===undefined||range(cfg.speed,.4,2.2))&&
+    (cfg.radius===undefined||range(cfg.radius,.65,3))&&
+    (cfg.rest===undefined||range(cfg.rest,.5,12));
+  const catFrame=(direction,walking,index=0)=>({
+    path:'assets/packs/village-final/animals/pearl/cat_white_'+(walking?'walk':'stand')+
+      '_'+direction+'_0'+(index+1)+'.png',anchor,
+  });
+  const catImages=headings.flatMap(([direction])=>[catFrame(direction,false),
+    ...Array.from({length:6},(_,index)=>catFrame(direction,true,index))]);
   const rows=[
     ['veranda-cat','cat_white','central homes',[1458,1118],23,{name:'Pearl',kind:'cat'}],
     ['orchard-cat','cat_orange','east homes',[2895,1195],24,{name:'Ginger',kind:'cat'}],
@@ -53,23 +70,119 @@ const VillageLife = (() => {
       const target=pet?{...point(metadata?.interaction??at),id:`village-pet-${id}`,kind:'village-pet',pet:id,reach:.92,
         label:pet.name,symbol:'paw',bubble:Math.ceil((anchor[1]-t)*factor)+11,
         screenHit:{x:at[0]+(l-anchor[0])*factor-4,y:at[1]+(t-anchor[1])*factor-3,width:size+8,height:(b-t)*factor+7}}:null;
-      return {id,sprite,habitat,at,medium,pet,poses,target,artItem,metadata,offset:index*1.37};
+      const roam=id===pilot&&validRoam(metadata?.roam)?{...roamDefaults,...metadata.roam}:null;
+      return {id,sprite,habitat,at,medium,pet,poses,target,artItem,metadata,roam,
+        authoredTarget:target?{x:target.x,y:target.y,screenHit:{...target.screenHit}}:null,offset:index*1.37};
     });
   }
 
-  const staticGround=site=>site.medium==='ground'&&site.poses.idle.frames.length===1;
+  const staticGround=site=>site.medium==='ground'&&!site.roam&&site.poses.idle.frames.length===1;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
-  function create(sites) {
-    return {phase:'morning',time:0,moving:sites.filter(site=>!staticGround(site))};
+  function create(sites,map,ready=()=>false) {
+    const roamers=map?sites.filter(site=>site.roam).map(site=>{
+      const origin=map.unproject(...site.at);
+      if(site.target) Object.assign(site.target,site.authoredTarget);
+      return {site,origin,point:{...origin},direction:'se',step:0,speed:0,phase:0,wait:.65,pose:'sit',goal:null};
+    }):[];
+    return {phase:'morning',time:0,moving:sites.filter(site=>!staticGround(site)&&!site.roam),roamers,map,ready};
   }
 
-  function tick(state,phase,seconds) {
+  function chooseLeg(actor,map,peer) {
+    const {point,origin,site:{roam:{radius}}}=actor;
+    const portals=map.objects.filter(item=>item.kind==='portal');
+    for(let attempt=0;attempt<headings.length;attempt++) {
+      const [direction,dx,dy]=headings[actor.step++%headings.length];
+      for(const length of [radius*.85,radius*.48]) {
+        const goal={x:point.x+dx*length,y:point.y+dy*length};
+        const nearPortal=portals.some(portal=>{
+          const x=Math.max(Math.min(point.x,goal.x),Math.min(Math.max(point.x,goal.x),portal.x));
+          const y=Math.max(Math.min(point.y,goal.y),Math.min(Math.max(point.y,goal.y),portal.y));
+          return distance(portal,{x,y})<1;
+        });
+        if(distance(goal,origin)>radius||nearPortal||!map.clearSegment(point,goal,peer)) continue;
+        actor.direction=direction;
+        actor.goal=goal;
+        actor.pose='walk';
+        actor.phase=0;
+        return;
+      }
+    }
+    actor.wait=.65;
+    actor.pose='sit';
+  }
+
+  function stopRoaming(actor) {
+    actor.goal=null;
+    actor.speed=0;
+    actor.wait=actor.site.roam.rest;
+    actor.pose='sit';
+  }
+
+  function moveRoamer(actor,map,dt,peer) {
+    if(!actor.goal) {
+      actor.wait-=dt;
+      if(actor.wait<=0) chooseLeg(actor,map,peer);
+      return false;
+    }
+    const {point,goal,site}=actor;
+    const remaining=distance(point,goal);
+    if(remaining<.001) return false;
+    const {speed,distance:amount}=MovementSettings.advance(actor.speed,site.roam.speed,remaining,travel,dt);
+    if(amount<=0) return false;
+    const next={x:point.x+(goal.x-point.x)*amount/remaining,y:point.y+(goal.y-point.y)*amount/remaining};
+    if(!map.clearSegment(point,next,peer)) {
+      stopRoaming(actor);
+      return false;
+    }
+    actor.point=next;
+    actor.speed=speed;
+    actor.phase=(actor.phase+amount/site.roam.speed*fps)%6;
+    if(site.target) {
+      const {authoredTarget:{x,y,screenHit}}=site;
+      const projected=map.project(next.x,next.y);
+      Object.assign(site.target,{x:x+next.x-actor.origin.x,y:y+next.y-actor.origin.y,
+        screenHit:{...screenHit,x:screenHit.x+projected.x-site.at[0],y:screenHit.y+projected.y-site.at[1]}});
+    }
+    if(remaining-amount<.001) {
+      actor.goal=null;
+      actor.speed=0;
+      actor.pose=++actor.legs%3===0?'sit':'stand';
+      actor.wait=actor.pose==='sit'?site.roam.rest:.4;
+    }
+    return true;
+  }
+
+  function tick(state,phase,seconds,{motion=true,holdId,peer}={}) {
     state.phase=phase;
     state.time+=Math.max(0,seconds);
+    let changed=false;
+    for(const actor of state.roamers) {
+      if(!motion||actor.site.id===holdId||phase==='night') {
+        if(actor.pose!=='sit'||actor.goal) stopRoaming(actor);
+        continue;
+      }
+      if(!actor.ready) {
+        // Warm all frames together. Until every image is ready, keep the original seated art.
+        actor.ready=catImages.map(state.ready).every(Boolean);
+        if(!actor.ready) continue;
+        actor.legs=0;
+      }
+      changed=moveRoamer(actor,state.map,Math.max(0,seconds),peer)||changed;
+    }
+    return changed;
+  }
+
+  function roamerArtwork(actor,map) {
+    const {site,point,pose,direction,phase}=actor;
+    const {x,y}=map.project(point.x,point.y);
+    const animalFrame=actor.ready&&pose!=='sit'?catFrame(direction,pose==='walk',Math.floor(phase)):null;
+    return {...site.artItem,at:[x,y],x:point.x-.17,y:point.y-.24,
+      animalFrame:animalFrame&&{...animalFrame,scale:site.artItem.size/244}};
   }
 
   function visibleActors(state,motion,frame) {
-    const result=[];
+    const result=state.roamers.map(actor=>roamerArtwork(actor,state.map));
     for(const {artItem,medium,poses,offset,at:[x,y]} of state.moving) {
       if((medium==='daylight'||medium==='air')&&state.phase!=='morning'&&state.phase!=='afternoon') continue;
       if(frame&&(x+55<frame.x||x-55>frame.x+frame.width||y+55<frame.y||y-55>frame.y+frame.height)) continue;
@@ -125,5 +238,5 @@ const VillageLife = (() => {
     return {ok:true,message:`+${gain} Friendship`};
   }
 
-  return {settings,place,staticGround,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
+  return {settings,pilot,roamDefaults,validRoam,headings,fps,catFrame,place,staticGround,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
 })();

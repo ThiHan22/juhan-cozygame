@@ -1,5 +1,11 @@
 # Living Together test report
 
+## Phase 5.7.0E.3 · Ko Phone Play Draft pilot
+
+- Full regression suite passed **274/274**, including both World Studio browser tests.
+- Studio imported and hash-verified all 24 original 384 × 512 RGBA PNGs. Actual Play Draft exercised all six cels in each heading, foreground-bench occlusion, and the return to the original idle anchor. The other 17 residents stayed stationary.
+- No publication occurred. The [pilot report](docs/PHASE_5_7_0E_3_KO_PHONE_PILOT.md) records direction, scale, ground-contact, and gait issues for review.
+
 ## World Studio Git publishing
 
 - Full suite passed **274/274** with both browser regressions enabled.

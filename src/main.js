@@ -1099,16 +1099,20 @@
     ]);
   }
 
-  function addMarker(item) {
+  function positionMarker(button,item) {
     const point=markerPoint(item);
+    const {width,height}=map().view;
+    button.style.left=`${point.x/width*100}%`;
+    button.style.top=`${point.y/height*100}%`;
+  }
+
+  function addMarker(item) {
     const button=document.createElement('button');
     button.className='marker';
     if(['plot','terrain-obstacle'].includes(item.kind)) button.classList.add('field-marker');
     button.dataset.target=item.id;
     button.type='button';
-    const {width,height}=map().view;
-    button.style.left=`${point.x/width*100}%`;
-    button.style.top=`${point.y/height*100}%`;
+    positionMarker(button,item);
     button.setAttribute('aria-label',item.label);
     if(active.zone==='house') {
       const room=House.roomAt(House.center(item));
@@ -5172,8 +5176,15 @@
     if(!pause) {
       const seconds=elapsed/1000;
       if(active.zone==='road'&&!travelLoading.open) {
-        villageLife??=VillageLife.create(WorldScenes.animals);
-        VillageLife.tick(villageLife,timeState.phase,dt);
+        villageLife??=VillageLife.create(WorldScenes.animals,maps.road,frame=>VisualPacks.ready(frame));
+        const petApproach=people.find(person=>(person.intent??person.queued?.item)?.pet===VillageLife.pilot);
+        const holdId=petApproach||household.dialog.open&&household.dialog.dataset.mode==='village-pet'?VillageLife.pilot:null;
+        if(VillageLife.tick(villageLife,timeState.phase,dt,{holdId,peer:active,motion:settings.animations&&!reduced()})) {
+          const target=villagePetSites.get(VillageLife.pilot)?.target;
+          const button=target&&markers.get(target.id);
+          if(button) positionMarker(button,target);
+          markerLayoutKey='';
+        }
         residentMotion??=ResidentMotion.create(WorldScenes.residents,maps.road, {
           bridges:VillageLayout.bridges,portals:maps.road.objects.filter(item=>item.kind==='portal'),
         },frame=>VisualPacks.ready(frame));
