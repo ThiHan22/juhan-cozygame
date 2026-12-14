@@ -1930,6 +1930,20 @@ globalThis.SweetHomePublishedWorld = {
           "radius": 1.3,
           "rest": 2.3
         }
+      },
+      "lane-dog": {
+        "roam": {
+          "speed": 1.18,
+          "radius": 1.4,
+          "rest": 2.5
+        }
+      },
+      "veranda-dog": {
+        "roam": {
+          "speed": 1.15,
+          "radius": 1.15,
+          "rest": 2.45
+        }
       }
     },
     "roads": {},
