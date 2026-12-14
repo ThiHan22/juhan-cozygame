@@ -3,8 +3,12 @@
 const VillageLife = (() => {
   const settings=Object.freeze({maximum:100,rewards:Object.freeze({pet:2,feed:5,play:3}),
     food:Object.freeze({cat:'fish',dog:'dog-food'})});
-  const pilot='veranda-cat';
-  const roamDefaults=Object.freeze({speed:1.12,radius:1.35,rest:2.2});
+  const catPilots=Object.freeze({
+    'veranda-cat':{key:'pearl',sprite:'cat_white',speed:1.12,radius:1.35,rest:2.2},
+    'orchard-cat':{key:'ginger',sprite:'cat_orange',speed:1.16,radius:1.15,rest:2.4},
+    'garden-cat':{key:'patch',sprite:'cat_calico',speed:1.08,radius:1.3,rest:2.3,poseWidth:300},
+  });
+  const pilotFor=id=>Object.hasOwn(catPilots,id)?catPilots[id]:null;
   const headings=[['se',1,0],['sw',0,1],['nw',-1,0],['ne',0,-1]];
   const anchor=[192,496];
   const fps=8, travel={acceleration:6,deceleration:8};
@@ -14,12 +18,12 @@ const VillageLife = (() => {
     (cfg.speed===undefined||range(cfg.speed,.4,2.2))&&
     (cfg.radius===undefined||range(cfg.radius,.65,3))&&
     (cfg.rest===undefined||range(cfg.rest,.5,12));
-  const catFrame=(direction,walking,index=0)=>({
-    path:'assets/packs/village-final/animals/pearl/cat_white_'+(walking?'walk':'stand')+
+  const catFrame=(pilot,direction,walking,index=0)=>({
+    path:'assets/packs/village-final/animals/'+pilot.key+'/'+pilot.sprite+'_'+(walking?'walk':'stand')+
       '_'+direction+'_0'+(index+1)+'.png',anchor,
   });
-  const catImages=headings.flatMap(([direction])=>[catFrame(direction,false),
-    ...Array.from({length:6},(_,index)=>catFrame(direction,true,index))]);
+  const catImages=pilot=>headings.flatMap(([direction])=>[catFrame(pilot,direction,false),
+    ...Array.from({length:6},(_,index)=>catFrame(pilot,direction,true,index))]);
   const rows=[
     ['veranda-cat','cat_white','central homes',[1458,1118],23,{name:'Pearl',kind:'cat'}],
     ['orchard-cat','cat_orange','east homes',[2895,1195],24,{name:'Ginger',kind:'cat'}],
@@ -70,7 +74,8 @@ const VillageLife = (() => {
       const target=pet?{...point(metadata?.interaction??at),id:`village-pet-${id}`,kind:'village-pet',pet:id,reach:.92,
         label:pet.name,symbol:'paw',bubble:Math.ceil((anchor[1]-t)*factor)+11,
         screenHit:{x:at[0]+(l-anchor[0])*factor-4,y:at[1]+(t-anchor[1])*factor-3,width:size+8,height:(b-t)*factor+7}}:null;
-      const roam=id===pilot&&validRoam(metadata?.roam)?{...roamDefaults,...metadata.roam}:null;
+      const pilot=pilotFor(id);
+      const roam=pilot&&validRoam(metadata?.roam)?{...pilot,...metadata.roam}:null;
       return {id,sprite,habitat,at,medium,pet,poses,target,artItem,metadata,roam,
         authoredTarget:target?{x:target.x,y:target.y,screenHit:{...target.screenHit}}:null,offset:index*1.37};
     });
@@ -83,7 +88,7 @@ const VillageLife = (() => {
     const roamers=map?sites.filter(site=>site.roam).map(site=>{
       const origin=map.unproject(...site.at);
       if(site.target) Object.assign(site.target,site.authoredTarget);
-      return {site,origin,point:{...origin},direction:'se',step:0,speed:0,phase:0,wait:.65,pose:'sit',goal:null};
+      return {site,images:catImages(site.roam),origin,point:{...origin},direction:'se',step:0,speed:0,phase:0,wait:.65,pose:'sit',goal:null};
     }):[];
     return {phase:'morning',time:0,moving:sites.filter(site=>!staticGround(site)&&!site.roam),roamers,map,ready};
   }
@@ -153,18 +158,18 @@ const VillageLife = (() => {
     return true;
   }
 
-  function tick(state,phase,seconds,{motion=true,holdId,peer}={}) {
+  function tick(state,phase,seconds,{motion=true,holdId,heldPets,careOpen,peer}={}) {
     state.phase=phase;
     state.time+=Math.max(0,seconds);
     let changed=false;
     for(const actor of state.roamers) {
-      if(!motion||actor.site.id===holdId||phase==='night') {
+      if(!motion||actor.site.id===holdId||heldPets?.has(actor.site.id)||careOpen||phase==='night') {
         if(actor.pose!=='sit'||actor.goal) stopRoaming(actor);
         continue;
       }
       if(!actor.ready) {
         // Warm all frames together. Until every image is ready, keep the original seated art.
-        actor.ready=catImages.map(state.ready).every(Boolean);
+        actor.ready=actor.images.map(state.ready).every(Boolean);
         if(!actor.ready) continue;
         actor.legs=0;
       }
@@ -176,9 +181,9 @@ const VillageLife = (() => {
   function roamerArtwork(actor,map) {
     const {site,point,pose,direction,phase}=actor;
     const {x,y}=map.project(point.x,point.y);
-    const animalFrame=actor.ready&&pose!=='sit'?catFrame(direction,pose==='walk',Math.floor(phase)):null;
+    const animalFrame=actor.ready&&pose!=='sit'?catFrame(site.roam,direction,pose==='walk',Math.floor(phase)):null;
     return {...site.artItem,at:[x,y],x:point.x-.17,y:point.y-.24,
-      animalFrame:animalFrame&&{...animalFrame,scale:site.artItem.size/244}};
+      animalFrame:animalFrame&&{...animalFrame,scale:site.artItem.size/(site.roam.poseWidth??244)}};
   }
 
   function visibleActors(state,motion,frame) {
@@ -238,5 +243,5 @@ const VillageLife = (() => {
     return {ok:true,message:`+${gain} Friendship`};
   }
 
-  return {settings,pilot,roamDefaults,validRoam,headings,fps,catFrame,place,staticGround,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
+  return {settings,pilotFor,validRoam,headings,fps,catFrame,place,staticGround,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
 })();

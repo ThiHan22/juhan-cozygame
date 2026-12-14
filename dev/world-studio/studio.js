@@ -549,7 +549,8 @@
       }
       field(routinePanel??form,'Associated building ID','building',config.building??entry.record.service??'');
       if(resident) routine=residentControls(routinePanel,entry,config.motion,field,pair);
-      if(entry.kind==='animals'&&entry.id===VillageLife.pilot) animalMovement=pearlControls(form,entry,config.roam,field);
+      const pilot=entry.kind==='animals'&&VillageLife.pilotFor(entry.id);
+      if(pilot) animalMovement=catControls(form,entry,config.roam,field,pilot);
       const danger=issuesFor(entry);
       if(danger.length) form.append(text('p',danger.join(' '),'hint error'));
     }
@@ -593,30 +594,32 @@
     };
   }
 
-  function pearlControls(form,entry,roam,field) {
-    const panel=element('details',{id:'pearl-movement',open:true});
-    panel.append(text('summary','Pearl movement'));
-    const label=text('label','Enable Pearl roaming in this draft','toggle');
-    const enabled=element('input',{type:'checkbox',id:'pearl-enabled'});
+  function catControls(form,entry,roam,field,pilot) {
+    const {name}=entry.record.pet;
+    const id=suffix=>pilot.key+'-'+suffix;
+    const panel=element('details',{id:id('movement'),open:true});
+    panel.append(text('summary',name+' movement'));
+    const label=text('label','Enable '+name+' roaming in this draft','toggle');
+    const enabled=element('input',{type:'checkbox',id:id('enabled')});
     enabled.checked=!!roam;
     enabled.disabled=locked(entry);
     label.prepend(enabled);
     panel.append(label);
-    const cfg={...VillageLife.roamDefaults,...roam};
-    field(panel,'Walking speed (tiles/s)','pearl-speed',cfg.speed,'number');
-    field(panel,'Roaming radius (tiles)','pearl-radius',cfg.radius,'number');
-    field(panel,'Resting pause (seconds)','pearl-rest',cfg.rest,'number');
-    const direction=element('select',{id:'pearl-direction','aria-label':'Preview direction'});
+    const cfg={...pilot,...roam};
+    field(panel,'Walking speed (tiles/s)',id('speed'),cfg.speed,'number');
+    field(panel,'Roaming radius (tiles)',id('radius'),cfg.radius,'number');
+    field(panel,'Resting pause (seconds)',id('rest'),cfg.rest,'number');
+    const direction=element('select',{id:id('direction'),'aria-label':'Preview direction'});
     for(const [key] of VillageLife.headings) direction.add(new Option(key.toUpperCase(),key));
-    const pose=element('select',{id:'pearl-pose','aria-label':'Preview pose'});
+    const pose=element('select',{id:id('pose'),'aria-label':'Preview pose'});
     for(const name of ['Walk','Stand','Sit']) pose.add(new Option(name,name.toLowerCase()));
-    const canvas=element('canvas',{id:'pearl-preview',width:220,height:120,'aria-label':'Pearl animation preview'});
+    const canvas=element('canvas',{id:id('preview'),width:220,height:120,'aria-label':name+' animation preview'});
     panel.append(direction,pose,canvas);
     form.append(panel);
-    animalPreview={panel,direction,pose,canvas,entry};
+    animalPreview={panel,direction,pose,canvas,entry,pilot};
     return parse=>{
       if(!enabled.checked) return undefined;
-      const movement={speed:parse('pearl-speed'),radius:parse('pearl-radius'),rest:parse('pearl-rest')};
+      const movement={speed:parse(id('speed')),radius:parse(id('radius')),rest:parse(id('rest'))};
       if(Object.values(movement).some(value=>value===undefined)||!VillageLife.validRoam(movement)) {
         throw Error('Use speed 0.4–2.2, radius 0.65–3 and rest 0.5–12 seconds.');
       }
@@ -624,15 +627,15 @@
     };
   }
 
-  function paintPearlPreview(now) {
+  function paintCatPreview(now) {
     if(!animalPreview?.panel.open) return;
-    const {direction,pose,canvas,entry}=animalPreview;
+    const {direction,pose,canvas,entry,pilot}=animalPreview;
     const ctx=canvas.getContext('2d');
     const art=VisualPacks.get(entry.item.asset);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const walking=pose.value==='walk'&&!prefersStill.matches;
-    const frame=VillageLife.catFrame(direction.value,walking,walking?Math.floor(now*VillageLife.fps/1000)%6:0);
-    if(pose.value==='sit'||!VisualPacks.draw(ctx,frame,110,98,{scale:80/244})) {
+    const frame=VillageLife.catFrame(pilot,direction.value,walking,walking?Math.floor(now*VillageLife.fps/1000)%6:0);
+    if(pose.value==='sit'||!VisualPacks.draw(ctx,frame,110,98,{scale:80/(pilot.poseWidth??244)})) {
       VisualPacks.draw(ctx,art,110,98,{scale:80/(art.bounds[2]-art.bounds[0])});
     }
   }
@@ -1641,7 +1644,7 @@
       HouseArt.previewRoadObject(ctx,entry.item,{...state,lighting:look,worldFrame:frame});
       ctx.restore();
     }
-    if(!viewingHome) {overlays(frame);paintResidentPreview(now);paintPearlPreview(now);}
+    if(!viewingHome) {overlays(frame);paintResidentPreview(now);paintCatPreview(now);}
     recordFrame(now,began);
   }
   function recordFrame(now,began) {

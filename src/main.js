@@ -5177,12 +5177,13 @@
       const seconds=elapsed/1000;
       if(active.zone==='road'&&!travelLoading.open) {
         villageLife??=VillageLife.create(WorldScenes.animals,maps.road,frame=>VisualPacks.ready(frame));
-        const petApproach=people.find(person=>(person.intent??person.queued?.item)?.pet===VillageLife.pilot);
-        const holdId=petApproach||household.dialog.open&&household.dialog.dataset.mode==='village-pet'?VillageLife.pilot:null;
-        if(VillageLife.tick(villageLife,timeState.phase,dt,{holdId,peer:active,motion:settings.animations&&!reduced()})) {
-          const target=villagePetSites.get(VillageLife.pilot)?.target;
-          const button=target&&markers.get(target.id);
-          if(button) positionMarker(button,target);
+        const heldPets=new Set(people.map(person=>(person.intent??person.queued?.item)?.pet).filter(Boolean));
+        const careOpen=household.dialog.open&&household.dialog.dataset.mode==='village-pet';
+        if(VillageLife.tick(villageLife,timeState.phase,dt,{heldPets,careOpen,peer:active,motion:settings.animations&&!reduced()})) {
+          for(const {site:{target}} of villageLife.roamers) {
+            const button=target&&markers.get(target.id);
+            if(button) positionMarker(button,target);
+          }
           markerLayoutKey='';
         }
         residentMotion??=ResidentMotion.create(WorldScenes.residents,maps.road, {

@@ -3903,9 +3903,9 @@ test('Pearl draft roaming preserves the pet identity, walks four headings, and a
   const doc=model.empty();
   doc.animals['veranda-cat']={roam:{speed:1.12,radius:1.35,rest:2.2}};
   assert.equal(model.schema(doc).length,0);
-  doc.animals['garden-cat']={roam:{}};
+  doc.animals['lane-dog']={roam:{}};
   assert(model.schema(doc).length);
-  delete doc.animals['garden-cat'];
+  delete doc.animals['lane-dog'];
   const {road,animals}=WorldScenes.createRoad({...VillageLayout,animalPlacement:doc.animals});
   const site=animals.find(animal=>animal.id==='veranda-cat');
   const origin=road.unproject(...site.at);
@@ -3949,6 +3949,75 @@ test('Pearl draft roaming preserves the pet identity, walks four headings, and a
   const reloaded=VillageLife.create(animals,road,()=>true);
   assert.equal(reloaded.roamers[0].point.x,origin.x);
   assert.equal(site.target.x,site.authoredTarget.x);
+});
+
+test('Ginger and Pearl use independent clips and holds in the same village draft',()=>{
+  const {WorldScenes,VillageLayout,VillageLife}=load();
+  const {model}=require('../dev/world-studio/validation.cjs');
+  const doc=model.empty();
+  doc.animals={'veranda-cat':{roam:{}},'orchard-cat':{roam:{}}};
+  assert.equal(model.schema(doc).length,0);
+  const {road,animals}=WorldScenes.createRoad({...VillageLayout,animalPlacement:doc.animals});
+  const state=VillageLife.create(animals,road,()=>true);
+  const [pearl,ginger]=state.roamers;
+  assert.equal(ginger.site.target.id,'village-pet-orchard-cat');
+  assert.equal(ginger.site.artItem.asset,'village-final/animals/cat_orange');
+  const headings=new Map(),idle=new Set();
+  for(let i=0;i<2000;i++) {
+    const previous=ginger.point;
+    VillageLife.tick(state,'afternoon',.025,{heldPets:new Set(['veranda-cat'])});
+    assert.equal(pearl.pose,'sit');
+    assert(road.clearSegment(previous,ginger.point));
+    assert(Math.hypot(ginger.point.x-ginger.origin.x,ginger.point.y-ginger.origin.y)<=1.15001);
+    idle.add(ginger.pose);
+    if(ginger.pose==='walk'&&previous!==ginger.point) {
+      const frames=headings.get(ginger.direction)??new Set();
+      frames.add(Math.floor(ginger.phase));headings.set(ginger.direction,frames);
+      const art=VillageLife.visibleActors(state,true).find(item=>item.id==='animal-orchard-cat');
+      assert(art.animalFrame.path.includes('/ginger/cat_orange_walk_'));
+    }
+  }
+  assert.deepEqual([...headings.keys()].sort(),['ne','nw','se','sw']);
+  assert.deepEqual([...idle].sort(),['sit','stand','walk']);
+  for(const frames of headings.values()) assert.equal(frames.size,6);
+  const position=ginger.point;
+  VillageLife.tick(state,'afternoon',2,{careOpen:true});
+  assert.equal(ginger.pose,'sit');assert.equal(ginger.point,position);
+});
+
+test('Patch keeps its sitting sprite and walks all four directions at the calibrated size',()=>{
+  const {WorldScenes,VillageLayout,VillageLife}=load();
+  const {model}=require('../dev/world-studio/validation.cjs');
+  const doc=model.empty();
+  doc.animals={'veranda-cat':{roam:{}},'orchard-cat':{roam:{}},'garden-cat':{roam:{}}};
+  assert.equal(model.schema(doc).length,0);
+  const {road,animals}=WorldScenes.createRoad({...VillageLayout,animalPlacement:doc.animals});
+  const state=VillageLife.create(animals,road,()=>true);
+  const patch=state.roamers.find(actor=>actor.site.id==='garden-cat');
+  const getArt=()=>VillageLife.visibleActors(state,true).find(item=>item.id==='animal-garden-cat');
+  assert.equal(state.roamers.length,3);
+  assert.equal(getArt().asset,'village-final/animals/cat_calico');
+  assert.equal(patch.site.target.id,'village-pet-garden-cat');
+  assert.equal(getArt().animalFrame,null);
+  const clips=new Map();
+  for(let i=0;i<1800;i++) {
+    const before=patch.point;
+    VillageLife.tick(state,'afternoon',.025);
+    assert(road.clearSegment(before,patch.point));
+    if(patch.pose==='walk'&&before!==patch.point) {
+      const frame=getArt().animalFrame;
+      assert(frame.path.includes('/patch/cat_calico_walk_'+patch.direction));
+      assert.equal(frame.scale,24/300);
+      const frames=clips.get(patch.direction)??new Set();
+      frames.add(Math.floor(patch.phase));clips.set(patch.direction,frames);
+    }
+  }
+  assert.deepEqual([...clips.keys()].sort(),['ne','nw','se','sw']);
+  for(const frames of clips.values()) assert.equal(frames.size,6);
+  const at=patch.point;
+  VillageLife.tick(state,'afternoon',2,{holdId:'garden-cat'});
+  assert.equal(patch.point,at);
+  assert.equal(getArt().animalFrame,null);
 });
 
 test('village pet feeding uses the active bag and rewards each action once per animal each day',()=>{

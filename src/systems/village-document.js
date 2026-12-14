@@ -144,7 +144,7 @@ const VillageDocument = (() => {
       const ids=new Set(people.map(item=>item.id));
       if(!map(doc[name])||Object.keys(doc[name]).length>ids.size) issues.push('Invalid '+name+' placement.');
       else for(const [id,value] of Object.entries(doc[name])) {
-        if(!ids.has(id)||!placement(value,buildingIds,name==='residents',name==='animals'&&id===VillageLife.pilot)) issues.push('Invalid placement: '+id);
+        if(!ids.has(id)||!placement(value,buildingIds,name==='residents',name==='animals'&&VillageLife.pilotFor(id))) issues.push('Invalid placement: '+id);
       }
     }
     if(!map(doc.roads)||Object.keys(doc.roads).length>80) issues.push('Invalid roads.');
