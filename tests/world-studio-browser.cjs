@@ -407,3 +407,107 @@ test('latest Village Road snapshot saves, validates and opens Play Draft without
     assert.deepEqual((await readDraft()).draft,before.draft);
     await shot(play,'actual-draft-play');
   });
+
+const dogPilots=[
+  ['Tamarind','tamarind','lane-dog',process.env.STUDIO_BROWSER_TAMARIND_URL,{speed:1.18,radius:1.4,rest:2.5}],
+  ['Pip','pip','veranda-dog',process.env.STUDIO_BROWSER_PIP_URL,{speed:1.15,radius:1.15,rest:2.45}],
+];
+for(const [name,key,petId,pilotUrl,roam] of dogPilots) {
+  test(name+' is opt-in, uses all four walking directions, and keeps care progress in Play Draft',
+  {skip:!pilotUrl,timeout:240000},async t=>{
+    assert(pilotUrl!==origin&&new URL(pilotUrl).port!=='4431');
+    const browser=await chrome(t);
+    const page=await browser.newPage({viewport:{width:1080,height:780}});
+    page.setDefaultTimeout(60000);
+    const failures=[];
+    page.context().on('response',response=>{
+      if(response.status()>=400&&response.url().includes('/'+key+'/')) failures.push(response.url());
+    });
+    await page.goto(pilotUrl);
+    await page.waitForFunction(petId=>document.querySelector('#find option[value="animal:'+petId+'"]'),petId,{timeout:60000});
+    const read=()=>page.evaluate(()=>fetch('/studio/session').then(response=>response.json()).then(session=>session.draft));
+    const before=await read();
+    await id(page,'find').selectOption('animal:'+petId);
+    await id(page,key+'-enabled').check();
+    await id(page,key+'-anchor-overlay').press('Space');
+    const direction=id(page,key+'-direction');
+    for(const heading of ['se','sw','ne','nw']) await direction.selectOption(heading);
+    await id(page,key+'-pose').selectOption('stand');
+    await page.waitForFunction(key=>{
+      const ctx=document.getElementById(key+'-preview').getContext('2d');
+      return ctx.getImageData(110,55,1,1).data[3]>0;
+    },key);
+    await shot(page,key+'-inspector');
+    await id(page,'save').click();
+    await exact(page,'Draft saved locally.').waitFor();
+    const saved=await read();
+    const beforeDog=before.animals[petId]??{};
+    assert.deepEqual(saved,{...before,animals:{...before.animals,[petId]:{...beforeDog,roam}}});
+    assert.equal(Object.values(saved.residents).filter(resident=>resident.motion?.mode==='animated').length,13);
+    if(key==='pip') {
+      assert(saved.animals['lane-dog'].roam);
+      assert.equal(Object.values(saved.animals).filter(animal=>animal.roam).length,5);
+    }
+    const [play]=await Promise.all([page.waitForEvent('popup'),id(page,'open-preview').click()]);
+    await play.waitForURL(/\/draft\//);
+    await play.waitForFunction(()=>typeof LocalGame!=='undefined'&&LocalGame.list()[0].valid,null,{timeout:60000});
+    const seeded=await play.evaluate(petId=>{
+      const raw=JSON.parse(LocalGame.exportSlot(0)).data;
+      const game=LocalGame.read(0),road=WorldScenes.maps.road;
+      const pet=road.objects.find(item=>item.id==='village-pet-'+petId);
+      const seat=[[2.15,0],[0,2.15],[-2.15,0],[0,-2.15]]
+        .map(([dx,dy])=>({x:pet.x+dx,y:pet.y+dy}))
+        .find(point=>road.canStand(point.x,point.y)&&road.clearSegment(point,pet));
+      if(!seat||!Kitchen.deposit(game.kitchen,{owner:'juju',farm:game.farm,fishing:game.fishing,upgrades:game.upgrades,carriedItems:game.carriedItems},'juju','dog-food',2)) return false;
+      raw.people.juju={...raw.people.juju,...seat};
+      raw.kitchen=game.kitchen;
+      const telemetry=window.dogTelemetry={headings:new Set(),poses:new Set(),point:null,invalidStep:false,tamarindWalking:false};
+      const tick=VillageLife.tick;
+      VillageLife.tick=(state,...args)=>{
+        const actor=state.roamers.find(actor=>actor.site.id===petId),previous=actor?.point;
+        const changed=tick(state,...args);
+        if(state.roamers.some(actor=>actor.site.id==='lane-dog'&&actor.pose==='walk')) telemetry.tamarindWalking=true;
+        if(actor) {
+          telemetry.point=actor.point;
+          telemetry.poses.add(actor.pose);
+          if(actor.pose==='walk'&&actor.point!==previous) {
+            telemetry.headings.add(actor.direction);
+            if(!state.map.clearSegment(previous,actor.point)) telemetry.invalidStep=true;
+          }
+        }
+        return changed;
+      };
+      return LocalGame.importSlot(0,raw);
+    },petId);
+    assert(seeded);
+    async function loadGame() {
+      await play.getByRole('button',{name:'Load Game',exact:true}).click();
+      await play.getByRole('button',{name:'Load Slot 1',exact:true}).click();
+      await play.locator('#house').waitFor({state:'visible'});
+    }
+    await loadGame();
+    await play.waitForFunction(testTogether=>dogTelemetry.headings.size===4&&dogTelemetry.poses.has('stand')&&(!testTogether||dogTelemetry.tamarindWalking),key==='pip',{timeout:60000});
+    assert.equal(await play.evaluate(()=>dogTelemetry.invalidStep),false);
+    await shot(play,key+'-play-draft');
+    const marker=play.locator('button[data-target="village-pet-'+petId+'"]');
+    await marker.click();
+    const panel=play.locator('dialog[data-mode="village-pet"]');
+    await panel.waitFor({state:'visible'});
+    for(const action of ['Pet','Feed','Play']) await panel.getByRole('button',{name:new RegExp('^'+action+' · \\+')}).click();
+    await panel.getByText('Friendship · 10/100',{exact:true}).waitFor();
+    const paused=await play.evaluate(()=>({...dogTelemetry.point}));
+    await shot(play,key+'-care');
+    assert.deepEqual(await play.evaluate(()=>dogTelemetry.point),paused);
+    await panel.getByRole('button',{name:'Close',exact:true}).click();
+    await play.waitForFunction(({x,y})=>dogTelemetry.point.x!==x||dogTelemetry.point.y!==y,paused,{timeout:20000});
+    await play.reload();
+    await loadGame();
+    const persisted=await play.evaluate(petId=>{
+      const data=LocalGame.read(0);
+      return {friendship:VillageLife.progress(data.villagePets,petId).friendship,
+        food:Kitchen.amount(data.kitchen,{owner:'juju',farm:data.farm,fishing:data.fishing,upgrades:data.upgrades,carriedItems:data.carriedItems},'juju','dog-food')};
+    },petId);
+    assert.deepEqual(persisted,{friendship:10,food:1});
+    assert.deepEqual(failures,[]);
+  });
+}

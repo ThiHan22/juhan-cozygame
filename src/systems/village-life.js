@@ -3,12 +3,15 @@
 const VillageLife = (() => {
   const settings=Object.freeze({maximum:100,rewards:Object.freeze({pet:2,feed:5,play:3}),
     food:Object.freeze({cat:'fish',dog:'dog-food'})});
-  const catPilots=Object.freeze({
+  const roamingPilots=Object.freeze({
     'veranda-cat':{key:'pearl',sprite:'cat_white',speed:1.12,radius:1.35,rest:2.2},
     'orchard-cat':{key:'ginger',sprite:'cat_orange',speed:1.16,radius:1.15,rest:2.4},
     'garden-cat':{key:'patch',sprite:'cat_calico',speed:1.08,radius:1.3,rest:2.3,poseWidth:300},
+    'lane-dog':{key:'tamarind',sprite:'dog_tan',speed:1.18,radius:1.4,rest:2.5,poseWidth:300},
+    // Take the northwest leg from the open side of the veranda, after the shorter outbound legs.
+    'veranda-dog':{key:'pip',sprite:'dog_spotted',speed:1.15,radius:1.15,rest:2.45,poseWidth:296},
   });
-  const pilotFor=id=>Object.hasOwn(catPilots,id)?catPilots[id]:null;
+  const pilotFor=id=>Object.hasOwn(roamingPilots,id)?roamingPilots[id]:null;
   const headings=[['se',1,0],['sw',0,1],['nw',-1,0],['ne',0,-1]];
   const anchor=[192,496];
   const fps=8, travel={acceleration:6,deceleration:8};
@@ -18,12 +21,12 @@ const VillageLife = (() => {
     (cfg.speed===undefined||range(cfg.speed,.4,2.2))&&
     (cfg.radius===undefined||range(cfg.radius,.65,3))&&
     (cfg.rest===undefined||range(cfg.rest,.5,12));
-  const catFrame=(pilot,direction,walking,index=0)=>({
+  const roamingFrame=(pilot,direction,walking,index=0)=>({
     path:'assets/packs/village-final/animals/'+pilot.key+'/'+pilot.sprite+'_'+(walking?'walk':'stand')+
       '_'+direction+'_0'+(walking?index+1:1)+'.png',anchor,
   });
-  const catImages=pilot=>headings.flatMap(([direction])=>[catFrame(pilot,direction,false),
-    ...Array.from({length:6},(_,index)=>catFrame(pilot,direction,true,index))]);
+  const roamingImages=pilot=>headings.flatMap(([direction])=>[roamingFrame(pilot,direction,false),
+    ...Array.from({length:6},(_,index)=>roamingFrame(pilot,direction,true,index))]);
   const rows=[
     ['veranda-cat','cat_white','central homes',[1458,1118],23,{name:'Pearl',kind:'cat'}],
     ['orchard-cat','cat_orange','east homes',[2895,1195],24,{name:'Ginger',kind:'cat'}],
@@ -88,9 +91,18 @@ const VillageLife = (() => {
     const roamers=map?sites.filter(site=>site.roam).map(site=>{
       const origin=map.unproject(...site.at);
       if(site.target) Object.assign(site.target,site.authoredTarget);
-      return {site,images:catImages(site.roam),origin,point:{...origin},direction:'se',step:0,speed:0,phase:0,wait:.65,pose:'sit',goal:null};
+      return {site,images:roamingImages(site.roam),origin,point:{...origin},direction:'se',step:0,speed:0,phase:0,wait:.65,pose:'sit',goal:null};
     }):[];
     return {phase:'morning',time:0,moving:sites.filter(site=>!staticGround(site)&&!site.roam),roamers,map,ready};
+  }
+
+  function clearRoamingSegment(map,from,to,peer) {
+    if(map.clearSegment(from,to,peer)) return true;
+    if(!peer||map.canStand(from.x,from.y,peer)||!map.canStand(from.x,from.y)) return false;
+    // The player can finish a care action within the normal separation distance.
+    // Allow the animal to leave that overlap only along a segment that moves away.
+    const separation=(from.x-peer.x)*(to.x-from.x)+(from.y-peer.y)*(to.y-from.y);
+    return separation>=0&&map.clearSegment(from,to);
   }
 
   function chooseLeg(actor,map,peer) {
@@ -105,7 +117,7 @@ const VillageLife = (() => {
           const y=Math.max(Math.min(point.y,goal.y),Math.min(Math.max(point.y,goal.y),portal.y));
           return distance(portal,{x,y})<1;
         });
-        if(distance(goal,origin)>radius||nearPortal||!map.clearSegment(point,goal,peer)) continue;
+        if(distance(goal,origin)>radius||nearPortal||!clearRoamingSegment(map,point,goal,peer)) continue;
         actor.direction=direction;
         actor.goal=goal;
         actor.pose='walk';
@@ -136,7 +148,7 @@ const VillageLife = (() => {
     const {speed,distance:amount}=MovementSettings.advance(actor.speed,site.roam.speed,remaining,travel,dt);
     if(amount<=0) return false;
     const next={x:point.x+(goal.x-point.x)*amount/remaining,y:point.y+(goal.y-point.y)*amount/remaining};
-    if(!map.clearSegment(point,next,peer)) {
+    if(!clearRoamingSegment(map,point,next,peer)) {
       stopRoaming(actor);
       return false;
     }
@@ -181,7 +193,7 @@ const VillageLife = (() => {
   function roamerArtwork(actor,map) {
     const {site,point,pose,direction,phase}=actor;
     const {x,y}=map.project(point.x,point.y);
-    const animalFrame=actor.ready&&pose!=='sit'?catFrame(site.roam,direction,pose==='walk',Math.floor(phase)):null;
+    const animalFrame=actor.ready&&pose!=='sit'?roamingFrame(site.roam,direction,pose==='walk',Math.floor(phase)):null;
     return {...site.artItem,at:[x,y],x:point.x-.17,y:point.y-.24,
       animalFrame:animalFrame&&{...animalFrame,scale:site.artItem.size/(site.roam.poseWidth??244)}};
   }
@@ -243,5 +255,5 @@ const VillageLife = (() => {
     return {ok:true,message:`+${gain} Friendship`};
   }
 
-  return {settings,pilotFor,validRoam,headings,fps,catFrame,place,staticGround,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
+  return {settings,pilotFor,validRoam,headings,fps,roamingFrame,place,staticGround,create,tick,visibleActors,restorePets,progress,problem,reward,foodPortion};
 })();

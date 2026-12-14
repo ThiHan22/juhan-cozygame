@@ -3903,9 +3903,9 @@ test('Pearl draft roaming preserves the pet identity, walks four headings, and a
   const doc=model.empty();
   doc.animals['veranda-cat']={roam:{speed:1.12,radius:1.35,rest:2.2}};
   assert.equal(model.schema(doc).length,0);
-  doc.animals['lane-dog']={roam:{}};
+  doc.animals['field-goat']={roam:{}};
   assert(model.schema(doc).length);
-  delete doc.animals['lane-dog'];
+  delete doc.animals['field-goat'];
   const {road,animals}=WorldScenes.createRoad({...VillageLayout,animalPlacement:doc.animals});
   const site=animals.find(animal=>animal.id==='veranda-cat');
   const origin=road.unproject(...site.at);
@@ -4023,6 +4023,133 @@ test('Patch keeps its sitting sprite and walks all four directions at the calibr
   VillageLife.tick(state,'afternoon',2,{holdId:'garden-cat'});
   assert.equal(patch.point,at);
   assert.equal(getArt().animalFrame,null);
+});
+
+test('Tamarind roams with all four six-frame clips and retains the original 33px sitting art',()=>{
+  const {WorldScenes,VillageLife}=load();
+  const {model}=require('../dev/world-studio/validation.cjs');
+  const doc=model.empty();
+  doc.animals={'lane-dog':{roam:{}}};
+  assert.equal(model.schema(doc).length,0);
+  const {road,animals}=WorldScenes.createRoad(model.compile(doc));
+  let ready=false;
+  const state=VillageLife.create(animals,road,()=>ready);
+  assert.equal(state.roamers.length,1);
+  const [dog]=state.roamers;
+  assert.equal(dog.site.target.id,'village-pet-lane-dog');
+  assert.equal(dog.site.artItem.asset,'village-final/animals/dog_tan');
+  assert.equal(dog.site.artItem.size,33);
+  const art=()=>VillageLife.visibleActors(state,true).find(item=>item.id==='animal-lane-dog');
+  VillageLife.tick(state,'afternoon',1);
+  assert.equal(art().animalFrame,null);
+  assert.equal(dog.images.length,28);
+  const files=new Set();
+  for(const frame of dog.images) {
+    const png=fs.readFileSync(path.join(__dirname,'..',frame.path));
+    assert.equal(png.readUInt32BE(16),384);
+    assert.equal(png.readUInt32BE(20),512);
+    assert.equal(png[25],6);
+    assert.equal(frame.anchor.join(','),'192,496');
+    files.add(frame.path);
+  }
+  assert.equal(files.size,28);
+  ready=true;
+  const poses=new Set(),directions=new Map();
+  for(let i=0;i<2400;i++) {
+    const before=dog.point;
+    VillageLife.tick(state,'afternoon',.025);
+    assert(road.clearSegment(before,dog.point));
+    assert(Math.hypot(dog.point.x-dog.origin.x,dog.point.y-dog.origin.y)<=dog.site.roam.radius+.0001);
+    poses.add(dog.pose);
+    const frame=art().animalFrame;
+    if(dog.pose==='walk'&&before!==dog.point) {
+      const frames=directions.get(dog.direction)??new Set();
+      frames.add(frame.path);
+      directions.set(dog.direction,frames);
+      assert.equal(frame.scale,33/300);
+    }
+    if(dog.pose==='stand') assert(frame.path.endsWith('_stand_'+dog.direction+'_01.png'));
+  }
+  assert.deepEqual([...directions.keys()].sort(),['ne','nw','se','sw']);
+  for(const frames of directions.values()) assert.equal(frames.size,6);
+  assert.deepEqual([...poses].sort(),['sit','stand','walk']);
+  const point=dog.point;
+  VillageLife.tick(state,'afternoon',5,{heldPets:new Set(['lane-dog'])});
+  assert.equal(dog.point,point);
+  assert.equal(art().animalFrame,null);
+  VillageLife.tick(state,'afternoon',5,{careOpen:true});
+  assert.equal(dog.point,point);
+  for(let i=0;i<200;i++) VillageLife.tick(state,'afternoon',.025);
+  assert.notEqual(dog.point,point);
+  assert(animals.find(animal=>animal.id==='veranda-dog').roam===null);
+  assert(!model.schema(model.empty()).length);
+  assert(!WorldScenes.createRoad(model.compile(model.empty())).animals.find(animal=>animal.id==='lane-dog').roam);
+});
+
+test('Pip takes a clear northwest return leg while both village dogs roam',()=>{
+  const {WorldScenes,VillageLife}=load();
+  const {model}=require('../dev/world-studio/validation.cjs');
+  const doc=model.empty();
+  doc.animals={'lane-dog':{roam:{}},'veranda-dog':{roam:{}}};
+  assert.equal(model.schema(doc).length,0);
+  const {road,animals}=WorldScenes.createRoad(model.compile(doc));
+  const state=VillageLife.create(animals,road,()=>true);
+  const [tamarind,pip]=state.roamers;
+  assert.equal(pip.site.id,'veranda-dog');
+  assert.equal(pip.site.artItem.asset,'village-final/animals/dog_spotted');
+  assert.equal(pip.site.artItem.size,32);
+  const {x,y}=pip.origin;
+  assert.equal(road.clearSegment(pip.origin,{x:x-.24,y}),false);
+  const frames=new Map(),poses=new Set();
+  for(let i=0;i<2000;i++) {
+    const before=pip.point;
+    VillageLife.tick(state,'afternoon',.025);
+    assert(road.clearSegment(before,pip.point));
+    assert(Math.hypot(pip.point.x-x,pip.point.y-y)<=1.15+.0001);
+    poses.add(pip.pose);
+    const art=VillageLife.visibleActors(state,true).find(item=>item.id==='animal-veranda-dog');
+    if(pip.pose==='walk'&&before!==pip.point) {
+      const visited=frames.get(pip.direction)??new Set();
+      visited.add(art.animalFrame.path);
+      frames.set(pip.direction,visited);
+      assert.equal(art.animalFrame.scale,32/296);
+      if(pip.direction==='nw') assert(before.x>pip.point.x);
+    }
+    if(pip.pose==='sit') assert.equal(art.animalFrame,null);
+  }
+  assert.deepEqual([...frames.keys()].sort(),['ne','nw','se','sw']);
+  for(const visited of frames.values()) assert.equal(visited.size,6);
+  assert.deepEqual([...poses].sort(),['sit','stand','walk']);
+  assert(tamarind.legs>0);
+  assert.equal(pip.images.length,28);
+  for(const frame of pip.images) {
+    const png=fs.readFileSync(path.join(__dirname,'..',frame.path));
+    assert.equal(png.readUInt32BE(16),384);
+    assert.equal(png.readUInt32BE(20),512);
+    assert.equal(png[25],6);
+    assert.equal(frame.anchor.join(','),'192,496');
+  }
+});
+
+test('a dog can move away from a player who finishes care inside its roaming clearance',()=>{
+  const {WorldScenes,VillageLife}=load();
+  const {model}=require('../dev/world-studio/validation.cjs');
+  const doc=model.empty();
+  doc.animals={'veranda-dog':{roam:{}}};
+  const {road,animals}=WorldScenes.createRoad(model.compile(doc));
+  const state=VillageLife.create(animals,road,()=>true);
+  const [pip]=state.roamers,{x,y}=pip.origin,peer={x:x+.18,y};
+  const gap=point=>Math.hypot(point.x-peer.x,point.y-peer.y);
+  assert(!road.canStand(x,y,peer));
+  VillageLife.tick(state,'afternoon',1,{careOpen:true,peer});
+  assert.equal(pip.point.x,x);
+  for(let i=0;i<120&&!road.canStand(pip.point.x,pip.point.y,peer);i++) {
+    const before=pip.point;
+    VillageLife.tick(state,'afternoon',.025,{peer});
+    assert(gap(pip.point)>=gap(before)-1e-8);
+    assert(road.clearSegment(before,pip.point));
+  }
+  assert(road.canStand(pip.point.x,pip.point.y,peer));
 });
 
 test('village pet feeding uses the active bag and rewards each action once per animal each day',()=>{

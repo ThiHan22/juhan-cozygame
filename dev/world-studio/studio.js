@@ -627,7 +627,7 @@
       field(routinePanel??form,'Associated building ID','building',config.building??entry.record.service??'');
       if(resident) routine=residentControls(routinePanel,entry,config.motion,field,pair);
       const pilot=entry.kind==='animals'&&VillageLife.pilotFor(entry.id);
-      if(pilot) animalMovement=catControls(form,entry,config.roam,field,pilot);
+      if(pilot) animalMovement=animalControls(form,entry,config.roam,field,pilot);
       const danger=issuesFor(entry);
       if(danger.length) form.append(text('p',danger.join(' '),'hint error'));
     }
@@ -679,7 +679,7 @@
     };
   }
 
-  function catControls(form,entry,roam,field,pilot) {
+  function animalControls(form,entry,roam,field,pilot) {
     const {name}=entry.record.pet;
     const id=suffix=>pilot.key+'-'+suffix;
     const panel=element('details',{id:id('movement'),open:true});
@@ -699,9 +699,12 @@
     const pose=element('select',{id:id('pose'),'aria-label':'Preview pose'});
     for(const name of ['Walk','Stand','Sit']) pose.add(new Option(name,name.toLowerCase()));
     const canvas=element('canvas',{id:id('preview'),width:220,height:120,'aria-label':name+' animation preview'});
-    panel.append(direction,pose,canvas);
+    const overlay=element('input',{type:'checkbox',id:id('anchor-overlay')});
+    const anchorLabel=text('label','Show ground anchor','check');
+    anchorLabel.prepend(overlay);
+    panel.append(direction,pose,anchorLabel,canvas);
     form.append(panel);
-    animalPreview={panel,direction,pose,canvas,entry,pilot};
+    animalPreview={panel,direction,pose,overlay,canvas,entry,pilot};
     return {prefix:pilot.key+'-',changed:()=>enabled.checked!==!!roam,read:parse=>{
       if(!enabled.checked) return undefined;
       const movement={speed:parse(id('speed')),radius:parse(id('radius')),rest:parse(id('rest'))};
@@ -712,16 +715,29 @@
     }};
   }
 
-  function paintCatPreview(now) {
+  function paintAnimalPreview(now) {
     if(!animalPreview?.panel.open) return;
-    const {direction,pose,canvas,entry,pilot}=animalPreview;
+    const {direction,pose,overlay,canvas,entry,pilot}=animalPreview;
     const ctx=canvas.getContext('2d');
     const art=VisualPacks.get(entry.item.asset);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const walking=pose.value==='walk'&&!prefersStill.matches;
-    const frame=VillageLife.catFrame(pilot,direction.value,walking,walking?Math.floor(now*VillageLife.fps/1000)%6:0);
-    if(pose.value==='sit'||!VisualPacks.draw(ctx,frame,110,98,{scale:80/(pilot.poseWidth??244)})) {
-      VisualPacks.draw(ctx,art,110,98,{scale:80/(art.bounds[2]-art.bounds[0])});
+    const frame=VillageLife.roamingFrame(pilot,direction.value,walking,walking?Math.floor(now*VillageLife.fps/1000)%6:0);
+    const {width,height}=canvas,x=width/2,y=height-22;
+    if(pose.value==='sit'||!VisualPacks.draw(ctx,frame,x,y,{scale:80/(pilot.poseWidth??244)})) {
+      VisualPacks.draw(ctx,art,x,y,{scale:80/(art.bounds[2]-art.bounds[0])});
+    }
+    if(overlay.checked) {
+      ctx.strokeStyle='#42664a';
+      ctx.beginPath();
+      ctx.moveTo(x-48,y+.5);
+      ctx.lineTo(x+48,y+.5);
+      ctx.moveTo(x+.5,y-6);
+      ctx.lineTo(x+.5,y+6);
+      ctx.stroke();
+      ctx.fillStyle='#263e33';
+      ctx.font='10px system-ui';
+      ctx.fillText('Ground anchor',x+11,y+14);
     }
   }
 
@@ -1734,7 +1750,7 @@
       HouseArt.previewRoadObject(ctx,entry.item,{...state,lighting:look,worldFrame:frame});
       ctx.restore();
     }
-    if(!viewingHome) {overlays(frame);paintResidentPreview(now);paintCatPreview(now);}
+    if(!viewingHome) {overlays(frame);paintResidentPreview(now);paintAnimalPreview(now);}
     recordFrame(now,began);
   }
   function recordFrame(now,began) {
