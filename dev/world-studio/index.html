@@ -16,10 +16,24 @@
     <div class="identity"><img src="/assets/home.svg" alt=""><div><h1>Sweet Home <span>World Studio</span></h1><p>Local developer workspace</p></div></div>
     <div class="file-actions">
       <button id="undo" title="Undo (⌘/Ctrl Z)">Undo</button><button id="redo" title="Redo (⌘/Ctrl Shift Z)">Redo</button>
-      <button id="open-preview">Play draft ↗</button><button id="save" class="primary">Save draft</button><button id="publish" class="publish">Publish locally</button>
-      <button id="publish-repository" class="publish" hidden>Publish to Git files</button>
     </div>
   </header>
+
+  <section class="workflow" aria-label="Publishing workflow">
+    <ol class="workflow-steps">
+      <li><button id="save" disabled><span class="step-number" aria-hidden="true">1</span><span>Save Draft<small>Pending</small></span></button></li>
+      <li><button id="validate" disabled><span class="step-number" aria-hidden="true">2</span><span>Validate<small>Pending</small></span></button></li>
+      <li><button id="open-preview" disabled><span class="step-number" aria-hidden="true">3</span><span>Play Draft<small>Pending</small></span></button></li>
+      <li><button id="publish-repository" disabled><span class="step-number" aria-hidden="true">4</span><span>Publish to Git files<small>Pending</small></span></button></li>
+    </ol>
+    <div class="workflow-detail"><p id="workflow-next" role="status">Loading the area draft…</p><p id="workflow-last-save">Last saved <time>—</time></p></div>
+  </section>
+
+  <section id="workflow-validation" class="workflow-validation" aria-label="Validation results" hidden>
+    <p id="validation-summary" role="status"></p>
+    <progress id="validation-progress" aria-label="Checking routes" hidden></progress>
+    <div id="validation-issues"></div>
+  </section>
 
   <nav class="toolbar" aria-label="World tools">
     <label for="area">Area</label><select id="area" aria-label="Area"></select>
@@ -56,7 +70,7 @@
     </section>
 
     <aside id="inspector-panel" class="sidebar inspector" aria-label="Object and map properties">
-      <div class="pane-head"><h2>Inspector</h2><button id="validate" class="small">Validate</button></div>
+      <div class="pane-head"><h2>Inspector</h2></div>
       <label class="stack">Find a placed object<select id="find"></select></label>
       <section id="selection" class="selection"><p class="hint">Select an object on the map or in the list.</p></section>
       <details id="visual-environment">
@@ -154,7 +168,9 @@
     </div>
     <a id="published-link" target="_blank" rel="noopener">Open locally published game ↗</a>
     <label class="stack">Published versions<select id="history"></select></label>
-    <button id="restore">Restore selected version</button>
+    <div class="dialog-actions">
+      <button id="restore">Restore selected version</button><button id="publish">Publish locally</button>
+    </div>
   </dialog>
 
   <dialog id="confirm-dialog">

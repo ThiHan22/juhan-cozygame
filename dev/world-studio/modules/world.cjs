@@ -10,7 +10,7 @@ function world({store,areaStores=new Map(),playOrigin,token,repository=null,hasN
   const session=(area='road')=>{
     const selected=areaStore(area);
     if(!selected) return null;
-    const {draft,draftRevision,current,versions}=selected.read();
+    const {draft,draftRevision,draftSavedAt,current,versions}=selected.read();
     const related=area!=='road'&&area!=='garden'?Object.fromEntries([...areaStores]
       .filter(([id])=>id!==area&&id!=='garden').map(([id,source])=>[id,publishedDocument(source)])):{};
     let git=null;
@@ -22,7 +22,7 @@ function world({store,areaStores=new Map(),playOrigin,token,repository=null,hasN
         git={error:error.message};
       }
     }
-    return {area,token,playUrl:playOrigin+'/',draft,draftRevision,current,related,git,
+    return {area,token,playUrl:playOrigin+'/',draft,draftRevision,draftSavedAt,current,related,git,
       versions:versions.map(({id,date,previous})=>({id,date,previous}))};
   };
   const publishedDocument=source=>source.read().versions.find(entry=>entry.id===source.read().current).document;
@@ -30,9 +30,17 @@ function world({store,areaStores=new Map(),playOrigin,token,repository=null,hasN
     road:area==='road'?document:publishedDocument(store),
     areas:Object.fromEntries([...areaStores].map(([id,source])=>[id,id===area?document:publishedDocument(source)])),
   });
+  const savedFor=(source,body)=>source&&typeof body.expectedDraft==='string'&&
+    source.draftRevision===body.expectedDraft&&JSON.stringify(source.draft)===JSON.stringify(body.document);
+  const saveFirst=[409,{error:'The draft changed since saving. Save the current draft and try publishing again.'}];
   const actions={
-    'publish-repository':body=>repository?repository.publish({...body,area:body.area??'road'}):
-      [403,{error:'Open Studio with its main project store to write Git files.'}],
+    'publish-repository':body=>{
+      if(!repository) return [403,{error:'Open Studio with its main project store to write Git files.'}];
+      const area=body.area??'road',selected=areaStore(area);
+      if(!selected) return [404,{error:'Unknown World Studio area.'}];
+      if(!savedFor(selected.read(),body)) return saveFirst;
+      return repository.publish({...body,area});
+    },
   };
   for(const action of ['save','validate','preview','publish','restore']) actions[action]=body=>{
     const area=body.area??'road',selected=areaStore(area);
@@ -57,10 +65,21 @@ function world({store,areaStores=new Map(),playOrigin,token,repository=null,hasN
       return [422,{error:'Reimport the PNGs referenced by this NPC draft before previewing or publishing.'}];
     }
     if(action==='save') {
-      if(!selected.saveDraft(document,body.expectedDraft)) {
-        return [409,{error:'The saved draft changed in another window. Export your current edits first, or load the latest saved draft.'}];
+      try {
+        if(!selected.saveDraft(document,body.expectedDraft)) {
+          return [409,{error:'The saved draft changed. Export your edits from Versions before loading the latest saved draft.'}];
+        }
+      } catch(error) {
+        if(['EACCES','EPERM','EROFS'].includes(error.code)) {
+          return [500,{error:'Studio cannot write to its local draft folder. Check the folder’s write permissions, then try again.'}];
+        }
+        if(['ENOSPC','EDQUOT'].includes(error.code)) {
+          return [507,{error:'Studio ran out of space for the draft. Free disk space, then try again.'}];
+        }
+        throw error;
       }
-      return [200,{saved:true,draftRevision:selected.read().draftRevision}];
+      const {draftRevision,draftSavedAt}=selected.read();
+      return [200,{saved:true,draftRevision,draftSavedAt}];
     }
     if(action==='validate') return [200,verify(document)];
     if(action==='preview') {
@@ -71,6 +90,7 @@ function world({store,areaStores=new Map(),playOrigin,token,repository=null,hasN
       while(previews.size>12) previews.delete(previews.keys().next().value);
       return [200,{url:playOrigin+'/draft/'+id+'/'}];
     }
+    if(!savedFor(state,body)) return saveFirst;
     if(state.current!==body.expected) return [409,{error:'Published version changed. Reload Studio.'}];
     if(body.confirm!=='PUBLISH'||area==='road'&&Object.values(document.edges).some(edge=>edge<0)&&body.shrink!==true) {
       return [403,{error:'Confirm publishing and any map shrink explicitly.'}];

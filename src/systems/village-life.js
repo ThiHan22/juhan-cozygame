@@ -20,7 +20,7 @@ const VillageLife = (() => {
     (cfg.rest===undefined||range(cfg.rest,.5,12));
   const catFrame=(pilot,direction,walking,index=0)=>({
     path:'assets/packs/village-final/animals/'+pilot.key+'/'+pilot.sprite+'_'+(walking?'walk':'stand')+
-      '_'+direction+'_0'+(index+1)+'.png',anchor,
+      '_'+direction+'_0'+(walking?index+1:1)+'.png',anchor,
   });
   const catImages=pilot=>headings.flatMap(([direction])=>[catFrame(pilot,direction,false),
     ...Array.from({length:6},(_,index)=>catFrame(pilot,direction,true,index))]);

@@ -20,61 +20,74 @@ const original=scenes.maps.road;
 
 function inspect(document,{deep=true}={}) {
   const errors=model.schema(document);
-  const warnings=[];
+  const warnings=[],issues=[];
   if(errors.length) return {ok:false,errors:[...errors],warnings,checks:[]};
   const layout=model.compile(document);
   const {road,animals,residents}=scenes.createRoad(layout);
   const checks=[];
+  const byId=new Map(road.furniture.map(item=>[item.id,item]));
+  const describe=(id,fallback)=>byId.get(id)?.name??fallback??id;
+  function report(severity,reason,suggestion,id,name,location=id) {
+    (severity==='error'?errors:warnings).push(reason);
+    issues.push({severity,reason,suggestion,id,name,location});
+  }
   const started=performance.now();
   const entry=layout.arrivals.farmGate.points.map(([x,y])=>({x,y})).find(point=>road.canStand(point.x,point.y));
-  if(!entry) errors.push('No safe Farmyard arrival remains.');
+  if(!entry) report('error','No safe Farmyard arrival remains.','Clear the ground around the Farmyard gate and check the land boundary.','farm-gate','Farmyard entrance','portal:farm-gate');
   else checks.push('Farmyard arrival');
   for(const deck of [...layout.bridges,layout.dock,layout.stairs]) {
     const start=layout.point(deck.near),end=layout.point(deck.far);
     if(road.canStand(start.x,start.y)&&road.clearSegment(start,end)&&road.clearSegment(end,start)) checks.push(deck.id+' in both directions');
-    else errors.push(deck.id+' has no clear continuous deck.');
+    else report('error',deck.id+' has no clear continuous deck.','Check the two deck endpoints and clear anything blocking the approaches.',deck.id,describe(deck.id));
   }
   if(deep&&entry) {
     const important=road.objects.filter(site=>site.kind==='portal'||site.kind==='village-stop'||site.id==='river-fishing');
     for(const site of important) {
-      if(road.findPath(entry,site,null,site)===null) errors.push(site.id+' cannot be reached from the Farmyard.');
-      else checks.push(site.id);
-      if(site.kind==='portal'&&site.to==='road'&&!layout.arrivals[site.arrival].points.some(([x,y])=>road.canStand(x,y))) {
-        errors.push(site.id+' has no safe arrival.');
+      const id=site.building??site.approachBuilding??site.id;
+      const location=site.building?site.building:site.kind==='portal'?'portal:'+site.id:null;
+      const name=describe(id,site.label);
+      if(road.findPath(entry,site,null,site)===null) {
+        const advice=road.canStand(site.x,site.y)?'Clear or reconnect the route between the Farmyard and this location.':
+          'Move the interaction point onto nearby connected ground, or clear its collision or shoreline obstruction.';
+        report('error',site.id+' cannot be reached from the Farmyard.',advice,site.id,name,location??site.id);
+      } else checks.push(site.id);
+      if(site.kind==='portal'&&site.to==='road'&&!road.arrivals[site.arrival].points.some(([x,y])=>road.canStand(x,y))) {
+        report('error',site.id+' has no safe arrival.','Clear nearby ground for a safe landing on this side of the portal.',site.id,site.label,location);
       }
     }
   }
   const origin=([x,y])=>layout.point([x,y]);
   const inWater=at=>layout.waters.some(poly=>layout.contains(poly,...at));
-  function warnGround(id,name,at) {
+  function warnGround(id,pointName,at,name,location) {
     const {x,y}=origin(at);
-    if(!road.canStand(x,y)) warnings.push(id+' '+name+' is on blocked ground or water.');
+    if(!road.canStand(x,y)) report('warning',id+' '+pointName+' is on blocked ground or water.',
+      'Move the '+pointName+' onto nearby walkable ground.',id,name,location);
   }
   for(const {npc} of residents) {
-    warnGround(npc.id,'standing point',npc.at);
-    for(const key of ['home','spawn','interaction']) if(npc[key]) warnGround(npc.id,key,npc[key]);
-    for(const at of npc.waypoints??[]) warnGround(npc.id,'waypoint',at);
+    warnGround(npc.id,'standing point',npc.at,npc.name,'npc:'+npc.id);
+    for(const key of ['home','spawn','interaction']) if(npc[key]) warnGround(npc.id,key,npc[key],npc.name,'npc:'+npc.id);
+    for(const at of npc.waypoints??[]) warnGround(npc.id,'waypoint',at,npc.name,'npc:'+npc.id);
   }
   for(const site of animals) {
     if(site.medium==='water') {
-      if(!inWater(site.at)) warnings.push(site.id+' is outside water.');
-    } else if(site.medium==='ground') warnGround(site.id,'position',site.at);
-    if(site.target&&site.metadata?.interaction) warnGround(site.id,'interaction',site.metadata.interaction);
+      if(!inWater(site.at)) report('warning',site.id+' is outside water.','Move this animal back within its water habitat.',site.id,site.id,'animal:'+site.id);
+    } else if(site.medium==='ground') warnGround(site.id,'position',site.at,site.pet?.name??site.id,'animal:'+site.id);
+    if(site.target&&site.metadata?.interaction) warnGround(site.id,'interaction',site.metadata.interaction,site.pet?.name??site.id,'animal:'+site.id);
   }
   for(const item of road.furniture) {
     if(item.at&&item.id!=='river-boat'&&(document.objects[item.id]?.at||item.id.startsWith('studio-'))) {
       const point=origin(item.at);
-      if(!road.inBounds(point.x,point.y)) errors.push(item.id+' is outside the map.');
+      if(!road.inBounds(point.x,point.y)) report('error',item.id+' is outside the map.','Move it within the map boundaries or expand the map.',item.id,describe(item.id));
       else if(item.type==='village-building'||item.type==='village-house') {
         const isSolid=obstacle=>obstacle.blocks?.()??true;
         const overlaps=other=>item.id!==other.id&&isSolid(other)&&item.x<other.x+other.w-.08&&item.x+item.w>other.x+.08&&
           item.y<other.y+other.d-.08&&item.y+item.d>other.y+.08;
-        if(inWater(item.at)||road.furniture.some(overlaps)) warnings.push(item.id+' overlaps water or another collision footprint.');
+        if(inWater(item.at)||road.furniture.some(overlaps)) report('warning',item.id+' overlaps water or another collision footprint.','Review the footprint and shoreline. Adjust the footprint or separate overlapping objects if needed.',item.id,describe(item.id));
       }
     }
-    if(approvedIds.has(item.id)&&original.inBounds(item.x,item.y)&&!road.inBounds(item.x,item.y)) errors.push('Map edge would crop '+item.id+'.');
+    if(approvedIds.has(item.id)&&original.inBounds(item.x,item.y)&&!road.inBounds(item.x,item.y)) report('error','Map edge would crop '+item.id+'.','Expand this map edge or move the object inward.',item.id,describe(item.id));
   }
-  return {ok:!errors.length,errors:[...errors],warnings,checks,routeMs:Math.round(performance.now()-started)};
+  return {ok:!errors.length,errors:[...errors],warnings,checks,issues,routeMs:Math.round(performance.now()-started)};
 }
 
 const areas=vm.runInContext('AreaLayout',scope);

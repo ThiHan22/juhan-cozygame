@@ -123,13 +123,6 @@ test('permanent Studio boots after a cache-bypassing reload, paints each area an
     await id(page,'background-panel').locator('summary').first().click();
     await page.waitForFunction(()=>document.querySelector('#background-preview').naturalWidth>0);
     await shot(page,'visual-controls');
-    const [preview]=await Promise.all([page.waitForEvent('popup'),id(page,'open-preview').click()]);
-    await preview.waitForURL(/\/draft\//);
-    await preview.waitForFunction(()=>typeof LocalGame!=='undefined'&&LocalGame.list()[0].valid,null,{timeout:wait});
-    await preview.getByRole('button',{name:'Load Game',exact:true}).click();
-    await preview.getByRole('button',{name:'Load Slot 1',exact:true}).click();
-    await preview.locator('#house').waitFor({state:'visible'});
-    await shot(preview,'play-draft');
     assert.deepEqual(issues,[]);
     await context.close();
 
@@ -144,7 +137,7 @@ test('permanent Studio boots after a cache-bypassing reload, paints each area an
   });
 
 test('Studio saves and reloads visual and movement settings and passes them to Play Draft',
-  {skip:!fixture,timeout:90000},async t=>{
+  {skip:!fixture,timeout:120000},async t=>{
     // Keep behavioral write checks away from the permanent URL.
     assert(fixture!==origin&&new URL(fixture).port!=='4431');
     const browser=await chrome(t);
@@ -186,8 +179,57 @@ test('Studio saves and reloads visual and movement settings and passes them to P
     await id(page,'movement-character').selectOption('thithi');
     await id(page,'movement-preset').selectOption('actor');
     assert.equal(await speed.inputValue(),'3.35');
+    const save=()=>id(page,'save').click();
+    const savedNotice=()=>exact(page,'Draft saved locally.').waitFor();
+    const property=name=>page.locator('#selection input[name="'+name+'"]');
+    await id(page,'find').selectOption('village-house-a');
+    await page.getByRole('button',{name:'Flip Horizontal',exact:true}).click();
+    const x=Number(await property('x').inputValue())+0.5;
+    await property('x').fill(String(x));
+    await property('scale').fill('1.25');
+    await save();
+    await savedNotice();
+    await id(page,'find').selectOption('npc:ko_phone');
+    await id(page,'npc-routine-panel').locator('summary').click();
+    await property('npc-speed').fill('1.7');
+    await id(page,'npc-phase-morning').selectOption('walk');
+    await save();
+    await savedNotice();
+    await id(page,'find').selectOption('animal:garden-cat');
+    await id(page,'patch-enabled').check();
+    await property('patch-speed').fill('1.25');
+
+    // A dropped connection leaves the edit in memory and never reports success.
+    const saveURL='**/studio/save';
+    await page.route(saveURL,route=>route.abort());
+    await save();
+    await page.waitForFunction(()=>/Draft save failed.*local Studio server.*edits are still in this tab/.test(document.querySelector('#workflow-next').textContent));
+    assert.equal(await property('patch-speed').inputValue(),'1.25');
+    await page.unroute(saveURL);
+    await save();
+    await savedNotice();
+
+    await page.reload();
+    await loaded(page);
+    await id(page,'find').selectOption('village-house-a');
+    assert.equal(await property('x').inputValue(),String(x));
+    assert.equal(await property('scale').inputValue(),'1.25');
+    const document=await page.evaluate(()=>fetch('/studio/session').then(r=>r.json()).then(session=>session.draft));
+    assert.equal(document.objects['village-house-a'].flipX,true);
+    assert.equal(document.visuals.mode,'original');
+    assert.equal(document.residents.ko_phone.motion.speed,1.7);
+    assert.equal(document.residents.ko_phone.motion.schedule.morning,'walk');
+    assert.equal(document.animals['garden-cat'].roam.speed,1.25);
+    await id(page,'movement-panel').locator('summary').click();
+    await id(page,'movement-character').selectOption('thithi');
+    await id(page,'movement-preset').selectOption('actor');
     const [play]=await Promise.all([page.waitForEvent('popup'),id(page,'open-preview').click()]);
     await play.waitForFunction(()=>typeof VillageLayout!=='undefined'&&VillageLayout.movement?.thithi?.outdoorRun===3.35);
+    await play.waitForFunction(()=>typeof LocalGame!=='undefined'&&LocalGame.list()[0].valid,null,{timeout:wait});
+    await play.getByRole('button',{name:'Load Game',exact:true}).click();
+    await play.getByRole('button',{name:'Load Slot 1',exact:true}).click();
+    await play.locator('#house').waitFor({state:'visible'});
+    await shot(play,'play-draft');
     await play.close();
     await setSpeed('3.55');
     await id(page,'versions').click();
@@ -198,4 +240,170 @@ test('Studio saves and reloads visual and movement settings and passes them to P
     const saved=await page.evaluate(()=>fetch('/studio/session').then(r=>r.json()));
     assert.equal(saved.draft.visuals.mode,'original');
     assert.equal(saved.current,'approved');
+
+    await id(page,'area').selectOption('garden');
+    await loaded(page,'garden');
+    await id(page,'find').selectOption('shady-tree');
+    await property('scale').fill('1.4');
+    await save();
+    await savedNotice();
+    await page.reload();
+    await loaded(page);
+    await id(page,'area').selectOption('garden');
+    await loaded(page,'garden');
+    await id(page,'find').selectOption('shady-tree');
+    assert.equal(await property('scale').inputValue(),'1.4');
+  });
+
+
+for(const [device,viewport] of [['desktop',{width:1440,height:920}],['ipad',{width:820,height:1180}]]) {
+  test('Guided publishing on '+device+' saves, validates, previews and waits for WRITE MAP',
+    {skip:!fixture,timeout:120000},async t=>{
+    assert(fixture!==origin&&new URL(fixture).port!=='4431');
+    const browser=await chrome(t);
+    const page=await browser.newPage({viewport,hasTouch:device==='ipad'});
+    let requests=[],failure=null,writes=0;
+    // Supply the main launcher's UI capability without connecting this fixture to repository writes.
+    await page.route('**/studio/session',async route=>{
+      const response=await route.fetch();
+      const session=await response.json();
+      await route.fulfill({response,json:{...session,git:{revision:'browser-fixture'}}});
+    });
+    await page.route('**/studio/publish-repository',async route=>{writes++;await route.abort();});
+    for(const step of ['save','validate','preview']) await page.route('**/studio/'+step,async route=>{
+      requests.push(step);
+      if(failure===step) {
+        failure=null;
+        await route.fulfill(step==='save'?
+          {status:507,json:{error:'Free disk space, then try again.'}}:
+          {status:200,json:{ok:false,checks:[],errors:['Blocked crossing.'],warnings:[],issues:[{
+            severity:'error',reason:'Blocked crossing.',suggestion:'Clear the crossing near the building.',
+            location:'village-house-a',name:'U Htun’s home',
+          }]}});
+      } else await route.continue();
+    });
+    await page.goto(fixture);
+    await loaded(page);
+    const active=step=>page.waitForFunction(step=>document.querySelector('#'+step)?.getAttribute('aria-current')==='step',step);
+    const state=(step,expected)=>page.waitForFunction(([step,expected])=>document.querySelector('#'+step)?.dataset.state===expected,[step,expected]);
+    await id(page,'find').selectOption('village-house-a');
+    const scale=page.locator('#selection [name=scale]');
+    const edit=async()=>{
+      const value=Number(await scale.inputValue());
+      await scale.fill(String(value>2.8?1.1:Math.round((value+.1)*100)/100));
+    };
+    await edit();
+    await active('save');
+    assert.equal(await id(page,'workflow-last-save').locator('time').count(),1);
+    const saveTime=id(page,'workflow-last-save').locator('time');
+    const button=step=>id(page,step).click();
+    await shot(page,'workflow-'+device+'-save');
+    requests=[];
+    await button('save');
+    await state('save','success');
+    await active('validate');
+    assert.deepEqual(requests,['save']);
+    assert(await saveTime.getAttribute('datetime'));
+    await button('validate');
+    await state('validate','success');
+    await active('open-preview');
+    requests=[];
+    const [preview]=await Promise.all([page.waitForEvent('popup'),button('open-preview')]);
+    await preview.waitForURL(/\/draft\//);
+    await state('open-preview','success');
+    await active('publish-repository');
+    assert.deepEqual(requests,['save','preview']);
+    await preview.close();
+    await shot(page,'workflow-'+device+'-publish');
+    const toolbar=await page.locator('.workflow').boundingBox();
+    assert(toolbar.y>=0&&toolbar.y+toolbar.height<viewport.height/2);
+    assert(await id(page,'publish-repository').isVisible());
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width);
+
+    await edit();
+    await active('save');
+    await state('validate','pending');
+    await state('open-preview','pending');
+    await button('versions');
+    page.once('dialog',dialog=>dialog.dismiss());
+    const unsaved=await scale.inputValue();
+    await button('load');
+    assert.equal(await scale.inputValue(),unsaved);
+    await page.getByRole('button',{name:'Close versions'}).click();
+
+    if(device==='desktop') {
+      failure='save';requests=[];
+      await button('publish-repository');
+      await state('save','error');
+      assert.deepEqual(requests,['save']);
+      await page.getByText(/Draft save failed.*Free disk space/).first().waitFor();
+      assert.equal(await id(page,'confirm-dialog').evaluate(dialog=>dialog.open),false);
+      failure='validate';requests=[];
+      await button('publish-repository');
+      await state('validate','error');
+      const report=id(page,'workflow-validation');
+      await report.getByText('Blocked crossing.',{exact:true}).waitFor();
+      await report.getByText('Clear the crossing near the building.',{exact:true}).waitFor();
+      assert.match(await id(page,'validation-summary').textContent(),/Validation failed.*elapsed/);
+      await id(page,'find').selectOption('village-house-b');
+      await report.getByRole('button',{name:'Locate Object'}).click();
+      assert.equal(await id(page,'find').inputValue(),'village-house-a');
+      await shot(page,'validation-errors');
+      assert.deepEqual(requests,['save','validate']);
+      assert.equal(await id(page,'confirm-dialog').evaluate(dialog=>dialog.open),false);
+    }
+    requests=[];
+    await button('publish-repository');
+    const confirmation=id(page,'confirm-dialog');
+    await confirmation.getByText(/Type WRITE MAP/).waitFor();
+    assert.deepEqual(requests,['save','validate']);
+    assert(await id(page,'confirm-submit').isDisabled());
+    await id(page,'confirm-input').fill('WRITE MAP');
+    assert(await id(page,'confirm-submit').isEnabled());
+    await shot(page,'workflow-'+device+'-confirmation');
+    await confirmation.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal(writes,0);
+    await page.reload();
+    await loaded(page);
+    assert(await saveTime.getAttribute('datetime'));
+  });
+}
+
+
+const actualDraft=process.env.STUDIO_BROWSER_ACTUAL_DRAFT_URL;
+test('latest Village Road snapshot saves, validates and opens Play Draft without changing the map',
+  {skip:!actualDraft,timeout:120000},async t=>{
+    assert(actualDraft!==origin&&new URL(actualDraft).port!=='4431');
+    const browser=await chrome(t);
+    const page=await browser.newPage({viewport:{width:1440,height:970}});
+    await page.goto(actualDraft);
+    await loaded(page);
+    const readDraft=()=>page.evaluate(()=>fetch('/studio/session').then(response=>response.json()));
+    const before=await readDraft();
+    assert(before.draft);
+    assert.equal(Object.values(before.draft.residents).filter(resident=>resident.motion?.mode==='animated').length,13);
+    assert.equal(Object.values(before.draft.animals).filter(animal=>animal.roam).length,3);
+    await id(page,'save').click();
+    await exact(page,'Draft saved locally.').waitFor();
+    await id(page,'validate').click();
+    await id(page,'validation-progress').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.querySelector('#validation-summary').textContent.startsWith('Validation passed'),null,{timeout:25000});
+    assert.match(await id(page,'validation-summary').textContent(),/0 errors.*elapsed/);
+    assert.equal(await id(page,'open-preview').getAttribute('aria-current'),'step');
+    await shot(page,'actual-draft-validation');
+    const [play]=await Promise.all([page.waitForEvent('popup'),id(page,'open-preview').click()]);
+    await play.waitForURL(/\/draft\//);
+    await play.waitForFunction(()=>typeof LocalGame!=='undefined'&&LocalGame.list()[0].valid,null,{timeout:wait});
+    await play.getByRole('button',{name:'Load Game',exact:true}).click();
+    await play.getByRole('button',{name:'Load Slot 1',exact:true}).click();
+    await play.locator('#house').waitFor({state:'visible'});
+    const school=await play.evaluate(()=>{
+      const road=WorldScenes.maps.road;
+      const portal=road.objects.find(item=>item.id==='village-portal-school');
+      const arrival=WorldScenes.arrival('road','school');
+      return !!arrival&&road.clearSegment(portal,arrival);
+    });
+    assert(school);
+    assert.deepEqual((await readDraft()).draft,before.draft);
+    await shot(play,'actual-draft-play');
   });

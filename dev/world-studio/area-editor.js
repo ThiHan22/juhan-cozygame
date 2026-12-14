@@ -13,6 +13,7 @@ const StudioAreaEditor=(()=>{
     const snap=n=>el('snap').checked?Math.round(n*2)/2:n;
     const center=item=>[item.x+item.w/2,item.y+item.d/2];
     const selected=()=>items.get(selection);
+    let properties;
     const allowed=item=>AreaLayout.permissions(area(),item);
     function modify(label,callback) {
       const document=structuredClone(getDocument());
@@ -53,6 +54,11 @@ const StudioAreaEditor=(()=>{
       areaControls();
     }
     function choose(id,focus=false,extend=false) {
+      if(properties?.pending()) {
+        el('find').value=selection;
+        message('Apply the Inspector properties or save the draft before continuing.',true);
+        return false;
+      }
       if(!extend) multi.clear();
       else if(id) {
         if(!multi.size&&selection) multi.add(selection);
@@ -67,10 +73,10 @@ const StudioAreaEditor=(()=>{
       el('find').value=id;
       inspector();
     }
-    async function move(item,at,scale) {
+    async function move(item,at,scale,{fromInspector=false}={}) {
       const document=getDocument(),next=structuredClone(document);
       const critical=item.studioPortal||allowed(item).critical;
-      if(critical&&!confirm('Apply this change to '+(item.label??idLabel(item.id))+' in the current draft?')) return;
+      if(critical&&!confirm('Apply this change to '+(item.label??idLabel(item.id))+' in the current draft?')) return false;
       if(item.studioPortal) next.portals[item.id]=at;
       else Object.assign(patch(next,item.id),{at},scale===undefined?{}:{scale});
       if(critical) {
@@ -79,7 +85,7 @@ const StudioAreaEditor=(()=>{
         if(!result.ok) throw Error(result.errors.join(' '));
         if(getDocument()!==document) throw Error('The draft changed during validation. Apply the edit again.');
       }
-      change(next,item.studioPortal?'Portal interaction moved.':'Object properties applied.');
+      change(next,item.studioPortal?'Portal interaction moved.':'Object properties applied.',{fromInspector});
     }
     const sceneScale=item=>getDocument().objects[item.id]?.scale??getDocument().added.find(entry=>entry.id===item.id)?.patch.scale??1;
     function field(form,label,name,value,step) {
@@ -108,6 +114,7 @@ const StudioAreaEditor=(()=>{
       });
     }
     function inspector() {
+      properties=null;
       const pane=el('selection'),item=selected();
       pane.replaceChildren();
       if(multi.size>1) {
@@ -141,10 +148,19 @@ const StudioAreaEditor=(()=>{
       const scale=access.scale?field(grid,'Uniform scale','scale',sceneScale(item),.01):null;
       if(scale) {scale.min=.25;scale.max=3;}
       form.append(grid,node('button',{className:'primary',type:'submit',textContent:'Apply properties'}));
+      const fields=[xInput,yInput,...(scale?[scale]:[])];
+      const initial=fields.map(input=>input.value);
+      for(const input of fields) input.required=true;
+      const pending=()=>fields.some((input,i)=>input.value!==initial[i]);
+      const apply=()=>{
+        if(!pending()) return;
+        if(!form.reportValidity()) throw Error('Correct the highlighted Inspector field and try again.');
+        return move(item,[xInput.valueAsNumber,yInput.valueAsNumber],scale?.valueAsNumber,{fromInspector:true});
+      };
+      properties={pending,apply};
       form.onsubmit=async event=>{
         event.preventDefault();
-        try {await move(item,[xInput.valueAsNumber,yInput.valueAsNumber],scale?.valueAsNumber);}
-        catch(error) {message(error.message,true);}
+        try {await apply();} catch(error) {message(error.message,true);}
       };
       pane.append(form);
       const actions=node('div',{className:'visual-actions'});
@@ -327,7 +343,7 @@ const StudioAreaEditor=(()=>{
       }
       ctx.restore();
     }
-    return {rebuild,resetView,choose,click,drag,selectAsset,place,remove,duplicate,draw};
+    return {rebuild,resetView,choose,click,drag,selectAsset,place,remove,duplicate,draw,properties:()=>properties};
   }
   return {attach};
 })();

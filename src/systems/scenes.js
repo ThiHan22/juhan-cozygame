@@ -208,9 +208,54 @@ const WorldScenes = (() => {
       ...layout,tools:[{id:'hands',label:'Hands',key:'1'},{id:'rod',label:'Fishing rod',key:'2'}],
       furniture:[...layout.furniture,...residents.map(entry=>entry.artItem),...animals.filter(VillageLife.staticGround).map(site=>site.artItem)],
       obstacles:[...layout.collision(),...(layout.blockedAreas??[])],
-      objects:[layout.homePortal,...targetsFor(layout),...layout.portals,...layout.notes,...residents.map(entry=>entry.item),...animals.flatMap(site=>site.target?[site.target]:[])],
+      objects:[layout.homePortal,...targetsFor(layout),...layout.portals.map(portal=>({...portal})),...layout.notes,...residents.map(entry=>entry.item),...animals.flatMap(site=>site.target?[site.target]:[])],
     });
+    road.arrivals=resolveRoadApproaches(layout,road);
     return {road,residents,animals};
+  }
+  function resolveRoadApproaches(layout,road) {
+    const arrivals={...layout.arrivals},reserved=[];
+    // A generated door may end up behind a resized fence or outside the land.
+    // Keep recovery on nearby ground outside the original collision footprint.
+    const step=.32,limit=2.5;
+    for(const site of road.objects) {
+      const id=site.approachBuilding??(site.kind==='village-stop'&&site.building);
+      if(!id||!Object.hasOwn(layout.movedApproaches??{},id)) continue;
+      const building=road.byId[id];
+      if(!building) continue;
+      const {x,y,w,d}=building;
+      const arrival=site.approachBuilding?arrivals[site.arrival]:null;
+      const isOpen=point=>road.canStand(point.x,point.y);
+      if(!isOpen(site)) {
+        let best=null,bestDistance=Infinity;
+        for(let ix=Math.ceil((x-limit)/step);ix*step<=x+w+limit;ix++) {
+          for(let iy=Math.ceil((y-limit)/step);iy*step<=y+d+limit;iy++) {
+            const point={x:ix*step,y:iy*step};
+            const distance=(point.x-site.x)**2+(point.y-site.y)**2;
+            const gap=Math.hypot(Math.max(x-point.x,0,point.x-x-w),Math.max(y-point.y,0,point.y-y-d));
+            if(distance>=bestDistance||gap>limit||reserved.some(other=>Math.hypot(other.x-point.x,other.y-point.y)<.85)||
+              layout.blocksGroundTap(road.project(point.x,point.y))||!isOpen(point)) continue;
+            best=point;
+            bestDistance=distance;
+          }
+        }
+        if(best) {
+          Object.assign(site,best);
+          reserved.push(best);
+        }
+      }
+      if(arrival&&!arrival.points.some(([x,y])=>isOpen({x,y}))&&isOpen(site)) {
+        const points=[[site.x,site.y]];
+        for(const [dx,dy] of [[.65,0],[-.65,0],[0,.65],[0,-.65]]) {
+          const candidate={x:site.x+dx,y:site.y+dy};
+          if(road.clearSegment(site,candidate)&&!layout.blocksGroundTap(road.project(candidate.x,candidate.y))) {
+            points.push([candidate.x,candidate.y]);
+          }
+        }
+        arrivals[site.arrival]={...arrival,points};
+      }
+    }
+    return arrivals;
   }
   const {road,animals,residents}=createRoad(VillageLayout);
   const maps={house:House,garden,road};
@@ -255,7 +300,7 @@ const WorldScenes = (() => {
   const nextPortal=(from,to)=>portals[from].find(item=>item.to===to)??portals[from][0];
 
   function arrival(zone,key,peer=null,navigation=maps[zone]) {
-    const {points,facing}=arrivals[zone][key];
+    const {points,facing}=(zone==='road'?navigation.arrivals??arrivals.road:arrivals[zone])[key];
     const point=points.find(([x,y])=>navigation.canStand(x,y,peer));
     return point?{x:point[0],y:point[1],facing}:null;
   }

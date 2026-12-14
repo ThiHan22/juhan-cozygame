@@ -150,3 +150,57 @@ dialog p { margin-block: 8px 12px; }
   border: 1px solid #c9cfb7;
   border-radius: .5rem;
 }
+
+.workflow {
+  position: sticky; top: 0; z-index: 2; flex: none;
+  display: grid; gap: 7px; padding: 9px 16px;
+  background: #f5eddb; border-bottom: 1px solid #b7a789;
+}
+.workflow-steps {
+  display: flex; align-items: stretch; gap: 22px;
+  padding: 0; margin: 0; list-style: none;
+}
+.workflow-steps li { position: relative; flex: 1; min-width: 0; }
+.workflow-steps li + li::before {
+  content: '→' / ''; position: absolute; left: -18px; top: 50%; transform: translateY(-50%);
+  color: #736951; font-size: 16px;
+}
+.workflow-steps button {
+  width: 100%; min-height: 46px; display: flex; align-items: center;
+  gap: 9px; text-align: left; line-height: 1.18; white-space: normal;
+}
+.workflow-steps .step-number {
+  display: grid; place-items: center; width: 24px; height: 24px; flex: none;
+  border: 1px solid #c9bda2; border-radius: 50%; background: #eee4cd; font-size: 12px;
+}
+.workflow-steps small { display: block; margin-top: 3px; color: #635b4c; font-weight: 550; }
+.workflow-steps button[aria-current=step] { border-color: #42664a; background: #e2ebd7; box-shadow: inset 0 0 0 1px #42664a; }
+.workflow-steps button[data-state=success] small { color: #2d603a; }
+.workflow-steps button[data-state=error] { border-color: #9e4336; }
+.workflow-steps button[data-state=error] small, #workflow-next.error { color: #8e3024; }
+.workflow-steps button[aria-busy=true] { opacity: 1; }
+.workflow-detail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 15px; font-size: 12px; }
+#workflow-next { font-weight: 600; }
+#workflow-last-save { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 650px) {
+  .workflow { padding-inline: 8px; }
+  .workflow-steps { gap: 12px; }
+  .workflow-steps li + li::before { left: -11px; font-size: 12px; }
+  .workflow-steps button { gap: 4px; padding-inline: 5px; font-size: 12px; }
+  .workflow-steps .step-number { width: 17px; height: 17px; font-size: 10px; }
+}
+
+.workflow-validation {
+  flex: none; padding: 7px 16px; max-height: min(31dvh, 265px); overflow: auto;
+  background: var(--cream); border-bottom: 1px solid var(--line); font-size: 12px;
+}
+#validation-summary { font-weight: 650; }
+#validation-progress { width: min(210px, 100%); height: 7px; accent-color: var(--moss); }
+#validation-issues details { margin-top: 6px; padding-top: 4px; }
+.validation-list { display: grid; gap: 5px; list-style: none; margin: 5px 0; padding: 0; }
+.validation-issue {
+  display: flex; align-items: center; justify-content: space-between; gap: 7px 14px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-left: 3px solid #ad6657; padding: 5px 8px; border-radius: 4px;
+}
+.validation-issue p { overflow-wrap: anywhere; }
+.validation-issue .small { flex: none; min-height: 32px; }

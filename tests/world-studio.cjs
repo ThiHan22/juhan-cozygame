@@ -142,6 +142,39 @@ test('publish validation checks both directions on both bridges and blocks disco
   const edited=inspect(doc,{deep:false});
   assert(!edited.ok);
   assert(edited.errors.some(message=>message.includes('upper-bridge')));
+  assert(edited.issues.some(issue=>issue.location==='upper-bridge'&&issue.severity==='error'&&issue.suggestion));
+});
+
+test('moved village buildings recover automatic approaches on reachable ground without changing the authored map',()=>{
+  const doc=model.empty();
+  doc.objects['west-school']={at:[187.35,844.65],scale:2};
+  doc.objects['east-mohinga']={at:[158.37,1018.89]};
+  doc.objects['east-restaurant']={at:[304.05,960.69]};
+  doc.objects['carpenter-workshop']={at:[522.11,923.94]};
+  const before=JSON.stringify(doc);
+  const layout=model.compile(doc);
+  const {road}=scenes.createRoad(layout);
+  const [x,y]=road.arrivals.farmGate.points[0];
+  const entry={x,y};
+  for(const [id,patch] of Object.entries(doc.objects)) {
+    const building=layout.furniture.find(item=>item.id===id);
+    const visit=road.objects.find(item=>item.id==='visit-'+id);
+    assert.equal(JSON.stringify(building.at),JSON.stringify(patch.at));
+    assert(!road.canStand(layout.door(building).x,layout.door(building).y));
+    assert(road.canStand(visit.x,visit.y),id);
+    assert(road.findPath(entry,visit,null,visit),id);
+  }
+  const portal=road.objects.find(item=>item.id==='village-portal-school');
+  assert(road.findPath(entry,portal,null,portal));
+  const landing=scenes.arrival('road','school',null,road);
+  assert(landing&&road.clearSegment(portal,landing));
+  assert.equal(JSON.stringify(doc),before);
+  doc.objects['east-mohinga'].interaction=[-10,0];
+  const explicit=model.compile(doc);
+  const target=scenes.createRoad(explicit).road.objects.find(item=>item.id==='visit-east-mohinga');
+  const door=explicit.door(explicit.furniture.find(item=>item.id==='east-mohinga'));
+  assert.equal(target.x,door.x);
+  assert.equal(target.y,door.y);
 });
 
 test('the draft playtest save repository writes a separate slot key and never migrates the player legacy key',()=>{

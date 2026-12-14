@@ -51,9 +51,25 @@ test('save, Play Draft and the existing local publish leave Git files unchanged'
   const document=model.empty();
   assert.equal(api.actions.save({document,expectedDraft:null})[0],200);
   assert.equal(api.actions.preview({document})[0],200);
-  assert.equal(api.actions.publish({document,expected:'approved',confirm:'PUBLISH'})[0],200);
+  const expectedDraft=store.read().draftRevision;
+  assert.equal(api.actions.publish({document,expectedDraft,expected:'approved',confirm:'PUBLISH'})[0],200);
   assert.deepEqual(fs.readFileSync(target),before);
   assert.notEqual(store.read().current,'approved');
+});
+
+test('the repository API requires the saved snapshot alongside the WRITE MAP confirmation',t=>{
+  const {api,repo,store,target}=fixture(t);
+  const document=model.empty(),before=fs.readFileSync(target),expected=repo.read().revision;
+  const request={document,expected,confirm:'WRITE MAP'};
+  assert.equal(api.actions['publish-repository'](request)[0],409);
+  assert.equal(api.actions.save({document,expectedDraft:null})[0],200);
+  const expectedDraft=store.read().draftRevision;
+  const unsaved={...document,edges:{...document.edges,west:1}};
+  assert.equal(api.actions['publish-repository']({...request,document:unsaved,expectedDraft})[0],409);
+  assert.equal(api.actions['publish-repository']({...request,expectedDraft,confirm:''})[0],403);
+  assert.deepEqual(fs.readFileSync(target),before);
+  assert.equal(api.actions['publish-repository']({...request,expectedDraft})[0],200);
+  assert.deepEqual(repo.read().bundle.road,JSON.parse(JSON.stringify(document)));
 });
 
 test('the Git write requires confirmation, rejects stale files and protects map shrink',t=>{

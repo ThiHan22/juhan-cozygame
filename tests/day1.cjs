@@ -3926,6 +3926,11 @@ test('Pearl draft roaming preserves the pet identity, walks four headings, and a
     assert(Math.hypot(actor.point.x-origin.x,actor.point.y-origin.y)<=1.35001);
     assert(road.clearSegment(previous,actor.point));
     poses.add(actor.pose);
+    if(actor.pose==='stand') {
+      const frame=VillageLife.visibleActors(state,true)[0].animalFrame;
+      assert(frame.path.endsWith('_stand_'+actor.direction+'_01.png'));
+      assert(fs.existsSync(path.join(__dirname,'..',frame.path)),frame.path);
+    }
     if(actor.pose==='walk'&&phase!==actor.phase) {
       const frames=headings.get(actor.direction)??new Set();
       frames.add(Math.floor(actor.phase));

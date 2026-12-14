@@ -83,7 +83,7 @@ function openWorldStore({directory,validateDocument,migrateDocument=document=>do
   }
   function saveDraft(document,expected) {
     if(expected!==state.draftRevision) return false;
-    commit({...state,draft:document,draftRevision:randomUUID()});
+    commit({...state,draft:document,draftRevision:randomUUID(),draftSavedAt:new Date().toISOString()});
     return true;
   }
   function addVersion(document,reason) {

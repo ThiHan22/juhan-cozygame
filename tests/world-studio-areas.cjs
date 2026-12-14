@@ -96,7 +96,7 @@ test('local area drafts, publication, restoration and play bundles remain isolat
     assert.equal(bundle.start,'living');
     assert.equal(bundle.areas.living,doc);
     assert.equal(bundle.road,null);
-    assert.equal(server.actions.publish({area:'living',document:doc,expected:'approved',confirm:'PUBLISH'})[0],200);
+    assert.equal(server.actions.publish({area:'living',document:doc,expectedDraft:living.read().draftRevision,expected:'approved',confirm:'PUBLISH'})[0],200);
     const revision=living.read().current;
     assert.notEqual(revision,'approved');
     assert.equal(server.version('approved').areas.living,doc);

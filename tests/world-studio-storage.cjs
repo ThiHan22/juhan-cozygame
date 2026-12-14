@@ -30,9 +30,12 @@ test('saved drafts and revisions survive reopening, and stale authors cannot ove
   const opened=openWorldStore({directory,validateDocument});
   assert(opened.saveDraft(map('house-a'),null));
   const revision=opened.read().draftRevision;
+  const savedAt=opened.read().draftSavedAt;
+  assert(Number.isFinite(Date.parse(savedAt)));
   const restarted=openWorldStore({directory,validateDocument});
   assert.deepEqual(restarted.read().draft,map('house-a'));
   assert.equal(restarted.read().draftRevision,revision);
+  assert.equal(restarted.read().draftSavedAt,savedAt);
   assert(restarted.saveDraft(map('house-b'),revision));
   assert.equal(restarted.saveDraft(map('house-c'),revision),false);
   assert.deepEqual(openWorldStore({directory,validateDocument}).read().draft,map('house-b'));

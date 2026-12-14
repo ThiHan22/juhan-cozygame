@@ -281,7 +281,12 @@ const VillageDocument = (() => {
       const before=base.point(objects.get(id).at),after=base.point(changed.get(id).at);
       return {...spot,x:spot.x+after.x-before.x,y:spot.y+after.y-before.y};
     };
-    const portals=base.portals.map(portal=>shift(portal,portalAssociations[portal.id]));
+    const movedApproaches=Object.fromEntries(edits.filter(([id,patch])=>
+      changed.has(id)&&(patch.at||patch.scale!==undefined||patch.flipX)&&!patch.entrance&&!patch.interaction).map(([id])=>[id,true]));
+    const portals=base.portals.map(portal=>{
+      const id=portalAssociations[portal.id],moved=shift(portal,id);
+      return movedApproaches[id]?{...moved,approachBuilding:id}:moved;
+    });
     const arrivals={...base.arrivals};
     for(const portal of portals) {
       const id=portalAssociations[portal.id];
@@ -293,7 +298,7 @@ const VillageDocument = (() => {
       })};
     }
     return {...base,width,depth,minX,minY,view,furniture,paths,controls,visuals:doc.visuals,background:doc.background,waterSettings:doc.water,movement:doc.movement,land,landAreas,blockedAreas,pond,river,stream,
-      waters:water,bridges:nextBridges,dock,stairs,residents,animalPlacement:doc.animals,notes,portals,arrivals,
+      waters:water,bridges:nextBridges,dock,stairs,residents,animalPlacement:doc.animals,notes,portals,arrivals,movedApproaches,
       fishingWater:dock===base.dock?base.fishingWater:shift(base.fishingWater,dock.id),
       homes:base.homes.map(select),stops:base.stops.map(select),landmarks:base.landmarks.map(select),
       door:item=>item.interaction??item.entrance??base.door(item)};

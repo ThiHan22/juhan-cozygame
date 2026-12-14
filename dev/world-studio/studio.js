@@ -36,13 +36,19 @@
     }
   }
 
-  let area='road',session,expectedDraft,savingDraft=false;
+  let area='road',session,expectedDraft,workflowBusy=null;
   async function api(action,body,retry=true) {
     const path=action==='session'&&area!=='road'?'session/'+area:action;
-    const response=await fetch('/studio/'+path,body===undefined?undefined:{
-      method:'POST',headers:{'Content-Type':'application/json','X-World-Studio':session.token},body:JSON.stringify({...body,area}),
-    });
-    const value=await response.json();
+    let response;
+    try {
+      response=await fetch('/studio/'+path,body===undefined?undefined:{
+        method:'POST',headers:{'Content-Type':'application/json','X-World-Studio':session.token},body:JSON.stringify({...body,area}),
+      });
+    } catch {
+      throw Error('Could not reach the local Studio server. Open the World Studio launcher and try again.');
+    }
+    const value=await response.json().catch(()=>null);
+    if(!value) throw Error('The local Studio server returned an invalid response. Restart it with the launcher and try again.');
     if(body!==undefined&&response.status===403&&retry&&value.error==='Studio authorization required.') {
       // A restart rotates the process token, but the original draft revision still governs writes.
       session.token=(await api('session')).token;
@@ -88,6 +94,65 @@
   let selection=new Set(),entries=new Map(),tool='select',placementAsset=null,ghost=null;
   let terrainType='road-0',terrainElement=null,cacheKey='',cameraKey='';
   let undo=[],redo=[],saved=JSON.stringify(session.draft??session.git?.document??VillageDocument.empty()),sampled=null;
+  const workflowByArea=new Map();
+  const workflowSteps=['save','validate','open-preview','publish-repository'];
+  const workflowInstructions={
+    save:'Save your changes to the local draft.',
+    validate:'Validate the saved draft to check routes and crossings.',
+    'open-preview':'Open Play Draft and review the area in the game.',
+    'publish-repository':'Review the preview, then confirm publishing to your Git files.',
+  };
+  const workflowLoading={save:'Saving…',validate:'Validating…','open-preview':'Opening…','publish-repository':'Publishing…'};
+  const workflowSuccess={save:'Saved',validate:'Passed','open-preview':'Opened','publish-repository':'Published'};
+  function flow() {
+    if(!workflowByArea.has(area)) workflowByArea.set(area,{});
+    return workflowByArea.get(area);
+  }
+  const dirty=()=>JSON.stringify(doc)!==saved||!!pendingProperties()?.pending();
+  function invalidateWorkflow() {
+    const state=flow();
+    state.validated=state.previewed=state.published=false;
+    state.error=null;
+    state.validation=null;
+    el('validation-status').textContent='Validation pending';
+    renderValidationReport();
+  }
+  function updateWorkflow() {
+    const state=flow(),hasSaved=!!session.draft&&!dirty();
+    const recommendation=!hasSaved?'save':!state.validated?'validate':!state.previewed?'open-preview':
+      !state.published?'publish-repository':null;
+    const complete=[hasSaved,state.validated,state.previewed,state.published];
+    for(const [i,step] of workflowSteps.entries()) {
+      const button=el(step),active=workflowBusy===step;
+      const status=active?'loading':state.error?.step===step?'error':complete[i]?'success':'pending';
+      button.dataset.state=status;
+      button.disabled=!!workflowBusy||(step==='publish-repository'&&!session.git?.revision);
+      button.setAttribute('aria-busy',String(active));
+      if(step===(workflowBusy??recommendation)) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+      button.querySelector('small').textContent=status==='loading'?workflowLoading[step]:status==='error'?'Try again':
+        status==='success'?'✓ '+workflowSuccess[step]:step==='publish-repository'&&!session.git?.revision?'Unavailable':'Pending';
+    }
+    el('workflow-next').classList.toggle('error',!!state.error&&!workflowBusy);
+    el('workflow-next').textContent=workflowBusy?(state.detail??workflowLoading[workflowBusy]):state.error?.message??
+      (recommendation==='publish-repository'&&!session.git?.revision?'Preview opened. Git publishing requires the main World Studio launcher.':
+        recommendation?workflowInstructions[recommendation]:'Git files are ready to review in GitHub Desktop.');
+    const lastSave=el('workflow-last-save').querySelector('time');
+    if(session.draftSavedAt) {
+      lastSave.dateTime=session.draftSavedAt;
+      lastSave.textContent=new Date(session.draftSavedAt).toLocaleString([],{
+        month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',
+      });
+    } else {
+      lastSave.removeAttribute('datetime');
+      lastSave.textContent=session.draft?'Time unavailable':'—';
+    }
+  }
+  function keepInspector() {
+    if(!pendingProperties()?.pending()) return true;
+    message('Apply the Inspector properties or save the draft before continuing.',true);
+    return false;
+  }
   let placementWarnings=new WeakMap();
   const visibility=new Map();
   const metrics={render:[],frame:[]};
@@ -209,7 +274,8 @@
     syncVisualSettings();
   }
 
-  function change(next,label,{visualOnly=false}={}) {
+  function change(next,label,{visualOnly=false,fromInspector=false}={}) {
+    if(!fromInspector&&!visualOnly&&!keepInspector()) return;
     const problems=area==='road'?VillageDocument.schema(next):AreaLayout.schema(next);
     if(problems.length) throw Error(problems.join(' '));
     if(JSON.stringify(next)===JSON.stringify(doc)) return;
@@ -217,6 +283,7 @@
     if(undo.length>64) undo.shift();
     redo=[];
     doc=next;
+    invalidateWorkflow();
     visualPreview=waterPreview=null;
     if(visualOnly) {
       syncVisualSettings();
@@ -226,10 +293,12 @@
     message(label);
   }
   function travelHistory(from,to,label) {
+    if(!keepInspector()) return;
     const entry=from.pop();
     if(!entry) return;
     to.push({doc,selection:[...selection]});
     doc=entry.doc;
+    invalidateWorkflow();
     visualPreview=null;
     selection=new Set(entry.selection);
     rebuild();
@@ -240,7 +309,7 @@
   function updateHistory() {
     el('undo').disabled=!undo.length;
     el('redo').disabled=!redo.length;
-    el('save').textContent=JSON.stringify(doc)===saved?'Save draft':'Save draft •';
+    updateWorkflow();
   }
   const selected=()=>[...selection].map(key=>entries.get(key)).filter(Boolean);
   function patch(next,entry) {
@@ -259,15 +328,20 @@
   const locked=entry=>fixed(entry)||readPatch(entry).locked;
   const at=({item})=>item.at??item.visualAt??VillageDocument.project({x:item.x+(item.w??0)/2,y:item.y+(item.d??0)/2});
   function choose(key,extend=false) {
+    if(!keepInspector()) {
+      el('find').value=selection.size===1?[...selection][0]:'';
+      return false;
+    }
     scalePreview=null;
     if(!extend) selection.clear();
     if(key&&extend&&selection.has(key)) selection.delete(key);
     else if(key) selection.add(key);
     showSelection();
+    return true;
   }
   el('find').onchange=event=>{
     if(area!=='road') return areaEditor.choose(event.target.value,true);
-    choose(event.target.value);
+    if(!choose(event.target.value)) return;
     const entry=selected()[0];
     if(entry&&!viewingHome) {
       const [x,y]=at(entry);
@@ -434,7 +508,10 @@
     return [[x+pad,y+pad],[x+width-pad,y+pad],[x+width-pad,y+height-pad],[x+pad,y+height-pad]];
   }
 
+  let roadProperties;
+  const pendingProperties=()=>area==='road'?roadProperties:areaEditor.properties();
   function showSelection() {
+    roadProperties=null;
     const pane=el('selection'),list=selected();
     const keepResidentOpen=residentPreview?.panel.open&&residentPreview.id===list[0]?.id;
     residentPreview=null;
@@ -563,34 +640,42 @@
     if(entry.kind==='object'&&!locked(entry)) form.append(buttons(['Replace Asset',replaceAssets]));
     pane.append(form,scaleControls(list));
     const initial=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,input.value]));
+    const changed=key=>inputs[key]&&inputs[key].value!==initial[key];
+    const animalChanged=()=>animalMovement&&(animalMovement.changed()||Object.keys(inputs).some(key=>key.startsWith(animalMovement.prefix)&&changed(key)));
+    const routineChanged=()=>routine&&(routine.changed()||Object.keys(inputs).some(key=>key.startsWith('npc-')&&changed(key)));
+    const pending=()=>!locked(entry)&&(Object.keys(inputs).some(changed)||animalChanged()||routineChanged()||routine?.uploading());
+    const apply=()=>{
+      if(routine?.uploading()) throw Error('Wait for the NPC frames to finish uploading, then try again.');
+      if(!pending()) return;
+      if(!form.reportValidity()) throw Error('Correct the highlighted Inspector field and try again.');
+      const next=clone(doc),edit=patch(next,entry);
+      const value=key=>inputs[key].value.trim();
+      const parse=key=>value(key)===''?undefined:JSON.parse(value(key));
+      if(changed('x')||changed('y')) edit.at=snap([Number(value('x')),Number(value('y'))]);
+      if(entry.kind==='object') {
+        if(changed('scale')&&(parse('scale')<scaleMin||parse('scale')>scaleMax)) throw Error('Use a scale from 0.25× to 3×.');
+        for(const key of ['scale','depth','solid','anchor','footprint','entrance','interaction','standing']) if(changed(key)) edit[key]=parse(key);
+        if(['near','far','halfWidth'].some(changed)) edit.deck={near:parse('near'),far:parse('far'),halfWidth:parse('halfWidth')};
+        for(const key of ['windows','door','landing','radius','intensity','color','start','end']) if(changed(key)) {
+          edit.light??={};
+          edit.light[key]=key==='color'?value(key):key==='door'&&!value(key)?null:parse(key);
+        }
+      } else {
+        for(const key of ['home','interaction','spawn','waypoints','area']) if(changed(key)) edit[key]=parse(key);
+        if(changed('building')) edit.building=value('building')||null;
+        if(animalChanged()) edit.roam=animalMovement.read(parse);
+        if(routineChanged()) {
+          const motion=routine.read(parse);
+          if(!ResidentMotion.valid(motion)) throw Error('Check the walking speed, playback rate, bounds and ground anchor.');
+          edit.motion=motion;
+        }
+      }
+      change(JSON.parse(JSON.stringify(next)),entry.id+' updated.',{fromInspector:true});
+    };
+    roadProperties={pending,apply};
     form.onsubmit=event=>{
       event.preventDefault();
-      try {
-        const next=clone(doc),edit=patch(next,entry);
-        const changed=key=>inputs[key]&&inputs[key].value!==initial[key];
-        const value=key=>inputs[key].value.trim();
-        const parse=key=>value(key)===''?undefined:JSON.parse(value(key));
-        if(changed('x')||changed('y')) edit.at=snap([Number(value('x')),Number(value('y'))]);
-        if(entry.kind==='object') {
-          if(changed('scale')&&(parse('scale')<scaleMin||parse('scale')>scaleMax)) throw Error('Use a scale from 0.25× to 3×.');
-          for(const key of ['scale','depth','solid','anchor','footprint','entrance','interaction','standing']) if(changed(key)) edit[key]=parse(key);
-          if(['near','far','halfWidth'].some(changed)) edit.deck={near:parse('near'),far:parse('far'),halfWidth:parse('halfWidth')};
-          for(const key of ['windows','door','landing','radius','intensity','color','start','end']) if(changed(key)) {
-            edit.light??={};
-            edit.light[key]=key==='color'?value(key):key==='door'&&!value(key)?null:parse(key);
-          }
-        } else {
-          for(const key of ['home','interaction','spawn','waypoints','area']) if(changed(key)) edit[key]=parse(key);
-          if(changed('building')) edit.building=value('building')||null;
-          if(animalMovement) edit.roam=animalMovement(parse);
-          if(routine) {
-            const motion=routine.read(parse);
-            if(!ResidentMotion.valid(motion)) throw Error('Check the walking speed, playback rate, bounds and ground anchor.');
-            edit.motion=motion;
-          }
-        }
-        change(JSON.parse(JSON.stringify(next)),entry.id+' updated.');
-      } catch(error) {errors(error);}
+      try { apply(); } catch(error) {errors(error);}
     };
   }
 
@@ -617,14 +702,14 @@
     panel.append(direction,pose,canvas);
     form.append(panel);
     animalPreview={panel,direction,pose,canvas,entry,pilot};
-    return parse=>{
+    return {prefix:pilot.key+'-',changed:()=>enabled.checked!==!!roam,read:parse=>{
       if(!enabled.checked) return undefined;
       const movement={speed:parse(id('speed')),radius:parse(id('radius')),rest:parse(id('rest'))};
       if(Object.values(movement).some(value=>value===undefined)||!VillageLife.validRoam(movement)) {
         throw Error('Use speed 0.4–2.2, radius 0.65–3 and rest 0.5–12 seconds.');
       }
       return movement;
-    };
+    }};
   }
 
   function paintCatPreview(now) {
@@ -686,7 +771,8 @@
     const files=element('input',{type:'file',accept:'image/png,.png',multiple:true,id:'npc-frame-files',disabled:true});
     approve.onchange=()=>{files.disabled=!approve.checked;};
     const remove=element('button',{type:'button',textContent:'Clear selected sequence',disabled:locked(entry)});
-    remove.onclick=()=>{delete walk[clipDirection.value];clearCalibration(clipDirection.value);setStatus();};
+    const clipChanged=()=>{setStatus();invalidateWorkflow();updateWorkflow();};
+    remove.onclick=()=>{delete walk[clipDirection.value];clearCalibration(clipDirection.value);clipChanged();};
     panel.append(canvas,clipStatus,overlayLabel,text('p','Assign six PNGs named with the direction and frame number, such as ko_phone_se_01.png through ko_phone_se_06.png. Apply properties to keep the sequence.','hint'),approval,files,remove);
     let uploading=false;
     files.onchange=async()=>{
@@ -716,9 +802,9 @@
         if(!ResidentMotion.validClip(ids)) throw Error('Supply six distinct walking cels.');
         walk[selectedDirection]=ids;
         clearCalibration(selectedDirection);
-        setStatus();
+        clipChanged();
       } catch(error) {errors(error);}
-      finally { uploading=false;files.disabled=!approve.checked;files.value=''; }
+      finally { uploading=false;files.disabled=!approve.checked;files.value='';updateWorkflow(); }
     };
     const read=parse=>({
       mode:mode.value,facing:direction.value,speed:parse('npc-speed'),fps:parse('npc-fps'),
@@ -726,7 +812,9 @@
       schedule:Object.fromEntries(Object.entries(schedule).map(([key,input])=>[key,input.value])),
     });
     residentPreview={id:entry.id,panel,entry,canvas,walk,overlay,clipDirection,previewPhase,read};
-    return {read};
+    const values=()=>JSON.stringify([mode.value,direction.value,Object.values(schedule).map(input=>input.value),walk,gait]);
+    const initial=values();
+    return {read,changed:()=>values()!==initial,uploading:()=>uploading};
   }
   function paintResidentPreview(now) {
     if(!residentPreview?.panel.open) return;
@@ -982,7 +1070,7 @@
     let moved=false,targets=[];
     return {move(event){
       if(!moved) {
-        if(!selection.has(id)) choose(id,event.shiftKey);
+        if(!selection.has(id)&&!choose(id,event.shiftKey)) return;
         targets=selected().filter(entry=>!locked(entry));
       }
       moved=true;
@@ -1389,7 +1477,7 @@
     picker.append(...Object.entries(AreaLayout.names).map(([id,label])=>new Option(label,id)));
     picker.onchange=async()=>{
       const target=picker.value,previous=area;
-      if(savingDraft||target===previous) {picker.value=previous;return;}
+      if(workflowBusy||target===previous||!keepInspector()) {picker.value=previous;return;}
       picker.disabled=true;
       try {
         let workspace=workspaces.get(target);
@@ -1418,8 +1506,10 @@
         document.querySelector('[data-tool=place]').hidden=area==='house';
         el('library-panel').classList.toggle('no-area-assets',area==='house');
         changeLibrary();setTool('select');rebuild({areaChanged:true});renderTerrain();updateVersions();
-        el('validation-status').textContent='Validation pending';
-        el('validation-results').textContent='Validate to check entrances and routes.';
+        if(!flow().validated) el('validation-status').textContent='Validation pending';
+        else el('validation-status').textContent='Routes valid';
+        renderValidationReport();
+        el('validation-results').textContent=flow().validated?'The last validation passed. Validate again to see details.':'Validate to check entrances and routes.';
         message(JSON.stringify(doc)!==saved?'Unsaved area draft resumed.':session.draft?'Saved area draft loaded.':'Approved area loaded.');
       } catch(error) {picker.value=previous;errors(error);}
       finally {picker.disabled=false;}
@@ -1657,7 +1747,80 @@
     requestAnimationFrame(paint);
   }
 
-  function showValidation(result) {
+  function locateValidationObject(location) {
+    if(!keepInspector()) return;
+    if(area!=='road') {
+      areaEditor.choose(location,true);
+      return;
+    }
+    if(viewingHome) el('home-reference').click();
+    const entry=entries.get(location);
+    if(entry&&!choose(location)) return;
+    const site=!entry&&road.objects.find(item=>item.id===location.replace(/^portal:/,''));
+    const point=entry?at(entry):site&&Object.values(road.project(site.x,site.y));
+    if(!point) return;
+    if(viewport.scale()<.48) viewport.zoomBy(.48/viewport.scale());
+    viewport.focus({x:point[0],y:point[1]});
+  }
+  function renderValidationReport() {
+    const panel=el('workflow-validation'),summary=el('validation-summary'),progress=el('validation-progress'),content=el('validation-issues');
+    const report=flow().validation;
+    panel.hidden=!report;
+    if(!report) return;
+    const elapsed=(report.elapsed/1000).toFixed(1)+' s';
+    progress.hidden=!report.running;
+    if(report.running) {
+      summary.textContent='Checking routes, arrivals and crossings… '+elapsed+' elapsed';
+      content.replaceChildren();
+      return;
+    }
+    const result=report.result;
+    if(!result) return;
+    const {errors,warnings,checks}=result;
+    const count=(value,word)=>value+' '+word+(value===1?'':'s');
+    summary.textContent=(result.ok?'Validation passed':'Validation failed')+' · '+count(errors.length,'error')+' · '+
+      count(warnings.length,'warning')+' · '+elapsed+' elapsed';
+    content.replaceChildren();
+    const structured=result.issues??[];
+    for(const [severity,reasons] of [['error',errors],['warning',warnings]]) {
+      if(!reasons.length) continue;
+      const reported=structured.filter(issue=>issue.severity===severity);
+      const known=new Set(reported.map(issue=>issue.reason));
+      const issues=[...reported,...reasons.filter(reason=>!known.has(reason)).map(reason=>({
+        reason,suggestion:'Review the indicated location or setting and run Validate again.',
+      }))];
+      const list=element('ul',{className:'validation-list'});
+      const grouped=new Map();
+      for(const issue of issues) {
+        const key=issue.reason,group=grouped.get(key);
+        if(group) group.count++;
+        else grouped.set(key,{issue,count:1});
+      }
+      for(const {issue,count} of grouped.values()) {
+        const row=element('li',{className:'validation-issue'});
+        const copy=element('div');
+        if(issue.name) copy.append(text('strong',issue.name));
+        copy.append(text('p',issue.reason+(count>1?' ('+count+' points)':'')),text('p',issue.suggestion,'hint'));
+        row.append(copy);
+        if(issue.location&&(entries.has(issue.location)||road.objects.some(item=>item.id===issue.location)||area!=='road')) {
+          const button=element('button',{className:'small',textContent:'Locate Object',
+            onclick:()=>locateValidationObject(issue.location)});
+          row.append(button);
+        }
+        list.append(row);
+      }
+      if(severity==='error') content.append(list);
+      else {
+        const details=element('details');
+        details.append(text('summary','Review '+count(warnings.length,'warning')),list);
+        content.append(details);
+      }
+    }
+    if(!checks.length&&!errors.length) summary.textContent+=' · No route checks';
+  }
+  function showValidation(result,elapsed=result.routeMs??0) {
+    flow().validation={result,elapsed};
+    renderValidationReport();
     const contents=el('validation-results');
     contents.replaceChildren(text('p',result.checks.length+' route and crossing checks passed.'));
     for(const [entries,className] of [[result.errors,'error'],[result.warnings,'hint']]) {
@@ -1666,15 +1829,56 @@
       list.append(...entries.map(value=>text('li',value)));
       contents.append(list);
     }
-    el('validation-panel').open=true;
     el('validation-status').textContent=result.ok?'Routes valid · '+result.warnings.length+' warnings':result.errors.length+' validation '+(result.errors.length===1?'error':'errors');
   }
-  async function validate() {
-    message('Checking crossings and routes…');
-    const result=await api('validate',{document:doc});
-    showValidation(result);
-    message(result.ok?'Navigation checks passed.':'Review the navigation errors.',!result.ok);
-    return result;
+  function workflowStage(step,detail) {
+    workflowBusy=step;
+    flow().detail=detail;
+    updateWorkflow();
+  }
+  function checkSnapshot(snapshot) {
+    if(doc!==snapshot||pendingProperties()?.pending()) throw Error('The draft changed during this step. Save the current edits and try again.');
+  }
+  async function validate(snapshot) {
+    workflowStage('validate','Checking crossings and routes…');
+    const started=performance.now();
+    const report={running:true,elapsed:0};
+    flow().validation=report;
+    renderValidationReport();
+    const timer=setInterval(()=>{
+      report.elapsed=performance.now()-started;
+      if(flow().validation===report) el('validation-summary').textContent='Checking routes, arrivals and crossings… '+
+        (report.elapsed/1000).toFixed(1)+' s elapsed';
+    },100);
+    try {
+      const result=await api('validate',{document:snapshot});
+      checkSnapshot(snapshot);
+      showValidation(result,performance.now()-started);
+      flow().validated=result.ok;
+      if(!result.ok) {
+        flow().previewed=false;
+        throw Error('Review the errors below the workflow, then validate again.');
+      }
+      message('Navigation checks passed.');
+    } catch(error) {
+      if(flow().validation===report) showValidation({ok:false,errors:[error.message],warnings:[],checks:[]},performance.now()-started);
+      throw error;
+    } finally {clearInterval(timer);}
+  }
+  function guided(step,run) {
+    action(step,async()=>{
+      if(workflowBusy||el('area').disabled) return;
+      flow().error=null;
+      workflowStage(step);
+      try {await run();}
+      catch(error) {
+        flow().error={step:workflowBusy,message:error.message};
+        errors(error);
+      } finally {
+        workflowBusy=null;
+        updateWorkflow();
+      }
+    });
   }
   async function confirmAction(title,description,word) {
     const dialog=el('confirm-dialog');
@@ -1689,8 +1893,6 @@
     return new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'&&el('confirm-input').value===word),{once:true}));
   }
   function updateVersions() {
-    el('publish-repository').hidden=!session.git;
-    el('publish-repository').disabled=!!session.git?.error;
     el('publish-repository').title=session.git?.error??'Write game map data to this Git checkout';
     el('load-repository').hidden=!session.git?.revision;
     el('repository-link').href=session.playUrl+'repository/';
@@ -1707,12 +1909,15 @@
   };
   action('undo',()=>travelHistory(undo,redo,'Undone.'));
   action('redo',()=>travelHistory(redo,undo,'Redone.'));
-  action('validate',validate);
+  guided('validate',async()=>{
+    if(!keepInspector()) throw Error('Save the Inspector edits before validating.');
+    await validate(doc);
+  });
   action('overview',()=>area!=='road'?areaEditor.resetView():viewingHome?viewport.reset():viewport.overview());
   action('zoom-in',()=>viewport.zoomBy(1.32));
   action('zoom-out',()=>viewport.zoomBy(1/1.32));
   action('home-reference',()=>{
-    if(area!=='road') return;
+    if(area!=='road'||!keepInspector()) return;
     viewingHome=!viewingHome;
     el('home-reference').setAttribute('aria-pressed',String(viewingHome));
     el('stage-name').textContent=viewingHome?'My Home · Farmyard scale reference':'Village Road';
@@ -1720,29 +1925,51 @@
     if(!viewingHome) viewport.overview();
     showSelection();
   });
-  action('save',async()=>{
-    if(savingDraft) return;
-    savingDraft=true;
+  async function saveDraft() {
+    workflowStage('save','Saving the draft to this Mac…');
     try {
-      const saving=clone(doc);
-      const result=await api('save',{document:saving,expectedDraft});
-      expectedDraft=result.draftRevision;
-      session.draft=saving;
-      saved=JSON.stringify(saving);
-      updateHistory();message('Draft saved locally.');
-    } finally {savingDraft=false;}
-  });
+      const properties=pendingProperties();
+      if(properties?.pending()&&await properties.apply()===false) {
+        message('Draft save cancelled. Your Inspector changes are still open.');
+        return null;
+      }
+      const snapshot=doc;
+      message('Saving draft…');
+      const result=await api('save',{document:snapshot,expectedDraft});
+      if(result.saved!==true||typeof result.draftRevision!=='string'||!result.draftRevision) {
+        throw Error('The server did not confirm the save. Check that the local Studio server is running and try again.');
+      }
+      expectedDraft=session.draftRevision=result.draftRevision;
+      session.draftSavedAt=result.draftSavedAt;
+      session.draft=snapshot;
+      saved=JSON.stringify(snapshot);
+      message(dirty()?'Draft saved locally. Newer edits are still unsaved.':'Draft saved locally.');
+      return snapshot;
+    } catch(error) {
+      throw Error('Draft save failed. '+error.message+' Your edits are still in this tab.');
+    }
+  }
+  guided('save',saveDraft);
   action('load',async()=>{
+    if(workflowBusy) return;
+    const target=area;
     const latest=await api('session');
+    if(area!==target||workflowBusy) return;
     if(!latest.draft) return message('There is no saved draft.',true);
-    if(JSON.stringify(doc)!==saved&&!confirm('Load the saved draft and replace current unsaved edits?')) return;
+    if(dirty()&&!confirm('Load the saved draft and replace current unsaved edits? Cancel to keep editing or save first.')) return;
     session=latest;
     expectedDraft=latest.draftRevision;
-    change(clone(session.draft),'Saved draft loaded.');
+    invalidateWorkflow();
+    if(JSON.stringify(doc)===JSON.stringify(session.draft)) {
+      rebuild();
+      message('Saved draft loaded.');
+    } else change(clone(session.draft),'Saved draft loaded.',{fromInspector:true});
     saved=JSON.stringify(doc);updateHistory();renderTerrain();
     el('versions-dialog').close();
   });
-  action('export',()=>{
+  action('export',async()=>{
+    const properties=pendingProperties();
+    if(properties?.pending()&&await properties.apply()===false) return;
     const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)+'\n'],{type:'application/json'}));
     const link=element('a',{download:'sweet-home-village.world.json',href:url});
     link.click();
@@ -1753,66 +1980,93 @@
     const file=event.target.files[0];
     try {
       if(!file) return;
+      if(workflowBusy) return;
+      const target=area,snapshot=doc;
       if(file.size>770000) throw Error('The map document is too large.');
       const next=JSON.parse(await file.text()),result=await api('validate',{document:next});
+      if(area!==target||doc!==snapshot||workflowBusy) throw Error('The draft changed during import. Try the import again.');
       if(!result.ok) {showValidation(result);return;}
+      if(dirty()&&!confirm('Import this map and replace current unsaved edits? Cancel to save or export your edits first.')) return;
       if(area==='road'&&Object.keys(next.edges).some(key=>next.edges[key]<doc.edges[key])&&
         !await confirmAction('Import smaller map','Type SHRINK to import the validated map with smaller boundaries.','SHRINK')) return;
-      change(next,'World document imported.');
+      change(next,'World document imported.',{fromInspector:true});
       showValidation(result);
       renderTerrain();el('versions-dialog').close();
     } catch(error) {errors(error);}
     finally {event.target.value='';}
   };
-  action('open-preview',async()=>{
+  guided('open-preview',async()=>{
     const tab=window.open('about:blank','_blank');
     if(!tab) throw Error('Allow a new tab to open the playable preview.');
     tab.opener=null;
+    tab.document.body.textContent='Saving the draft before opening the game…';
     try {
-      const {url}=await api('preview',{document:doc});
+      const snapshot=await saveDraft();
+      if(!snapshot) {tab.close();return;}
+      workflowStage('open-preview','Opening the saved draft in the game…');
+      checkSnapshot(snapshot);
+      const {url}=await api('preview',{document:snapshot});
+      checkSnapshot(snapshot);
+      if(tab.closed) throw Error('The preview tab was closed. Open Play Draft again.');
       tab.location=url;
+      flow().previewed=true;
       message('Opened an isolated playable draft.');
     } catch(error) {tab.close();throw error;}
   });
   action('versions',()=>{
+    if(workflowBusy) return;
     updateVersions();el('versions-dialog').showModal();
   });
-  action('publish',async()=>{
-    const publishing=clone(doc),result=await api('validate',{document:publishing});
-    showValidation(result);
-    if(!result.ok) return;
+  async function publishDraft(repository) {
+    const revision=session.git?.revision;
+    if(repository&&!revision) throw Error(session.git?.error??'Repository publishing is unavailable.');
+    const publishing=await saveDraft();
+    if(!publishing) return;
+    checkSnapshot(publishing);
+    await validate(publishing);
+    const draftRevision=expectedDraft;
     const shrink=area==='road'&&Object.values(publishing.edges).some(value=>value<0);
-    const word=shrink?'SHRINK':'PUBLISH';
-    if(!await confirmAction('Publish local village','Type '+word+' to approve this map for the isolated playable server. A backup of the previous version will remain available.',word)) return;
-    session=await api('publish',{document:publishing,expected:session.current,confirm:'PUBLISH',shrink});
-    el('published-link').href=session.published;
-    message('Published locally. The previous version is backed up.');
-  });
-  action('publish-repository',async()=>{
-    const publishing=clone(doc),target=area,revision=session.git?.revision;
-    if(!revision) throw Error(session.git?.error??'Repository publishing is unavailable.');
-    const shrink=target==='road'&&Object.values(publishing.edges).some(value=>value<0);
+    const word=repository?'WRITE MAP':shrink?'SHRINK':'PUBLISH';
     const warning=shrink?' This also confirms the smaller map boundaries.':'';
-    if(!await confirmAction('Publish to Git files','Type WRITE MAP to write '+AreaLayout.names[target]+' into assets/world/published-map.js. Studio will back up the previous map. Commit and push separately in GitHub Desktop.'+warning,'WRITE MAP')) return;
-    if(area!==target) throw Error('Select the area again before publishing.');
-    const result=await api('publish-repository',{document:publishing,expected:revision,confirm:'WRITE MAP',shrink});
-    const targetSession=area===target?session:workspaces.get(target)?.session;
-    if(targetSession) targetSession.git={revision:result.revision,document:publishing};
+    const title=repository?'Publish to Git files':'Publish local village';
+    const description=repository?'Type WRITE MAP to write '+AreaLayout.names[area]+' into assets/world/published-map.js. Studio will back up the previous map. Commit and push separately in GitHub Desktop.'+warning:
+      'Type '+word+' to approve this map for the isolated playable server. A backup of the previous version will remain available.';
+    workflowStage('publish-repository','Review the confirmation before writing any files.');
+    if(!await confirmAction(title,description,word)) return;
+    checkSnapshot(publishing);
+    workflowStage('publish-repository','Writing the confirmed map…');
+    if(!repository) {
+      session=await api('publish',{document:publishing,expectedDraft:draftRevision,expected:session.current,confirm:'PUBLISH',shrink});
+      el('published-link').href=session.published;
+      message('Published locally. The previous version is backed up.');
+      return;
+    }
+    const result=await api('publish-repository',{document:publishing,expectedDraft:draftRevision,expected:revision,confirm:'WRITE MAP',shrink});
+    session.git={revision:result.revision,document:publishing};
     for(const workspace of workspaces.values()) if(workspace.session.git?.revision===revision) workspace.session.git.revision=result.revision;
-    if(session.git?.revision===revision) session.git.revision=result.revision;
+    if(doc===publishing&&!pendingProperties()?.pending()) flow().published=true;
     showValidation(result.validation);
     message(result.files.length?'Git files updated. Review the changes in GitHub Desktop.':'Repository files already match this area.');
+  }
+  guided('publish-repository',()=>publishDraft(true));
+  guided('publish',()=>{
+    if(!el('versions-dialog').open) return;
+    el('versions-dialog').close();
+    return publishDraft(false);
   });
   action('load-repository',async()=>{
-    if(savingDraft) return;
+    if(workflowBusy) return;
     const target=area,latest=await api('session');
     if(area!==target) return;
     if(!latest.git?.revision) throw Error(latest.git?.error??'Repository map is unavailable.');
-    if(!await confirmAction('Load repository map','Type LOAD MAP to open the repository version in the editor. The saved local draft remains available under Versions.','LOAD MAP')) return;
+    const warning=dirty()?' This replaces the unsaved edits in this tab. Cancel to save or export them first.':'';
+    if(!await confirmAction('Load repository map','Type LOAD MAP to open the repository version in the editor. The saved local draft remains available under Versions.'+warning,'LOAD MAP')) return;
     if(area!==target) return;
     session=latest;
     expectedDraft=latest.draftRevision;
-    change(clone(latest.git.document??empty()),'Repository map loaded.');
+    invalidateWorkflow();
+    change(clone(latest.git.document??empty()),'Repository map loaded.',{fromInspector:true});
+    updateWorkflow();
     renderTerrain();
     el('versions-dialog').close();
     message('Repository map loaded into the editor.');
@@ -1825,7 +2079,13 @@
   });
   for(const button of document.querySelectorAll('[data-tool]')) button.onclick=()=>setTool(button.dataset.tool);
   window.addEventListener('keydown',event=>{
-    if(el('confirm-dialog').open||el('versions-dialog').open||el('replace-dialog').open||event.target.closest('input,textarea,select')) return;
+    if(el('confirm-dialog').open||el('versions-dialog').open||el('replace-dialog').open) return;
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s') {
+      event.preventDefault();
+      el('save').click();
+      return;
+    }
+    if(event.target.closest('input,textarea,select')) return;
     if(event.key==='Escape'&&panels.expanded()) {
       panels.toggleExpanded();
       return;
@@ -1841,14 +2101,18 @@
     }
     if(!(event.metaKey||event.ctrlKey)) return;
     const key=event.key.toLowerCase();
-    if(['z','y','d','s'].includes(key)) event.preventDefault();
+    if(['z','y','d'].includes(key)) event.preventDefault();
     if(key==='z'&&!event.shiftKey) el('undo').click();
     if(key==='y'||key==='z'&&event.shiftKey) el('redo').click();
     if(key==='d') try {duplicate();} catch(error) {errors(error);}
-    if(key==='s') el('save').click();
+  });
+  for(const event of ['input','change']) el('selection').addEventListener(event,()=>{
+    if(!pendingProperties()?.pending()) return;
+    invalidateWorkflow();
+    updateWorkflow();
   });
   window.addEventListener('beforeunload',event=>{
-    if(JSON.stringify(doc)!==saved||[...workspaces.values()].some(entry=>JSON.stringify(entry.doc)!==entry.saved)) event.preventDefault();
+    if(dirty()||[...workspaces.values()].some(entry=>JSON.stringify(entry.doc)!==entry.saved)) event.preventDefault();
   });
   // Read-only diagnostics for the local performance measurements.
   Object.defineProperty(window,'worldStudioMetrics',{value:()=>({
