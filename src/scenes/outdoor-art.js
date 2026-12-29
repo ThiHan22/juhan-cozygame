@@ -178,8 +178,8 @@ const OutdoorArt = (() => {
       ctx.restore();
     }
 
-    function gardenBase(map) {
-      terrain(map,false);
+    function gardenBase(map,painting=false) {
+      if(!painting) terrain(map,false);
       const ctx=context();
       ctx.save();
       ctx.lineJoin='round';

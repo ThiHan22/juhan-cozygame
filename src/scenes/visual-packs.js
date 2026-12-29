@@ -105,5 +105,12 @@ const VisualPacks = (() => {
     readyClips.add(frames);
     return true;
   }
-  return {get,clip,draw,ready,bitmap,release,warm,clipReady,warmWardrobe};
+  async function preload(artwork) {
+    await Promise.all(artwork.map(async art=>{
+      const image=load(art);
+      if(image.complete&&image.naturalWidth) return;
+      if(typeof image.decode==='function') await image.decode();
+    }));
+  }
+  return {get,clip,draw,preload,ready,bitmap,release,warm,clipReady,warmWardrobe};
 })();

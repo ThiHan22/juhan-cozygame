@@ -5,7 +5,8 @@ const LocalGame = (() => {
   const repositoryPreview=globalThis.SweetHomeRepositoryPlaytest===true;
   const playtest=repositoryPreview||globalThis.SweetHomeDraftPlaytest===true;
   const previewArea=globalThis.SweetHomeDraftArea;
-  const key=repositoryPreview?'sweet-home-repository-preview-slots-v1':playtest?'sweet-home-draft-playtest-slots-v1'+(previewArea&&previewArea!=='road'?'-'+previewArea:''):'sweet-home-save-slots-v1';
+  const connectedKey=playtest&&globalThis.SweetHomeConnectedPreviewKey;
+  const key=connectedKey?'sweet-home-connected-preview-'+connectedKey:repositoryPreview?'sweet-home-repository-preview-slots-v1':playtest?'sweet-home-draft-playtest-slots-v1'+(previewArea&&previewArea!=='road'?'-'+previewArea:''):'sweet-home-save-slots-v1';
   const version=31;
   const supported=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,version];
   const slotCount=3;

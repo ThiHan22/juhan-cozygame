@@ -1951,5 +1951,402 @@ globalThis.SweetHomePublishedWorld = {
     "ground": [],
     "blocked": []
   },
-  "areas": {}
+  "areas": {},
+  "network": {
+    "areas": {
+      "area-home-grove": {
+        "name": "New Village",
+        "bounds": [
+          0,
+          0,
+          85,
+          77
+        ],
+        "independent": true
+      },
+      "area-bamboo-yard": {
+        "name": "School",
+        "bounds": [
+          0,
+          0,
+          85,
+          77
+        ],
+        "independent": true
+      },
+      "area-orchard-lane": {
+        "name": "Monastery",
+        "bounds": [
+          0,
+          0,
+          85,
+          77
+        ],
+        "independent": true
+      },
+      "area-palm-court": {
+        "name": "Market",
+        "bounds": [
+          0,
+          0,
+          85,
+          77
+        ],
+        "independent": true
+      },
+      "area-garden-retreat": {
+        "name": "Farmland",
+        "bounds": [
+          0,
+          0,
+          85,
+          77
+        ],
+        "independent": true
+      },
+      "area-riverside": {
+        "name": "Riverside",
+        "bounds": [
+          0,
+          0,
+          85,
+          77
+        ],
+        "independent": true
+      }
+    },
+    "pairs": [
+      {
+        "id": "map-home",
+        "a": {
+          "area": "garden",
+          "at": [
+            13.3,
+            20
+          ],
+          "arrival": [
+            13.98,
+            20
+          ],
+          "facing": "se",
+          "reach": 1.15,
+          "label": "To New Village"
+        },
+        "b": {
+          "area": "area-home-grove",
+          "at": [
+            42,
+            61
+          ],
+          "arrival": [
+            42.68,
+            61
+          ],
+          "facing": "se",
+          "reach": 1.15,
+          "label": "To Home",
+          "art": "wooden_gate"
+        }
+      },
+      {
+        "id": "map-class",
+        "a": {
+          "area": "area-home-grove",
+          "at": [
+            9,
+            38
+          ],
+          "arrival": [
+            9.65,
+            38
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To School",
+          "art": "wooden_gate"
+        },
+        "b": {
+          "area": "area-bamboo-yard",
+          "at": [
+            73,
+            39
+          ],
+          "arrival": [
+            73.65,
+            39
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To New Village",
+          "art": "wooden_gate"
+        }
+      },
+      {
+        "id": "map-shrine",
+        "a": {
+          "area": "area-bamboo-yard",
+          "at": [
+            42,
+            67
+          ],
+          "arrival": [
+            42.65,
+            67
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Monastery",
+          "art": "wooden_gate"
+        },
+        "b": {
+          "area": "area-orchard-lane",
+          "at": [
+            63,
+            11
+          ],
+          "arrival": [
+            63.65,
+            11
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To School",
+          "art": "wooden_gate"
+        }
+      },
+      {
+        "id": "map-temple",
+        "a": {
+          "area": "area-orchard-lane",
+          "at": [
+            41,
+            66
+          ],
+          "arrival": [
+            41.65,
+            66
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Farmland",
+          "art": "wooden_gate"
+        },
+        "b": {
+          "area": "area-garden-retreat",
+          "at": [
+            12,
+            38
+          ],
+          "arrival": [
+            12.65,
+            38
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Monastery",
+          "art": "wooden_gate"
+        }
+      },
+      {
+        "id": "map-bazaar",
+        "a": {
+          "area": "area-home-grove",
+          "at": [
+            73,
+            39
+          ],
+          "arrival": [
+            73.65,
+            39
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Market",
+          "art": "market_gate"
+        },
+        "b": {
+          "area": "area-palm-court",
+          "at": [
+            9,
+            38
+          ],
+          "arrival": [
+            9.65,
+            38
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To New Village",
+          "art": "wooden_gate"
+        }
+      },
+      {
+        "id": "map-farm",
+        "a": {
+          "area": "area-home-grove",
+          "at": [
+            42,
+            10
+          ],
+          "arrival": [
+            42.65,
+            10
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Farmland",
+          "art": "wooden_gate"
+        },
+        "b": {
+          "area": "area-garden-retreat",
+          "at": [
+            42,
+            9
+          ],
+          "arrival": [
+            42.65,
+            9
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To New Village",
+          "art": "wooden_gate"
+        }
+      },
+      {
+        "id": "map-produce",
+        "a": {
+          "area": "area-garden-retreat",
+          "at": [
+            73,
+            39
+          ],
+          "arrival": [
+            73.65,
+            39
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Market",
+          "art": "market_gate"
+        },
+        "b": {
+          "area": "area-palm-court",
+          "at": [
+            42,
+            66
+          ],
+          "arrival": [
+            42.65,
+            66
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Farmland",
+          "art": "wooden_gate"
+        }
+      },
+      {
+        "id": "map-river",
+        "a": {
+          "area": "area-palm-court",
+          "at": [
+            74,
+            38
+          ],
+          "arrival": [
+            74.65,
+            38
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Riverside",
+          "art": "wooden_gate"
+        },
+        "b": {
+          "area": "area-riverside",
+          "at": [
+            9,
+            38
+          ],
+          "arrival": [
+            9.65,
+            38
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Market",
+          "art": "market_gate"
+        }
+      },
+      {
+        "id": "map-fish",
+        "a": {
+          "area": "area-riverside",
+          "at": [
+            42,
+            66
+          ],
+          "arrival": [
+            42.65,
+            66
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Farmland",
+          "art": "wooden_gate"
+        },
+        "b": {
+          "area": "area-garden-retreat",
+          "at": [
+            45,
+            66
+          ],
+          "arrival": [
+            45.65,
+            66
+          ],
+          "facing": "se",
+          "reach": 1.3,
+          "label": "To Riverside",
+          "art": "wooden_gate"
+        }
+      }
+    ],
+    "enabled": {
+      "house": true,
+      "road": false,
+      "area-home-grove": true,
+      "area-bamboo-yard": true,
+      "area-orchard-lane": true,
+      "area-palm-court": true,
+      "area-garden-retreat": true,
+      "area-riverside": true
+    },
+    "names": {
+      "house": "Home",
+      "road": "Old Village",
+      "area-home-grove": "New Village",
+      "area-bamboo-yard": "School",
+      "area-orchard-lane": "Monastery",
+      "area-palm-court": "Market",
+      "area-garden-retreat": "Farmland",
+      "area-riverside": "Riverside"
+    },
+    "spawn": [
+      {
+        "x": 5.58,
+        "y": 12.91,
+        "zone": "house",
+        "facing": "se"
+      },
+      {
+        "x": 6.33,
+        "y": 12.91,
+        "zone": "house",
+        "facing": "se"
+      }
+    ],
+    "revision": "3360718814bf877519b6f00c41d9acb36754d1ab822bb6f4c93e1c2f0a60547a"
+  }
 };

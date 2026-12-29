@@ -6,7 +6,7 @@ const GameViewport = (() => {
   const config=Object.freeze({touchDragThreshold:10,minZoom:.75,maxZoom:3});
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
-  function fit(width,height,frame=houseFrame,touch=false) {
+  function fit(width,height,frame=houseFrame,touch=false,minScale=.12) {
     const compact=width<780;
     const short=height<500;
     const landscape=touch&&width>height;
@@ -14,7 +14,7 @@ const GameViewport = (() => {
     const top=landscape?43:short?56:72;
     const bottom=touch?(landscape?52:68):compact?(short?105:153):(short?72:89);
     // Frame the floor, far walls and porch. The surrounding field can bleed.
-    const scale=Math.max(.12,Math.min((width-side*2)/frame.width,(height-top-bottom)/frame.height));
+    const scale=Math.max(minScale,Math.min((width-side*2)/frame.width,(height-top-bottom)/frame.height));
     return {
       scale,
       x:width/2-frame.x*scale,
@@ -22,13 +22,13 @@ const GameViewport = (() => {
     };
   }
 
-  function attach(stage,canvas,markers,art,touchLayout,{objectDrag}={}) {
+  function attach(stage,canvas,markers,art,touchLayout,{objectDrag,overviewMinScale=.12}={}) {
     let frame=art.frame??houseFrame;
     let camera;
     let selectedFrame;
     let pixelRatio;
     let zoom=1;
-    let detached=false;
+    let detached=false,overviewActive=false;
     let trackpadPinch=null;
     let lastWheelZoom=-Infinity;
     let lastNativePinchEnd=-Infinity;
@@ -56,10 +56,11 @@ const GameViewport = (() => {
 
     function minZoom() {
       if(!art.overview) return config.minZoom;
-      return Math.min(config.minZoom,fit(camera.width,camera.height,art.overview,touch).scale/camera.baseScale);
+      return Math.min(config.minZoom,fit(camera.width,camera.height,art.overview,touch,overviewMinScale).scale/camera.baseScale);
     }
 
     function scout() {
+      overviewActive=false;
       if(art.overview) detached=true;
     }
 
@@ -126,14 +127,15 @@ const GameViewport = (() => {
         y:(camera.height/2-camera.y)/camera.scale,
       };
       pixelRatio=ratio;
-      const overview=fit(width,height,frame,touch);
-      camera={...overview,width,height,baseScale:overview.scale};
+      const framing=fit(width,height,frame,touch);
+      camera={...framing,width,height,baseScale:framing.scale};
       canvas.width=Math.round(width*pixelRatio);
       canvas.height=Math.round(height*pixelRatio);
       if(selectedFrame) frameRoom(selectedFrame);
+      else if(overviewActive&&art.overview) overview();
       else if(oldCenter) {
         zoom=clamp(zoom,minZoom(),config.maxZoom);
-        const scale=zoom*overview.scale;
+        const scale=zoom*framing.scale;
         placeCamera(scale,width/2-oldCenter.x*scale,height/2-oldCenter.y*scale);
       } else positionMarkers();
     }
@@ -145,6 +147,7 @@ const GameViewport = (() => {
     touchLayout?.addEventListener?.('change',resize);
 
     function reset(point) {
+      overviewActive=false;
       selectedFrame=null;
       detached=false;
       zoom=1;
@@ -188,6 +191,8 @@ const GameViewport = (() => {
       if(!art.overview) return;
       clearPointers();
       scout();
+      overviewActive=true;
+      selectedFrame=null;
       const {width,height,baseScale}=camera;
       zoom=minZoom();
       const scale=zoom*baseScale;
@@ -195,6 +200,7 @@ const GameViewport = (() => {
     }
 
     function frameRoom(room) {
+      overviewActive=false;
       selectedFrame=room;
       const {width,height,baseScale}=camera;
       const framing=fit(width,height,room,touch);

@@ -86,7 +86,7 @@ const ResidentMotion = (() => {
     return !state.portals.some(portal=>distance(portal,point)<.8)&&
       !state.bridges.some(deck=>VillageLayout.onDeck(deck,at.x,at.y));
   }
-  function route(state,actor,kind) {
+  function route(state,actor,kind,blocked=[]) {
     const {map}=state,{entry:{npc},config}=actor;
     const authored=kind==='home'?[npc.home??npc.at]:kind==='work'?[config.work??npc.interaction??npc.at]:
       kind==='walk'?(npc.waypoints??[]):[];
@@ -94,9 +94,9 @@ const ResidentMotion = (() => {
     let from=actor.point;
     for(const point of authored) {
       const to=map.unproject(...point);
-      if(!safeStop(state,to)||!inside(map,config.bounds,to)) return [];
+      if(!safeStop(state,to)||!inside(map,config.bounds,to)) {blocked.push(point);return [];}
       const legs=map.findPath(from,to);
-      if(!legs||legs.some(leg=>!inside(map,config.bounds,leg))) return [];
+      if(!legs||legs.some(leg=>!inside(map,config.bounds,leg))) {blocked.push(point);return [];}
       result.push(...legs);
       from=to;
     }

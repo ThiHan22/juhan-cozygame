@@ -137,3 +137,111 @@ test('foreground transparency respects real depth order, active and focused iden
   const fence={type:'fence-panel',id:'fence',at:[1398,1000]};
   assert(fx.fade(frame,fence,map.project,{x:1386,y:967,width:24,height:32},1,focus));
 });
+
+test('decorative border keeps stable placements outside navigation, Riverside water and entrances',()=>{
+  const scope=vm.createContext({VillageLayout:model.base});
+  for(const file of ['systems/environment-preview.js','scenes/world-scenery.js']) vm.runInContext(read(file),scope);
+  const {WorldScenery,EnvironmentPreview}=vm.runInContext('({WorldScenery,EnvironmentPreview})',scope);
+  const id='area-riverside',forest={...EnvironmentPreview.forestDefaults,generate:true,preset:'shoreline',seed:57};
+  const doc=model.independentDraft(id);
+  const layout=model.compile({...doc,forest});
+  const map=scenes.createRoad(layout,{defer:true}).road;
+  const site=WorldScenery.forestScene(map,layout.paths,layout.waters,[{points:[[4,.3]]}]);
+  assert(site.outsideWater.length>0);
+  assert.equal(site.allows(4,-1,forest.width),false);
+  const first=WorldScenery.forestItems(forest,site);
+  assert(first.length>10);
+  assert.deepEqual(first,WorldScenery.forestItems(forest,site));
+  for(const item of first) {
+    const {x,y}=map.unproject(item.x,item.y);
+    assert.equal(map.inBounds(x,y),false);
+    assert.equal(site.outsideWater.some(poly=>layout.contains(poly,item.x,item.y)),false);
+  }
+  assert.equal(layout.furniture.length,doc.added.length);
+  const plain=model.compile(model.independentDraft('area-bamboo-yard')),dryMap=scenes.createRoad(plain,{defer:true}).road;
+  const dry=WorldScenery.forestScene(dryMap,plain.paths,plain.waters,[{points:[[4,.3]]}]);
+  const defaults=EnvironmentPreview.resolveForest(undefined,'area-bamboo-yard');
+  const [x,y,w,d]=dry.land;
+  const bands=new Set(),corners=new Set();
+  const border=WorldScenery.forestItems(defaults,dry);
+  for(const item of border) {
+    const point=dryMap.unproject(item.x,item.y);
+    const side=point.x<x?'west':point.x>x+w?'east':'';
+    const end=point.y<y?'north':point.y>y+d?'south':'';
+    if(side&&end) corners.add(side+end);
+    else bands.add(side||end);
+    assert(!dryMap.inBounds(point.x,point.y));
+    assert(!(Math.abs(point.x-4)<4&&point.y<0&&point.y>-11));
+  }
+  assert.equal(bands.size,4);
+  assert.equal(corners.size,4);
+  assert(border.length>300);
+  assert(border.some(item=>item.asset.endsWith('/wild_grass')));
+  assert(border.some(item=>item.width>200));
+  const sparse=WorldScenery.forestItems({...defaults,width:6,density:.2},dry);
+  assert(sparse.length<border.length/2);
+  const manual={...defaults,generate:false,placed:[[x-2,y+d/2,'green_bush',1]]};
+  assert.equal(EnvironmentPreview.resolveForest(manual,'area-bamboo-yard'),manual);
+  assert.equal(WorldScenery.forestItems(manual,dry).length,1);
+  assert.equal(EnvironmentPreview.validForest({...forest,placed:[[1,2,'house_stilt',1]]}),false);
+});
+
+test('approved hills fit all four sides in world space and preserve separate map settings',()=>{
+  const scope=vm.createContext({VillageLayout:model.base});
+  for(const file of ['systems/environment-preview.js','scenes/world-scenery.js']) vm.runInContext(read(file),scope);
+  const {WorldScenery,EnvironmentPreview}=vm.runInContext('({WorldScenery,EnvironmentPreview})',scope);
+  const id='area-bamboo-yard',doc=model.independentDraft(id),layout=model.compile(doc);
+  const map=scenes.createRoad(layout,{defer:true}).road;
+  const site=WorldScenery.forestScene(map,layout.paths,layout.waters,[{points:[[4,.3],[6,.9]]}]);
+  const normal=EnvironmentPreview.backgroundDefaults;
+  assert.equal(WorldScenery.surroundKey(normal,site),'misty');
+  assert.equal(WorldScenery.surroundKey({...normal,image:'tropical'},site),'tropical');
+  assert.equal(WorldScenery.surroundKey({...normal,image:'horizon'},site),null);
+  const groups=WorldScenery.mountainGroups(normal,site,26);
+  assert.equal(new Set(groups.map(group=>group.side)).size,4);
+  assert.equal(new Set(groups.map(group=>group.tile)).size,8);
+  const moved={...normal,x:120,y:-52,density:.55,image:'tropical'};
+  const fitted=WorldScenery.backgroundFrame('road',normal,site,26);
+  const after=WorldScenery.backgroundFrame('road',moved,site,26);
+  assert.equal(after.x-fitted.x,120);
+  assert.equal(after.y-fitted.y,-52);
+  assert.deepEqual({...WorldScenery.adjustBackground('road',normal,{x:after.x,y:after.y,scale:1},site,26)},
+    {...normal,x:120,y:-52});
+  const [x,y,w,d]=site.land;
+  const resized=WorldScenery.forestScene(map,layout.paths,layout.waters,[],[x-4,y-2,w+19,d+9]);
+  assert(WorldScenery.backgroundFrame('road',normal,resized,26).width>fitted.width);
+  assert.equal(site.portalApproaches.length,2);
+  const forest={...EnvironmentPreview.forestDefaults,visible:false};
+  const saved=JSON.parse(JSON.stringify({...doc,forest,background:moved}));
+  assert.equal(model.independentSchema(saved,id).length,0);
+  assert.deepEqual(saved.region.bounds,[...doc.region.bounds]);
+  assert.deepEqual(saved.added,[...doc.added]);
+  assert.equal(model.independentSchema({...saved,background:{...moved,density:4}},id).length,1);
+  assert.equal(model.independentSchema({...saved,forest:{...forest,visible:'false'}},id).length,1);
+});
+
+test('Hpa-An artwork fits the projected clearing at uniform scale without changing playable coordinates',()=>{
+  const scope=vm.createContext({});
+  for(const file of ['systems/environment-preview.js','scenes/world-scenery.js']) vm.runInContext(read(file),scope);
+  const art=vm.runInContext('WorldScenery',scope);
+  const id='area-bamboo-yard',config=art.resolveBackdrop(id);
+  assert.equal(config.image,'hpaan');
+  assert.equal(art.resolveBackdrop('area-riverside').image,'default');
+  assert.equal(art.resolveBackdrop('area-home-grove').image,'hpaan');
+  assert.equal(art.resolveBackdrop('area-home-grove',art.resolveBackdrop('area-riverside')).image,'default');
+  for(const bounds of [[0,0,85,77],[-14,-5,102,40],[6,-10,32,105]]) {
+    const doc=model.independentDraft(id);
+    doc.region.bounds=bounds;
+    const layout=model.compile(doc),map=scenes.createRoad(layout,{defer:true}).road;
+    const site=art.forestScene(map,[],[]);
+    for(const [x,y,scale] of [[0,0,1],[-20000,12000,1.3],[20000,-12000,.4]]) {
+      const frame=art.clearingFrame({...config,x,y,scale},site);
+      assert(Math.abs(frame.width/frame.height-1671/941)<1e-7);
+      for(const [a,b] of site.boundary) {
+        const u=(a-frame.x)*1671/frame.width,v=(b-frame.y)*941/frame.height;
+        assert(u>=304.99&&u<=1370.01&&v>=388.99&&v<=791.01);
+      }
+    }
+    assert.equal(map.canStand(bounds[0]-2,bounds[1]),false);
+  }
+});

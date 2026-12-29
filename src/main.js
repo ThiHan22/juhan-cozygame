@@ -66,7 +66,11 @@
   const canvas = dom('house');
   const context = canvas.getContext('2d');
   const {maps,names,pondInteraction}=WorldScenes;
-  const backdrops=Object.fromEntries(Object.keys(maps).map(zone=>[zone,document.createElement('canvas')]));
+  const backdrops={};
+  function backdropFor(zone) {
+    if(zone!=='road') return backdrops[zone]??=HouseArt.backdrop(zone);
+    return null;
+  }
   const panels=GamePanels.build();
   const household=HouseholdUI.build();
   const dishDialog=dom('dish-scene');
@@ -108,7 +112,10 @@
   let radioOn=false;
   const collectClothes={...QuickHousekeeping.task('collect-clothes'),bubble:36,symbol:'basket'};
   const houseObjects=[collectClothes,relaxTogether,homeTea,homeRadio,indoorLucky,...bathroomTasks,...Housekeeping.work,bringMeal,...House.rests,nightBed,wardrobe,fridge,mealTable,mealDishes,cleanRack,plateCupboard,Housekeeping.bin,pickup,chest,...WorldScenes.portals.house];
-  const map=(person=active)=>maps[person.zone];
+  const district=person=>person?.district??'road';
+  const sameArea=(a,b)=>a.zone===b.zone&&(a.zone!=='road'||district(a)===district(b));
+  const map=(person=active)=>person.zone==='road'&&district(person)==='road'&&WorldScenes.areaId()!=='road'?
+    WorldScenes.baseRoad():maps[person.zone];
   const baseObjects=()=>active.zone==='garden'?[...map().objects.filter(item=>item.kind!=='plot'),fishingTarget,luckyTarget]:map().objects??houseObjects;
   const sceneObjects=()=>[...baseObjects(),...floorTargets.values(),...farmTargets.values()];
   const direction = {
@@ -118,7 +125,7 @@
   const touchLayout=matchMedia('(any-pointer: coarse), (max-width: 1050px) and (max-height: 520px) and (orientation: landscape), (max-width: 1050px) and (orientation: portrait)');
   const viewport=GameViewport.attach(stage,canvas,dom('markers'),House.view,touchLayout,{objectDrag:beginFarmDrag});
   let people, active, done, carriedItems, effects, now, marker, currentNearby, currentRoom, currentHint;
-  let villageLife=null,residentMotion=null,villagePets={};
+  let villageLife=null,residentMotion=null,villagePets={},villageCareId=null;
   let upgrades, upgradeNoticeUntil=0, production, openStation, economy, slotRevision, lucky, luckyNavigation, luckySceneShown, merchantWaveUntil, chapterProgress, relationship;
   let bedtime, companion, quick, toolSet, farm, outdoors, plantResources, housekeeping, fishing, light, ambientTime, seed, plates, timeState, routine, clothing, kitchen, tutorial, story, washOwner, pause, openPlot, savedAt, showClockAt;
   let bathroom,brushGather,paintBrushing,brushOpened;
@@ -131,13 +138,13 @@
   const roomLamps=Object.fromEntries([...House.rooms.map(({id})=>id),'bathroom'].map(id=>[id,areaDocs[id]?.light]));
   const reduced=()=>settings.reduced||motion.matches;
   const audio=HomeAudio.create(settings);
-  const front=HomeEntry.create({backdrops,settings,motion:reduced,onStart:index=>enter(index,null),
+  const front=HomeEntry.create({backdrops:new Proxy(backdrops,{get:(_,zone)=>backdropFor(zone)}),settings,motion:reduced,onStart:index=>enter(index,null),
     onLoad:loadSlot,onSettings:()=>{audio.unlock();applySettings();}});
   const chime=audio.chime, soundCue=audio.cue;
   let activeSlot=null, completingDay=false, tutorialTarget, tutorialDisplayed, saveNoticeUntil=0;
   const fade=dom('scene-fade');
   const travelLoading=dom('travel-loading');
-  let travelTransition=null;
+  let travelTransition=null,areaLoad=null;
   travelLoading.addEventListener('cancel',event=>event.preventDefault());
   const lighting=WorldLighting.controller();
   let fadeAnimation;
@@ -147,9 +154,6 @@
   }});
   let previous = performance.now();
 
-  for(const [zone,backdrop] of Object.entries(backdrops)) {
-    if(zone!=='road') HouseArt.backdrop(zone,backdrop);
-  }
   document.querySelector('.sun-mark').innerHTML=icon('sun');
   for(const name of ['pointerdown','click','keydown']) window.addEventListener(name,audio.unlock);
   motion.addEventListener?.('change',applySettings);
@@ -350,7 +354,7 @@
     const revision=LocalGame.commit(activeSlot,{chapter:1,done:[...done],farm,outdoors,plantResources,relationship,housekeeping,fishing,plates,economy,production,upgrades,bathroom,farmLayout,
       lucky,villagePets,chapterProgress,merchant:MerchantNPC.visit(routine.day,timeState.minutes,timeState.phase),
       time:{...timeState,period:GameTime.lightAt(timeState.minutes).id,speed:settings.speed},routine,laundryState:clothing,kitchen,tutorial,story,seed,toolSet,carriedItems,bedtime,companion,quick,active:active.id,
-      people:Object.fromEntries(people.map(({id,x,y,facing,zone,energy,needs,action,rest,sleeping,maxEnergy})=>[id,{x,y,facing,zone,
+      people:Object.fromEntries(people.map(({id,x,y,facing,zone,energy,needs,action,rest,sleeping,maxEnergy,district})=>[id,{x,y,facing,zone,district,
         energy:charge?.person.id===id?CharacterEnergy.clampFor({maxEnergy},energy-charge.cost):energy,
         needs:updatedNeeds?.[id]??(charge?.person.id===id?needsAfterWork(needs,charge.cost):needs),sleeping,
         action:action?.item&&!action.quick&&(zone==='house'||action.item.kind==='terrain-obstacle'||action.item===refillTarget)?{id:action.item.id,remaining:Math.max(0,action.end-now),duration:action.duration,farmingReduction:action.farmingReduction,waterLimit:action.waterLimit,companion:action.companion===true}:undefined,
@@ -370,7 +374,23 @@
     if(stored) enter(index,stored);
   }
 
-  function enter(index,stored) {
+  async function enter(index,stored) {
+    if(areaLoad) return;
+    const record=WorldScenes.recoverLocation(stored?.people?.[stored?.active??'juju'],stored?.active==='thithi'?1:0);
+    const district=WorldScenes.savedDistrict(record);
+    const id=district??(Object.hasOwn(maps,record?.zone)?record.zone:'house');
+    if(district||record&&Number.isFinite(record.x)&&Number.isFinite(record.y)) {
+      try {
+        const data=await (areaLoad=WorldScenes.prepareArea(id,record));
+        backdropFor(district?'road':id);
+        changeArea(district??'road',data);
+      } catch {
+        // Keep the original slot recoverable if its destination is unavailable.
+        dom('save-notice').textContent='The saved area could not load. Try opening the slot again.';
+        dom('save-notice').hidden=false;
+        return;
+      } finally {areaLoad=null;}
+    } else changeArea('road');
     activeSlot=index;
     slotRevision=stored?stored.slotRevision:LocalGame.revision(index);
     if(panels.dialog.open) panels.close();
@@ -450,9 +470,14 @@
     Housekeeping.morning(housekeeping,stored?.time?.lastOvernight??1);
     carriedItems=stored?.normalizedItems?stored.carriedItems:CarryItems.restore(stored,done);
     people=PeopleArt.profiles.map((profile,index)=>{
-      const record=stored?.people?.[profile.id];
+      const record=WorldScenes.recoverLocation(stored?.people?.[profile.id],index);
       const zone=Object.hasOwn(maps,record?.zone)?record.zone:'house';
-      let position=WorldScenes.restorePoint(zone,record,stored?.legacyGarden)??starts[index];
+      const savedArea=WorldScenes.savedDistrict(record);
+      const inactive=savedArea&&savedArea!==WorldScenes.areaId();
+      const nav=zone==='road'&&!savedArea?WorldScenes.baseRoad():maps[zone];
+      const positionForDistrict=()=>inactive?{x:record.x,y:record.y}:
+        nav.nearbyStanding(record,null,2)??nav.nearbyStanding({x:nav.minX+nav.width/2,y:nav.minY+nav.depth/2},null,8);
+      let position=(savedArea?positionForDistrict():WorldScenes.restorePoint(zone,record,stored?.legacyGarden,null,nav))??starts[index];
       const stats=Upgrades.character(upgrades,profile.id);
       const energy=CharacterEnergy.clampFor(stats,record?.energy);
       const needs=PersonalNeeds.restore(record?.needs);
@@ -494,7 +519,7 @@
       const action=resume?{item,pose:item.pose,duration,start:now+timeLeft-duration,end:now+timeLeft,
         farmingReduction,waterLimit:refill?record.action.waterLimit??Farm.watering.capacity:undefined,
         companion:record?.action?.companion===true}:null;
-      return {...profile,...position,...stats,...CharacterVisual.freshMotion(),zone,facing,energy,needs,
+      return {...profile,...position,...stats,...CharacterVisual.freshMotion(),zone,district:savedArea,facing,energy,needs,
         carried:[],action,rest,sleeping};
     });
     if(bathroom.soak) {
@@ -503,7 +528,7 @@
       else bathroom.soak=null;
     }
     const [first,second]=people;
-    if(first.zone===second.zone && !first.rest && !second.rest && !first.sleeping && !second.sleeping && !map(second).canStand(second.x,second.y,first)) {
+    if(sameArea(first,second) && (first.zone!=='road'||district(first)===WorldScenes.areaId()) && !first.rest && !second.rest && !first.sleeping && !second.sleeping && !map(second).canStand(second.x,second.y,first)) {
       const nearby=WorldScenes.restorePoint(second.zone,second,false,first);
       if(nearby) Object.assign(second,nearby);
       else Object.assign(second,starts.find(point=>map(second).canStand(point.x,point.y,first)));
@@ -756,9 +781,13 @@
     return map().project(center.x,center.y,item.bubble);
   }
   function setupWorld() {
+    map().prepare?.();
+    backdropFor(active.zone);
     CharacterPackPoses.warmScene(active.zone);
     const point=map().project(active.x,active.y,20);
-    viewport.setView(map().view,active.zone==='road'?point:undefined);
+    const art=active.zone==='road'?WorldScenery.resolveBackdrop(map().region,VillageLayout.background):areaDocs[active.zone]?.background;
+    const view=art?.image==='hpaan'?WorldScenery.artView(map().view,art,HouseArt.borderSite(active.zone)):map().view;
+    viewport.setView(view,active.zone==='road'?point:undefined);
     if(active.zone==='garden') viewport.follow(point);
     setRoomView();
     closeHouseGuide();
@@ -767,6 +796,7 @@
     const focused=document.activeElement;
     const focusWorld=dom('tools').contains(focused)||dom('markers').contains(focused);
     stage.dataset.zone=active.zone;
+    stage.dataset.playArea=active.district??active.zone;
     updateTouchLayout();
     dom('tools').replaceChildren();
     dom('markers').replaceChildren();
@@ -789,8 +819,9 @@
       garden:'Myanmar homestead with a raised wooden house, expandable farm fields and a lotus pond',
       road:'Walkable Myanmar village with residential lanes, a workshop, tea shop and market',
     };
-    canvas.setAttribute('aria-label',descriptions[active.zone]);
-    dom('markers').setAttribute('aria-label',`${names[active.zone]} interactions`);
+    const location=WorldScenes.labelFor(active.district??active.zone);
+    canvas.setAttribute('aria-label',active.district?location:descriptions[active.zone]);
+    dom('markers').setAttribute('aria-label',`${location} interactions`);
     for (const entry of map().tools) {
       const button=document.createElement('button');
       button.className='tool';
@@ -1143,7 +1174,7 @@
   }
 
   function updateFloorMarkers() {
-    const floor=CarryItems.onFloor(carriedItems,active.zone,fishing);
+    const floor=active.district?[]:CarryItems.onFloor(carriedItems,active.zone,fishing);
     for(const [id] of floorTargets) {
       if(floor.some(item=>item.id===id)) continue;
       markers.get(id).remove();
@@ -1185,7 +1216,7 @@
       const button=portraits[person.id];
       const selected=person===active;
       button.setAttribute('aria-pressed',String(selected));
-      const location=names[person.zone];
+      const location=WorldScenes.labelFor(person.district??person.zone);
       button.title=selected?`${person.name} · Playing · ${location}`:`Play as ${person.name} · ${location} (Q)`;
     }
   }
@@ -1199,6 +1230,7 @@
     {person,tools:map(person).tools,rod:fishing.rod,hammer:outdoors.hammer,farm,hasSeeds:()=>ContextActions.stockedSeeds(seedView(person)).length>0});
 
   function isAvailable(item,person=active,action=contextAction(item)) {
+    if(!WorldScenes.portalEnabled(item)) return false;
     if(ContextActions.plateAction(item)&&item.id!=='dishes'&&!Plates.canHandle(person.id)) return false;
     if(item.kind==='plot') return !!action&&FarmTerrain.open(farm.terrain,item.id);
     if(item.kind==='terrain-obstacle') return !FarmTerrain.open(farm.terrain,item.tile);
@@ -1264,7 +1296,7 @@
       const readyJob=item.kind==='production'&&stationJobs(item.equipment).find(([,job])=>job.remaining===0)?.[1];
       const productsReady=!!readyJob;
       const product=readyJob&&Object.keys(readyJob.outputs)[0];
-      const markerCaption=item.kind==='portal'?(active.zone==='road'?item.label:names[item.to]):isPond?item.label:item.kind==='supplies'?'Storage shed':item.kind==='production'?(productsReady?(item.equipment==='chickenCoop'?'Egg ready':'Products ready'):Economy.equipment[item.equipment].name):
+      const markerCaption=item.kind==='portal'?(item.landing?item.label.replace(/^(Go to |To )/i,''):active.zone==='road'?item.label:names[item.to]):isPond?item.label:item.kind==='supplies'?'Storage shed':item.kind==='production'?(productsReady?(item.equipment==='chickenCoop'?'Egg ready':'Products ready'):Economy.equipment[item.equipment].name):
         item.kind==='merchant'?(routine.merchant?MerchantNPC.name:'Merchant cart'):
         item.kind==='village-stop'?item.label:item.kind==='village-customer'?VillageNPCs.byId[morningCustomer()].name:
         (item===luckyTarget||item===indoorLucky)&&lucky.stage==='adopted'?'Lucky':'';
@@ -1274,7 +1306,7 @@
         item===luckyTarget&&lucky.stage==='adopted'?'Visit Lucky':
         item===plateCupboard&&Plates.cleanHeld(plates,active.id).length?'Put clean plates away':
         item.repair==='doghouse'?(outdoors.repaired.doghouse?'Visit the doghouse':'Repair the doghouse'):action.label;
-      const key=item.repair==='doghouse'&&outdoors.repaired.doghouse?'house':isPond?'water':action.icon;
+      const key=item.landing?'gate':item.repair==='doghouse'&&outdoors.repaired.doghouse?'house':isPond?'water':action.icon;
       if(button.dataset.symbol!==key||button.dataset.caption!==markerCaption||button.dataset.product!==(product||'')) {
         button.dataset.product=product||'';
         button.dataset.symbol=key;
@@ -1288,7 +1320,7 @@
       button.dataset.action=action.id;
       button.querySelector('.marker-tooltip').textContent=blocked||label;
       const plotLabel=item.kind==='plot'?` · ${Farm.name(item.id)}`:'';
-      button.setAttribute('aria-label',label+plotLabel+(blocked?` · ${blocked}`:''));
+      button.setAttribute('aria-label',(item.landing?item.label:label)+plotLabel+(blocked?` · ${blocked}`:''));
       button.classList.toggle('is-portal',item.kind==='portal');
       button.classList.toggle('is-rest',item.kind==='rest'||item.kind==='night');
       button.classList.toggle('is-locked',!!blocked);
@@ -1303,16 +1335,20 @@
         if(!item) continue;
         const button=markers.get(item.id);
         const distant=map().distance(active,item)>2.7;
-        if(button.classList.contains('resource-distant')!==distant) {
+        if(button&&button.classList.contains('resource-distant')!==distant) {
           button.classList.toggle('resource-distant',distant);
           markerLayoutKey='';
         }
       }
     }
-    if(active.zone==='road') for(const item of villageProximityMarkers) {
+
+    if(active.zone==='road') for(const item of villageProximityMarkers()) {
       const button=markers.get(item.id);
-      const distant=map().distance(active,item)>2.15;
-      if(button.classList.contains('resource-distant')!==distant) {
+      const wasDistant=button.classList.contains('resource-distant');
+      // A roaming pet can cross the old short marker range during a single stride.
+      const range=item.kind==='village-pet'?(wasDistant?4.5:5.25):2.15;
+      const distant=map().distance(active,item)>range;
+      if(wasDistant!==distant) {
         button.classList.toggle('resource-distant',distant);
         markerLayoutKey='';
       }
@@ -1477,16 +1513,41 @@
   }
 
   function showTravelLoading(zone,resume) {
-    dom('travel-place').textContent=names[zone];
-    travelLoading.showModal();
+    dom('travel-place').textContent=WorldScenes.labelFor(zone);
+    if(!travelLoading.open) travelLoading.showModal();
     travelTransition={until:performance.now()+1000,resume};
   }
 
-  function switchTo(id) {
+  function changeArea(id,data) {
+    if(!WorldScenes.activateArea(id,data)) return;
+    villageLife=null;
+    residentMotion=null;
+    VillageArt.releaseArea(new Set(maps.road.furniture.map(item=>VisualPacks.get(item.asset)).filter(Boolean)));
+    HouseArt.refreshRoad();
+  }
+
+  async function switchTo(id) {
     const person=people.find(entry=>entry.id===id);
-    if(person===active || overlayOpen()) return;
+    if(person===active || overlayOpen() || areaLoad) return;
+    const changesZone=!sameArea(active,person);
+    const destination=person.district??person.zone;
+    if(changesZone) {
+      showTravelLoading(destination,null);
+      travelTransition.until=Infinity;
+      try {
+        const data=await (areaLoad=WorldScenes.prepareArea(destination,person));
+        backdropFor(person.zone);
+        changeArea(district(person),data);
+      } catch {
+        speak(active,'The other area could not load. Try again.','puzzled');
+        return;
+      } finally {
+        areaLoad=null;
+        travelTransition=null;
+        travelLoading.close();
+      }
+    }
     closeFarmEdit();
-    const changesZone=active.zone!==person.zone;
     if(person.id==='juju') stopCompanion();
     dom('companion-reminder').hidden=true;
     if(changesZone) fadeWorld();
@@ -1530,7 +1591,7 @@
     }
     if(task.kind==='repair') {
       if(active.zone===zone) requestInteraction(task);
-      else approach(WorldScenes.nextPortal(active.zone,zone),{zone,task});
+      else {const portal=WorldScenes.nextPortal(active.zone,zone);if(portal) approach(portal,{zone,task});}
       return;
     }
     if(zone==='house'?!['dishes','cook','laundry'].includes(task.id)&&Housekeeping.completed(done,housekeeping).has(task.id):farm.milestones.includes(task.id)) return;
@@ -1547,7 +1608,8 @@
       return;
     }
     if(active.zone!==zone) {
-      approach(WorldScenes.nextPortal(active.zone,zone),{zone,task});
+      const portal=WorldScenes.nextPortal(active.zone,zone);
+      if(portal) approach(portal,{zone,task});
       return;
     }
     if(task.kind==='rest-task') {
@@ -1990,7 +2052,40 @@
     }
   }
 
-  function travel(person,item) {
+  async function travel(person,item) {
+    if(!WorldScenes.portalEnabled(item)) return;
+    if(item.landing) {
+      if(areaLoad||person!==active||!map(person).canInteract(person,item)) return;
+      const isDistrict=WorldScenes.worldArea(item.to);
+      const zone=isDistrict?'road':item.to;
+      const nextArea=isDistrict?item.to:'road';
+      showTravelLoading(item.to,null);
+      travelTransition.until=Infinity;
+      try {
+        const prepared=await (areaLoad=WorldScenes.prepareArea(item.to,item.landing));
+        backdropFor(zone);
+        const target=prepared?.road??(zone==='road'?WorldScenes.baseRoad():maps[zone]);
+        const other=pickOther(person);
+        const peer=other.zone===zone&&district(other)===nextArea?other:null;
+        const {x,y,facing}=item.landing;
+        const landing=target.canStand(x,y,peer)?{x,y}:target.nearbyStanding({x,y},peer,1);
+        if(!landing) throw Error('The paired arrival is blocked.');
+
+        stopWalk();
+        changeArea(nextArea,prepared);
+        Object.assign(person,{...landing,facing,zone,district:isDistrict?item.to:undefined});
+        setupWorld();
+        renderTutorial(true);
+        refresh();
+        save();
+        travelTransition.until=performance.now()+120;
+      } catch(error) {
+        travelTransition=null;
+        travelLoading.close();
+        speak(person,error.message,'puzzled');
+      } finally {areaLoad=null;}
+      return;
+    }
     const zone=item.to;
     const other=pickOther(person);
     const arrival=WorldScenes.arrival(zone,item.arrival,other.zone===zone&&!other.rest&&!other.sleeping?other:null);
@@ -2008,8 +2103,22 @@
       save();
       return;
     }
+    if(areaLoad) return;
     showTravelLoading(zone,next?()=>selectDaily(next.zone,next.task):null);
-    Object.assign(person,arrival,{zone});
+    const until=travelTransition.until;
+    travelTransition.until=Infinity;
+    try {
+      await (areaLoad=WorldScenes.prepareArea(zone,arrival));
+      backdropFor(zone);
+    } catch(error) {
+      travelTransition=null;
+      travelLoading.close();
+      speak(person,error.message,'puzzled');
+      return;
+    } finally {areaLoad=null;}
+    travelTransition.until=Math.max(performance.now()+120,until);
+    changeArea('road');
+    Object.assign(person,arrival,{zone,district:undefined});
     if(zone==='garden') noteTutorial('yard',false);
     if(zone==='garden') ChapterStory.record(chapterProgress,'garden');
     setupWorld();
@@ -2775,17 +2884,17 @@
   }
 
   const workshopTarget=WorldScenes.maps.road.objects.find(item=>item.building==='carpenter-workshop');
-  const villageResidents=WorldScenes.maps.road.objects.filter(item=>item.kind==='resident');
-  const villagePetSites=new Map(WorldScenes.animals.filter(site=>site.pet).map(site=>[site.id,site]));
-  const villageProximityMarkers=[...villageResidents,...[...villagePetSites.values()].map(site=>site.target)];
-  const carpenter=villageResidents.find(item=>item.resident==='ko_phone');
+  const villageResidents=()=>WorldScenes.maps.road.objects.filter(item=>item.kind==='resident');
+  const villagePetSites=()=>WorldScenes.animals.filter(site=>site.pet);
+  const villageProximityMarkers=()=>[...villageResidents(),...villagePetSites().map(site=>site.target)];
+  const carpenter=()=>villageResidents().find(item=>item.resident==='ko_phone');
 
   function equipmentModel(seller=null,back=null,shop=null) {
     const localWorkshop=shop==='workshop';
     return {icon,shop,data:()=>({economy,farm,upgrades,day:routine.day}),
       chooseGoal:id=>commitEconomy(({economy:ledger})=>Economy.selectGoal(ledger,id)),
       order:id=>{
-        if(!Economy.atWorkshop(id)||!localWorkshop||seller!==active||seller.zone!=='road'||!VillageNPCs.canUseService(maps.road,seller,workshopTarget,carpenter))
+        if(!Economy.atWorkshop(id)||!localWorkshop||seller!==active||seller.zone!=='road'||!VillageNPCs.canUseService(maps.road,seller,workshopTarget,carpenter()))
           return transferFailure('Order at Ko Phone’s village workshop.');
         return commitEconomy(state=>Economy.orderEquipment(state,id),seller);
       },
@@ -3167,7 +3276,7 @@
     const station=id==='dishes'&&!canWashDishes(juju)?mealDishes:choreById[id];
     const target={...station,manualClean:true};
     if(juju.zone==='house') approach(target);
-    else approach(WorldScenes.nextPortal(juju.zone,'house'),{zone:'house',task:target});
+    else {const portal=WorldScenes.nextPortal(juju.zone,'house');if(portal) approach(portal,{zone:'house',task:target});}
   }
 
   function showQuickHousekeeping(person=active) {
@@ -4108,7 +4217,16 @@
     if(person!==active||person.zone!=='road'||!maps.road.canInteract(person,target)) return;
     const {node,button}=HouseholdUI;
     const content=node('div','','village-resident village-pet');
-    const portrait=VillageArt.picture(null,artItem.asset);
+    const actor=villageLife?.roamers.find(actor=>actor.site.id===site.id);
+    let portrait;
+    if(site.roam) {
+      portrait=node('canvas','','village-place-art');
+      portrait.width=116;
+      portrait.height=116;
+      portrait.setAttribute('aria-hidden','true');
+      const frame=VillageLife.frameFor(actor??{site,direction:'se',phase:0});
+      VisualPacks.draw(portrait.getContext('2d'),frame,58,106,{scale:frame.scale*2.6});
+    } else portrait=VillageArt.picture(null,artItem.asset);
     const care=node('div','','resident-conversation');
     const actions=node('div','','village-pet-actions');
     const food=VillageLife.settings.food[pet.kind];
@@ -4141,13 +4259,14 @@
     status.setAttribute('role','status');
     care.append(status,button('Close',household.close));
     content.append(portrait,care);
+    villageCareId=site.id;
     household.render('village-pet',pet.name,'Village companion',content,person);
   }
 
   function villageServiceReach(person,id,npc) {
     if(person!==active||person.zone!=='road') return false;
     const site=maps.road.objects.find(item=>item.building===id);
-    const resident=villageResidents.find(item=>item.resident===npc);
+    const resident=villageResidents().find(item=>item.resident===npc);
     return VillageNPCs.canUseService(maps.road,person,site,resident);
   }
 
@@ -4219,7 +4338,7 @@
     const content=node('div','','village-place');
     content.append(VillageArt.picture(building.art,building.asset),node('p',building.description),
       button(resident?'Back to conversation':'Back to the lane',back));
-    household.render('village-place',building.name,'Village Road',content,person);
+    household.render('village-place',building.name,WorldScenes.labelFor(person.district??person.zone),content,person);
   }
 
   function outdoorInteraction(person,item) {
@@ -4272,7 +4391,8 @@
       showFarmCustomer(person);
       return;
     } else if(item.kind==='village-pet') {
-      showVillagePet(person,villagePetSites.get(item.pet));
+      const site=villagePetSites().find(site=>site.id===item.pet);
+      if(site) showVillagePet(person,site);
       return;
     } else if(item.kind==='village-stop') {
       showVillageService(person,item.building);
@@ -4439,7 +4559,7 @@
 
   function collisionPeer(person) {
     const companion=pickOther(person);
-    return companion.zone===person.zone&&!companion.rest&&!companion.sleeping?companion:null;
+    return sameArea(companion,person)&&!companion.rest&&!companion.sleeping?companion:null;
   }
 
   function standingPoint(person) {
@@ -4649,7 +4769,7 @@
       partnerAction.textContent=`With ${partner.name}`;
       partnerAction.setAttribute('aria-label',`Interact with ${partner.name}`);
     }
-    const room=active.zone==='house'?House.roomAt(active)?.name??names.house:names[active.zone];
+    const room=active.zone==='house'?House.roomAt(active)?.name??names.house:WorldScenes.labelFor(active.district??active.zone);
     if(room!==currentRoom) {
       currentRoom=room;
       dom('current-room').textContent=room;
@@ -4702,7 +4822,7 @@
   }
 
   function actors(worldFrame) {
-    const drawables=people.filter(person=>person.zone===active.zone&&bathroom.privacy?.owner!==person.id).map(person => {
+    const drawables=people.filter(person=>sameArea(person,active)&&bathroom.privacy?.owner!==person.id).map(person => {
       person.dampCarry=Laundry.held(clothing,person.id).length;
       const householdPose=household.owner()===person&&household.dialog.open?
         ({laundry:'wash',cook:kitchen.job?cookingPose(kitchen.job):null})[household.dialog.dataset.mode]:null;
@@ -4716,7 +4836,8 @@
           {pose,floorSeat:anchor.floorSeat,seatHeight:anchor.seatHeight,pillow,tension,
             reduceMotion:!settings.animations||reduced(),
             mood:anchor.floorSeat&&person.householdPose==='eat'?'neutral':undefined,
-            wearBag:person.zone!=='house',clock:ambientTime})};
+            wearBag:person.zone!=='house',clock:ambientTime,
+            worldScale:person.zone==='road'?VillageLayout.worldScale?.[person.id]:1})};
     });
     if(active.zone==='house'&&lucky.indoor&&lucky.stage==='adopted') {
       drawables.push({id:'lucky',...Lucky.spots.livingRoom,
@@ -4917,7 +5038,7 @@
   }
 
   function autoWalk(person,target,zone,dt) {
-    if(travelLoading.open) return false;
+    if(person.district||person.zone==='road'&&WorldScenes.areaId()!=='road'||travelLoading.open) return false;
     const tripItem=person.zone===zone?target:WorldScenes.nextPortal(person.zone,zone);
     if(!tripItem) return false;
     const area=map(person);
@@ -5178,7 +5299,7 @@
       if(active.zone==='road'&&!travelLoading.open) {
         villageLife??=VillageLife.create(WorldScenes.animals,maps.road,frame=>VisualPacks.ready(frame));
         const heldPets=new Set(people.map(person=>(person.intent??person.queued?.item)?.pet).filter(Boolean));
-        const careOpen=household.dialog.open&&household.dialog.dataset.mode==='village-pet';
+        const careOpen=household.dialog.open&&household.dialog.dataset.mode==='village-pet'?villageCareId:null;
         if(VillageLife.tick(villageLife,timeState.phase,dt,{heldPets,careOpen,peer:active,motion:settings.animations&&!reduced()})) {
           for(const {site:{target}} of villageLife.roamers) {
             const button=target&&markers.get(target.id);
@@ -5283,7 +5404,7 @@
     viewport.startFrame(context);
     const worldFrame=viewport.worldFrame();
     const sceneDoc=active.zone==='road'?VillageLayout:areaDocs[active.zone];
-    HouseArt.frameBase(context,active.zone,worldFrame,backdrops[active.zone],sceneDoc?.background);
+    HouseArt.frameBase(context,active.zone,worldFrame,backdropFor(active.zone),sceneDoc?.background,sceneDoc?.forest);
     const draft=globalThis.SweetHomeDraftPlaytest===true;
     const environment=EnvironmentPreview.resolve(active.zone,draft,sceneDoc?.visuals,settings.environmentStyle);
     const room=active.zone==='house'?AreaLayout.areaOf(active.x,active.y):null;
@@ -5292,6 +5413,11 @@
     const lightScale=sceneDoc?.light??1;
     const look=lightScale===1&&active.zone!=='house'?sampledLook:{...sampledLook,lamps:sampledLook.lamps*lightScale,roomLamps};
     const washing=people.filter(person=>['dust','stain'].includes(person.action?.item?.category));
+    const portalArea=active.zone==='road'?WorldScenes.areaId():active.zone;
+    for(const portal of WorldScenes.portals[portalArea]??[]) if(portal.portalArt) {
+      const art=VisualPacks.get(portal.portalArt),at=map().project(portal.x,portal.y);
+      if(art) VisualPacks.draw(context,art,at.x,at.y,{scale:68/(art.bounds[2]-art.bounds[0])});
+    }
     HouseArt.dynamic(context,{done:Housekeeping.completed(done,housekeeping),dirt:housekeeping.dirt,carriedItems,farm,outdoors,plantResources,fishing,people,washing,plates,clothing,kitchen,ambientTime,meal:routine.dining,mealRecord:routine.meals[routine.dining?.id],lamps:look.lamps>.37,merchant:routine.merchant,bathroom,buildMode,farmHover,lucky,production,upgrades,farmEdit,active,worldFrame,lighting:look,environment,environmentGlobal:true,waterSettings:sceneDoc?.waterSettings??sceneDoc?.water,visualFocus:currentNearby?.kind==='resident'?{id:'resident-'+currentNearby.resident}:null,awayResident:active.zone==='road'?'resident-'+morningCustomer():null},actors(worldFrame),marker,
       effects.filter(effect=>effect.zone===active.zone),time,active.zone,look.lamps,animated?ambientTime:0);
     hint();
@@ -5435,7 +5561,7 @@
     closeHouseGuide();
     const art=viewport.toArt(event.clientX,event.clientY);
     const touch=touchLayout.matches||event.pointerType==='touch'||event.pointerType==='pen';
-    const characters=people.filter(person=>person.zone===active.zone).map(person=>({id:person.id,...characterAnchor(person)}));
+    const characters=people.filter(person=>sameArea(person,active)).map(person=>({id:person.id,...characterAnchor(person)}));
     const id=WorldTargets.characterAt(art,map().project,characters);
     if(id&&id!==active.id) {
       closeWorldActions();

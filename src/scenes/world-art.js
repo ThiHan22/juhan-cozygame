@@ -971,20 +971,72 @@ const HouseArt = (() => {
     return canvas;
   }
 
-  function frameBase(context,zone,frame,base,background) {
-    if(zone!=='house') WorldScenery.draw(context,frame,zone,background);
-    if(zone==='road') drawRoadTerrain(context,frame);
+  const forestSites=new WeakMap();
+  function borderSite(zone,bounds,anchors) {
+    const map=WorldScenes.maps[zone],paths=zone==='road'?VillageLayout.paths:WorldScenes.layout.garden.paths;
+    const key=bounds?.join(',')??'default',prior=forestSites.get(map);
+    if(prior?.key===key&&prior.paths===paths&&prior.anchors===anchors) return prior.site;
+    const wet=zone==='road'?VillageLayout.waters:[];
+    const portals=(zone==='road'?map.objects:WorldScenes.portals.garden).filter(item=>item.kind==='portal');
+    const site=WorldScenery.forestScene(map,paths,wet,[...portals,...anchors??[]],bounds);
+    forestSites.set(map,{key,paths,anchors,site});
+    return site;
+  }
+  function frameBase(context,zone,frame,base,background,forest,bounds,anchors) {
+    const site=zone==='house'?null:borderSite(zone,bounds,anchors);
+    const scenery=site&&EnvironmentPreview.resolveForest(forest,zone==='garden'?zone:site.region);
+    const backdrop=WorldScenery.resolveBackdrop(zone==='road'?site.region:zone,background);
+    const newMap=site&&zone==='road'&&VillageDocument.independent(site.region);
+    const groundLine=newMap?site.boundary[0][1]-scenery.width*House.view.tileY-145:undefined;
+    const painting=site&&WorldScenery.draw(context,frame,zone,backdrop,groundLine,site,scenery)===true;
+    // The legacy village and Farmyard use irregular terrain paintings. Keep
+    // their transparent shoulders grounded when the old panorama is absent.
+    if(site&&!newMap&&WorldScenery.surroundKey(backdrop,site)) {
+      context.save();
+      context.beginPath();
+      context.moveTo(...site.boundary[0]);
+      for(const point of site.boundary.slice(1)) context.lineTo(...point);
+      context.closePath();
+      context.clip();
+      VillageTerrain.previewGrass(context,frame);
+      context.restore();
+    }
+    if(zone==='road') {
+      if(!painting||!newMap||VillageLayout.paths.length||VillageLayout.waters.length) drawRoadTerrain(context,frame,painting);
+    }
+    else if(zone==='garden'&&painting) {
+      if(!gardenOverlay||gardenOverlay.base!==base) {
+        const layer=document.createElement('canvas');
+        layer.width=base.width;layer.height=base.height;
+        const front=layer.getContext('2d'),map=WorldScenes.maps.garden;
+        front.scale(layer.width/map.view.width,layer.height/map.view.height);
+        const previous=ctx,project=p;
+        ctx=front;p=map.project;
+        front.lineJoin=front.lineCap='round';
+        try {outdoors.gardenBase(map,true);} finally {ctx=previous;p=project;}
+        gardenOverlay={base,layer};
+      }
+      const {width,height}=WorldScenes.maps.garden.view;
+      context.drawImage(gardenOverlay.layer,0,0,width,height);
+    }
     else {
       const {width,height}=WorldScenes.maps[zone].view;
       context.drawImage(base,0,0,width,height);
     }
+    if(site&&!painting) {
+      if(zone==='road') VillageTerrain.drawBorderWater(context,frame,site);
+      WorldScenery.drawApprovedRim(context,frame,zone,scenery,site);
+      if(scenery.visible!==false) WorldScenery.drawForest(context,frame,scenery,site);
+    }
   }
 
+  let gardenOverlay;
   const roadTiles=new Map();
   const roadTileSize=768;
   let roadRiceReady=false;
 
-  function drawRoadTerrain(context,frame) {
+  function drawRoadTerrain(context,frame,painting=false) {
+    if(!orders.road) refreshRoad();
     const map=WorldScenes.maps.road;
     const {x:left,y:top,width,height}=map.view.terrainBounds??{width:map.view.width,height:map.view.height,x:0,y:0};
     const ready=VillageArt.riceReady();
@@ -992,30 +1044,34 @@ const HouseArt = (() => {
       roadTiles.clear();
       roadRiceReady=ready;
     }
-    VillageTerrain.drawWaterMargins(context,frame);
+    if(!painting) VillageTerrain.drawWaterMargins(context,frame);
+    // Overview tiles cover more world space at lower raster resolution. Keep
+    // the visible set smaller than the LRU budget even at the largest bounds.
+    const lod=2**Math.max(0,Math.ceil(Math.log2(Math.max(frame.width,frame.height)/(roadTileSize*3))));
+    const span=roadTileSize*lod;
     const maxX=Math.min(left+width,frame.x+frame.width),maxY=Math.min(top+height,frame.y+frame.height);
-    for(let y=top+Math.max(0,Math.floor((frame.y-top)/roadTileSize)*roadTileSize);y<maxY;y+=roadTileSize) {
-      for(let x=left+Math.max(0,Math.floor((frame.x-left)/roadTileSize)*roadTileSize);x<maxX;x+=roadTileSize) {
-        const key=x+','+y;
+    for(let y=top+Math.max(0,Math.floor((frame.y-top)/span)*span);y<maxY;y+=span) {
+      for(let x=left+Math.max(0,Math.floor((frame.x-left)/span)*span);x<maxX;x+=span) {
+        const w=Math.min(span,left+width-x),h=Math.min(span,top+height-y);
+        const key=(painting?'clearing:':'')+lod+':'+x+','+y;
         let tile=roadTiles.get(key);
         if(!tile) {
           tile=document.createElement('canvas');
-          tile.width=Math.min(roadTileSize,left+width-x)+4;
-          tile.height=Math.min(roadTileSize,top+height-y)+4;
+          tile.width=Math.ceil(w/lod)+4;
+          tile.height=Math.ceil(h/lod)+4;
           ctx=tile.getContext('2d');
           p=map.project;
-          ctx.translate(2-x,2-y);
+          ctx.setTransform(1/lod,0,0,1/lod,2-x/lod,2-y/lod);
           ctx.lineJoin='round';
           ctx.lineCap='round';
-          VillageTerrain.draw(ctx,map,{x:x-2,y:y-2,width:tile.width,height:tile.height},ready);
+          VillageTerrain.draw(ctx,map,{x:x-2*lod,y:y-2*lod,width:tile.width*lod,height:tile.height*lod},ready,lod,painting);
         }
         roadTiles.delete(key);
         roadTiles.set(key,tile);
-        const w=tile.width-4,h=tile.height-4;
-        context.drawImage(tile,2,2,w,h,x,y,w,h);
+        context.drawImage(tile,2,2,w/lod,h/lod,x,y,w,h);
+        if(roadTiles.size>18) roadTiles.delete(roadTiles.keys().next().value);
       }
     }
-    while(roadTiles.size>18) roadTiles.delete(roadTiles.keys().next().value);
   }
 
   function roadTerrainStats() {
@@ -1262,7 +1318,7 @@ const HouseArt = (() => {
   const roadPaintedBounds=new WeakMap(),gardenPaintedBounds=new WeakMap();
   const orders={
     house:IsometricDepth.prepare(House.furniture),
-    road:IsometricDepth.prepare(WorldScenes.maps.road.furniture.filter(item=>!item.rail&&!item.npcDynamic).flatMap(segmentFences)),
+    road:null,
   };
   function refreshRoad(terrainChanged=true) {
     orders.road=IsometricDepth.prepare(WorldScenes.maps.road.furniture.filter(item=>!item.rail&&!item.npcDynamic).flatMap(segmentFences));
@@ -1508,6 +1564,7 @@ const HouseArt = (() => {
       ctx.restore();
     }
     if(marker&&(!marker.until||marker.until>time)) route(marker,time,ambientTime!==0);
+    if(zone==='road'&&!orders.road) refreshRoad();
     const drawables=orders[zone](actors);
     const deckActors=new Map(),deckFeet=new Map();
     if(zone==='road') {
@@ -1686,5 +1743,5 @@ const HouseArt = (() => {
     outdoors.piece(item,state.outdoors,0,state.plantResources,state.lucky,state.production,state.lighting,state.worldFrame);
   }
 
-  return {previewRoadObject,refreshHouseDepth,makeBase,makeOutdoorBase,backdrop,frameBase,drawRoadTerrain,roadTerrainStats,refreshRoad,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
+  return {borderSite,previewRoadObject,refreshHouseDepth,makeBase,makeOutdoorBase,backdrop,frameBase,drawRoadTerrain,roadTerrainStats,refreshRoad,refreshGardenDepth,dynamic,carriedLaundry,carriedPlates,servingBowl,looseItem,carriedProduce,drawFish,fishIcon,plotPortrait,cropIcon,merchantCart};
 })();

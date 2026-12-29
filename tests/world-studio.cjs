@@ -238,3 +238,258 @@ test('nature scale operations preserve ground position, resize collision and rej
     assert(model.compatible(model.base.furniture.find(item=>item.species===species),'village-final/nature/'+art));
   }
 });
+
+test('world-scale categories keep authored overrides, anchors, and actor identities',()=>{
+  const doc=model.empty();
+  doc.worldScale={homes:1.8,adults:.8,children:.65,animals:1.2,juju:.65};
+  doc.objects['village-house-a']={scale:1.15};
+  doc.residents.ko_phone={scale:1.05};
+  const before=install(model.empty()),after=install(doc);
+  const object=(result,id)=>result.road.byId[id];
+  within(object(after,'village-house-a').w,object(before,'village-house-a').w*1.15);
+  within(object(after,'village-house-b').w,object(before,'village-house-b').w*1.8);
+  assert.deepEqual(object(after,'village-house-b').at,object(before,'village-house-b').at);
+  const resident=(result,id)=>result.residents.find(entry=>entry.npc.id===id).artItem.size;
+  within(resident(after,'ko_phone'),resident(before,'ko_phone')*1.05);
+  within(resident(after,'la_pyae'),resident(before,'la_pyae')*.65);
+  within(after.animals[0].artItem.size,before.animals[0].artItem.size*1.2);
+  assert.equal(after.animals[0].id,before.animals[0].id);
+  doc.worldScale.children=4;
+  assert.match(model.schema(doc).join(),/Invalid world scale/);
+});
+
+test('additive expansion preserves the existing shoreline and supports a threefold area per axis',()=>{
+  const doc=model.empty();
+  doc.expandedGround=true;
+  doc.edges={west:104,east:104,north:94,south:94};
+  const {road,layout}=install(doc);
+  assert.equal(road.width,312);
+  assert.equal(road.depth,282);
+  assert.strictEqual(layout.land,model.base.land);
+  assert.strictEqual(layout.river,model.base.river);
+  assert.deepEqual(road.project(0,0),scenes.maps.road.project(0,0));
+  assert(road.inBounds(130,140));
+  assert(layout.landAreas.length>0);
+  assert(layout.view.terrainBounds.width>7000);
+  doc.edges.east++;
+  assert.match(model.schema(doc).join(),/three times/);
+});
+
+test('edited channels, straight roads and placed bridge decks keep their runtime geometry',()=>{
+  const doc=model.empty();
+  doc.waterBodies={'water-test-stream':{kind:'stream',nodes:[[888,901],[950,810],[987,800]],width:34,reverse:true}};
+  doc.roads['road-75']={nodes:[[933,812],[974,798],[1000,765]],size:24,straight:true};
+  const deck=model.base.bridges[0];
+  doc.added.push({id:'studio-test-bridge',asset:deck.object.asset,patch:{at:[960,810]}});
+  const {road,layout}=install(doc);
+  const water=layout.waterFeatures.find(item=>item.id==='water-test-stream');
+  assert(water.reverse);
+  assert(water.upstream);
+  assert.equal(water.axis,1);
+  assert(layout.contains(water.polygon,950,810));
+  const submerged=layout.point([929,832]);
+  assert.equal(road.onRoamingLand(submerged),false);
+  const path=layout.paths.find(item=>item.id==='road-75');
+  assert.deepEqual(path.points,path.nodes);
+  const placed=layout.bridges.find(item=>item.id==='studio-test-bridge');
+  assert.equal(placed.object.id,'studio-test-bridge');
+  assert.deepEqual([...placed.object.at],[960,810]);
+  within(placed.near[0]-placed.object.at[0],deck.near[0]-deck.object.at[0]);
+  doc.waterBodies['water-test-stream'].deleted=true;
+  assert(!model.compile(doc).waterFeatures.some(item=>item.id==='water-test-stream'));
+});
+
+test('shrinking a previously expanded edge detects authored terrain and paths in the removed strip',()=>{
+  const doc=model.empty();
+  doc.expandedGround=true;
+  doc.ground.push([-42,21,2,2]);
+  doc.roads['road-79']={nodes:[model.project({x:-42,y:22}),model.project({x:-39,y:22})],size:20};
+  const result=inspect(doc,{deep:false,previousEdges:{...doc.edges,west:12}});
+  assert(result.errors.some(error=>error.includes('Terrain patch')));
+  assert(result.errors.some(error=>error.includes('Road road-79')));
+});
+
+test('connected areas route via valid links and choose among multiple entrances',()=>{
+  const cross={id:'cross',to:'garden',arrival:'west'},alternate={id:'alternate',to:'garden',arrival:'east'};
+  const links={house:[cross,alternate],garden:[{to:'road',arrival:'farmGate'},{to:'house'}],road:[{to:'road'}]};
+  assert.equal(scenes.routePortal(links,'house','road',portal=>portal===cross?Infinity:1),alternate);
+  assert.equal(scenes.routePortal(links,'house','road'),cross);
+  assert.equal(scenes.routePortal(links,'road','house'),null);
+  assert.equal(scenes.nextPortal('house','road').id,'garden-door');
+  assert.equal(scenes.nextPortal('road','house').id,model.base.homePortal.id);
+  assert.equal(scenes.arrival('road','missing-link'),null);
+});
+
+test('connected areas partition new scenery without changing its projected position or the village foundation',()=>{
+  const doc=model.empty();
+  doc.connected=model.connected();
+  doc.connected.areas['area-east']={name:'East garden',bounds:[69,36,20,20]};
+  const at=model.project({x:78,y:44});
+  doc.added.push({id:'studio-east-porch',asset:'village-final/buildings/house_teal_flowers',patch:{at,scale:1.3}});
+  doc.connected.assignments['studio-east-porch']='area-east';
+  const add={region:install(model.partition(doc,'area-east')),root:install(model.partition(doc,'road'))};
+  const master=model.compile(doc,{master:true});
+  assert.equal(add.root.road.width,104);
+  assert.equal(add.root.road.byId['studio-east-porch'],undefined);
+  assert.deepEqual([...add.region.road.byId['studio-east-porch'].at],[...at]);
+  assert(master.furniture.some(item=>item.id==='studio-east-porch'));
+  assert.equal(add.region.residents.length,0);
+  assert(add.region.road.canStand(71,40));
+  assert(!add.region.road.canStand(67,40));
+  doc.connected.areas['area-east'].bounds[0]=68;
+  assert.match(model.schema(doc).join(),/overlaps/);
+});
+
+test('paired portals preserve distinct returns and reject blocked arrivals',()=>{
+  const doc=model.empty();
+  doc.connected=model.connected();
+  doc.connected.areas['area-west']={name:'West garden',bounds:[-55,22,20,20]};
+  const start=scenes.arrival('road','farmGate'),other=scenes.arrival('garden','roadGate');
+  const end=(area,at,label)=>({area,at,arrival:at,label,reach:1.2,facing:'se'});
+  doc.connected.pairs.push({id:'west',a:end('road',[start.x,start.y],'West garden'),
+    b:end('area-west',[-52,33],'Village gate')});
+  doc.connected.pairs.push({id:'farm',a:end('garden',[other.x,other.y],'Garden gate'),
+    b:end('area-west',[-40,37],'Home Farm')});
+  const [west,garden]=model.links(doc.connected,'area-west');
+  assert.equal(west.arrival,'connection-west-a');
+  assert.equal(garden.arrival,'connection-farm-a');
+  assert.equal(west.landing.x,start.x);
+  assert.equal(garden.landing.x,other.x);
+  assert(inspect(doc).ok);
+  doc.connected.pairs[0].b.arrival=[-100,80];
+  assert(inspect(doc).errors.some(message=>message.includes('unsafe or unreachable')));
+});
+
+test('outdoor assignment retains original actor IDs, exact anchors, and continuous roaming',()=>{
+  const doc=model.empty();
+  doc.connected=model.connected();
+  doc.connected.areas['area-east']={name:'East grove',bounds:[69,36,20,20]};
+  const residentAt=model.project({x:76,y:42}),animalAt=model.project({x:79,y:47});
+  doc.residents.yadana={at:residentAt,home:residentAt,waypoints:[model.project({x:80,y:43})]};
+  doc.animals['veranda-cat']={at:animalAt,roam:{continuous:true,speed:1.12,radius:3.7}};
+  doc.connected.assignments.yadana='area-east';
+  doc.connected.assignments['veranda-cat']='area-east';
+  const root=install(model.partition(doc,'road')),district=install(model.partition(doc,'area-east'));
+  assert(!root.residents.some(entry=>entry.npc.id==='yadana'));
+  assert(!root.animals.some(site=>site.id==='veranda-cat'));
+  assert.equal(district.residents.length,1);
+  assert.equal(district.animals.length,1);
+  assert.deepEqual(district.residents[0].npc.at,residentAt);
+  assert.deepEqual(district.animals[0].at,animalAt);
+  assert.equal(district.animals[0].roam.continuous,true);
+  assert.equal(district.animals[0].pet.name,'Pearl');
+  assert.equal(district.animals[0].target.pet,'veranda-cat');
+});
+
+test('concave districts use exact territory and reject crossing edges and overlap',()=>{
+  const doc=model.empty();
+  doc.connected=model.connected();
+  const vertices=[[-60,20],[-39,20],[-39,30],[-50,30],[-50,42],[-60,42]];
+  const area=(name,polygon,parent)=>({name,polygon,bounds:model.polygonBounds(polygon),...(parent&&{parent})});
+  doc.connected.areas['area-grove']=area('Grove',vertices);
+  assert.equal(model.schema(doc).length,0);
+  const part=install(model.partition(doc,'area-grove'));
+  assert(part.road.canStand(-55,36));
+  assert(!part.road.canStand(-43,36));
+  assert.equal(part.road.findPath({x:-55,y:36},{x:-43,y:36}),null);
+  assert.equal(model.regionAt(doc,model.project({x:-43,y:36})),'road');
+  assert.equal(model.regionAt(doc,model.project({x:-57,y:30})),'area-grove');
+  assert(!model.validPolygon([[-60,20],[-39,42],[-60,42],[-39,20]]));
+  doc.connected.areas['area-overlap']=area('Overlap',[[-57,24],[-45,24],[-45,34],[-57,34]]);
+  assert(model.schema(doc).some(message=>message.includes('overlaps Grove')));
+});
+
+test('splitting territory masks both maps and preserves positioned objects and scenery sources',()=>{
+  const doc=model.empty();
+  doc.connected=model.connected();
+  const polygon=[[22,1],[40,1],[43,3],[46,11],[44,19],[39,21],[34,19.5],[28,20],[27.5,15.5],[22,12],[21,6]];
+  doc.connected.areas['area-monastery']={name:'Monastery',parent:'road',polygon,bounds:model.polygonBounds(polygon)};
+  const at=model.project({x:32,y:17}),path=[model.project({x:47,y:15}),at,model.project({x:42,y:13})];
+  doc.roads['road-77']={nodes:path,size:18,straight:true};
+  doc.added.push({id:'studio-lantern',asset:'village-final/village-props/wooden_bench',patch:{at}});
+  const root=install(model.partition(doc,'road')),district=install(model.partition(doc,'area-monastery'));
+  assert(!root.road.byId['west-monastery']);
+  assert(!root.road.byId['studio-lantern']);
+  assert(district.road.byId['west-monastery']);
+  assert.deepEqual([...district.road.byId['studio-lantern'].at],[...at]);
+  assert(district.road.objects.some(site=>site.id==='visit-west-monastery'));
+  assert(root.layout.paths.some(path=>path.id==='road-77')&&district.layout.paths.some(path=>path.id==='road-77'));
+  assert(root.layout.waterFeatures.some(water=>water.id==='stream')&&district.layout.waterFeatures.some(water=>water.id==='stream'));
+  assert(!root.road.canStand(33,17));
+  assert(!district.road.canStand(24,17));
+  assert(district.road.canStand(33,17));
+  assert.equal(model.compile(doc,{master:true}).furniture.filter(item=>item.id==='west-monastery').length,1);
+});
+
+test('split boundaries may share outer and sibling edges but may not leave concave territory or overlap',()=>{
+  const doc=model.empty();
+  doc.connected=model.connected();
+  const shape=(name,polygon,parent)=>({name,polygon,bounds:model.polygonBounds(polygon),...(parent&&{parent})});
+  const parent=[[-60,20],[-36,20],[-36,40],[-44,40],[-44,29],[-52,29],[-52,40],[-60,40]];
+  const left=[[-60,20],[-48,20],[-48,29],[-60,29]];
+  const right=[[-36,29],[-48,29],[-48,20],[-36,20]];
+  doc.connected.areas['area-source']=shape('Source',parent);
+  doc.connected.areas['area-left']=shape('Left',left,'area-source');
+  doc.connected.areas['area-right']=shape('Right',right,'area-source');
+  assert.equal(model.schema(doc).length,0);
+  const bridge=[[-58,22],[-38,22],[-38,37],[-58,37]];
+  doc.connected.areas['area-right']=shape('Right',bridge,'area-source');
+  assert.match(model.schema(doc).join(),/outside its source area/);
+  const outside=model.boundaryIssues(doc,{id:'area-right',parent:'area-source',vertices:bridge});
+  assert(outside.edges.includes(2));
+  assert(!outside.vertices.length||outside.vertices.every(i=>i===0||i===3));
+
+  doc.connected.areas['area-right']=shape('Right',left.slice().reverse(),'area-source');
+  assert.match(model.schema(doc).join(),/overlaps Left/);
+  assert(model.boundaryIssues(doc,{id:'area-right',parent:'area-source',vertices:left}).edges.length>0);
+  delete doc.connected.areas['area-left'];
+  doc.connected.areas['area-right']=shape('Right',parent,'area-source');
+  assert.match(model.schema(doc).join(),/consume its entire source area/);
+});
+
+test('the eight-map world keeps independent land, disabled areas and actor identities',()=>{
+  const {world}=require('../dev/world-studio/modules/world.cjs');
+  const fallback={draft:null,current:'approved',versions:[{id:'approved',document:null}]};
+  const fake=()=>{
+    let state=fallback;
+    return {read:()=>state,saveDraft:draft=>{state={...state,draft};return true;}};
+  };
+  const ids=Object.keys(model.independentMaps),grove=ids[0],riverside=ids.at(-1);
+  assert.equal(ids.length,6);
+  const instance=world({store:fake(),networkStore:fake(),
+    independentStores:new Map(ids.map(id=>[id,fake()])),playOrigin:'http://local.test'});
+  const [status,network]=instance.actions['map-network']();
+  assert.equal(status,200);
+  assert.equal(Object.keys(network.maps).length,8);
+  assert.deepEqual(Object.keys(network.enabled).filter(id=>network.enabled[id]),['house','road']);
+  assert.deepEqual(Object.values(network.maps[grove].size),[85,77]);
+  for(const id of ids.slice(0,-1)) assert.equal(model.independentDraft(id).added.length,0);
+  const scene=install(model.independentDraft(riverside));
+  assert.equal(scene.road.furniture.length,2);
+  let water=0;
+  for(let x=0;x<scene.layout.width;x++) for(let y=0;y<scene.layout.depth;y++) {
+    if(!scene.road.onRoamingLand({x:x+.5,y:y+.5})) water++;
+  }
+  assert(Math.abs(water/(scene.layout.width*scene.layout.depth)-1/3)<.025);
+  assert.equal(instance.actions['preview-map-network']({start:grove})[0],422);
+  network.enabled.house=false;
+  network.start='road';
+  const old=scenes.arrival('road','farmGate');
+  network.spawn=[old.x,old.y];
+  assert.equal(instance.actions['save-map-network'](network)[0],200);
+  assert.equal(instance.actions['preview-map-network']({})[0],200);
+  const oldOnly=[...instance.previews.values()].at(-1);
+  assert.equal(Object.keys(oldOnly.maps).length,0);
+  assert.equal(oldOnly.start,'road');
+  assert(!oldOnly.network.enabled.house);
+  network.enabled[grove]=true;
+  network.transfers=[{id:'veranda-cat',from:'road',to:grove,at:[20,20]}];
+  assert.equal(instance.actions['save-map-network'](network)[0],200);
+  assert.equal(instance.actions['preview-map-network']({start:grove})[0],200);
+  const draft=[...instance.previews.values()].at(-1);
+  assert(!install(draft.road).animals.some(site=>site.id==='veranda-cat'));
+  const pet=install(draft.maps[grove]).animals.find(site=>site.id==='veranda-cat');
+  assert.equal(pet.pet.name,'Pearl');
+  assert(pet.roam.continuous);
+  assert.deepEqual([...pet.at],[...model.project({x:20,y:20})]);
+});

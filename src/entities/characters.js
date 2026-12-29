@@ -285,6 +285,7 @@ const PeopleArt = (() => {
 
     ctx.save();
     ctx.translate(point.x,point.y);
+    if(visual.worldScale&&visual.worldScale!==1) ctx.scale(visual.worldScale,visual.worldScale);
     ctx.lineCap='round';
     ctx.lineJoin='round';
     if(!seated&&pose!=='sleep') {

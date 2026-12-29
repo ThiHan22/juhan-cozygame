@@ -21,7 +21,7 @@ Village Road has its own Hpa-An-inspired panorama with limestone mountains, rice
 
 U Htun, Daw Mya, U Aung and Ma Thida have stable IDs and assigned residences. Their routes are recomputed with the existing pathfinder when the player advances the phase. Activity poses show woodworking, plant watering, sitting, carrying baskets, pouring tea and walking home. They are background residents with local routines.
 
-Cats roam, rest and curl up at night. Hens peck around gardens, chicks follow nearby hens, and sparrows hop and sometimes fly. Butterflies circle flowers during daylight and fireflies appear near vegetation at night. Each animal stays decorative and uses no household inventory or livestock slot. The residents and wildlife retain no individual save records. Character locations, farming, workshop deliveries, production and other household progress continue to use the existing shared save format.
+Pearl, Ginger, Patch, Tamarind and Pip roam continuously on bounded land routes. Pet, Feed and Play temporarily hold the selected animal on its current walking frame, and each pet retains its friendship progress through saves. Existing village poultry stays decorative. The owned coop and Lucky use their existing systems. See the [Animal Design Standard](ANIMAL_DESIGN_STANDARD.md) for movement, artwork and interaction requirements.
 
 ## Supplied artwork
 

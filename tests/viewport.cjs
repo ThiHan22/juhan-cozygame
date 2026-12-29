@@ -495,3 +495,19 @@ test('a mouse release beyond the drag threshold suppresses the world click even 
   end({clientX:460});
   assert(!stage.fire('click',{target:canvas,clientX:460,clientY:190}).stopped);
 });
+
+test('Studio overview fits a large authored map without lowering the gameplay zoom floor',()=>{
+  const map={width:3200,height:2000,frame:{x:1700,y:1000,width:1710,height:984},
+    bounds:{x:1700,y:1000,width:16000,height:8500},overview:{x:1700,y:1000,width:16000,height:8500}};
+  const {view:studio,stage,window}=camera(false,{overviewMinScale:.01});
+  const game=camera().view;
+  for(const view of [studio,game]) { view.setView(map);view.overview(); }
+  assert(studio.worldFrame().width>map.overview.width);
+  assert(studio.worldFrame().height>map.overview.height);
+  stage.clientWidth=560;
+  stage.clientHeight=690;
+  window.fire('resize');
+  assert(studio.worldFrame().width>map.overview.width);
+  assert(studio.worldFrame().height>map.overview.height);
+  assert.equal(game.scale(),.12);
+});

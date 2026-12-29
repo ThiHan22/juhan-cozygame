@@ -307,9 +307,9 @@ const StudioAreaEditor=(()=>{
       const point=map().project(item.x+item.w/2+.8,item.y+item.d/2+.8);
       place(asset,[point.x,point.y],item.flipX);
     }
-    function draw(ctx,state,frame,now,look,environment,background) {
+    function draw(ctx,state,frame,now,look,environment,background,forest,anchors) {
       const chapter=zone();
-      HouseArt.frameBase(ctx,chapter,frame,backdrop,background);
+      HouseArt.frameBase(ctx,chapter,frame,backdrop,background,forest,undefined,anchors);
       HouseArt.dynamic(ctx,{...state,worldFrame:frame,lamps:look.lamps>.37,lighting:look,environment,environmentGlobal:true},
         [],null,[],now,chapter,look.lamps,matchMedia('(prefers-reduced-motion: reduce)').matches?0:now);
       if(multi.size>1) {

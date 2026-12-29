@@ -1,7 +1,7 @@
 'use strict';
 
 const VillageTerrain = (() => {
-  let view,water,terrain,dry,roadPaths,fields,earthPatches;
+  let view,water,terrain,dry,roadPaths,fields,earthPatches,areaMask;
   const path=(points,closed=true,target=new Path2D())=>{
     target.moveTo(...points[0]);
     for(const point of points.slice(1)) target.lineTo(...point);
@@ -24,8 +24,19 @@ const VillageTerrain = (() => {
       mask.rect(-30000,-30000,60000,60000);
       return path(polygon,true,mask);
     });
+    areaMask=null;
+    if(layout.domain) {
+      const view=layout.view;
+      const project=([x,y])=>[view.x+(x-y)*House.view.tileX,view.y+(x+y)*House.view.tileY];
+      areaMask=path(layout.domain.map(project));
+      for(const hole of layout.holes) path(hole.map(project),true,areaMask);
+    }
     terrain=layout.landAreas?.length?union([layout.land,...layout.landAreas]):path(layout.land);
-    roadPaths=layout.paths.map(({points,size})=>({shape:path(points,false),size}));
+    roadPaths=layout.paths.map(({points,size})=>{
+      const x=points.map(point=>point[0]),y=points.map(point=>point[1]),pad=size/2+12;
+      return {shape:path(points,false),size,left:Math.min(...x)-pad,right:Math.max(...x)+pad,
+        top:Math.min(...y)-pad,bottom:Math.max(...y)+pad};
+    });
     farWater=null;
   }
   const noise=n=>{const value=Math.sin(n*12.9898+78.233)*43758.5453;return value-Math.floor(value);};
@@ -38,7 +49,7 @@ const VillageTerrain = (() => {
   ];
   const textures=new Map();
   let farWater,farGrass;
-  configure(VillageLayout);
+
 
   function update(only) {
     let changed=false;
@@ -117,37 +128,46 @@ const VillageTerrain = (() => {
     }
   }
 
-  function ground(ctx,box) {
-    ctx.save();
-    ctx.clip(terrain);
-    const grass=ctx.createLinearGradient(0,420,0,1650);
-    grass.addColorStop(0,'#879c5e18');
-    grass.addColorStop(.57,'#b1ba7328');
-    grass.addColorStop(1,'#78884732');
-    ctx.fillStyle=grass;
+  function previewGrass(ctx,box) {
+    ctx.fillStyle='#9ba975';
     ctx.fillRect(box.x,box.y,box.width,box.height);
     texture(ctx,'grass',box);
-    speckles(ctx,box,55,(x,y,seed)=>{
-      const tint=ctx.createRadialGradient(x,y,0,x,y,43+seed*30);
-      tint.addColorStop(0,seed<.52?'#65784632':'#d3c78138');
-      tint.addColorStop(1,'#9ea26400');
-      ctx.fillStyle=tint;
-      ctx.fillRect(x-75,y-75,150,150);
-    });
-    speckles(ctx,box,13,(x,y,seed)=>{
-      ctx.fillStyle=seed<.5?'#61783f5c':'#d8d08b70';
-      ctx.beginPath();
-      ctx.ellipse(x,y,1.2+seed*2.5,.42+seed*.64,-.31,0,Math.PI*2);
-      ctx.fill();
-      if(seed>.5) return;
-      ctx.beginPath();
-      ctx.moveTo(x,y+1);
-      ctx.quadraticCurveTo(x-1,y-2,x-3-seed*7,y-3-seed*6);
-      ctx.strokeStyle='#657c4654';
-      ctx.lineWidth=1;
-      ctx.stroke();
-    });
+  }
 
+  function ground(ctx,box,lod=1,painting=false) {
+    if(!painting) {
+      ctx.save();
+      ctx.clip(terrain);
+      const grass=ctx.createLinearGradient(0,420,0,1650);
+      grass.addColorStop(0,'#879c5e18');
+      grass.addColorStop(.57,'#b1ba7328');
+      grass.addColorStop(1,'#78884732');
+      ctx.fillStyle=grass;
+      ctx.fillRect(box.x,box.y,box.width,box.height);
+      texture(ctx,'grass',box);
+      speckles(ctx,box,55,(x,y,seed)=>{
+        const tint=ctx.createRadialGradient(x,y,0,x,y,43+seed*30);
+        tint.addColorStop(0,seed<.52?'#65784632':'#d3c78138');
+        tint.addColorStop(1,'#9ea26400');
+        ctx.fillStyle=tint;
+        ctx.fillRect(x-75,y-75,150,150);
+      });
+      if(lod<=2) speckles(ctx,box,13,(x,y,seed)=>{
+        ctx.fillStyle=seed<.5?'#61783f5c':'#d8d08b70';
+        ctx.beginPath();
+        ctx.ellipse(x,y,1.2+seed*2.5,.42+seed*.64,-.31,0,Math.PI*2);
+        ctx.fill();
+        if(seed>.5) return;
+        ctx.beginPath();
+        ctx.moveTo(x,y+1);
+        ctx.quadraticCurveTo(x-1,y-2,x-3-seed*7,y-3-seed*6);
+        ctx.strokeStyle='#657c4654';
+        ctx.lineWidth=1;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+    ctx.save();ctx.clip(terrain);
     for(const [x,y,w,h] of earthPatches) {
       if(x+w<box.x||x-w>box.x+box.width||y+h<box.y||y-h>box.y+box.height) continue;
       ctx.save();
@@ -165,29 +185,31 @@ const VillageTerrain = (() => {
     ctx.save();
     ctx.lineCap='round';
     ctx.lineJoin='round';
+    const visibleRoads=roadPaths.filter(road=>road.left<box.x+box.width&&road.right>box.x&&road.top<box.y+box.height&&road.bottom>box.y);
+    if(!visibleRoads.length) {ctx.restore();return;}
     for(const [extra,color] of [[15,'#7e885345'],[8,'#b4ac737d'],[1,'#c7aa73']]) {
       ctx.strokeStyle=color;
-      for(const {shape,size} of roadPaths) {
+      for(const {shape,size} of visibleRoads) {
         ctx.lineWidth=size+extra;
         ctx.stroke(shape);
       }
     }
     // Build one mask for the lane network so dirt grain continues through junctions.
     const mask=document.createElement('canvas');
-    mask.width=box.width;
-    mask.height=box.height;
+    mask.width=Math.ceil(box.width/lod);
+    mask.height=Math.ceil(box.height/lod);
     const dirt=mask.getContext('2d');
-    dirt.translate(-box.x,-box.y);
+    dirt.setTransform(1/lod,0,0,1/lod,-box.x/lod,-box.y/lod);
     dirt.lineCap='round';
     dirt.lineJoin='round';
     dirt.strokeStyle='#d5b885';
-    for(const {shape,size} of roadPaths) {
-      dirt.lineWidth=size-5;
+    for(const {shape,size} of visibleRoads) {
+      dirt.lineWidth=Math.max(1,size-5);
       dirt.stroke(shape);
     }
     dirt.globalCompositeOperation='source-atop';
     // Offset tracks follow the painted centerline without defining navigation.
-    for(const {shape,size} of roadPaths) {
+    for(const {shape,size} of visibleRoads) {
       if(size<23) continue;
       dirt.save();
       dirt.translate(0,-size*.16);
@@ -200,22 +222,22 @@ const VillageTerrain = (() => {
       dirt.restore();
     }
     texture(dirt,'dirt',box);
-    speckles(dirt,box,6,(x,y,seed)=>{
+    if(lod<=2) speckles(dirt,box,6,(x,y,seed)=>{
       dirt.fillStyle=seed<.55?'#906b404d':'#f4dfb783';
       dirt.fillRect(x,y,1+seed*2,.65+seed*.45);
     });
-    ctx.drawImage(mask,box.x,box.y);
+    ctx.drawImage(mask,box.x,box.y,mask.width*lod,mask.height*lod);
     ctx.restore();
   }
 
-  function waterways(ctx,box) {
+  function waterways(ctx,box,surface=water,detail=true) {
     ctx.save();
     ctx.lineJoin='round';
     // Draw the bank behind the joined water fill. Overlap hides submerged edges.
     for(const [line,color] of [[27,'#687a5740'],[20,'#a8a170'],[11,'#c2b58a'],[4,'#9fa987']]) {
       ctx.lineWidth=line;
       ctx.strokeStyle=color;
-      ctx.stroke(water);
+      ctx.stroke(surface);
     }
     const sand=textures.get('sand');
     if(sand) {
@@ -223,10 +245,10 @@ const VillageTerrain = (() => {
       ctx.globalAlpha=sand.alpha;
       ctx.lineWidth=14;
       ctx.strokeStyle=ctx.createPattern(sand.tile,'repeat');
-      ctx.stroke(water);
+      ctx.stroke(surface);
       ctx.restore();
     }
-    ctx.clip(water);
+    ctx.clip(surface);
     const depth=ctx.createLinearGradient(0,550,0,view.height);
     depth.addColorStop(0,'#73a092');
     depth.addColorStop(.34,'#639d93');
@@ -235,14 +257,14 @@ const VillageTerrain = (() => {
     ctx.fillStyle=depth;
     ctx.fillRect(box.x,box.y,box.width,box.height);
     texture(ctx,'water',box);
-    speckles(ctx,box,78,(x,y,seed)=>{
+    if(detail) speckles(ctx,box,78,(x,y,seed)=>{
       const r=46+seed*40,tint=ctx.createRadialGradient(x,y,0,x,y,r);
       tint.addColorStop(0,seed<.50?'#274e6329':'#a6bc8e40');
       tint.addColorStop(1,'#578f8b00');
       ctx.fillStyle=tint;
       ctx.fillRect(x-r,y-r,r*2,r*2);
     });
-    speckles(ctx,box,19,(x,y,seed)=>{
+    if(detail) speckles(ctx,box,19,(x,y,seed)=>{
       const w=5+seed*23;
       ctx.strokeStyle=seed<.64?'#d1dfbf49':'#376f7852';
       ctx.lineWidth=.75+seed*.35;
@@ -294,17 +316,37 @@ const VillageTerrain = (() => {
     }
   }
 
-  function draw(ctx,map,box,ready) {
-    ground(ctx,{x:box.x-95,y:box.y-95,width:box.width+190,height:box.height+190});
+  function clipArea(ctx) {if(areaMask) ctx.clip(areaMask,'evenodd');}
+  function draw(ctx,map,box,ready,lod=1,painting=false) {
+    if(!view) configure(VillageLayout);
+    ctx.save();clipArea(ctx);
+    ground(ctx,{x:box.x-95,y:box.y-95,width:box.width+190,height:box.height+190},lod,painting);
     crops(ctx,map,box,ready);
     waterways(ctx,{x:box.x-35,y:box.y-35,width:box.width+70,height:box.height+70});
+    ctx.restore();
   }
 
+  const decorativeWater=new WeakMap();
+  function drawBorderWater(ctx,frame,site) {
+    if(!site.outsideWater.length) return;
+    if(!decorativeWater.has(site)) {
+      const outside=new Path2D();
+      outside.rect(-62000,-62000,124000,124000);
+      path(site.boundary,true,outside);
+      decorativeWater.set(site,{outside,surface:union(site.outsideWater)});
+    }
+    const {outside,surface}=decorativeWater.get(site);
+    ctx.save();
+    ctx.clip(outside,'evenodd');
+    waterways(ctx,frame,surface,false);
+    ctx.restore();
+  }
   function drawWaterMargins(ctx,frame) {
+    if(!view) configure(VillageLayout);
     // At overview the camera includes a little more than the terrain tiles.
     // Extend the same river surface into that scenery margin in world space.
     const tiles=view.terrainBounds??{x:0,y:0,width:view.width,height:view.height};
-    if(frame.y+frame.height<1450||frame.x>=tiles.x&&frame.y>=tiles.y&&
+    if(areaMask||frame.y+frame.height<1450||frame.x>=tiles.x&&frame.y>=tiles.y&&
       frame.x+frame.width<=tiles.x+tiles.width&&frame.y+frame.height<=tiles.y+tiles.height) return;
     const edge={x:-910,y:1410,width:5220,height:1390};
     if(!farWater) {
@@ -329,5 +371,5 @@ const VillageTerrain = (() => {
 
   const marginBytes=()=>[farWater,farGrass].reduce((bytes,image)=>bytes+(image?image.width*image.height*4:0),0);
 
-  return {draw,update,configure,drawWaterMargins,drawGrassland,marginBytes,clipGround:ctx=>{ctx.clip(terrain);for(const mask of dry) ctx.clip(mask,'evenodd');},clipWater:ctx=>ctx.clip(water)};
+  return {draw,update,configure,drawBorderWater,drawWaterMargins,drawGrassland,previewGrass,marginBytes,clipArea,clipGround:ctx=>{clipArea(ctx);ctx.clip(terrain);for(const mask of dry) ctx.clip(mask,'evenodd');},clipWater:ctx=>{clipArea(ctx);ctx.clip(water);}};
 })();

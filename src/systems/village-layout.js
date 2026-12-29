@@ -363,8 +363,9 @@ let VillageLayout = (() => {
     return inside;
   }
   function blocksGroundTap(art) {
+    if(this.containsArea&&!this.containsArea(point([art.x,art.y]))) return true;
     return this.waters.some(body=>contains(body,art.x,art.y))&&
-      ![...this.bridges,this.dock,this.stairs].some(deck=>onDeck(deck,art.x,art.y));
+      !(this.region?this.bridges:[...this.bridges,this.dock,this.stairs]).some(deck=>onDeck(deck,art.x,art.y));
   }
 
   function onDeck({near,far,halfWidth,endBuffer=12},x,y) {
@@ -418,7 +419,7 @@ let VillageLayout = (() => {
     const {width,depth,minX,minY=0,land,landAreas=[],waters,bridges,dock,stairs}=this;
     const ground=[land,...landAreas].map(polygon=>polygon.map(point));
     const polygons=[...ground,...waters.map(polygon=>polygon.map(point))];
-    const crossings=[...bridges,dock,stairs];
+    const crossings=this.region?bridges:[...bridges,dock,stairs];
     for(let y=minY;y<minY+depth;y+=step) {
       const v=y+step/2;
       const rows=polygons.map(polygon=>{
@@ -434,7 +435,10 @@ let VillageLayout = (() => {
       let start=null;
       for(let x=minX;x<=minX+width;x+=step) {
         const u=x+step/2;
-        const passable=x<minX+width&&(
+        const inArea=!(this.domain||this.holes?.length)||this.containsArea({x:u,y:v})&&
+          (u===minX+step/2||this.containsArea({x:u-.245,y:v}))&&this.containsArea({x:u+.245,y:v})&&
+          this.containsArea({x:u,y:v-.245})&&this.containsArea({x:u,y:v+.245});
+        const passable=x<minX+width&&inArea&&(
           landRows.some(row=>inside(row,u))&&!waterRows.some(row=>inside(row,u))||
           crossings.some(deck=>onDeck(deck,view.x+(u-v)*tileX,view.y+(u+v)*tileY)));
 

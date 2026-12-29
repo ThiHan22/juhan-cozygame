@@ -147,7 +147,8 @@ const VillageArt = (() => {
     ctx.globalAlpha*=item.opacity??1;
     if(item.flipX) {ctx.translate(2*x,0);ctx.scale(-1,1);}
     const animalFrame=item.animalFrame;
-    if(animalFrame&&VisualPacks.draw(ctx,animalFrame,x,y,{scale:animalFrame.scale})) {
+    if(animalFrame) {
+      VisualPacks.draw(ctx,animalFrame,x,y,{scale:animalFrame.scale});
       ctx.restore();
       return;
     }
@@ -263,7 +264,16 @@ const VillageArt = (() => {
     }
     return {textures:retained.size,estimatedBytes:memory,budgetBytes:retentionBudget,residentTextures,residentBytes,animalTextures,animalBytes};
   }
+  function releaseArea(keep) {
+    for(const [art,slot] of retained) {
+      if(keep.has(art)) continue;
+      retained.delete(art);
+      memory-=slot.bytes;
+      VisualPacks.release(art);
+    }
+    widths=null;
+  }
   const hasTexture=art=>!!retained.get(art)?.canvas;
 
-  return {place,bridgeBack,foregroundRail,picture,paintedBounds,riceReady,paddy,beginFrame,endFrame,textureStats,hasTexture};
+  return {place,bridgeBack,foregroundRail,picture,paintedBounds,riceReady,paddy,beginFrame,endFrame,textureStats,releaseArea,hasTexture};
 })();

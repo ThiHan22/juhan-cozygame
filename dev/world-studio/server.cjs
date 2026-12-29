@@ -52,7 +52,7 @@ async function readBody(req,limit=770000) {
 
 async function api(req,res,route) {
   if(req.method==='GET'&&route==='/studio/status') return json(res,200,owner.instance);
-  const sessionArea=/^\/studio\/session(?:\/([a-z]+))?$/.exec(route);
+  const sessionArea=/^\/studio\/session(?:\/([a-z-]+))?$/.exec(route);
   if(req.method==='GET'&&sessionArea) {
     const session=modules.world.session(sessionArea[1]);
     return session?json(res,200,session):json(res,404,{error:'Unknown World Studio area.'});
@@ -91,19 +91,28 @@ function playable(req,res,url) {
   if(req.method!=='GET') return json(res,405,{error:'The playable server is read-only.'});
   if(/^\/npc-frames\/[a-f0-9]{64}\.png$/.test(url.pathname)) return file(res,modules['npc-frames'].folder,url.pathname.split('/').at(-1));
   const draft=/^\/draft\/([a-f0-9-]{36})\/$/.exec(url.pathname)?.[1];
+  const publication=/^\/published\/([a-f0-9-]{36})\/$/.exec(url.pathname)?.[1];
   const world=modules.world;
+  if(publication&&!world.version(publication)) return json(res,404,{error:'Enable the map in World Overview or open an available publication.'});
   if(draft&&!world.previews.has(draft)) return json(res,404,{error:'This draft preview has expired. Open another preview from Studio.'});
   if(url.pathname==='/repository/') {
     const html=release.gameEntry.toString().replace('<head>','<head><base href="/"><script>globalThis.SweetHomeRepositoryPlaytest=true;</script>')
       .replace(/<script defer src="src\/main\.js[^"]*"><\/script>/,match=>'<script defer src="/preview-slot.js"></script>'+match);
     return send(res,200,types['.html'],html);
   }
-  if(draft||url.pathname==='/'||url.pathname==='/index.html') {
-    const id=draft??world.published();
+  if(draft||publication||url.pathname==='/'||url.pathname==='/index.html') {
+    const id=draft??publication??world.published();
     const bootstrap='<base href="/"><script defer src="/world-version/'+id+'.js"></script>';
     let html=release.gameEntry.toString().replace('<head>','<head>'+bootstrap);
-    if(draft) html=html.replace(/<script defer src="src\/main\.js[^"]*"><\/script>/,match=>'<script defer src="/preview-slot.js"></script>'+match);
+    if(publication) html=html.replace('<head>','<head><script>globalThis.SweetHomeRepositoryPlaytest=true;</script>');
+    if(draft||publication) html=html.replace(/<script defer src="src\/main\.js[^"]*"><\/script>/,match=>'<script defer src="/preview-slot.js"></script>'+match);
     return send(res,200,types['.html'],html);
+  }
+  const district=/^\/world-version\/(approved|[a-f0-9-]{36})\/(area-[a-z0-9-]{1,40})\.json$/.exec(url.pathname);
+  if(district) {
+    const version=world.version(district[1]),document=version?.road;
+    const payload=version?.maps?.[district[2]]??(!version?.network&&document?.connected&&model.partition(document,district[2]));
+    return payload?json(res,200,payload):json(res,404,{error:'This playable area is unavailable.'});
   }
   const version=/^\/world-version\/(approved|[a-f0-9-]{36})\.js$/.exec(url.pathname)?.[1];
   if(version) {
@@ -111,7 +120,13 @@ function playable(req,res,url) {
     if(document===undefined) return json(res,404,{error:'World version not found.'});
     const playtest=world.previews.has(version)?'globalThis.SweetHomeDraftPlaytest=true;':'';
     const scriptData=(name,data)=>'globalThis.'+name+'='+JSON.stringify(data).replaceAll('<','\\u003c')+';';
-    return send(res,200,types['.js'],playtest+scriptData('SweetHomeVillageData',document.road)+scriptData('SweetHomeAreaData',document.areas)+scriptData('SweetHomeDraftArea',document.start??null));
+    const connected=document.road?.connected;
+    const master=document.network?{areas:document.network.areas,pairs:document.network.pairs,
+      enabled:document.network.enabled,spawn:document.network.spawn}:connected;
+    const bootstrap=master?scriptData('SweetHomeConnections',master)+
+      scriptData('SweetHomeDistrictSource','/world-version/'+version+'/')+
+      scriptData('SweetHomeConnectedPreviewKey',version):'';
+    return send(res,200,types['.js'],playtest+bootstrap+scriptData('SweetHomeVillageData',connected?model.partition(document.road,'road'):document.road)+scriptData('SweetHomeAreaData',document.areas)+scriptData('SweetHomeDraftArea',document.start??null)+scriptData('SweetHomeDraftSpawn',document.spawn??null));
   }
   if(url.pathname==='/preview-slot.js') return send(res,200,types['.js'],release.preview);
   if(staticPath.test(url.pathname)) return gameAsset(res,url.pathname.slice(1));
@@ -167,9 +182,19 @@ process.on('exit',()=>owner?.release());
     area,openWorldStore({directory:path.join(directory,'areas',area),validateDocument:document=>
       document?.area===area?areas.schema(document):['Document belongs to another area.']}),
   ]));
+  const independentStores=new Map(Object.keys(model.independentMaps).map(id=>[id,openWorldStore({
+    directory:path.join(directory,'maps',id),validateDocument:document=>model.independentSchema(document,id),
+  })]));
+  const foundation=store.read().draft??store.read().versions.find(entry=>entry.id===store.read().current)?.document;
+  for(const [id,mapStore] of independentStores) {
+    const state=mapStore.read();
+    if(!state.draft) mapStore.saveDraft(model.independentDraft(id,foundation??undefined),state.draftRevision);
+  }
+  const networkStore=openWorldStore({directory:path.join(directory,'maps','network'),validateDocument:document=>
+    Array.isArray(document?.pairs)?[]:['Invalid map network.']});
   const frames=npcFrames(directory);
   const repo=settings.repositoryPublishing?repository({root,directory,sourceFrames:frames.folder}):null;
-  modules={'npc-frames':frames,world:world({store,areaStores,playOrigin,token,repository:repo,hasNpcFrame:id=>
+  modules={'npc-frames':frames,world:world({store,areaStores,independentStores,networkStore,playOrigin,token,repository:repo,hasNpcFrame:id=>
     frames.has(id)||fs.existsSync(path.join(root,frameDir,id+'.png'))})};
   console.log('Sweet Home World Studio  '+studioOrigin+'/');
   console.log('Isolated playable village  '+playOrigin+'/');

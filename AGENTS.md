@@ -48,3 +48,5 @@ Keep the Day 1 work catalog and rubbish tracking in `src/systems/housekeeping.js
 - Keep farm placement validation in `src/systems/farm-layout.js`. Preserve stable map object and farm tile IDs. Reuse the live navigation builder for placement checks, rebuild depth order on commit, and test production and pet state with a valid move. See [Farm Edit Mode](docs/FARM_EDIT_MODE.md).
 
 - Keep authored village geometry in `src/systems/scenes.js` and decorative schedules in `src/systems/village-life.js`. Keep source artwork and its generated frame manifest together with the extraction recipe. See [the living village](docs/LIVING_VILLAGE.md).
+
+- Follow the [Animal Design Standard](docs/ANIMAL_DESIGN_STANDARD.md) for new animal development. Reuse the shared controller for continuous roamers and load only their 24 approved walking frames. Keep destinations varied, connected and inside a collision-checked home territory. During an interaction or movement hold, freeze the exact walking frame, facing, position and scale. Preserve stable animal IDs, friendship and inventory transactions, and keep Lucky’s separate companion system.

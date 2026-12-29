@@ -14,7 +14,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## World Studio
 
-Open the Sweet Home World Studio desktop app or run `node dev/world-studio/manage.cjs open` from the game repository. The launcher opens the [local editor](http://127.0.0.1:4431/) and restarts an outdated instance of this project before opening the dashboard. The [World Studio guide](docs/PHASE_5_7_0A_WORLD_STUDIO.md) covers controls and playtesting. To deploy map edits, use [Publish to Git files](docs/WORLD_STUDIO_GIT_PUBLISHING.md), then commit and push in GitHub Desktop.
+Open the Sweet Home World Studio desktop app or run `node dev/world-studio/manage.cjs open` from the game repository. The launcher opens the [local editor](http://127.0.0.1:4431/) and restarts an outdated instance of this project before opening the dashboard. The [World Studio guide](docs/PHASE_5_7_0A_WORLD_STUDIO.md) covers controls and playtesting. The [Advanced World Builder guide](docs/ADVANCED_WORLD_BUILDER.md) covers scale, bounds, roads and water. The [Connected World guide](docs/CONNECTED_WORLD.md) explains area boundaries and portal pairs. To deploy map edits, use [Publish to Git files](docs/WORLD_STUDIO_GIT_PUBLISHING.md), then commit and push in GitHub Desktop.
 
 ## Start playing
 

@@ -124,3 +124,23 @@ test('static game reads the repository map and Developer Studio stays outside th
   assert(!/studio\.js|world-studio|preview-slot/.test(html));
   for(const entry of ['dev/','.world-studio/']) assert(file('.vercelignore').split(/\r?\n/).includes(entry));
 });
+
+test('connected publication packages one payload per district and reconstructs the editor source',t=>{
+  const {publish,target,root,repo}=fixture(t);
+  const road=model.empty(),site=model.base.arrivals.farmGate.points[0];
+  road.connected={areas:{'area-west':{name:'West garden',bounds:[-55,22,20,20]}},pairs:[],assignments:{}};
+  road.connected.pairs.push({id:'west',a:{area:'road',at:site,arrival:site,label:'Garden',reach:1.3,facing:'se'},
+    b:{area:'area-west',at:[-52,33],arrival:[-52,33],label:'Village',reach:1.3,facing:'sw'}});
+  road.added.push({id:'studio-west-home',asset:'village-final/buildings/house_teal_flowers',
+    patch:{at:model.project({x:-48,y:36})}});
+  const [status,result]=publish('road',road);
+  assert.equal(status,200,JSON.stringify(result.errors));
+  const packaged=decode(fs.readFileSync(target));
+  assert.match(packaged.districtRevision,/^[a-f0-9]{64}$/);
+  assert.equal(packaged.road.added.length,0);
+  assert.equal(packaged.road.connected.pairs[0].id,'west');
+  const district=JSON.parse(fs.readFileSync(path.join(root,'assets/world/areas',packaged.districtRevision,'area-west.json')));
+  assert.equal(district.added[0].id,'studio-west-home');
+  assert.equal(repo.read().bundle.road.added[0].id,'studio-west-home');
+  assert.equal(publish('road',road)[1].files.length,0);
+});

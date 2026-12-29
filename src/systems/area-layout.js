@@ -73,7 +73,7 @@ const AreaLayout = (() => {
   const keys=(value,allowed)=>record(value)&&Object.keys(value).every(key=>allowed.includes(key));
   const number=(value,min,max)=>Number.isFinite(value)&&value>=min&&value<=max;
   const pt=(value,min=-1,max=50)=>Array.isArray(value)&&value.length===2&&value.every(n=>number(n,min,max));
-  const empty=area=>({area,version:1,objects:{},added:[],paths:{},portals:{},ground:undefined,visuals:undefined,background:undefined,water:undefined,movement:undefined,light:undefined});
+  const empty=area=>({area,version:1,objects:{},added:[],paths:{},portals:{},ground:undefined,visuals:undefined,background:undefined,forest:undefined,showBounds:undefined,water:undefined,movement:undefined,light:undefined});
   function asset(area,id) {
     if(typeof id!=='string') return null;
     if(area!=='garden') return area==='house'||!Object.hasOwn(interiorAssets,id)?null:interiorAssets[id];
@@ -128,7 +128,9 @@ const AreaLayout = (() => {
     if(doc.water!==undefined&&!WaterSettings.valid(doc.water,area)) invalid.push('Invalid water settings.');
     const float=(value,min,max)=>value===undefined||number(value,min,max);
     if(!float(doc.light,0,1.5)||doc.background!==undefined&&(area!=='garden'||!EnvironmentPreview.validBackground(doc.background))||
-      doc.visuals!==undefined&&!EnvironmentPreview.valid(doc.visuals)) invalid.push('Invalid environment settings.');
+      doc.visuals!==undefined&&!EnvironmentPreview.valid(doc.visuals)||
+      doc.showBounds!==undefined&&(area!=='garden'||typeof doc.showBounds!=='boolean')||
+      doc.forest!==undefined&&(area!=='garden'||!EnvironmentPreview.validForest(doc.forest))) invalid.push('Invalid environment settings.');
     function validPatch(item,patch,create=false) {
       const possible=permissions(area,item);
       if(!keys(patch,['at','scale','deleted','replacement','flipX'])||!possible.movable||

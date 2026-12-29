@@ -162,12 +162,13 @@ function makeNavigation(width, depth, furniture, minX=0, minY=0) {
   const cells=cols*rows;
   let workspace;
 
-  function findPath(from, destination, other, interaction = null) {
+  function findPath(from, destination, other, interaction = null, allowedSegment) {
+    const canTravel=allowedSegment??((a,b)=>clearSegment(a,b,other));
     if(!interaction&&!canStand(destination.x,destination.y,other)) return null;
     const pointAt = index => ({ x: (index % cols + firstCol + .5) * step, y: (Math.floor(index / cols) + firstRow + .5) * step });
     const nearby = point => Math.hypot(point.x - destination.x, point.y - destination.y);
-    const goal = point => interaction ? canInteract(point,interaction,.045) : nearby(point) <= .25 && clearSegment(point,destination,other);
-    if (!interaction && clearSegment(from, destination, other)) return [destination];
+    const goal = point => interaction ? canInteract(point,interaction,.045) : nearby(point) <= .25 && canTravel(point,destination);
+    if (!interaction && canTravel(from,destination)) return [destination];
     if (goal(from)) return [];
 
     // Keep one workspace per map. Repeated clicks reuse the arrays, while
@@ -189,7 +190,7 @@ function makeNavigation(width, depth, furniture, minX=0, minY=0) {
       for (let x = Math.max(0, startCol - 2); x <= Math.min(cols - 1, startCol + 2); x++) {
         const index = y * cols + x;
         const p = pointAt(index);
-        if (!clearSegment(from, p, other)) continue;
+        if (!canTravel(from,p)) continue;
         previous[index]=-1;
         scores[index] = Math.hypot(p.x - from.x, p.y - from.y);
         enqueue(index,scores[index],p);
@@ -208,7 +209,7 @@ function makeNavigation(width, depth, furniture, minX=0, minY=0) {
         let start = from;
         for (let i = 0; i < result.length; i++) {
           let end = i;
-          while (end + 1 < result.length && clearSegment(start, result[end + 1], other)) end++;
+          while (end + 1 < result.length && canTravel(start,result[end+1])) end++;
           start = result[end];
           waypoints.push(start);
           i = end;
@@ -223,7 +224,7 @@ function makeNavigation(width, depth, furniture, minX=0, minY=0) {
         const cost = scores[current] + step * Math.hypot(dx, dy);
         if (cost >= scores[next]) continue;
         const point=pointAt(next);
-        if(!clearSegment(p,point,other)) continue;
+        if(!canTravel(p,point)) continue;
         scores[next] = cost;
         previous[next] = current;
         enqueue(next,cost,point);

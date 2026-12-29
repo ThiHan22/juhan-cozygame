@@ -51,9 +51,10 @@ const VillageNPCs = (() => {
     'village-market':'Trade at the vegetable market',
   };
 
-  function place(project,placement={}) {
-    return roster.map(original=>{
+  function place(project,placement={},worldScale,cast) {
+    return (cast?roster.filter(actor=>cast.includes(actor.id)):roster).map(original=>{
       const npc={...original,...placement[original.id]};
+      if(worldScale||npc.scale!==undefined) npc.height*=VillageDocument.factor(worldScale,VillageDocument.residentGroup(npc.id),npc.scale);
       const {x,y}=project(npc.at);
       const service=project(npc.interaction??npc.at);
       const art=SweetHomePackData.assets[npc.asset];

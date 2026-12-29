@@ -176,7 +176,8 @@ const WorldLighting = (() => {
   function waterResponse(look,zone,x,y) {
     if(!look.livingWater) return {reflection:1,animation:true};
     const name=zone==='garden'?'pond':
-      ['pond','stream','river'].find(id=>VillageLayout.contains(VillageLayout[id],x,y))??'river';
+      (VillageLayout.waterFeatures?.find(body=>VillageLayout.contains(body.polygon,x,y))?.kind??
+        ['pond','stream','river'].find(id=>VillageLayout.contains(VillageLayout[id],x,y))??'river');
     return WaterSettings.resolve(look.livingWater.config,zone,name);
   }
 

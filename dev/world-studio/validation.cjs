@@ -15,14 +15,16 @@ for(const script of engine) script.runInContext(scope);
 const model=vm.runInContext('VillageDocument',scope);
 const scenes=vm.runInContext('WorldScenes',scope);
 const makeNavigation=vm.runInContext('makeNavigation',scope);
+const VillageLife=vm.runInContext('VillageLife',scope);
+const ResidentMotion=vm.runInContext('ResidentMotion',scope);
 const approvedIds=new Set(model.base.furniture.map(item=>item.id));
 const original=scenes.maps.road;
 
-function inspect(document,{deep=true}={}) {
+function inspect(document,{deep=true,previousEdges,areas:areaDocs}={}) {
   const errors=model.schema(document);
   const warnings=[],issues=[];
   if(errors.length) return {ok:false,errors:[...errors],warnings,checks:[]};
-  const layout=model.compile(document);
+  const layout=model.compile(model.partition(document,'road'));
   const {road,animals,residents}=scenes.createRoad(layout);
   const checks=[];
   const byId=new Map(road.furniture.map(item=>[item.id,item]));
@@ -57,11 +59,74 @@ function inspect(document,{deep=true}={}) {
     }
   }
   const origin=([x,y])=>layout.point([x,y]);
+  const previousBounds=previousEdges&&model.validEdges(previousEdges)?previousEdges:model.empty().edges;
+  const shrinking=Object.keys(previousBounds).some(key=>document.edges[key]<previousBounds[key]);
+  if(shrinking) {
+    const prior=model.dimensions(previousBounds);
+    const left=model.base.minX-previousBounds.west,top=model.base.minY-previousBounds.north;
+    const fitsBefore=({x,y})=>x>=left&&x<=left+prior.width&&y>=top&&y<=top+prior.depth;
+    const lost=points=>points.some(at=>{const p=origin(at);return fitsBefore(p)&&!road.inBounds(p.x,p.y);});
+    const checkContent=(features,label)=>features.forEach(({id,nodes})=>{
+      if(lost(nodes)) report('error',label+' '+id+' would be cropped.','Move the feature inward or keep the previous edge.',id,id,null);
+    });
+    checkContent(layout.paths.map((path,i)=>({id:path.id??'road-'+i,nodes:path.points})),'Road');
+    checkContent((layout.waterFeatures??[]).filter(body=>body.id.startsWith('water-')||document.waterBodies?.[body.id]?.width)
+      .map(body=>({id:body.id,nodes:body.polygon})),'Water body');
+    checkContent(document.ground.concat(document.blocked).map(([x,y,w,d],i)=>({id:'terrain-'+i,nodes:
+      [[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([x,y])=>model.project({x,y}))})),'Terrain patch');
+    checkContent(residents.map(({npc})=>({id:npc.id,nodes:[npc.at,npc.home,npc.spawn,npc.interaction,
+      ...(npc.waypoints??[])].filter(Boolean)})),'Resident');
+    checkContent(animals.map(site=>({id:site.id,nodes:[site.at,site.metadata?.interaction].filter(Boolean)})),'Animal');
+    for(const item of road.furniture) {
+      if(!item.at||item.id==='river-boat') continue;
+      const corners=[[item.x,item.y],[item.x+item.w,item.y],[item.x+item.w,item.y+item.d],[item.x,item.y+item.d]]
+        .map(([x,y])=>model.project({x,y}));
+      if(lost(corners)) report('error','Map edge would crop the footprint of '+item.id+'.','Keep the previous edge or move the object farther inward.',item.id,describe(item.id));
+    }
+  }
   const inWater=at=>layout.waters.some(poly=>layout.contains(poly,...at));
+  const land=at=>{const {x,y}=origin(at);return road.inBounds(x,y)&&road.canStand(x,y);};
+  for(const path of layout.paths.filter(path=>path.id&&Number(path.id.slice(5))>=model.base.paths.length)) {
+    if(!path.nodes.every(at=>{const {x,y}=origin(at);return road.inBounds(x,y);})) {
+      report('error',path.id+' has a control point outside the map.','Move the point inward or expand that edge.',path.id,path.id);
+    } else if(!path.points.some(land)) {
+      report('warning',path.id+' has no usable land segment.','Connect the road to dry land or a bridge approach.',path.id,path.id);
+    } else if(deep&&entry&&!path.points.filter(land).filter((_,i,n)=>i%(Math.max(1,Math.floor(n.length/5)))===0).some(at=>road.findPath(entry,origin(at))!==null)) {
+      report('warning',path.id+' is disconnected from the Farmyard entrance.','Connect it to the existing road network.',path.id,path.id);
+    }
+  }
+  if(document.waterBodies) {
+    if(!inWater(model.project(layout.fishingWater))) report('error','The river fishing spot is outside water.',
+      'Restore water at the fishing location or realign the existing dock.','river-fishing','River fishing','village-dock');
+    for(const deck of layout.bridges) {
+      const waterAt=t=>inWater(deck.near.map((n,i)=>n+(deck.far[i]-n)*t));
+      if(waterAt(.08)||waterAt(.92)||![.25,.5,.75].some(waterAt)) {
+        report('warning',deck.id+' does not span dry approaches on both banks.',
+          'Align the deck across the water, with both ends on dry ground.',deck.id,describe(deck.id));
+      }
+    }
+    for(const site of animals.filter(site=>site.sprite==='duck_white'||site.sprite==='duck_brown'||site.sprite==='duckling')) {
+      if(inWater(site.at)) report('warning',site.id+' is on water but has no active swim route.',
+        'Keep the current spawn on land. Mark a separate water habitat for future swimming.',site.id,site.id,'animal:'+site.id);
+    }
+  }
   function warnGround(id,pointName,at,name,location) {
     const {x,y}=origin(at);
     if(!road.canStand(x,y)) report('warning',id+' '+pointName+' is on blocked ground or water.',
       'Move the '+pointName+' onto nearby walkable ground.',id,name,location);
+  }
+  const worldEdit=Boolean(document.waterBodies||document.expandedGround||document.worldScale||Object.keys(document.roads).length);
+  if(worldEdit&&deep) {
+    const motion=ResidentMotion.create(residents,road,{bridges:layout.bridges,portals:road.objects.filter(site=>site.kind==='portal')});
+    for(const actor of motion.actors) {
+      const npc=actor.entry.npc;
+      for(const kind of new Set(Object.values({...ResidentMotion.stops,...actor.config.schedule}))) {
+        const blocked=[];
+        ResidentMotion.route(motion,actor,kind,blocked);
+        if(blocked.length) report('warning',npc.id+' cannot complete the '+kind+' route.',
+          'Check the route, the destination and the movement boundary.',npc.id,npc.name,'npc:'+npc.id);
+      }
+    }
   }
   for(const {npc} of residents) {
     warnGround(npc.id,'standing point',npc.at,npc.name,'npc:'+npc.id);
@@ -72,6 +137,16 @@ function inspect(document,{deep=true}={}) {
     if(site.medium==='water') {
       if(!inWater(site.at)) report('warning',site.id+' is outside water.','Move this animal back within its water habitat.',site.id,site.id,'animal:'+site.id);
     } else if(site.medium==='ground') warnGround(site.id,'position',site.at,site.pet?.name??site.id,'animal:'+site.id);
+    if(deep&&worldEdit&&site.roam?.continuous) {
+      const home=origin(site.at);
+      const candidates=VillageLife.roamingDestinations(road,home,site.roam);
+      const required=Math.max(2,site.roam.destinations?.length??0);
+      let accessible=0;
+      for(const destination of candidates) if(road.findPath(home,destination)!==null&&++accessible===required) break;
+      if(accessible<required) report('warning',
+        site.pet.name+' has limited reachable roaming destinations.','Review the territory and reconnect the routes on dry ground.',
+        site.id,site.pet.name,'animal:'+site.id);
+    }
     if(site.target&&site.metadata?.interaction) warnGround(site.id,'interaction',site.metadata.interaction,site.pet?.name??site.id,'animal:'+site.id);
   }
   for(const item of road.furniture) {
@@ -87,10 +162,183 @@ function inspect(document,{deep=true}={}) {
     }
     if(approvedIds.has(item.id)&&original.inBounds(item.x,item.y)&&!road.inBounds(item.x,item.y)) report('error','Map edge would crop '+item.id+'.','Expand this map edge or move the object inward.',item.id,describe(item.id));
   }
+  if(document.connected) {
+    const connection=inspectConnections(document,road,areaDocs);
+    for(const issue of connection.errors) report('error',issue,'Move the endpoint or arrival onto nearby connected dry ground.');
+    checks.push(...connection.checks);
+    for(const warning of connection.warnings) report('warning',warning,'Review inherited positions and routes in the Inspector.');
+  }
   return {ok:!errors.length,errors:[...errors],warnings,checks,issues,routeMs:Math.round(performance.now()-started)};
 }
 
 const areas=vm.runInContext('AreaLayout',scope);
+function inspectConnections(doc,road,areaDocs={}) {
+  const errors=[],checks=[],warnings=[],world=doc.connected;
+  if(!world) return {errors,checks,warnings};
+  const cuts=Object.entries(world.areas).filter(([,area])=>area.parent);
+  const master=cuts.length?model.compile(doc,{master:true}):null;
+  const original=master?scenes.createRoad(master,{defer:true}):null;
+  const scene={road,garden:scenes.inspectGarden(areas.compile('garden',areaDocs)),
+    house:makeNavigation(house.width,house.depth,areas.compile('house',areaDocs))};
+  for(const id of Object.keys(world.areas)) {
+    const layout=model.compile(model.partition(doc,id));
+    const region=scenes.createRoad(layout);
+    scene[id]=region.road;
+    const localPortals=model.links(world,id);
+    const reachable=(at,nav=region.road)=>{
+      const {x,y}=layout.point(at);
+      return nav.canStand(x,y);
+    };
+    for(const {npc} of region.residents) {
+      const places=[npc.at,npc.home,npc.interaction,npc.motion?.work,...(npc.waypoints??[])].filter(Boolean);
+      const message=npc.name+' has a blocked position or routine waypoint in '+world.areas[id].name+'.';
+      const blockedPlaces=places.filter(at=>!reachable(at));
+      const newTerrain=world.areas[id].parent&&original;
+      const inherited=blockedPlaces.length>0&&newTerrain&&blockedPlaces.every(at=>{
+        const {x,y}=layout.point(at);
+        return model.regionAt(doc,at)===id&&!original.road.canStand(x,y);
+      });
+      if(blockedPlaces.length) (inherited?warnings:errors).push(message);
+      if(!blockedPlaces.length||inherited) {
+        const actor=ResidentMotion.create(region.residents,region.road).actors.find(entry=>entry.entry.npc.id===npc.id);
+        if(actor) for(const kind of new Set(Object.values({...ResidentMotion.stops,...actor.config.schedule}))) {
+          const blocked=[];
+          ResidentMotion.route({map:region.road,bridges:layout.bridges,portals:localPortals},actor,kind,blocked);
+          if(blocked.length) {
+            let previous=[];
+            if(newTerrain) {
+              const baseline=original.residents.find(entry=>entry.npc.id===npc.id);
+              if(baseline) {
+                const old=ResidentMotion.create([baseline],original.road,{bridges:master.bridges,portals:master.portals});
+                if(old.actors.length) ResidentMotion.route(old,old.actors[0],kind,previous);
+              }
+            }
+            (previous.length?warnings:errors).push(npc.name+' cannot complete the '+kind+' route in '+world.areas[id].name+'.');
+          }
+        }
+      }
+    }
+    for(const site of region.animals.filter(site=>site.pet||site.medium==='ground')) {
+      if(!reachable(site.at)||site.metadata?.interaction&&!reachable(site.metadata.interaction)) {
+        errors.push((site.pet?.name??site.id)+' has an unsafe position or care point in '+id+'.');
+      } else if(site.roam?.continuous) {
+        const origin=layout.point(site.at);
+        const wanted=Math.max(2,site.roam.destinations?.length??0);
+        let routes=0;
+        for(const destination of VillageLife.roamingDestinations(region.road,origin,site.roam)) {
+          if(region.road.findPath(origin,destination)!==null&&++routes===wanted) break;
+        }
+        if(routes<wanted) errors.push(site.pet.name+' needs reachable dry roaming destinations in '+id+'.');
+      }
+    }
+  }
+  for(const [id,nav] of Object.entries(scene)) {
+    const endpoints=world.pairs.flatMap(pair=>[pair.a,pair.b]).filter(endpoint=>endpoint.area===id);
+    const origin=id==='road'?scenes.arrival('road','farmGate',null,road):id==='garden'?scenes.arrival('garden','roadGate',null,nav):
+      id==='house'?scenes.arrival('house','entry',null,nav):endpoints[0]&&{x:endpoints[0].arrival[0],y:endpoints[0].arrival[1]};
+    for(const endpoint of endpoints) {
+      const {at,arrival,reach,label}=endpoint;
+      const target={x:at[0],y:at[1],reach};
+      const landing={x:arrival[0],y:arrival[1]};
+      if(!origin||!nav.canStand(...at)||!nav.canStand(...arrival)||!nav.canInteract(landing,target)||
+        nav.findPath(origin,target,null,target)===null) errors.push(label+' in '+id+' has an unsafe or unreachable entrance or arrival.');
+      else checks.push(label+' in '+id);
+    }
+    if(model.validAreaId(id)&&!scenes.routePortal(Object.fromEntries(Object.keys(scene).map(key=>[key,
+      [...(scenes.portals[key]??[]),...model.links(world,key)]])),'road',id)) errors.push(world.areas[id].name+' has no connection to Village Road.');
+  }
+  const points=(nodes,id)=>nodes.every(at=>model.foundation(world,model.regionAt(doc,at))===id);
+  for(const [id,patch] of Object.entries(world.assignments)) {
+    const at=model.actorAnchor(doc,id)??doc.objects[id]?.at??doc.added.find(entry=>entry.id===id)?.patch.at??model.base.furniture.find(item=>item.id===id)?.at;
+    let current=at&&model.regionAt(doc,at);
+    while(current&&current!==patch) current=world.areas[current]?.parent;
+    if(!current) errors.push(id+' is outside its assigned area.');
+  }
+  for(const [id,feature] of [...Object.entries(doc.roads).filter(([key])=>Number(key.slice(5))>=model.base.paths.length),
+    ...Object.entries(doc.waterBodies??{}).filter(([key])=>key.startsWith('water-'))]) {
+    if(!feature.deleted&&!points(feature.nodes,model.foundation(world,model.regionAt(doc,feature.nodes[0])))) errors.push(id+' crosses an area boundary. Continue it with a separate feature on the other side.');
+  }
+  if(cuts.length) {
+    const owner=at=>model.regionAtTile(world,at);
+    const scope=point=>model.regionAt(doc,point);
+    for(const site of master.portals) {
+      if(site.to!=='road') continue;
+      if(!master.arrivals[site.arrival]?.points.some(([x,y])=>owner({x,y})===owner(site))) {
+        errors.push(site.label+' would lose its existing arrival. Keep the entrance and an arrival on the same side of the cut.');
+      }
+    }
+    for(const deck of [...master.bridges,master.dock,master.stairs]) {
+      if([deck.object.at,deck.near,deck.far].some(point=>scope(point)!=='road')&&
+        [deck.object.at,deck.near,deck.far].some(point=>world.areas[scope(point)]?.parent)) {
+        errors.push('Keep '+deck.id+' and both approaches in Village Road.');
+      }
+    }
+    if(owner(master.homePortal)!=='road'||!master.arrivals.farmGate.points.every(([x,y])=>owner({x,y})==='road')) {
+      errors.push('Keep the Farmyard entrance and arrivals in Village Road.');
+    }
+    for(const parent of new Set(cuts.map(([,area])=>area.parent))) {
+      const nav=scene[parent];
+      const inParent=point=>{
+        let id=owner(point);
+        for(let index=0;id&&index<=cuts.length;index++,id=world.areas[id]?.parent) if(id===parent) return true;
+        return false;
+      };
+      if(nav&&breaksConnection(nav,original.road,inParent)) {
+        errors.push('This split disconnects walkable ground in '+(world.areas[parent]?.name??'Village Road')+'. Leave a wider path around the new boundary.');
+      }
+    }
+    // Check residents and care points on the remaining side as well.
+    const remaining=scenes.createRoad(model.compile(model.partition(doc,'road')),{defer:true});
+    for(const {npc} of remaining.residents) {
+      for(const at of [npc.at,npc.home,npc.interaction,npc.motion?.work,...(npc.waypoints??[])].filter(Boolean)) {
+        if(world.areas[scope(at)]?.parent&&owner(master.point(at))!=='road') {
+          errors.push(npc.name+' has a saved activity point across the split. Keep the routine in one area.');break;
+        }
+      }
+    }
+    for(const pet of remaining.animals.filter(site=>site.pet)) {
+      if(pet.metadata?.interaction&&world.areas[scope(pet.metadata.interaction)]?.parent) {
+        errors.push(pet.pet.name+' has a care point across the split.');
+      }
+    }
+  }
+  return {errors,checks,warnings};
+}
+
+// Compare walkable components with the same grid and collision checks before
+// and after a cut. Ignore tiny isolated samples beside existing obstacles.
+function breaksConnection(current,original,includes) {
+  const pitch=1.25,width=Math.ceil(current.width/pitch),depth=Math.ceil(current.depth/pitch);
+  const points=Array.from({length:width*depth},(_,i)=>({
+    x:current.minX+(i%width+.5)*pitch,y:current.minY+(Math.floor(i/width)+.5)*pitch,
+  }));
+  function components(nav,predicate) {
+    const labels=new Int32Array(points.length);
+    const open=points.map(point=>predicate(point)&&nav.canStand(point.x,point.y));
+    let component=0;
+    for(let i=0;i<points.length;i++) {
+      if(labels[i]||!open[i]) continue;
+      labels[i]=++component;
+      const queue=[i];
+      for(let j=0;j<queue.length;j++) {
+        const cell=queue[j],x=cell%width;
+        const steps=[cell-width,cell+width,...(x>0?[cell-1]:[]),...(x<width-1?[cell+1]:[])];
+        for(const next of steps) if(open[next]&&!labels[next]&&nav.clearSegment(points[cell],points[next])) {
+          labels[next]=component;queue.push(next);
+        }
+      }
+    }
+    return labels;
+  }
+  const before=components(original,includes),after=components(current,()=>true),groups=new Map();
+  for(let i=0;i<points.length;i++) if(before[i]&&after[i]) {
+    const row=groups.get(before[i])??new Map();
+    row.set(after[i],(row.get(after[i])??0)+1);
+    groups.set(before[i],row);
+  }
+  return [...groups.values()].some(row=>[...row.values()].filter(size=>size>=6).length>1);
+}
+
 const house=vm.runInContext('House',scope);
 function inspectArea(doc,documents={}) {
   const errors=[...areas.schema(doc)],warnings=[],checks=[];

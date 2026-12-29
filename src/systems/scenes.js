@@ -2,13 +2,26 @@
 
 const WorldScenes = (() => {
   const names={house:'House',garden:'Farmyard',road:'Village Road'};
-  function exteriorMap({width,depth,minX=0,minY=0,view,furniture,objects,tools,obstacles=[]}) {
+  function exteriorMap({width,depth,minX=0,minY=0,view,furniture,objects,tools,obstacles=[],terrainCollision}) {
     const project=(x,y,z=0)=>({x:view.x+(x-y)*House.view.tileX,y:view.y+(x+y)*House.view.tileY-z});
     const unproject=(x,y)=>({
       x:((x-view.x)/House.view.tileX+(y-view.y)/House.view.tileY)/2,
       y:((y-view.y)/House.view.tileY-(x-view.x)/House.view.tileX)/2,
     });
-    return {width,depth,minX,minY,view,furniture,objects,tools,project,unproject,...makeNavigation(width,depth,[...furniture,...obstacles],minX,minY)};
+    const area={width,depth,minX,minY,view,furniture,objects,tools,project,unproject};
+    const navigation=()=>makeNavigation(width,depth,[...furniture,...obstacles,...(terrainCollision?.()??[])],minX,minY);
+    if(!terrainCollision) return Object.assign(area,navigation());
+    // Keep the map metadata available to saves and portals. Build the area's
+    // navigation only when a stand, route or interaction query needs it.
+    let nav;
+    const ready=()=>nav??=navigation();
+    area.byId=Object.fromEntries(furniture.map(item=>[item.id,item]));
+    area.inBounds=(x,y,margin=0)=>x>=minX+margin&&y>=minY+margin&&
+      x<=minX+width-margin&&y<=minY+depth-margin;
+    for(const key of ['center','distance','reach','canStand','nearbyStanding','canInteract','clearSegment','findPath','reindexCollision']) {
+      area[key]=(...args)=>ready()[key](...args);
+    }
+    return area;
   }
 
   const cottage={id:'cottage',type:'cottage',x:1.35,y:1.45,w:14,d:12,doorX:7.35,veranda:1.55};
@@ -131,7 +144,7 @@ const WorldScenes = (() => {
       {id:'house-door',x:7.35,y:14.72,label:'Go inside the house',bubble:46,kind:'portal',to:'house',arrival:'entry',symbol:'house',touch:[{x:6.42,y:11.88,w:1.86,d:1.72,z:104,base:8},{x:6.24,y:13.44,w:2.22,d:1.24,z:32}]},
       {id:gate.id,x:13.30,y:21.42,label:'Road to Village',bubble:39,kind:'portal',to:'road',arrival:'farmGate',symbol:'gate',touch:[{...gate,y:gate.y-.40,d:.74,z:71}]},
     ],
-    road:[VillageLayout.homePortal],
+    road:[VillageLayout.homePortal,...VillageLayout.portals.filter(portal=>portal.to!=='road')],
   };
   const arrivals={
     house:{entry:{facing:'ne',points:[[5.58,House.depth-1.09],[6.22,House.depth-.82],[5.39,House.depth-1.66]]}},
@@ -174,7 +187,7 @@ const WorldScenes = (() => {
     const doc=documents?.garden;
     layout.garden.ground=doc?.ground??[];
     layout.garden.paths=approvedPaths.map((path,index)=>doc?.paths?.[index]?[doc.paths[index].nodes,doc.paths[index].width]:path);
-    for(const portal of portals.garden) [portal.x,portal.y]=doc?.portals?.[portal.id]??portalLocations[portal.id];
+    for(const portal of portals.garden) if(!portal.landing) [portal.x,portal.y]=doc?.portals?.[portal.id]??portalLocations[portal.id];
   }
   const gardenView={x:1070,y:211,width:2420,height:1436,frame:{x:1170,y:587,width:1690,height:902},
     bounds:{x:1187,y:743,width:2340,height:1290}};
@@ -201,16 +214,25 @@ const WorldScenes = (() => {
       ...Repair.tasks,
     ],
   });
-  function createRoad(layout) {
-    const residents=VillageNPCs.place(layout.point,layout.residents);
-    const animals=VillageLife.place(layout.point,layout.animalPlacement);
+  function createRoad(layout,{defer=false}={}) {
+    const residents=VillageNPCs.place(layout.point,layout.residents,layout.worldScale,layout.cast?.residents);
+    const animals=VillageLife.place(layout.point,layout.animalPlacement,layout.worldScale,layout.cast?.animals);
     const road=exteriorMap({
       ...layout,tools:[{id:'hands',label:'Hands',key:'1'},{id:'rod',label:'Fishing rod',key:'2'}],
       furniture:[...layout.furniture,...residents.map(entry=>entry.artItem),...animals.filter(VillageLife.staticGround).map(site=>site.artItem)],
-      obstacles:[...layout.collision(),...(layout.blockedAreas??[])],
-      objects:[layout.homePortal,...targetsFor(layout),...layout.portals.map(portal=>({...portal})),...layout.notes,...residents.map(entry=>entry.item),...animals.flatMap(site=>site.target?[site.target]:[])],
+      obstacles:layout.blockedAreas??[],terrainCollision:()=>layout.collision(),
+      objects:[...(layout.homePortal?[layout.homePortal]:[]),...targetsFor(layout),...layout.portals.map(portal=>({...portal})),...layout.notes,...residents.map(entry=>entry.item),...animals.flatMap(site=>site.target?[site.target]:[])],
     });
-    road.arrivals=resolveRoadApproaches(layout,road);
+    let resolved;
+    road.region=layout.region;
+    road.fishingWater=layout.fishingWater;
+    road.prepare=()=>resolved??=resolveRoadApproaches(layout,road);
+    Object.defineProperty(road,'arrivals',{enumerable:true,get:road.prepare});
+    if(!defer) road.prepare();
+    road.onRoamingLand=point=>{
+      const {x,y}=road.project(point.x,point.y);
+      return !layout.waters.some(body=>layout.contains(body,x,y));
+    };
     return {road,residents,animals};
   }
   function resolveRoadApproaches(layout,road) {
@@ -257,14 +279,108 @@ const WorldScenes = (() => {
     }
     return arrivals;
   }
-  const {road,animals,residents}=createRoad(VillageLayout);
+  const {road,animals,residents}=createRoad(VillageLayout,{defer:true});
   const maps={house:House,garden,road};
-  const resourceSites={garden:PlantResources.sitesFor(garden),road:PlantResources.sitesFor(road)};
-  const plants={...resourceSites.garden,...resourceSites.road};
-  for(const [zone,sites] of Object.entries(resourceSites)) for(const site of Object.values(sites)) {
-    maps[zone].objects.push(site.ready);
-    if(site.fallen) maps[zone].objects.push(site.fallen);
+  const master=globalThis.SweetHomeConnections??globalThis.SweetHomeVillageData?.connected;
+  const originalRoad=VillageLayout;
+  let activeArea='road',activeRoad={road,animals,residents};
+  const linksFor=id=>master?VillageDocument.links(master,id):[];
+  if(master) {
+    for(const id of ['house','road']) if(master.names?.[id]) names[id]=master.names[id];
+    for(const id of ['house','garden','road']) {
+      const authored=linksFor(id);
+      if(id!=='house') maps[id].objects.push(...authored);
+      portals[id].push(...authored);
+    }
+    for(const [id,area] of Object.entries(master.areas)) {
+      names[id]=area.name;
+      portals[id]=linksFor(id);
+    }
   }
+  const mapEnabled=id=>!master?.enabled||master.enabled[id==='garden'?'house':id]===true;
+  const portalEnabled=item=>item?.kind!=='portal'||mapEnabled(item.to);
+  for(const [id,items] of Object.entries(portals)) {
+    portals[id]=items.filter(portalEnabled);
+    if(master?.enabled&&maps[id]?.objects) maps[id].objects=maps[id].objects.filter(portalEnabled);
+  }
+  function recoverLocation(record,index=0) {
+    const spawn=master?.spawn?.[index];
+    if(!spawn) return record;
+    if(!record||!mapEnabled(record.district??record.zone)) {
+      return {...record,zone:spawn.zone,district:spawn.district,x:spawn.x,y:spawn.y,facing:spawn.facing,
+        sleeping:false,rest:null,action:null};
+    }
+    return record;
+  }
+  const worldArea=id=>Object.hasOwn(master?.areas??{},id);
+  function savedDistrict(record) {
+    if(record?.zone!=='road'||!Number.isFinite(record.x)||!Number.isFinite(record.y)) return undefined;
+    const current=worldArea(record.district)?record.district:'road';
+    if(!master) return current==='road'?undefined:current;
+    const located=VillageDocument.regionAtTile(master,record);
+    for(let id=located;id;id=master?.areas?.[id]?.parent) if(id===current) return located==='road'?undefined:located;
+    return current==='road'?undefined:current;
+  }
+  const labelFor=id=>names[id]??id;
+  async function prepareArea(id,landing) {
+    if(!mapEnabled(id)) throw Error('This map is disabled.');
+    if(!worldArea(id)) {
+      const destination=id==='road'?road:maps[id];
+      if(landing&&destination) {
+        const nearby=destination.furniture.filter(item=>item.asset&&Math.hypot(item.x-landing.x,item.y-landing.y)<13);
+        const gates=(portals[id]??[]).map(item=>item.portalArt).filter(Boolean);
+        await VisualPacks.preload([...new Set([...nearby.map(item=>item.asset),...gates])].map(VisualPacks.get).filter(Boolean));
+      }
+      return null;
+    }
+    const source=globalThis.SweetHomeDistrictSource;
+    const document=source?await fetch(source+encodeURIComponent(id)+'.json').then(response=>{
+      if(!response.ok) throw Error('Area data is unavailable.');
+      return response.json();
+    }):VillageDocument.partition(globalThis.SweetHomeVillageData,id);
+    const layout=VillageDocument.compile(document),data=createRoad(layout);
+    data.road.objects.push(...linksFor(id));
+    data.road.objects=data.road.objects.filter(portalEnabled);
+    const assets=[...new Set([...data.road.furniture,...data.animals.map(site=>site.artItem)].map(item=>item.asset).concat(data.road.objects.map(item=>item.portalArt)).filter(Boolean))];
+    const residentFrames=ResidentMotion.create(data.residents,data.road).actors.flatMap(actor=>actor.images);
+    const animalFrames=VillageLife.create(data.animals,data.road).roamers.flatMap(actor=>actor.images);
+    await VisualPacks.preload([...assets.map(VisualPacks.get).filter(Boolean),...residentFrames,...animalFrames]);
+    return {layout,...data};
+  }
+  function activateArea(id,prepared) {
+    const next=worldArea(id)?id:'road';
+    if(next===activeArea) return false;
+    if(next==='road') {
+      VillageLayout=originalRoad;
+      activeRoad={road,animals,residents};
+    } else {
+      if(!prepared) return false;
+      VillageLayout=prepared.layout;
+      activeRoad=prepared;
+    }
+    activeArea=next;
+    maps.road=activeRoad.road;
+    resourceSites.road=next==='road'?originalRoadResources:attachResources(activeRoad.road);
+    Object.assign(plants,resourceSites.road);
+    return true;
+  }
+  const areaId=()=>activeArea;
+  const baseRoad=()=>road;
+
+  function attachResources(map) {
+    const sites=PlantResources.sitesFor(map);
+    for(const site of Object.values(sites)) {
+      map.objects.push(site.ready);
+      if(site.fallen) map.objects.push(site.fallen);
+    }
+    return sites;
+  }
+  const originalRoadResources=attachResources(road);
+  const resourceSites={garden:attachResources(garden),road:originalRoadResources};
+  const knownPlants=Object.fromEntries((typeof VillageDocument==='undefined'?originalRoad:VillageDocument.base).furniture.filter(item=>
+    item.type==='tropical'&&Object.hasOwn(PlantResources.species,item.species)).map(item=>[item.id,item]));
+  const plants={...resourceSites.garden,...resourceSites.road};
+  for(const [id,site] of Object.entries(knownPlants)) plants[id]??=site;
   const movableTypes=new Set(['doghouse','tropical','landscape-plant','outdoor-pot','production']);
   const movable=Object.fromEntries(gardenFurniture.filter(item=>movableTypes.has(item.type)).map(item=>[item.id,item]));
   const originalPositions=Object.fromEntries(Object.values(movable).map(({id,x,y})=>[id,{x,y}]));
@@ -297,10 +413,45 @@ const WorldScenes = (() => {
     return makeNavigation(garden.width,garden.depth,[...furniture.filter(item=>item.type!=='plot')
       .map(item=>({...item,blocks:item.equipment?undefined:item.blocks})),...gardenObstacles]);
   }
-  const nextPortal=(from,to)=>portals[from].find(item=>item.to===to)??portals[from][0];
+  // Area links are keyed by actual portal and arrival IDs. Intra-area shortcuts
+  // remain playable but do not count as edges for inter-area routing.
+  function routePortal(links,from,to,rank=()=>0) {
+    if(from===to) return null;
+    const known=new Set([from]),queue=[{area:from,first:null}];
+    const sorted=[...(links[from]??[])].map(portal=>({portal,cost:portal.to===from?Infinity:rank(portal)}))
+      .filter(entry=>Number.isFinite(entry.cost)).sort((a,b)=>a.cost-b.cost);
+    for(const entry of queue) {
+      const exits=entry.first?(links[entry.area]??[]):sorted.map(({portal})=>portal);
+      for(const exit of exits) {
+        if(known.has(exit.to)) continue;
+        const first=entry.first??exit;
+        if(exit.to===to) return first;
+        known.add(exit.to);
+        queue.push({area:exit.to,first});
+      }
+    }
+    return null;
+  }
+  function nextPortal(from,to,person) {
+    if(!person) return routePortal(portals,from,to);
+    const nav=maps[from];
+    nav.prepare?.();
+    const candidates=portals[from].filter(portal=>portal.to!==from);
+    if(candidates.length<2) return routePortal(portals,from,to);
+    const peer=null;
+    return routePortal(portals,from,to,portal=>{
+      const path=nav.findPath(person,portal,peer,portal);
+      if(path===null) return Infinity;
+      let length=0,previous=person;
+      for(const point of path) {length+=Math.hypot(point.x-previous.x,point.y-previous.y);previous=point;}
+      return length;
+    });
+  }
 
   function arrival(zone,key,peer=null,navigation=maps[zone]) {
-    const {points,facing}=(zone==='road'?navigation.arrivals??arrivals.road:arrivals[zone])[key];
+    const landing=(navigation?.arrivals??arrivals[zone])?.[key];
+    if(!landing) return null;
+    const {points,facing}=landing;
     const point=points.find(([x,y])=>navigation.canStand(x,y,peer));
     return point?{x:point[0],y:point[1],facing}:null;
   }
@@ -342,5 +493,6 @@ const WorldScenes = (() => {
     }
     return inside;
   }
-  return {maps,animals,residents,createRoad,applyStudioGarden,inspectGarden,names,resourceSites,plants,portals,layout,nextPortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,cartRoute,farmCart,farmCustomer,farmLanes,arrivals,debris,stations,riceMill,setEquipment,movable,originalPositions,setFarmLayout,farmNavigation,doghouseFoot,henFoot,villageHomes,villageStops,villageDoor};
+  return {maps,get animals(){return activeRoad.animals;},get residents(){return activeRoad.residents;},
+    worldArea,savedDistrict,mapEnabled,portalEnabled,recoverLocation,labelFor,prepareArea,activateArea,areaId,baseRoad,createRoad,applyStudioGarden,inspectGarden,names,resourceSites,plants,portals,layout,nextPortal,routePortal,arrival,restorePoint,cottage,pond,pondInteraction,isPondPoint,gateOpening,cartRoute,farmCart,farmCustomer,farmLanes,arrivals,debris,stations,riceMill,setEquipment,movable,originalPositions,setFarmLayout,farmNavigation,doghouseFoot,henFoot,villageHomes,villageStops,villageDoor};
 })();

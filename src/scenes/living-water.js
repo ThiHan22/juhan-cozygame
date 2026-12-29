@@ -15,25 +15,30 @@ const LivingWater=(()=>{
     return farmPond;
   }
   const shoreSites=new WeakMap();
-  function roadSites(name,actors) {
+  function roadSites(name,polygon,actors) {
     if(!shoreSites.has(VillageLayout)) {
       const props=VillageLayout.furniture.filter(item=>item.at&&(item.id==='river-boat'||
         /(?:reeds|rock|lotus|water_lily)$/.test(item.asset??'')));
       const supports=VillageLayout.bridges.flatMap(deck=>[.34,.67].map(t=>
         deck.near.map((v,i)=>lerp(v,deck.far[i],t))));
       const points=[...props.map(item=>item.at),...supports,VillageLayout.dock.far];
-      shoreSites.set(VillageLayout,Object.fromEntries(WaterSettings.bodies.road.map(id=>
-        [id,points.filter(([x,y])=>VillageLayout.contains(VillageLayout[id],x,y))])));
+      const features=VillageLayout.waterFeatures??WaterSettings.bodies.road.map(id=>({id,polygon:VillageLayout[id]}));
+      shoreSites.set(VillageLayout,Object.fromEntries(features.map(({id,polygon})=>
+        [id,points.filter(([x,y])=>VillageLayout.contains(polygon,x,y))])));
     }
-    return [...shoreSites.get(VillageLayout)[name],...actors.filter(actor=>actor.underwater&&
-      VillageLayout.contains(VillageLayout[name],...actor.at)).map(actor=>actor.at)];
+    return [...(shoreSites.get(VillageLayout)[name]??[]),...actors.filter(actor=>actor.underwater&&
+      VillageLayout.contains(polygon,...actor.at)).map(actor=>actor.at)];
   }
   function scene(ctx,zone,config,frame,look,time,lightweight,actors=[]) {
-    for(const name of WaterSettings.bodies[zone]??[]) {
-      const polygon=zone==='garden'?farmPolygon():VillageLayout[name];
-      const sites=zone==='road'?roadSites(name,actors):[polygon[1],polygon[6],polygon[8]];
-      draw(ctx,polygon,name,WaterSettings.resolve(config,zone,name),frame,look,time,lightweight,sites);
+    const features=zone==='road'&&VillageLayout.waterFeatures|| (WaterSettings.bodies[zone]??[]).map(id=>
+      ({id,kind:id,polygon:zone==='garden'?farmPolygon():VillageLayout[id]}));
+    ctx.save();
+    if(zone==='road') VillageTerrain.clipArea(ctx);
+    for(const {id,kind,polygon,reverse,axis,upstream} of features) {
+      const sites=zone==='road'?roadSites(id,polygon,actors):[polygon[1],polygon[6],polygon[8]];
+      draw(ctx,polygon,kind,WaterSettings.resolve(config,zone,kind),frame,look,time,lightweight,sites,Boolean(reverse)!==Boolean(upstream),axis);
     }
+    ctx.restore();
   }
   function channel(polygon,axis) {
     const across=1-axis;
@@ -63,14 +68,13 @@ const LivingWater=(()=>{
     const other=lerp(lo,river?Math.min(hi,lo+510):hi,u);
     return axis===0?[v,other]:[other,v];
   }
-  function body(polygon,name) {
+  function body(polygon,name,axis=name==='stream'?1:0) {
     let result=cache.get(polygon);
     if(result) return result;
     const path=new Path2D(),xs=polygon.map(([x])=>x),ys=polygon.map(([,y])=>y);
     path.moveTo(...polygon[0]);
     for(const point of polygon.slice(1)) path.lineTo(...point);
     path.closePath();
-    const axis=name==='stream'?1:0;
     result={path,axis,lanes:name==='pond'?null:channel(polygon,axis),x:Math.min(...xs),y:Math.min(...ys),
       width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};
     cache.set(polygon,result);
@@ -80,8 +84,8 @@ const LivingWater=(()=>{
     ctx.moveTo(x+r,y);
     ctx.ellipse(x,y,r,r*flat,0,0,Math.PI*2);
   }
-  function draw(ctx,polygon,name,settings,frame,look,time,lightweight,sites=[]) {
-    const mesh=body(polygon,name);
+  function draw(ctx,polygon,name,settings,frame,look,time,lightweight,sites=[],reverse=false,axis) {
+    const mesh=body(polygon,name,axis);
     if(frame&&!WorldScenery.intersects(frame,mesh)) return;
     const seconds=settings.animation?time/1000:0;
     const night=look?.night??0,warm=(look?.shadow??0)>.55&&night<.35;
@@ -100,7 +104,7 @@ const LivingWater=(()=>{
         ctx.lineWidth=band===0?1.5:2.5;
         ctx.globalAlpha=(band===0?.26:.14)*(1-night*.35)*(.45+.55*settings.reflection);
         for(let i=band;i<count;i+=2) {
-          const t=phase(hash(i+3)*limit+seconds*speed*(.7+hash(i+48)*.65),limit);
+          const t=phase(hash(i+3)*limit+seconds*speed*(reverse?-1:1)*(.7+hash(i+48)*.65),limit);
           const u=.06+.9*hash(i+71),a=sample(lanes,t,u,mesh.axis,name==='river');
           if(!a||!WorldLighting.within(frame,a[0],a[1],45,35)) continue;
           const b=sample(lanes,t+.47,u,mesh.axis,name==='river');
