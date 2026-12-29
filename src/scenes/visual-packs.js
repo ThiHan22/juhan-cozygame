@@ -9,10 +9,17 @@ const VisualPacks = (() => {
   const maskAtlas={path:'assets/characters/wardrobe-masks.png?v=gentle-run2'};
   const smileAtlas={path:'assets/characters/gentle-mouths.png?v=gentle-run2'};
   const imagePath=art=>art.groundTreatment?.path??art.path;
-  function load(art) {
+  // The cover paints a sample yard. Use its atlas fallback until the
+  // player is actually outdoors. Studio has no gameplay phase restriction.
+  let sceneryActive=true;
+  const setSceneryActive=value=>{sceneryActive=value;};
+  function load(art,required=false) {
     const path=imagePath(art);
     if(!images.has(path)) {
+      const scenery=path.includes('/village-final/');
+      if(scenery&&!required&&!sceneryActive) return null;
       const image=new Image();
+      if(scenery&&!required) image.fetchPriority='low';
       image.decoding='async';
       image.src=path;
       images.set(path,image);
@@ -72,7 +79,7 @@ const VisualPacks = (() => {
   }
   function draw(ctx,art,x,y,{scale,anchor=art.anchor,flip=false,mask,fabric,gentleSmile=false}={}) {
     const image=load(art);
-    if(!image.complete||!image.naturalWidth) return false;
+    if(!image?.complete||!image.naturalWidth) return false;
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(flip?-scale:scale,scale);
@@ -109,7 +116,7 @@ const VisualPacks = (() => {
     // Drawing can continue with the existing fallbacks while slow sprites load.
     let timer;
     const pending=artwork.map(async art=>{
-      const image=load(art);
+      const image=load(art,true);
       if(!image.complete&&image.decode) await image.decode();
     });
     try {
@@ -118,5 +125,5 @@ const VisualPacks = (() => {
       })]);
     } finally {clearTimeout(timer);}
   }
-  return {get,clip,draw,preload,ready,bitmap,release,warm,clipReady,warmWardrobe};
+  return {setSceneryActive,get,clip,draw,preload,ready,bitmap,release,warm,clipReady,warmWardrobe};
 })();

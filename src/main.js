@@ -1,6 +1,7 @@
 'use strict';
 
 (() => {
+  VisualPacks.setSceneryActive(false);
   const icons = {
     hands: '<path d="M7.8 12V6.6a1.3 1.3 0 0 1 2.6 0v4M10.4 10.6V4.9a1.3 1.3 0 1 1 2.6 0v5.6M13 10.5V6a1.3 1.3 0 0 1 2.6 0v5.4M15.6 11.4V8.5a1.3 1.3 0 0 1 2.6 0v5.2c0 4.4-2.2 6.9-5.8 6.9h-.6c-2.5 0-4-1.1-5.1-2.8l-2.4-3.6a1.4 1.4 0 0 1 2.2-1.7l2 2"/>',
     broom: '<path d="m14.6 10.6 5.6-7.5M10.7 10.2l3.6 2.7 1.6-2.1-3.6-2.7zM10.8 10.4c-3.1.9-4.9 2.7-7.1 4.1l7.8 6c1.1-3 1.8-5.4 2.8-7.5M8.4 13.7l-2.1 2.5m4.1-1-2.1 2.6"/>',
@@ -4870,7 +4871,12 @@
       if(customer) {
         const {x,y}=customerTarget;
         const at=maps.garden.project(x,y);
-        const art={...maps.road.byId['resident-'+customer],at:[at.x,at.y]};
+        // The visitor's home district can be unloaded while the farm is active.
+        const npc=VillageNPCs.byId[customer];
+        const sprite=VisualPacks.get(npc.asset);
+        const [left,top,right,bottom]=sprite.bounds;
+        const art={type:'village-decor',asset:npc.asset,at:[at.x,at.y],
+          anchor:[npc.footX??sprite.anchor[0],sprite.anchor[1]],size:npc.height*(right-left)/(bottom-top)};
         if(WorldScenery.intersects(worldFrame,VillageArt.paintedBounds(maps.garden.project,art))) {
           drawables.push({id:customerTarget.id,x,y,draw:ctx=>VillageArt.place(ctx,maps.garden.project,art,0)});
         }
@@ -5270,6 +5276,7 @@
     const animated=settings.animations&&!reduced();
     if(animated&&!document.hidden&&(screen!=='game'||!pause)) ambientTime+=dt*1000;
     audio.tick(screen==='game'?active.zone:'cover',screen==='game'?light.id:screen==='overnight'?'night':'sun',screen==='game'&&!pause&&active.zone==='house'&&radioOn);
+    VisualPacks.setSceneryActive(screen==='game'&&!document.hidden&&!travelLoading.open&&active.zone!=='house');
     front.tick(time,animated?ambientTime:0);
     if(screen!=='game'||document.hidden) {
       freezeWork(elapsed);

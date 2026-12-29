@@ -25,7 +25,6 @@ const LuckyArt = (() => {
   const poses=Object.fromEntries(['idle_front','idle_back','walk','run','sit','sleep','eat','wag'].map(name=>{
     const clip=VisualPacks.clip('Lucky',name);
     const [frame]=clip.frames;
-    VisualPacks.warm(clip.frames);
     const scale={sleep:.178,run:.159}[name]??clip.scale;
     return [name,{art:VisualPacks.get(frame.id),anchor:frame.anchor,scale}];
   }));
