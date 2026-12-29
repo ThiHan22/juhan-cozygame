@@ -106,11 +106,17 @@ const VisualPacks = (() => {
     return true;
   }
   async function preload(artwork) {
-    await Promise.all(artwork.map(async art=>{
+    // Drawing can continue with the existing fallbacks while slow sprites load.
+    let timer;
+    const pending=artwork.map(async art=>{
       const image=load(art);
-      if(image.complete&&image.naturalWidth) return;
-      if(typeof image.decode==='function') await image.decode();
-    }));
+      if(!image.complete&&image.decode) await image.decode();
+    });
+    try {
+      await Promise.race([Promise.allSettled(pending),new Promise(resolve=>{
+        timer=setTimeout(resolve,1800);
+      })]);
+    } finally {clearTimeout(timer);}
   }
   return {get,clip,draw,preload,ready,bitmap,release,warm,clipReady,warmWardrobe};
 })();

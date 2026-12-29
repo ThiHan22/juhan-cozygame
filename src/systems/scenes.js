@@ -334,17 +334,19 @@ const WorldScenes = (() => {
       return null;
     }
     const source=globalThis.SweetHomeDistrictSource;
-    const document=source?await fetch(source+encodeURIComponent(id)+'.json').then(response=>{
+    const document=source?await fetch(source+encodeURIComponent(id)+'.json',{signal:AbortSignal.timeout(15000)}).then(response=>{
       if(!response.ok) throw Error('Area data is unavailable.');
       return response.json();
     }):VillageDocument.partition(globalThis.SweetHomeVillageData,id);
     const layout=VillageDocument.compile(document),data=createRoad(layout);
     data.road.objects.push(...linksFor(id));
     data.road.objects=data.road.objects.filter(portalEnabled);
-    const assets=[...new Set([...data.road.furniture,...data.animals.map(site=>site.artItem)].map(item=>item.asset).concat(data.road.objects.map(item=>item.portalArt)).filter(Boolean))];
-    const residentFrames=ResidentMotion.create(data.residents,data.road).actors.flatMap(actor=>actor.images);
-    const animalFrames=VillageLife.create(data.animals,data.road).roamers.flatMap(actor=>actor.images);
-    await VisualPacks.preload([...assets.map(VisualPacks.get).filter(Boolean),...residentFrames,...animalFrames]);
+    // Only block on the entrance view. Animation frames and distant props
+    // use the normal on-demand renderer and shared sprite cache.
+    const near=item=>!landing||Math.hypot(item.x-landing.x,item.y-landing.y)<13;
+    const assets=new Set([...data.road.furniture.filter(near).map(item=>item.asset),
+      ...data.road.objects.filter(near).map(item=>item.portalArt)]);
+    await VisualPacks.preload([...assets].filter(Boolean).map(VisualPacks.get).filter(Boolean));
     return {layout,...data};
   }
   function activateArea(id,prepared) {

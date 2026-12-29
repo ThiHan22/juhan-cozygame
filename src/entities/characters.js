@@ -3,15 +3,17 @@
 const PeopleArt = (() => {
   const {profiles,imageAnchors,imageScale}=CharacterAssets;
   const images=new Map();
-  for(const src of CharacterAssets.sources()) {
+  function imageFor(src) {
+    if(!src||images.has(src)) return images.get(src);
     const image=new Image();
     image.decoding='async';
     image.src=src.includes('/thihan/')&&(src.endsWith('/neutral.png')||src.endsWith('/head-front.png'))
       ?`${src}?v=gentle-run2`:src;
     images.set(src,image);
+    return image;
   }
   const gentleClothes={shirt:'#f4f1eb',shaded:'#d4ccca',skirt:'#d63f2d',skirtDark:'#a82d23'};
-  for(const frames of Object.values(CharacterAssets.runFrames)) frames.forEach(VisualPacks.ready);
+
   const outline='#614022', skin='#f9b485', shade='#db9166', hair='#36281b';
   const preferStill=matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -29,7 +31,7 @@ const PeopleArt = (() => {
   }
 
   function imageAt(ctx,src,x,y,anchor) {
-    const image=images.get(src);
+    const image=imageFor(src);
     if(!image?.complete||!image.naturalWidth) return false;
     ctx.drawImage(image,x-anchor.x*imageScale,y-anchor.y*imageScale,
       image.naturalWidth*imageScale,image.naturalHeight*imageScale);

@@ -129,7 +129,6 @@ const CharacterPackPoses = (() => {
     houseWarmed=true;
     for(const actor of ['Juju','Thihan']) {
       VisualPacks.ready(VisualPacks.get(`character/${actor}/daily/bathe.png`));
-      for(const name of ['sweep','mop','laundry','dishes']) VisualPacks.warm(VisualPacks.clip(actor,name).frames);
     }
   }
   return {select,show,mask,warmScene};
