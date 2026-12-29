@@ -86,10 +86,10 @@ const ResidentMotion = (() => {
     return !state.portals.some(portal=>distance(portal,point)<.8)&&
       !state.bridges.some(deck=>VillageLayout.onDeck(deck,at.x,at.y));
   }
-  function route(state,actor,kind,blocked=[]) {
+  function route(state,actor,kind,blocked=[],waypoints=actor.entry.npc.waypoints) {
     const {map}=state,{entry:{npc},config}=actor;
     const authored=kind==='home'?[npc.home??npc.at]:kind==='work'?[config.work??npc.interaction??npc.at]:
-      kind==='walk'?(npc.waypoints??[]):[];
+      kind==='walk'?(waypoints??[]):[];
     const result=[];
     let from=actor.point;
     for(const point of authored) {
@@ -102,6 +102,45 @@ const ResidentMotion = (() => {
     }
     return result;
   }
+  // Walk one authored leg at a time so a blocked stop cannot cancel a day.
+  function plan(state,actor,goal) {
+    const {npc}=actor.entry;
+    const points=npc.waypoints??[];
+    actor.planAt=undefined;
+    // One short break per work period, only with a known return path.
+    if(goal==='work'&&actor.breakDue) {
+      actor.breakDue=false;
+      const station=actor.point;
+      for(const stop of points) {
+        const target=state.map.unproject(...stop);
+        const range=distance(station,target);
+        if(range<.6||range>3) continue;
+        const outbound=route(state,actor,'walk',[],[stop]);
+        if(!outbound.length||!state.map.findPath(target,station)) continue;
+        actor.path=outbound;
+        actor.returning=true;
+        return;
+      }
+      return;
+    }
+    if(goal==='walk'&&points.length) {
+      const index=actor.stop%points.length;
+      actor.path=route(state,actor,'walk',[],[points[index]]);
+      if(!actor.path.length||actor.path.every(point=>distance(actor.point,point)<.001)) {
+        actor.stop++;
+        if(++actor.skipped<points.length) actor.planAt=state.time+.6;
+      } else actor.skipped=0;
+      return;
+    }
+    actor.path=route(state,actor,goal);
+    if(goal==='home'||goal==='work') {
+      const target=state.map.unproject(...(goal==='home'?npc.home??npc.at:actor.config.work??npc.interaction??npc.at));
+      if(!actor.path.length&&distance(actor.point,target)>.45&&actor.tries++<2) {
+        actor.planAt=state.time+3+actor.delay;
+      }
+    }
+  }
+
   function hold(actor,time) {
     if(actor.status==='walking') {
       actor.stoppedAt=time;
@@ -123,6 +162,9 @@ const ResidentMotion = (() => {
       const key=day+':'+phase;
       if(actor.key!==key) {
         actor.key=key;
+        actor.breakDue=actor.returning=actor.hadBreak=false;
+        actor.stop=0;
+        actor.skipped=0;
         actor.path=[];
         actor.planAt=state.time+actor.delay;
         actor.tries=0;
@@ -130,11 +172,18 @@ const ResidentMotion = (() => {
       }
       const goal=config.schedule?.[phase]??stops[phase];
       if(actor.planAt!==undefined&&state.time>=actor.planAt) {
-        actor.path=route(state,actor,goal);
-        actor.planAt=undefined;
+        plan(state,actor,goal);
       }
       while(actor.path.length&&distance(actor.point,actor.path[0])<.001) actor.path.shift();
-      if(!actor.path.length) {hold(actor,state.time);continue;}
+      if(!actor.path.length) {
+        if(goal==='work'&&actor.planAt===undefined&&!actor.hadBreak&&config.work&&
+          distance(actor.point,map.unproject(...config.work))<.45) {
+          actor.hadBreak=actor.breakDue=true;
+          actor.planAt=state.time+32+actor.delay*17;
+        }
+        hold(actor,state.time);
+        continue;
+      }
       const to=actor.path[0],length=distance(actor.point,to);
       let remaining=length;
       for(let i=1;i<actor.path.length;i++) remaining+=distance(actor.path[i-1],actor.path[i]);
@@ -149,6 +198,11 @@ const ResidentMotion = (() => {
         hold(actor,state.time);
         actor.path=[];
         if(actor.tries++<2) actor.planAt=state.time+.7+actor.delay;
+        else if(goal==='walk') {
+          actor.stop++;
+          actor.tries=0;
+          actor.planAt=state.time+4+actor.delay;
+        }
         continue;
       }
       actor.point=point;
@@ -172,7 +226,18 @@ const ResidentMotion = (() => {
       Object.assign(item,point,{screenHit:{...hit,x:hit.x+foot.x-start.x,y:hit.y+foot.y-start.y}});
       if(length-amount<.001) {
         actor.path.shift();
-        if(!actor.path.length) hold(actor,state.time);
+        if(!actor.path.length) {
+          hold(actor,state.time);
+          actor.tries=0;
+          if(goal==='work'&&actor.returning) {
+            actor.returning=false;
+            actor.planAt=state.time+3+actor.delay;
+          }
+          if(goal==='walk') {
+            actor.stop++;
+            actor.planAt=state.time+3+actor.delay+2*Math.sin(actor.stop*1.7+actor.delay);
+          }
+        }
       }
     }
   }
