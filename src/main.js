@@ -4890,6 +4890,7 @@
         const [left,top,right,bottom]=sprite.bounds;
         const art={type:'village-decor',asset:npc.asset,at:[at.x,at.y],
           anchor:[npc.footX??sprite.anchor[0],sprite.anchor[1]],size:npc.height*(right-left)/(bottom-top)};
+        art.residentIdle=VillageNPCs.visitorPose(customer);
         if(WorldScenery.intersects(worldFrame,VillageArt.paintedBounds(maps.garden.project,art))) {
           drawables.push({id:customerTarget.id,x,y,draw:ctx=>VillageArt.place(ctx,maps.garden.project,art,0)});
         }

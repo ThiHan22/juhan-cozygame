@@ -246,15 +246,10 @@ const ResidentMotion = (() => {
     return state.actors.map(actor=>{
       const {entry:{artItem},point,config}=actor;
       const {x,y}=state.map.project(point.x,point.y);
-      const walking=actor.status==='walking';
-      let blend=Number(walking);
-      if(config.gait) {
-        if(walking) blend=transitionProgress(state.time-actor.startedAt);
-        else if(actor.stoppedAt!==undefined) blend=actor.stopBlend*(1-transitionProgress(state.time-actor.stoppedAt));
-      }
-      const artwork=blend>0?pose(config,actor.facing,actor.frame):null;
+      // Hold a planted pose from the same directional clip at rest.
+      const artwork=pose(config,actor.facing,actor.status==='walking'?actor.frame:0);
       return {...artItem,x:point.x-.13,y:point.y-.13,at:[x,y],npcDynamic:true,
-        residentFrame:artwork?{...artwork,blend}:null,residentBakedShadow:config.gait&&config.bakedShadow!==false?blend:0};
+        residentFrame:{...artwork,blend:1},residentBakedShadow:config.gait&&config.bakedShadow!==false?1:0};
     });
   }
   return {directions,phases,destinations,stops,width,height,validAnchor,validClip,valid,complete,orderedFiles,pathFor,frameArt,frameAt,pose,facing,create,route,tick,actors};

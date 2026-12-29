@@ -155,7 +155,10 @@ const VillageArt = (() => {
     const final=item.asset&&VisualPacks.get(item.asset);
     const art=final||(building?buildingArt(item.art):null);
     let bounds;
-    const walk=item.residentFrame&&final&&VisualPacks.ready(item.residentFrame)?item.residentFrame:null;
+    // While frames decode, keep the matching standing sprite as the fallback.
+    const idle=item.residentIdle;
+    const walk=item.residentFrame&&VisualPacks.ready(item.residentFrame)?item.residentFrame:idle;
+    if(walk&&!VisualPacks.ready(walk)) return;
     const opacity=ctx.globalAlpha,blend=walk?.blend??0;
     if(final&&blend<1) {
       ctx.globalAlpha=opacity*(1-blend);
@@ -163,7 +166,17 @@ const VillageArt = (() => {
       if(image) {
         bounds=finalFit(final,size,item.anchor);
         const left=x+bounds.left,top=y+bounds.top;
-        if(!environment||!EnvironmentEffects.sprite(ctx,environment,item,project,image,
+        if(final.staticIdle&&time) {
+          // Keep the lower legs fixed while the upper body leans gently.
+          const split=Math.floor(image.height*.72),hip=top+bounds.h*split/image.height;
+          const phase=x*.017+y*.031;
+          const lean=.009*Math.sin(time*.00156+phase)+.003*Math.sin(time*.0027+phase);
+          ctx.drawImage(image,0,split,image.width,image.height-split,left,hip,bounds.w,top+bounds.h-hip);
+          ctx.save();
+          ctx.transform(1,0,lean,1,-hip*lean,0);
+          ctx.drawImage(image,0,0,image.width,split,left,top,bounds.w,hip-top);
+          ctx.restore();
+        } else if(!environment||!EnvironmentEffects.sprite(ctx,environment,item,project,image,
           [0,0,image.width,image.height],left,top,bounds.w,bounds.h)) {
           ctx.drawImage(image,left,top,bounds.w,bounds.h);
         }
@@ -243,7 +256,8 @@ const VillageArt = (() => {
     const art=(asset&&VisualPacks.get(asset))||buildingArt(frame);
     if(art) {
       const preview=document.createElement('img');
-      preview.src=art.path;
+      const npc=asset?.startsWith('village-final/npc/')&&asset.split('/').pop();
+      preview.src=(npc&&VillageNPCs.visitorPose(npc)?.path)||art.path;
       preview.alt='';
       preview.className='village-place-art';
       return preview;
