@@ -75,6 +75,72 @@ const VillageTerrain = (() => {
     return changed;
   }
 
+  // Both maps and cached tiles draw in projected world units. One source
+  // pixel per screen pixel at 3x, with mirrored edges in both directions.
+  const surfaces=new Map();
+  let pendingGround;
+  function preloadGround() {
+    if(!pendingGround) pendingGround=Promise.all(['grass','dirt'].map(async name=>{
+      const image=new Image();
+      image.src='assets/environment/ground/'+name+'.png';
+      await image.decode();
+      const tile=document.createElement('canvas');
+      const w=image.width,h=image.height;
+      tile.width=w*2;tile.height=h*2;
+      const brush=tile.getContext('2d');
+      for(const sx of [1,-1]) for(const sy of [1,-1]) {
+        brush.setTransform(sx,0,0,sy,sx<0?2*w:0,sy<0?2*h:0);
+        brush.drawImage(image,0,0);
+      }
+      surfaces.set(name,tile);
+    })).catch(error=>{
+      pendingGround=null;
+      console.warn('Using the original ground until the next entrance',error);
+    });
+    return pendingGround;
+  }
+  function surface(ctx,name) {
+    const tile=surfaces.get(name);
+    if(!tile) return null;
+    const pattern=ctx.createPattern(tile,'repeat');
+    pattern.setTransform(new DOMMatrix().scale(1/3));
+    return pattern;
+  }
+  function grain(ctx,name,box,opacity) {
+    const pattern=surface(ctx,name);
+    if(!pattern) return;
+    ctx.save();
+    ctx.globalAlpha=opacity;
+    ctx.fillStyle=pattern;
+    ctx.fillRect(box.x,box.y,box.width,box.height);
+    ctx.restore();
+  }
+
+  // Use the same texture through junctions and break up the outer verge.
+  function lanes(ctx,roads) {
+    const dirt=surface(ctx,'dirt');
+    if(!dirt) return false;
+    ctx.save();
+    ctx.lineJoin=ctx.lineCap='round';
+    ctx.strokeStyle=dirt;
+    for(const [extra,alpha] of [[10,.16],[5,.28],[1,.48],[-4,.72],[-9,1]]) {
+      ctx.globalAlpha=alpha;
+      for(const {shape,size} of roads) {
+        ctx.lineWidth=Math.max(1,size+extra);
+        ctx.stroke(shape);
+      }
+    }
+    ctx.strokeStyle=surface(ctx,'grass')??'#92a54a';
+    ctx.globalAlpha=.58;
+    ctx.setLineDash([1,4,2,6,1,2,1,9]);
+    for(const {shape,size} of roads) {
+      ctx.lineWidth=size+6;
+      ctx.stroke(shape);
+    }
+    ctx.restore();
+    return true;
+  }
+
   function texture(ctx,name,box) {
     const sample=textures.get(name);
     if(!sample) return;
@@ -168,6 +234,7 @@ const VillageTerrain = (() => {
       ctx.restore();
     }
     ctx.save();ctx.clip(terrain);
+    grain(ctx,'grass',box,painting?.82:.92);
     for(const [x,y,w,h] of earthPatches) {
       if(x+w<box.x||x-w>box.x+box.width||y+h<box.y||y-h>box.y+box.height) continue;
       ctx.save();
@@ -187,14 +254,7 @@ const VillageTerrain = (() => {
     ctx.lineJoin='round';
     const visibleRoads=roadPaths.filter(road=>road.left<box.x+box.width&&road.right>box.x&&road.top<box.y+box.height&&road.bottom>box.y);
     if(!visibleRoads.length) {ctx.restore();return;}
-    for(const [extra,color] of [[15,'#7e885345'],[8,'#b4ac737d'],[1,'#c7aa73']]) {
-      ctx.strokeStyle=color;
-      for(const {shape,size} of visibleRoads) {
-        ctx.lineWidth=size+extra;
-        ctx.stroke(shape);
-      }
-    }
-    // Build one mask for the lane network so dirt grain continues through junctions.
+    if(lanes(ctx,visibleRoads)) {ctx.restore();return;}
     const mask=document.createElement('canvas');
     mask.width=Math.ceil(box.width/lod);
     mask.height=Math.ceil(box.height/lod);
@@ -371,5 +431,5 @@ const VillageTerrain = (() => {
 
   const marginBytes=()=>[farWater,farGrass].reduce((bytes,image)=>bytes+(image?image.width*image.height*4:0),0);
 
-  return {draw,update,configure,drawBorderWater,drawWaterMargins,drawGrassland,previewGrass,marginBytes,clipArea,clipGround:ctx=>{clipArea(ctx);ctx.clip(terrain);for(const mask of dry) ctx.clip(mask,'evenodd');},clipWater:ctx=>{clipArea(ctx);ctx.clip(water);}};
+  return {draw,grain,surface,lanes,preloadGround,update,configure,drawBorderWater,drawWaterMargins,drawGrassland,previewGrass,marginBytes,clipArea,clipGround:ctx=>{clipArea(ctx);ctx.clip(terrain);for(const mask of dry) ctx.clip(mask,'evenodd');},clipWater:ctx=>{clipArea(ctx);ctx.clip(water);}};
 })();

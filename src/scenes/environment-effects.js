@@ -96,17 +96,17 @@ const EnvironmentEffects = (() => {
   }
 
   function wind(item,fx,height) {
-    const kind=item.species??item.art??'';
+    const kind=item.species??item.asset??item.art??'';
     const response=kind.includes('bamboo')?1:kind.includes('banana')?.91:
       /palm|coconut/.test(kind)?.83:/flower|hibiscus/.test(kind)?.35:.44;
     if(!phaseById.has(item.id)) {
       if(phaseById.size>=512) phaseById.delete(phaseById.keys().next().value);
       let seed=0;
-      for(const char of item.id) seed=(Math.imul(31,seed)+char.charCodeAt(0))|0;
+      for(const char of String(item.id??kind)) seed=(Math.imul(31,seed)+char.charCodeAt(0))|0;
       phaseById.set(item.id,Math.abs(seed%330)/31);
     }
     const phase=phaseById.get(item.id);
-    return fx.seconds?Math.sin(fx.seconds*(1.09+response*.43)+phase)*
+    return fx.seconds?(Math.sin(fx.seconds*(.85+response*.38)+phase)+.26*Math.sin(fx.seconds*2.2+phase*3))*
       Math.min(height*.024,4.6)*response*fx.settings.wind:0;
   }
 
@@ -152,7 +152,7 @@ const EnvironmentEffects = (() => {
     if(!fx||!plant(item)||!inside(item,project,fx)) return false;
     const amount=wind(item,fx,h);
     bands(ctx,image,crop,x,y,w,h,amount);
-    if(!fx.settings.lightweight) {
+    if(!fx.windOnly&&!fx.settings.lightweight) {
       const tint=canopyTint(image,crop,fx.angle);
       ctx.save();
       ctx.globalAlpha*=.24*fx.sun+.08*fx.night;
@@ -188,5 +188,5 @@ const EnvironmentEffects = (() => {
   }
   const memoryBytes=()=>[...stamps.values(),...[...canopies.values()].map(({canvas})=>canvas)]
     .reduce((bytes,canvas)=>bytes+canvas.width*canvas.height*4,0);
-  return {frame,ground,terrain,sprite,occluders,fade,inside,plant,structure,memoryBytes};
+  return {wind,frame,ground,terrain,sprite,occluders,fade,inside,plant,structure,memoryBytes};
 })();

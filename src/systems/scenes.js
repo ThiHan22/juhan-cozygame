@@ -323,6 +323,7 @@ const WorldScenes = (() => {
   }
   const labelFor=id=>names[id]??id;
   async function prepareArea(id,landing) {
+    if(id==='garden'||id==='road'||worldArea(id)) await VillageTerrain.preloadGround();
     if(!mapEnabled(id)) throw Error('This map is disabled.');
     if(!worldArea(id)) {
       const destination=id==='road'?road:maps[id];

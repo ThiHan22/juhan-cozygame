@@ -377,6 +377,9 @@
 
   async function enter(index,stored) {
     if(areaLoad) return;
+    await VillageTerrain.preloadGround();
+    // The title screen may already have cached the fallback yard.
+    delete backdrops.garden;
     const record=WorldScenes.recoverLocation(stored?.people?.[stored?.active??'juju'],stored?.active==='thithi'?1:0);
     const district=WorldScenes.savedDistrict(record);
     const id=district??(Object.hasOwn(maps,record?.zone)?record.zone:'house');

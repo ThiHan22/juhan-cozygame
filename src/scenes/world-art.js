@@ -962,7 +962,7 @@ const HouseArt = (() => {
 
   function backdrop(zone,canvas=document.createElement('canvas')) {
     const {width,height}=WorldScenes.maps[zone].view;
-    const scale=zone==='house'?2:Math.min(1.5,3072/width);
+    const scale=zone==='house'?2:zone==='garden'?Math.min(2,5120/width):Math.min(1.5,3072/width);
     canvas.width=Math.round(width*scale);
     canvas.height=Math.round(height*scale);
     const context=canvas.getContext('2d');
@@ -1007,7 +1007,9 @@ const HouseArt = (() => {
     else if(zone==='garden'&&painting) {
       if(!gardenOverlay||gardenOverlay.base!==base) {
         const layer=document.createElement('canvas');
-        layer.width=base.width;layer.height=base.height;
+        // Keep the Farmyard lane layer sharp without a full 3x map allocation.
+        layer.width=Math.max(base.width,WorldScenes.maps.garden.view.width*2);
+        layer.height=Math.max(base.height,WorldScenes.maps.garden.view.height*2);
         const front=layer.getContext('2d'),map=WorldScenes.maps.garden;
         front.scale(layer.width/map.view.width,layer.height/map.view.height);
         const previous=ctx,project=p;
@@ -1017,6 +1019,14 @@ const HouseArt = (() => {
         gardenOverlay={base,layer};
       }
       const {width,height}=WorldScenes.maps.garden.view;
+      VillageTerrain.update('grass');
+      context.save();
+      context.beginPath();
+      context.moveTo(...site.boundary[0]);
+      for(const point of site.boundary.slice(1)) context.lineTo(...point);
+      context.clip();
+      VillageTerrain.grain(context,'grass',frame,.85);
+      context.restore();
       context.drawImage(gardenOverlay.layer,0,0,width,height);
     }
     else {
@@ -1047,7 +1057,7 @@ const HouseArt = (() => {
     if(!painting) VillageTerrain.drawWaterMargins(context,frame);
     // Overview tiles cover more world space at lower raster resolution. Keep
     // the visible set smaller than the LRU budget even at the largest bounds.
-    const lod=2**Math.max(0,Math.ceil(Math.log2(Math.max(frame.width,frame.height)/(roadTileSize*3))));
+    const lod=2**Math.max(context.getTransform().a>1.5?-1:0,Math.ceil(Math.log2(Math.max(frame.width,frame.height)/(roadTileSize*3))));
     const span=roadTileSize*lod;
     const maxX=Math.min(left+width,frame.x+frame.width),maxY=Math.min(top+height,frame.y+frame.height);
     for(let y=top+Math.max(0,Math.floor((frame.y-top)/span)*span);y<maxY;y+=span) {
@@ -1212,7 +1222,14 @@ const HouseArt = (() => {
       if(!plot) return;
       const {phase,soil,ready,remaining}=Farm.describe(plot);
       const width=Math.abs(p(x+w,y).x-p(x,y+d).x);
-      const illustrated=CropArt.bed(ctx,p(x+w,y+d),width,plot.crop??plot.lastCrop,plot.harvested?'harvested':phase);
+      const foot=p(x+w,y+d);
+      ctx.save();
+      if(time&&plot.crop&&!plot.harvested) {
+        const lean=EnvironmentEffects.wind({id:key,species:'crop'},{seconds:time/1000,settings:{wind:.7}},width);
+        ctx.transform(1,0,-lean/width,1,foot.y*lean/width,0);
+      }
+      const illustrated=CropArt.bed(ctx,foot,width,plot.crop??plot.lastCrop,plot.harvested?'harvested':phase);
+      ctx.restore();
       const damp=soil==='damp';
       if(!illustrated) {
         const top={packed:'#bc956c',loose:'#a47554',dry:'#b78a62',damp:'#75513d'}[soil];
@@ -1509,6 +1526,38 @@ const HouseArt = (() => {
     }
   }
 
+  // Only blade tips move. Path and ground coordinates stay fixed.
+  const verges=new WeakMap();
+  function movingGrass(zone,frame,seconds) {
+    const scene=WorldScenes.maps[zone];
+    if(!verges.has(scene)) {
+      const routes=zone==='road'?VillageLayout.paths:
+        [...WorldScenes.layout.garden.paths,...WorldScenes.farmLanes].map(([tiles,size])=>({
+          size,points:tiles.map(([x,y])=>{const q=scene.project(x,y);return [q.x,q.y];})}));
+      const tufts=[];
+      for(const {points,size} of routes) for(let i=1;i<points.length;i++) {
+        const [x,y]=points[i-1],dx=points[i][0]-x,dy=points[i][1]-y;
+        const length=Math.hypot(dx,dy);
+        for(let d=10;d<length;d+=21) {
+          const id=tufts.length;
+          const offset=(size*.5+3+hash(id+17)*6)*(id%2?1:-1);
+          tufts.push({id:'verge-'+id,species:'grass',x:x+(dx*d-dy*offset)/length,y:y+(dy*d+dx*offset)/length});
+        }
+      }
+      verges.set(scene,tufts);
+    }
+    const fx={seconds,settings:{wind:1}};
+    ctx.save();
+    ctx.globalAlpha=.58;
+    for(const tuft of verges.get(scene)) {
+      const {x,y}=tuft;
+      if(x<frame.x-8||x>frame.x+frame.width+8||y<frame.y||y>frame.y+frame.height+8) continue;
+      const bend=EnvironmentEffects.wind(tuft,fx,90);
+      trace([[x-2+bend,y-3],[x,y],[x+1+bend,y-5],[x,y],[x+3+bend,y-2]],'#769339',.68);
+    }
+    ctx.restore();
+  }
+
   function dynamic(context,state,actors,marker,effects,time,zone='house',windows=0,ambientTime=time) {
     ctx=context;
     p=WorldScenes.maps[zone].project;
@@ -1588,6 +1637,27 @@ const HouseArt = (() => {
       }
     }
     const playerIndex=drawables.findIndex(item=>item.draw&&item.id===state.active?.id);
+    // Keep foliage responsive even on maps without the enhanced lighting pass.
+    const breeze=zone!=='house'&&ambientTime?{global:true,windOnly:true,
+      seconds:ambientTime/1000,settings:{wind:.85,lightweight:true}}:null;
+    if(breeze&&state.environment?.movement!==false) {
+      const area=state.worldFrame;
+      movingGrass(zone,area,breeze.seconds);
+      ctx.save();
+      for(let i=0;i<3;i++) {
+        const phase=breeze.seconds*.13+i*7.31;
+        const t=phase%1;
+        if(t>.31) continue;
+        const x=area.x+area.width*(.2+i*.26)+t*86+9*Math.sin(phase*32);
+        const y=area.y+area.height*(.16+i*.14)+t*260;
+        ctx.globalAlpha=.64*Math.sin(t*Math.PI/.31);
+        ctx.fillStyle=i===1?'#c8a348':'#889432';
+        ctx.beginPath();
+        ctx.ellipse(x,y,4,1.45,phase*17,0,2*Math.PI);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     const foreground=environment&&EnvironmentEffects.occluders(drawables,state.active,state.visualFocus);
     const pillows=zone==='house'?bedPillows(House.byId.bed,state.done.has('bedmake')):null;
     let rodTip=null;
@@ -1658,7 +1728,7 @@ const HouseArt = (() => {
         const renderItem=living&&zone==='road'&&item.at?
           LivingWater.foliage(item,WaterSettings.resolve(waterConfig,'road','pond'),ambientTime,state.environment.lightweight):item;
         const placed=foot?{...renderItem,at:[foot.x,foot.y]}:renderItem;
-        if(!outdoors.piece(placed,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,look,state.worldFrame,environment)) {
+        if(!outdoors.piece(placed,state.outdoors,ambientTime,state.plantResources,state.lucky,state.production,look,state.worldFrame,environment?.seconds?environment:breeze)) {
           const draw=object=>gardenPiece(object,state.farm,ambientTime,state.outdoors.repaired.shed,state.upgrades);
           if(item.flipX) {
             const center=AreaLayout.center(item);

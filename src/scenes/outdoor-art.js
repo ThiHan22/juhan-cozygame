@@ -108,7 +108,13 @@ const OutdoorArt = (() => {
         ctx.fillStyle=color;
         ctx.fillRect(0,0,map.view.width,map.view.height);
         const ground=[p(0,0),p(map.width,0),p(map.width,map.depth),p(0,map.depth)];
-        MyanmarMaterials.face(ctx,ground,'grass',map.width/3,map.depth/3,.39);
+        ctx.save();
+        shape(ground,null,null);
+        ctx.clip();
+        if(VillageTerrain.surface(ctx,'grass')) {
+          VillageTerrain.grain(ctx,'grass',{x:0,y:0,width:map.view.width,height:map.view.height},.92);
+        } else MyanmarMaterials.face(ctx,ground,'grass',map.width/3,map.depth/3,.39);
+        ctx.restore();
       }
       for(const [index,[x,y,scale]] of [[3,4,1.25],[6,22,1.1],[12,28,1.5],[20,2,.8],[24,18,1.15],[31,11,1.34],[33,22,1.1],[43,8,2.6],[39,19,1.7],[42,31,2.3],[25,34,2.0],[15,29,1.8]].entries()) {
         if(x>=map.width||y>=map.depth) continue;
@@ -160,7 +166,13 @@ const OutdoorArt = (() => {
       const prepared=routes.map(([points,width])=>({
         points,width,projected:points.map(([x,y])=>p(x,y,.22)),
       }));
-      for(const [extra,tint] of [[12,'#a29d5b50'],[6,'#a9935b'],[0,'#d1a977'],[-6,'#d9b583']]) {
+      const lanes=prepared.map(({projected,width})=>{
+        const shape=new Path2D();
+        shape.moveTo(projected[0].x,projected[0].y);
+        for(const point of projected.slice(1)) shape.lineTo(point.x,point.y);
+        return {shape,size:width};
+      });
+      if(!VillageTerrain.lanes(ctx,lanes)) for(const [extra,tint] of [[12,'#a29d5b50'],[6,'#a9935b'],[0,'#d1a977'],[-6,'#d9b583']]) {
         for(const route of prepared) line(route.projected,tint,route.width+extra);
       }
       for(const {points,width} of prepared) for(let i=1;i<points.length;i++) {
@@ -185,10 +197,10 @@ const OutdoorArt = (() => {
       ctx.lineJoin='round';
       for(const {at:[x,y],w,d,surface} of WorldScenes.layout.garden.ground??[]) {
         const corners=[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]];
-        shape(corners.map(point=>p(...point,.12)),surface==='grass'?'#a1ad6ba8':'#c3a377af',null,1,16);
+        shape(corners.map(point=>p(...point,.12)),VillageTerrain.surface(ctx,surface==='grass'?'grass':'dirt')??(surface==='grass'?'#a1ad6ba8':'#c3a377af'),null,1,16);
       }
       const apron=[p(4.5,13.2),p(11.2,13.1),p(12.88,16.42),p(7.68,17.32),p(3.90,15.7)];
-      shape(apron,'#d5b181',null,1,32);
+      shape(apron,VillageTerrain.surface(ctx,'dirt')??'#d5b181',null,1,32);
       ctx.restore();
       const patches=[
         [[38.4,5.1],[40.1,2.6],[44.05,4.6],[44.3,10.7],[41.1,12.7],[38.1,10.2]],
