@@ -786,10 +786,20 @@
     backdropFor(active.zone);
     CharacterPackPoses.warmScene(active.zone);
     const point=map().project(active.x,active.y,20);
-    const art=active.zone==='road'?WorldScenery.resolveBackdrop(map().region,VillageLayout.background):areaDocs[active.zone]?.background;
-    const view=art?.image==='hpaan'?WorldScenery.artView(map().view,art,HouseArt.borderSite(active.zone)):map().view;
-    viewport.setView(view,active.zone==='road'?point:undefined);
-    if(active.zone==='garden') viewport.follow(point);
+    const scene=map();
+    if(active.zone==='garden'||active.zone==='road') {
+      // Project the walkable tile rectangle independently of the panorama.
+      const {minX,minY,width,depth}=scene;
+      const north=scene.project(minX,minY);
+      const east=scene.project(minX+width,minY);
+      const west=scene.project(minX,minY+depth);
+      const south=scene.project(minX+width,minY+depth);
+      const bounds={x:(east.x+west.x)/2,y:(north.y+south.y)/2,
+        width:east.x-west.x,height:south.y-north.y};
+      viewport.setView({...scene.view,bounds,overview:bounds,outdoor:true,
+        groundBounds:{minX,minY,maxX:minX+width,maxY:minY+depth,
+          tileX:(east.x-north.x)/width,tileY:(east.y-north.y)/width}},point);
+    } else viewport.setView(scene.view);
     setRoomView();
     closeHouseGuide();
     toggleTools(false);

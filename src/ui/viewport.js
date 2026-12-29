@@ -55,11 +55,22 @@ const GameViewport = (() => {
     }
 
     function minZoom() {
+      if(art.outdoor) return Math.max(camera.width/art.bounds.width,camera.height/art.bounds.height)/camera.baseScale;
       if(!art.overview) return config.minZoom;
       return Math.min(config.minZoom,fit(camera.width,camera.height,art.overview,touch,overviewMinScale).scale/camera.baseScale);
     }
 
+    function maxZoom() {
+      return art.outdoor?Math.max(3,3/camera.baseScale,minZoom()*3):config.maxZoom;
+    }
+
+    let zoomFrame=0,goal;
+    function stopZoom() {
+      cancelAnimationFrame(zoomFrame);
+      zoomFrame=0;
+    }
     function scout() {
+      stopZoom();
       overviewActive=false;
       if(art.overview) detached=true;
     }
@@ -69,6 +80,10 @@ const GameViewport = (() => {
       // Allow some framing room at overview and keep the edges reachable when zoomed.
       function bound(offset,size,center,extent) {
         const middle=size/2-center*scale;
+        if(art.outdoor) {
+          const limit=Math.max(0,(extent*scale-size)/2);
+          return clamp(offset,middle-limit,middle+limit);
+        }
         if(art.overview&&extent*scale<=size) return middle;
         const travel=Math.max(size*.09,(extent*scale-size*.62)/2);
         return clamp(offset,middle-travel,middle+travel);
@@ -95,6 +110,7 @@ const GameViewport = (() => {
     }
 
     function clearPointers() {
+      stopZoom();
       gestureRevision++;
       const blocked=contacts.size>0;
       touchDrag?.object?.finish(true);
@@ -114,6 +130,7 @@ const GameViewport = (() => {
     }
 
     function resize() {
+      stopZoom();
       const width=stage.clientWidth;
       const height=stage.clientHeight;
       if(!width||!height) return;
@@ -134,7 +151,7 @@ const GameViewport = (() => {
       if(selectedFrame) frameRoom(selectedFrame);
       else if(overviewActive&&art.overview) overview();
       else if(oldCenter) {
-        zoom=clamp(zoom,minZoom(),config.maxZoom);
+        zoom=clamp(zoom,minZoom(),maxZoom());
         const scale=zoom*framing.scale;
         placeCamera(scale,width/2-oldCenter.x*scale,height/2-oldCenter.y*scale);
       } else positionMarkers();
@@ -154,6 +171,13 @@ const GameViewport = (() => {
       clearPointers();
       const overview=fit(camera.width,camera.height,frame,touch);
       Object.assign(camera,overview,{baseScale:overview.scale});
+      if(art.outdoor) {
+        zoom=Math.max(1,minZoom());
+        const scale=zoom*camera.baseScale;
+        const center=point??art.bounds;
+        placeCamera(scale,camera.width/2-center.x*scale,camera.height/2-center.y*scale);
+        return;
+      }
       if(point) placeCamera(overview.scale,camera.width/2-point.x*overview.scale,camera.height/2-point.y*overview.scale);
       else positionMarkers();
     }
@@ -167,11 +191,25 @@ const GameViewport = (() => {
 
     function transform(next,from,to=from) {
       scout();
-      const level=clamp(next,minZoom(),config.maxZoom);
+      const level=clamp(next,minZoom(),maxZoom());
       const scale=camera.baseScale*level;
       const factor=scale/camera.scale;
       zoom=level;
       placeCamera(scale,to.x-(from.x-camera.x)*factor,to.y-(from.y-camera.y)*factor);
+    }
+
+    function easeZoom(factor,anchor) {
+      if(!art.outdoor) return transform(zoom*factor,anchor);
+      goal=clamp((zoomFrame?goal:zoom)*factor,minZoom(),maxZoom());
+      stopZoom();
+      function step() {
+        zoomFrame=0;
+        const remaining=goal-zoom;
+        const done=Math.abs(remaining)<.002;
+        transform(done?goal:zoom+remaining*.38,anchor);
+        if(!done) zoomFrame=requestAnimationFrame(step);
+      }
+      zoomFrame=requestAnimationFrame(step);
     }
 
     function zoomAt(next,event) {
@@ -184,7 +222,7 @@ const GameViewport = (() => {
       const {width,height,scale,x,y}=camera;
       const anchor=focus?{x:clamp(focus.x*scale+x,width*.28,width*.72),
         y:clamp(focus.y*scale+y,height*.25,height*.75)}:{x:width/2,y:height/2};
-      transform(zoom*factor,anchor);
+      easeZoom(factor,anchor);
     }
 
     function overview() {
@@ -373,6 +411,10 @@ const GameViewport = (() => {
         if(!dy||now-lastNativePinchEnd<pinchOverlapMs) return;
         lastWheelZoom=now;
         zoomAt(zoom*Math.exp(-clamp(dy,-160,160)*.008),event);
+        return;
+      }
+      if(art.outdoor&&!event.shiftKey&&Math.abs(dy)>Math.abs(dx)) {
+        easeZoom(Math.exp(-clamp(dy,-160,160)*.002),local(event));
         return;
       }
       scout();
